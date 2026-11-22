@@ -2,6 +2,15 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 22-11-2026 kl. 17:30: v15 «Vis på iPad'en» bygget og reviewet (gren `v15-vis-paa-ipad`, ikke udgivet endnu)
+
+- **Jimmy 22-11:** «giv den gas» til bud 1; login og automatisk deling vurderet: **nej nu** (server, login, børnedata hos en ekstern tjeneste, drift for altid, appen holder op med at virke uden net). Genovervejes, hvis andre familier skal bruge Tumbi. Bud 2 og 3 venter (rører gemte data → hans ja + review-workflowet).
+- **Bygget:** knappen «Vis på iPad'en» i dagens ark deler `#/vis/<id>[/groen][/<n>]` (`js/vis.js`, streng validering). iPad'en viser retten med linkets portioner og udgave; intet gemmes. `/grund` og `&grund=1` låser grundretten, så en genindlæsning ikke skifter udgave. Knapgitter: Åbn og Vis på hele rækker under 700 px, 2×2 over.
+- **Review:** code-reviewer (1 MELLEM: udgaven ved genindlæsning) og ui-reviewer (1 MELLEM: knapperne i tre ujævne rækker) er rettet med test i 0373f84, c289e00 og 1a4f0ec. Kort genreview af rettelserne kører.
+- **Tal (agenternes, gennem låsen):** node 18/19 (kendt `test-lyd`), e2e `vis,ugeplan,voksen` 2034/0, `hele` på iPad 48.695/0.
+- **Ikke afprøvet:** delearket og AirDrop på rigtig iPhone/iPad; et link åbnet i en installeret app på iPad'en; feltet med linket på 360 px viser kun begyndelsen (LAV, ikke rettet).
+- **Oprydning (forslag):** mange gamle Kogebog-worktrees fra oktober og november (ikke rørt).
+
 ## 22-11-2026 kl. 14:51: telefonen til de voksne, iPad'en til børnene (analyse, intet bygget)
 
 - Analysen af familieappen, madspild, flere måltider og filtre ligger i `docs/analyse-familieapp-madspild-2026-11-22.md` (Opus; Fable kræver credits). Dens tal er ureviewede.
