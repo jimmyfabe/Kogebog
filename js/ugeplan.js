@@ -506,7 +506,9 @@ const hentPlan = () => Lager.hentUge(K.S.ids);
 // Ændrer planen: læser altid hele planen lige før (alle id'er fra index.json, ikke kun de hentede retter), så en dag,
 // der ikke er vist, aldrig gemmes tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
 // Svar: den gemte plan eller null (låst af en nyere udgave, eller lageret fejler)
-let oversigtBesked = null; // { tekst, fejl?, felt?, feltNavn?, dag? } under oversigtens knapper (dag: i den dags ark)
+// oversigtBesked: { tekst, fejl?, felt?, feltNavn?, dag?, ipad? } under oversigtens knapper (dag: i den dags ark; ipad:
+// fra «Vis på iPad'en», glemmes, når dagens portioner ændres)
+let oversigtBesked = null;
 function gemPlan(fn) {
   if (!klar()) return null;
   const p = hentPlan();
@@ -622,6 +624,9 @@ function dagArk(d, i, m, id) {
   const fejlVed = () => { if (oversigtBesked) oversigtBesked.dag = i; };
   const portioner = kendt ? stepper({ vaerdi: d.n, navn: 'portioner ' + lille, enhed: 'pers.', fokus: 'dag-' + i, saet: (n, fokus) => {
     if (n < 1 || n > 12) return;
+    // Beskeden fra «Vis på iPad'en» hører til linket med det gamle antal (rettelsesrunde 2, LAV 4): den glemmes, så den
+    // ikke står under et nyt antal, linket ikke har
+    if (oversigtBesked && oversigtBesked.ipad && oversigtBesked.dag === i) oversigtBesked = null;
     if (gemPlan((q) => { if (q.dage[i]) q.dage[i] = { ...q.dage[i], n }; return { dage: q.dage }; })) K.annoncer(navn + ': ' + n + ' personer.');
     else fejlVed();
     tegnIgen(fokus);
@@ -642,13 +647,16 @@ function dagArk(d, i, m, id) {
   } }), 'dag-' + i + '-aabn') : null;
   // Linket til børnenes iPad (js/vis.js): retten i den udgave og med de portioner, arket viser
   const ipad = kendt ? medFokus(K.knap('Vis på iPad\'en', { klasse: 'lille voksen-dag-hel', ikonNavn: 'ipad', label: 'Vis på iPad\'en: ' + m.navn, onclick: () => visPaaIpad(i, m, d.n) }), 'dag-' + i + '-ipad') : null;
-  // Rækkefølgen er den, man ser på telefonen (Åbn, Vis, så Byt og Fjern side om side), så Tab følger skærmen
+  // Rækkefølgen er den, man ser på telefonen (Åbn, Vis, så Byt og Fjern side om side), så Tab følger skærmen.
+  // voksen-dag-bund: knapperne og beskeden under dem står i én beholder, så beskeden er lige så bred som knapperne
+  // (familie.css; over 700 px var den hele arkets bredde, rettelsesrunde 2, LAV 5)
   return el('div', { class: 'voksen-dag-ark', id, role: 'group', 'aria-label': navn },
     kendt ? metaLinje(m, d.n) : null,
     kendt && dyrNavn(d.af) ? el('span', { class: 'dag-af' }, K.billede(grafikDyr(d.af), '', 'dag-dyr'), el('span', { tekst: 'Valgt af ' + dyrNavn(d.af) })) : null,
     portioner ? el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', 'aria-hidden': 'true', tekst: 'Portioner' }), portioner) : null,
-    el('div', { class: 'voksen-dag-handlinger' }, aabn, ipad, byt, fjern),
-    oversigtBesked && oversigtBesked.dag === i ? oversigtBeskedEl() : null);
+    el('div', { class: 'voksen-dag-bund' },
+      el('div', { class: 'voksen-dag-handlinger' }, aabn, ipad, byt, fjern),
+      oversigtBesked && oversigtBesked.dag === i ? oversigtBeskedEl() : null));
 }
 
 // Arket under dagen ud eller ind. Fokus bliver på dagen, og et udfoldet ark rulles frem, hvis det står under kanten.
@@ -821,7 +829,7 @@ async function visPaaIpad(i, m, n) {
     kopieret: 'Linket er kopieret. Send det til\u00a0iPad\'en.',
     felt: 'Kopiér linket herunder, og send det til\u00a0iPad\'en.',
   });
-  if (b) { oversigtBesked = { ...b, dag: i, feltNavn: 'Linket til iPad\'en' }; visBesked('dag-' + i + '-ipad'); }
+  if (b) { oversigtBesked = { ...b, dag: i, ipad: true, feltNavn: 'Linket til iPad\'en' }; visBesked('dag-' + i + '-ipad'); }
 }
 
 // Mangler en dag på listen, står det under overskriften i teksten og sidst i beskeden (code review U5, 23-10)

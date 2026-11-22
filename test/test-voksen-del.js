@@ -1390,3 +1390,47 @@ test('«Vis på iPad\'en»: beskeden glemmes, når en anden dags ark foldes ud',
   assert.ok(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3').length, 'torsdagens ark er foldet ud igen');
   assert.equal(arkBesked(), '', 'ingen gammel besked');
 });
+
+// Rettelsesrunde 2, LAV 4 (22-11): «Linket er kopieret» hører til linket med 6 personer. Efter + eller − stod beskeden
+// stadig under det nye antal, som linket ikke har. Den glemmes nu i dagens stepper, også feltet med det gamle link
+test('«Vis på iPad\'en»: beskeden glemmes, når dagens portioner ændres med + eller −', async (t) => {
+  t.after(() => V.rute('#/'));
+  const BESKED = 'Linket er kopieret. Send det til iPad\'en.';
+  const antal = () => JSON.parse(lageret.get('kog-uge-v1')).dage[3].n;
+  falskNavigator(t);
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.equal(arkBesked(), BESKED);
+  send(medFokusNavn(vist.at(-1), 'dag-3-plus'), 'click');
+  assert.equal(antal(), 7, '+ gemmer 7');
+  assert.equal(arkBesked(), '', '+ fjerner beskeden til linket med 6');
+  assert.equal(fokus, medFokusNavn(vist.at(-1), 'dag-3-plus'), 'fokus bliver på +');
+  // Et nyt link til 7, så −: beskeden glemmes igen
+  send(medFokusNavn(vist.at(-1), 'dag-3-ipad'), 'click');
+  await vent();
+  assert.equal(arkBesked(), BESKED);
+  send(medFokusNavn(vist.at(-1), 'dag-3-minus'), 'click');
+  assert.equal(antal(), 6, '− gemmer 6');
+  assert.equal(arkBesked(), '', '− fjerner beskeden');
+  // Feltet med det gamle link (udklipsholderen afviser) glemmes også
+  falskNavigator(t, { kopi: () => { throw new DOMException('Nej', 'NotAllowedError'); } });
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.equal(arkBesked(), 'Kopiér linket herunder, og send det til iPad\'en.');
+  send(medFokusNavn(vist.at(-1), 'dag-3-plus'), 'click');
+  assert.equal(arkBesked(), '');
+  assert.equal(find(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0], (e) => e.tag === 'input').length, 0, 'intet felt med det gamle link');
+});
+
+// Rettelsesrunde 2, LAV 5 (22-11): beskeden står i samme beholder som knapperne (voksen-dag-bund), så familie.css kan give
+// den knappernes bredde. e2e måler bredden i WebKit (E2E_DELE=vis)
+test('«Vis på iPad\'en»: beskeden står under knapperne i samme beholder', async (t) => {
+  t.after(() => V.rute('#/'));
+  falskNavigator(t);
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  const ark = find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0];
+  const bund = medKlasse(ark, 'voksen-dag-bund');
+  assert.equal(bund.length, 1, 'én beholder til knapperne og beskeden');
+  assert.deepEqual(bund[0].born.filter((e) => e && e.tag).map((e) => e.className), ['voksen-dag-handlinger', 'uge-besked'], 'knapperne, så beskeden');
+});

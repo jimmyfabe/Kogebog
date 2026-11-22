@@ -499,6 +499,25 @@ test('arkets knapper under en dag: to lige brede kolonner, og «Åbn» og «Vis�
   assert.doesNotMatch(FAM, /\border\s*:/, 'ingen order i familie.css: rækkefølgen står i DOM\'en');
 });
 
+// Rettelsesrunde 2, LAV 5 (22-11, v15): over 700 px var beskeden under arkets knapper («Linket er kopieret») hele arkets
+// bredde, 229-1085 px mod knappernes 229-625 px på iPad'en. Knapperne og beskeden står i én beholder (voksen-dag-bund),
+// der er så bred som knapperne (arket har align-items: flex-start). Beskeden tæller ikke med i bredden (width: 0) og fylder
+// den ud (min-width: 100 %). På telefonen er beholderen hele arkets bredde, som knapperne. e2e måler det i WebKit
+test('beskeden under arkets knapper er lige så bred som knapperne (familie.css)', () => {
+  const FAM = fs.readFileSync(path.join(ROD, 'familie.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rod = blokke(FAM);
+  for (const [b, h] of [[360, 740], [390, 844], [700, 844], [768, 1024], [1180, 820], [1280, 800]]) {
+    const ark = gaeldende(rod, '.voksen-dag-ark', b, h);
+    assert.equal(ark['align-items'], 'flex-start', b + ' px: arkets indhold er ikke strakt');
+    const bund = gaeldende(rod, '.voksen-dag-bund', b, h);
+    assert.deepEqual([bund.display, bund['flex-direction']], ['flex', 'column'], b + ' px');
+    assert.equal(bund['align-self'], b <= 700 ? 'stretch' : undefined, b + ' px: hele arkets bredde kun på telefonen');
+    const besked = gaeldende(rod, '.voksen-dag-bund > .uge-besked', b, h);
+    assert.deepEqual([besked.width, besked['min-width'], besked['align-self']], ['0', '100%', undefined], b + ' px: beskeden følger knappernes bredde');
+  }
+  assert.doesNotMatch(FAM, /\.voksen-dag-ark\s*>\s*\.uge-besked/, 'beskeden står ikke længere direkte i arket');
+});
+
 // Review U7 (15-11): på 390 px stod katalogets knapper til højre med 21 px luft til venstre og 10 px til højre. «Med» står
 // nu i venstre side (margin-right: auto tager luften), og hjertet, «Åbn» og «Print» står stadig til højre, samme sted i alle
 // rækker, også dem uden «Med». Kun på telefonen, hvor knapperne har deres egen linje. e2e måler det i WebKit

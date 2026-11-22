@@ -6,7 +6,7 @@
 // forsiden. Et dårligt link viser den faste tekst, intet fra adressen, og «Til forsiden» virker. Et link til grundretten
 // med «Mere grønt i maden» slået til på iPad'en viser grundretten, også efter en genindlæsning midt i trinene, og retten
 // står stadig til linkets 6 portioner efter genindlæsningen og efter printets «Tilbage til opskriften» (rettelsesrunde 2:
-// «/n6» i adressen). Desuden på iPad og desktop: beskeden under arkets knapper er lige så bred som knapperne.
+// «/n6» i adressen). Desuden på alle tre skærme: beskeden under arkets knapper er lige så bred som knapperne.
 import { lavModel } from '../js/model.js';
 import { planMandag } from '../js/tid.js';
 
@@ -15,6 +15,7 @@ const RET = 'koedsovs';
 export async function vis(browser, H) {
   await telefon(browser, H);
   await ipad(browser, H);
+  await beskedBredde(browser, H);
 }
 
 // Forbi voksendelens hold (låsen lukker på forsiden, så holdet står der igen ved hver runde)
@@ -100,6 +101,43 @@ async function telefon(browser, H) {
   }
   tjek(side.fejl.length === 0, n + ' (vis på iPad\'en): ' + side.fejl.join(' | '));
   await ctx.close();
+}
+
+// Rettelsesrunde 2, LAV 5 (22-11): over 700 px var beskeden under arkets knapper hele arkets bredde (229-1085 mod
+// knappernes 229-625 px på iPad'en). Nu flugter dens kanter med knappernes gitter på alle tre skærme (højst 1 px)
+async function beskedBredde(browser, H) {
+  const { BASE, SKAERME, nySide, tjek, foto, venterPaa } = H;
+  for (const skaerm of SKAERME) {
+    const n = skaerm.navn;
+    console.log('[' + n + '] vis på iPad\'en: beskeden under arkets knapper er lige så bred som knapperne');
+    const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block' });
+    await ctx.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.resolve() } });
+    });
+    await side.goto(BASE + '/index.html');
+    await medPlan(side, false);
+    await forbiLaasen(H, side, '.voksen-uge');
+    if (!await side.locator('#dag-ark-3').count()) await H.tryk(side, '[data-fokus="dag-3"]');
+    await side.waitForSelector('#dag-ark-3');
+    await side.locator('#dag-ark-3 [data-fokus="dag-3-ipad"]').scrollIntoViewIfNeeded();
+    await H.tryk(side, '#dag-ark-3 [data-fokus="dag-3-ipad"]');
+    await venterPaa(side, () => document.querySelector('#dag-ark-3 .uge-besked'), null, n + ': beskeden står i arket');
+    const m = await side.evaluate(() => {
+      const kant = (e) => { const r = e.getBoundingClientRect(); return { v: Math.round(r.left), h: Math.round(r.right) }; };
+      const ark = document.getElementById('dag-ark-3');
+      return { gitter: kant(ark.querySelector('.voksen-dag-handlinger')), besked: kant(ark.querySelector('.uge-besked')), bredde: innerWidth };
+    });
+    const ens = (x, y) => Math.abs(x - y) <= 1;
+    tjek(ens(m.besked.v, m.gitter.v) && ens(m.besked.h, m.gitter.h) && m.besked.h <= m.bredde,
+      n + ': beskeden flugter med knapperne (besked ' + m.besked.v + '-' + m.besked.h + ', knapper ' + m.gitter.v + '-' + m.gitter.h + ')');
+    if (skaerm === SKAERME[0]) {
+      await side.locator('#dag-ark-3 .uge-besked').scrollIntoViewIfNeeded();
+      await foto(side, n + '-vis-paa-ipad-besked');
+    }
+    tjek(side.fejl.length === 0, n + ' (beskeden under arkets knapper): ' + side.fejl.join(' | '));
+    await ctx.close();
+  }
 }
 
 async function ipad(browser, H) {
