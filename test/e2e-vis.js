@@ -4,7 +4,9 @@
 // linket til den rigtige adresse, også med «Mere grønt i maden». iPad (1180×820): linket åbnet som fra Beskeder viser
 // retten med mere grønt til 6 portioner og linserne, intet gemmes, «Start» og trinene virker, og pilen går til
 // forsiden. Et dårligt link viser den faste tekst, intet fra adressen, og «Til forsiden» virker. Et link til grundretten
-// med «Mere grønt i maden» slået til på iPad'en viser grundretten, også efter en genindlæsning midt i trinene.
+// med «Mere grønt i maden» slået til på iPad'en viser grundretten, også efter en genindlæsning midt i trinene, og retten
+// står stadig til linkets 6 portioner efter genindlæsningen og efter printets «Tilbage til opskriften» (rettelsesrunde 2:
+// «/n6» i adressen). Desuden på iPad og desktop: beskeden under arkets knapper er lige så bred som knapperne.
 import { lavModel } from '../js/model.js';
 import { planMandag } from '../js/tid.js';
 
@@ -114,7 +116,7 @@ async function ipad(browser, H) {
   // Linket åbnes som fra Beskeder: en ny indlæsning af siden
   await side.goto(BASE + '/index.html#/vis/' + RET + '/groen/6');
   await side.waitForSelector(faerdig);
-  tjek(await side.evaluate(() => location.hash) === '#/ret/' + RET + '/groen', n + ': adressen er skiftet til retten (' + await side.evaluate(() => location.hash) + ')');
+  tjek(await side.evaluate(() => location.hash) === '#/ret/' + RET + '/groen/n6', n + ': adressen er skiftet til retten (' + await side.evaluate(() => location.hash) + ')');
   const skaleret = await side.locator('.meta .skaleret').textContent().catch(() => null);
   tjek(skaleret === 'Til 6 portioner', n + ': «Til 6 portioner» (' + skaleret + ')');
   const ingr = await side.evaluate(() => [...document.querySelectorAll('.ingr')].map((b) => b.getAttribute('aria-label')));
@@ -125,15 +127,15 @@ async function ipad(browser, H) {
 
   // «Start» og trinene
   await H.tryk(side, '.start');
-  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/trin/1', n + ': «Start» åbner trin 1 med mere grønt');
+  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/n6/trin/1', n + ': «Start» åbner trin 1 med mere grønt');
   tjek(await side.locator('.trin-nr').textContent() === 'Trin 1 af ' + groen.trin.length, n + ': trinene er udgavens med mere grønt (' + groen.trin.length + ')');
   tjek(!groen.trin[0].voksen, 'testen regner med, at trin 1 ikke er et voksen-trin');
   await H.tryk(side, '.naeste');
-  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/trin/2', n + ': «Næste» går til trin 2');
+  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/n6/trin/2', n + ': «Næste» går til trin 2');
   await H.tryk(side, '.handlinger .tilbage');
-  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/trin/1', n + ': «Tilbage» går til trin 1');
+  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/n6/trin/1', n + ': «Tilbage» går til trin 1');
   await H.tryk(side, '.handlinger .tilbage');
-  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen', n + ': «Tilbage» fra trin 1 går til retten');
+  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/groen/n6', n + ': «Tilbage» fra trin 1 går til retten');
   tjek(await side.locator('.meta .skaleret').textContent().catch(() => null) === 'Til 6 portioner', n + ': retten står stadig til 6');
   await H.tryk(side, '.topbar .knap[aria-label="Tilbage"]');
   await venterPaa(side, () => location.hash === '#/' && Boolean(document.querySelector('.gruppe-knap')), null, n + ': pilen fra retten går til børnenes forside');
@@ -171,23 +173,58 @@ async function ipad(browser, H) {
   await side.goto(BASE + '/index.html#/vis/' + RET + '/6');
   await side.waitForSelector(faerdig);
   const gHash = await side.evaluate(() => location.hash);
-  tjek(gHash === '#/ret/' + RET + '/grund', hn + ': adressen låser grundretten (' + gHash + ')');
-  const gIngr = await side.evaluate(() => [...document.querySelectorAll('.ingr')].map((b) => b.getAttribute('aria-label')));
-  tjek(gIngr.length > 0 && !gIngr.some((t) => /røde linser/.test(t)), hn + ': ingen linser i ingredienserne (' + gIngr.length + ' linjer)');
-  tjek(await side.locator('.meta .skaleret').textContent().catch(() => null) === 'Til 6 portioner', hn + ': «Til 6 portioner»');
+  const LAAST = '#/ret/' + RET + '/grund/n6';
+  tjek(gHash === LAAST, hn + ': adressen låser grundretten og de 6 portioner (' + gHash + ')');
+  // Retten i den låste udgave og til 6 portioner: ingen linser og «Til 6 portioner» (iPad'en har ingen dag og ingen
+  // husstand, så uden «/n6» stod opskriftens egne 4 personer)
+  const retNu = () => side.evaluate(() => ({
+    hash: location.hash,
+    skaleret: document.querySelector('.meta .skaleret')?.textContent ?? null,
+    linser: [...document.querySelectorAll('.ingr')].some((b) => /røde linser/.test(b.getAttribute('aria-label'))),
+    linjer: document.querySelectorAll('.ingr').length,
+  }));
+  const tjekRet = async (hvad) => {
+    const r = await retNu();
+    tjek(r.hash === LAAST && r.skaleret === 'Til 6 portioner' && !r.linser && r.linjer > 0, hn + ': ' + hvad + ': grundretten til 6 portioner (' + JSON.stringify(r) + ')');
+  };
+  await tjekRet('retten fra linket');
   await H.tryk(side, '.start');
-  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/grund/trin/1', hn + ': «Start» åbner grundrettens trin 1');
+  await venterPaa(side, (h) => location.hash === h, LAAST + '/trin/1', hn + ': «Start» åbner grundrettens trin 1');
   await H.tryk(side, '.naeste');
-  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/grund/trin/2', hn + ': «Næste» går til trin 2');
+  await venterPaa(side, (h) => location.hash === h, LAAST + '/trin/2', hn + ': «Næste» går til trin 2');
   const trinEfterGenindlaesning = async (nr, hvad) => {
     await side.reload();
     await side.waitForSelector('.trin-nr');
     const t = { hash: await side.evaluate(() => location.hash), nr: await side.locator('.trin-nr').textContent(), titel: await h1(side) };
-    const ventet = { hash: '#/ret/' + RET + '/grund/trin/' + nr, nr: 'Trin ' + nr + ' af ' + grund.trin.length, titel: grund.trin[nr - 1].tekst };
+    const ventet = { hash: LAAST + '/trin/' + nr, nr: 'Trin ' + nr + ' af ' + grund.trin.length, titel: grund.trin[nr - 1].tekst };
     tjek(JSON.stringify(t) === JSON.stringify(ventet), hn + ': ' + hvad + ' efter en genindlæsning er grundrettens (' + JSON.stringify(t) + ')');
   };
   await trinEfterGenindlaesning(2, 'trin 2');
-  await gaaTil(side, '#/ret/' + RET + '/grund/trin/' + forskel);
+  // Rettelsesrunde 2, M1 (22-11): efter genindlæsningen midt i trinene gik retten fra «Til 6 portioner» til «4 personer».
+  // «Tilbage» to gange fra trin 2 er retten igen: stadig 6 portioner og grundretten
+  await H.tryk(side, '.handlinger .tilbage');
+  await venterPaa(side, (h) => location.hash === h, LAAST + '/trin/1', hn + ': «Tilbage» efter genindlæsningen går til trin 1');
+  await H.tryk(side, '.handlinger .tilbage');
+  await venterPaa(side, (h) => location.hash === h && document.querySelector('main.ret'), LAAST, hn + ': «Tilbage» fra trin 1 går til retten');
+  await tjekRet('retten efter en genindlæsning midt i trinene');
+  await foto(side, n + '-vis-ret-efter-genindlaesning');
+  // Printet fra retten: n=6 og grund=1, og «Tilbage til opskriften» (en ny indlæsning) beholder begge
+  await side.locator('.print-knap').scrollIntoViewIfNeeded();
+  await H.hold(side, '.print-knap');
+  await venterPaa(side, () => location.pathname.endsWith('/print.html') && document.querySelector('.tjek li'), null, hn + ': «Print» åbner printet');
+  const pr = await side.evaluate(() => ({
+    search: location.search,
+    meta: document.querySelector('.hoved .meta')?.textContent ?? '',
+    linser: [...document.querySelectorAll('.tjek li')].some((li) => /røde linser/.test(li.textContent)),
+    tilbage: document.getElementById('tilbage').getAttribute('href'),
+  }));
+  tjek(pr.search === '?ret=' + RET + '&n=6&grund=1' && pr.meta.startsWith('Til 6 portioner') && !pr.linser, hn + ': printet er grundretten til 6 portioner (' + JSON.stringify(pr) + ')');
+  tjek(pr.tilbage === 'index.html' + LAAST, hn + ': «Tilbage til opskriften» går til ' + LAAST + ' (' + pr.tilbage + ')');
+  await H.tryk(side, '#tilbage');
+  await venterPaa(side, () => location.pathname.endsWith('/index.html') && document.querySelector('main.ret .meta'), null, hn + ': «Tilbage til opskriften» åbner retten');
+  await tjekRet('retten efter printets «Tilbage til opskriften»');
+  // Og trinene derfra, efter en genindlæsning på det første trin, der er anderledes med mere grønt
+  await gaaTil(side, LAAST + '/trin/' + forskel);
   await trinEfterGenindlaesning(forskel, 'trin ' + forskel + ' (det første, der er anderledes med mere grønt)');
   tjek(side.fejl.length === 0, n + ' (vis på iPad\'en): ' + side.fejl.join(' | '));
   await ctx.close();

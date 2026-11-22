@@ -1,7 +1,8 @@
 // app.js — Tumbi Køkken: forside → gruppe → ret → ét trin pr. skærm → færdig.
 // Ruterne står i adressen (#/gruppe/<id>, #/ret/<id>/trin/<nr>), så tilbage-knappen og en genindlæsning virker. Retten med
 // mere grønt (js/groent.js) har «/groen» efter id'et (#/ret/<id>/groen/trin/<nr>), og grundretten, låst af et link fra
-// telefonen, har «/grund» (#/ret/<id>/grund/trin/<nr>, js/vis.js).
+// telefonen, har «/grund» (#/ret/<id>/grund/trin/<nr>, js/vis.js). Linkets portioner står efter udgaven
+// (#/ret/<id>/grund/n6/trin/<nr>, retDele i js/vis.js).
 // Al tekst fra opskrifterne sættes som tekst (textContent), aldrig som HTML.
 import { el, attr, ikon, svgEl, ledLinje, retNavn, udeltInterval } from './js/dom.js';
 import { hentIndex, hentRet } from './js/data.js';
@@ -23,13 +24,12 @@ import { holdSammen } from './js/indkoeb.js';
 import { UDGAVE } from './js/version.js';
 import { soeg, soegeord } from './js/soeg.js';
 import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads } from './js/grupper.js';
-import { visRute, laesVisLink, portionerTil, udgaveDel, linkUdgave, printDel } from './js/vis.js';
+import { visRute, laesVisLink, portionerTil, udgaveDel, nDel, retDele, linkUdgave, printDel } from './js/vis.js';
 
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
 const SPAERRE_MS = 350; // et dobbelttryk må ikke springe et trin over
 const FORTSAET_MS = 12 * 3600 * 1000; // «Fortsæt» vises i 12 timer
-const VIS_MS = 12 * 3600 * 1000; // et link fra telefonen (S.vis) gælder i 12 timer, så gælder dagen og kontakten igen
 const RING_OMKREDS = 2 * Math.PI * 54;
 
 const rod = document.getElementById('app');
@@ -48,12 +48,6 @@ const S = {
   oprydning: [],
   listeBesked: null,  // indkøbslisten: en besked efter hentningen (fx at en ret ikke kunne findes)
   lavetNu: null,      // retten, hvis sidste trin lige er gjort: færdig-skærmen gemmer, at den er lavet
-  // Vægtningen fra et link fra telefonen (#/vis, js/vis.js): { id, groen, n, tid }. Kun i hukommelsen og kun for den ret:
-  // den bestemmer rettens portioner (og udgave på #/ret/<id> uden «/groen» og «/grund»), til der kommer et nyt vis-link,
-  // retten er lavet (færdig-skærmen), der er gået 12 timer (VIS_MS), eller siden genindlæses. Så gælder dagen i iPad'ens
-  // egen ugeplan og husstanden igen. Læses kun gennem visVaegt. Udgaven overlever en genindlæsning, for linket låser den i
-  // adressen (udgaveDel i js/vis.js)
-  vis: null,
 };
 
 // ---------- Hjælpere ----------
@@ -99,14 +93,15 @@ function annoncer(tekst) {
   setTimeout(() => { meddelelse.textContent = utenBloede(tekst); }, 30);
 }
 
-// udg: «groen» (retten med mere grønt), «grund» (grundretten, låst af et link) eller null (udgaveDel i js/vis.js). Den står
-// i adressen, så Start, trinene og Tilbage bliver i den udgave, retten blev åbnet i (adresseUdgave)
+// udg: «groen» (retten med mere grønt), «grund» (grundretten, låst af et link) eller null (udgaveDel i js/vis.js). n:
+// linkets portioner eller null (nDel). Begge står i adressen, så Start, trinene og Tilbage bliver i den udgave og med de
+// portioner, retten blev åbnet med (adresseUdgave og adresseN)
 const hashFor = {
   forside: () => '#/',
   gruppe: hashGruppe,
-  ret: (id, udg) => '#/ret/' + id + udgaveDel(udg),
-  trin: (id, nr, udg) => hashFor.ret(id, udg) + '/trin/' + nr,
-  faerdig: (id, udg) => hashFor.ret(id, udg) + '/faerdig',
+  ret: (id, udg, n) => '#/ret/' + id + udgaveDel(udg) + nDel(n),
+  trin: (id, nr, udg, n) => hashFor.ret(id, udg, n) + '/trin/' + nr,
+  faerdig: (id, udg, n) => hashFor.ret(id, udg, n) + '/faerdig',
 };
 
 function rute() {
@@ -119,14 +114,15 @@ function rute() {
   const d = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (d[0] === 'ret' && d[1]) {
     // «/groen» efter id'et: retten med mere grønt, uanset kontakten på denne enhed (fx fra «Ugens retter» på telefonen).
-    // «/grund»: grundretten, låst af et link (js/vis.js), uanset kontakten. En timer på retten står stadig først (udgave())
-    const udg = d[2] === 'groen' || d[2] === 'grund' ? d[2] : null;
-    const groen = udg === 'groen';
-    const grund = udg === 'grund';
-    const [side, nr] = udg ? d.slice(3) : d.slice(2);
-    if (side === 'trin') return { side: 'trin', id: d[1], nr: Number.parseInt(nr, 10), groen, grund };
-    if (side === 'faerdig') return { side: 'faerdig', id: d[1], groen, grund };
-    return { side: 'ret', id: d[1], groen, grund };
+    // «/grund»: grundretten, låst af et link (js/vis.js), uanset kontakten. En timer på retten står stadig først (udgave()).
+    // «/n6»: linkets 6 portioner (retDele). Et forkert antal («n13», «n06») giver den faste tekst til et link (vis())
+    const r = retDele(d.slice(2));
+    if (!r) return { side: 'ugyldig', id: d[1] };
+    const groen = r.udg === 'groen';
+    const grund = r.udg === 'grund';
+    if (r.side === 'trin') return { side: 'trin', id: d[1], nr: Number.parseInt(r.nr, 10), groen, grund, n: r.n };
+    if (r.side === 'faerdig') return { side: 'faerdig', id: d[1], groen, grund, n: r.n };
+    return { side: 'ret', id: d[1], groen, grund, n: r.n };
   }
   return { side: 'forside' };
 }
@@ -146,13 +142,15 @@ function timerPille() {
   // «Tiden er gået» afløser tallet, når tiden er gået. På smalle skærme får fremskridtet sin egen række under pillen (app.css)
   const slut = el('span', { class: 'pille-slut', tekst: 'Tiden er gået' });
   const b = el('button', { type: 'button', class: 'knap pille', hidden: true }, ikon('ur'), tal, slut);
-  // Til timerens trin i timerens udgave. En timer i grundretten beholder «/grund», når et link har låst retten
+  // Til timerens trin i timerens udgave. En timer i grundretten beholder «/grund», når et link har låst retten, og
+  // linkets portioner følger med, når adressen er timerens ret
   b.addEventListener('click', klik(() => {
     const t = Timer.aktuel();
     if (!t) return;
     const m = S.retter.get(t.ret);
-    const udg = t.groen === true ? 'groen' : m && !(m instanceof Error) ? adresseUdgave(m) : null;
-    naviger(hashFor.trin(t.ret, t.nr, udg));
+    const hentet = m && !(m instanceof Error);
+    const udg = t.groen === true ? 'groen' : hentet ? adresseUdgave(m) : null;
+    naviger(hashFor.trin(t.ret, t.nr, udg, hentet ? adresseN(m) : null));
   }));
   function tegn() {
     const t = Timer.aktuel();
@@ -291,32 +289,25 @@ function visFejlSkaerm() {
   });
 }
 
-// Et nyt vis-link afløser det forrige (også et, der afvises). Et gyldigt link sætter vægtningen (S.vis), og pilen fra
-// retten fører til børnenes forside (tilbageFraRet i js/grupper.js, som «I dag»-kortet). Adressen skiftes til retten med
-// history.replaceState, så Tilbage i browseren ikke åbner linket igen, og intet gemmes i localStorage (låsen til
-// voksendelen er lukket: laasFor i js/voksen-del.js kender ikke #/vis). Svar: skærmen, eller null, når retten skal vises
+// Et gyldigt link skifter adressen til retten med history.replaceState, så Tilbage i browseren ikke åbner linket igen.
+// Udgaven og portionerne står i den nye adresse («/grund/n6»), som er den eneste kilde: intet ligger i hukommelsen, og
+// intet gemmes i localStorage (låsen til voksendelen er lukket: laasFor i js/voksen-del.js kender ikke #/vis). Pilen fra
+// retten fører til børnenes forside (tilbageFraRet i js/grupper.js, som «I dag»-kortet). Svar: skærmen, eller null, når
+// retten skal vises
 function visLinkSkaerm(rest) {
-  S.vis = null;
   if (S.indexFejl) return listeFejlSkaerm();
   if (!S.ids) return henterSkaerm();
   const r = laesVisLink(rest, S.ids, S.retter);
   if (r.fejl === 'henter') return henterSkaerm();
   if (r.fejl === 'hentning') return fejlSkaermRet(r.id, S.retter.get(r.id));
   if (!r.ok) return visFejlSkaerm();
-  S.vis = { id: r.id, groen: r.groen, n: r.n, tid: Date.now() };
   S.fra = { hash: hashFor.forside(), ret: r.id, y: 0 };
-  // Udgaven låses i adressen («/groen» eller «/grund»), så en genindlæsning midt i trinene viser samme udgave
-  history.replaceState(null, '', hashFor.ret(r.id, linkUdgave(r.groen, S.retter.get(r.id))));
+  // «/groen» eller «/grund» og «/n6», så en genindlæsning midt i trinene og printets «Tilbage» viser samme ret
+  history.replaceState(null, '', hashFor.ret(r.id, linkUdgave(r.groen, S.retter.get(r.id)), r.n));
   // Retten er en ny skærm, også når den allerede stod på samme adresse (et nyt link til den ret, der vises): rul op, og
   // flyt fokus til overskriften (visSkaerm)
   S.vistHash = null;
   return null;
-}
-
-// Vægtningen fra linket, når den gælder retten med id'et (samme ret, højst 12 timer gammel), ellers null
-function visVaegt(id) {
-  if (S.vis && Date.now() - S.vis.tid >= VIS_MS) S.vis = null;
-  return S.vis && S.vis.id === id ? S.vis : null;
 }
 
 // ---------- Forsiden ----------
@@ -514,28 +505,32 @@ const kendte = (m) => S.ids || [m.id];
 // udgave, til timeren er stoppet: udgaven med mere grønt har et trin mere, så kontakten midt i retten flyttede ellers
 // timerens trin til et andet trin uden timer, og den kunne ikke stoppes (code review kode-1).
 // Er retten åbnet med et link fra telefonen, er det linkets udgave, også når kontakten på iPad'en siger noget andet: retten
-// skal være den, dagen har på telefonen. grund: adressen har «/grund» (linket låste grundretten); ellers vægtningen S.vis.
-// Timeren står stadig først
+// skal være den, dagen har på telefonen. grund: adressen har «/grund» (linket låste grundretten; «/groen» vælger vis()
+// selv). Timeren står stadig først. Åbnes retten fra forsiden (#/ret/<id>), vælger kontakten
 const udgave = (m, grund = false) => {
   const t = Timer.aktuel();
   if (t && t.ret === m.id) return valgt(m, t.groen === true);
   if (grund) return valgt(m, false);
-  const v = visVaegt(m.id);
-  if (v) return valgt(m, v.groen);
   return valgt(m, Lager.mereGroentPaa(kendte(m)));
 };
 
 // Udgaven, adressen bærer videre fra retten m (den udgave, skærmen viser) til trinene, færdig-skærmen og printet:
-// «groen» for retten med mere grønt; «grund», når et link har låst grundretten (adressen har «/grund», eller vægtningen fra
-// linket gælder retten), og retten har en udgave med mere grønt, som kontakten ellers ville vælge efter en genindlæsning;
-// ellers null, så kontakten og en timer vælger som før (udgave())
+// «groen» for retten med mere grønt; «grund», når adressen har «/grund» (et link har låst grundretten), og retten har en
+// udgave med mere grønt, som kontakten ellers ville vælge efter en genindlæsning; ellers null, så kontakten og en timer
+// vælger som før (udgave())
 function adresseUdgave(m) {
   if (m.erGroen === true) return 'groen';
   if (!m.groen) return null;
   const r = rute();
-  const v = visVaegt(m.id);
-  const laast = (r.grund && r.id === m.id) || (v !== null && v.groen === false);
-  return laast ? 'grund' : null;
+  return r.grund && r.id === m.id ? 'grund' : null;
+}
+
+// Linkets portioner, adressen bærer videre fra retten m: n fra «/n6», når adressen er retten m (eller et af dens trin
+// eller færdig-skærmen), ellers null
+function adresseN(m) {
+  const r = rute();
+  const retten = r.side === 'ret' || r.side === 'trin' || r.side === 'faerdig';
+  return retten && r.id === m.id && r.n ? r.n : null;
 }
 
 // Timeren a står på trin nr i udgaven m af retten (samme ret, samme nummer og samme udgave)
@@ -543,7 +538,7 @@ const timerPaa = (a, m, nr) => Boolean(a) && a.ret === m.id && a.nr === nr && (a
 
 // Portionerne (docs/foraeldredel.md, afsnit 4): { n, faktor }, eller null, når der hverken er en dag i ugeplanen eller
 // en husstand, retten ikke har talportioner (bage- og søde retter), eller faktoren er 1. Med null vises retten som før.
-// Rækkefølgen (portionerTil i js/vis.js): et link fra telefonen (S.vis, samme ret og udgave), så dagens n, så husstanden.
+// Rækkefølgen (portionerTil i js/vis.js): et link fra telefonen («/n6» i adressen, adresseN), så dagens n, så husstanden.
 // Står retten i ugeplanen, gælder dagens antal (i dag, hvis retten står dér, ellers den første dag med retten), så retten
 // passer til indkøbslisten. Husstanden er kun reserven. Printknappen tager samme n (retSkaerm)
 function skalering(m) {
@@ -551,7 +546,7 @@ function skalering(m) {
   const i = p.uge ? (Date.parse(idag()) - Date.parse(p.uge)) / 86400000 : -1;
   const dag = (p.dage[i] && p.dage[i].ret === m.id ? p.dage[i] : null) || p.dage.find((d) => d && d.ret === m.id);
   const f = Lager.hentFamilie(kendte(m));
-  const n = portionerTil(m, { vaegt: visVaegt(m.id), dag, husstand: () => portionerFraHusstand(f.voksne, f.boern, f.barnAndel) });
+  const n = portionerTil({ n: adresseN(m), dag, husstand: () => portionerFraHusstand(f.voksne, f.boern, f.barnAndel) });
   const faktor = n ? faktorFor(m, n) : null;
   return faktor && faktor !== 1 ? { n, faktor } : null;
 }
@@ -600,8 +595,13 @@ function retSkaerm(m) {
     klasse: 'lille print-knap',
     label: 'Print opskriften til den voksne. Hold knappen inde i 2 sekunder.',
     indhold: [ikon('print'), el('span', { tekst: 'Print: hold' })],
-    // Samme udgave i printet og i dets «Tilbage til opskriften»: groen=1, eller grund=1, når et link har låst grundretten
-    naarFaerdig: () => { location.href = 'print.html?ret=' + encodeURIComponent(m.id) + (sk ? '&n=' + sk.n : '') + printDel(adresseUdgave(m)); },
+    // Samme udgave i printet og i dets «Tilbage til opskriften»: groen=1, eller grund=1, når et link har låst grundretten.
+    // Linkets n kommer med, også når det er opskriftens egne portioner (faktor 1, intet regnet om), så «Tilbage» beholder
+    // det og ikke skifter til dagens eller husstandens portioner
+    naarFaerdig: () => {
+      const n = adresseN(m) ?? (sk ? sk.n : null);
+      location.href = 'print.html?ret=' + encodeURIComponent(m.id) + (n ? '&n=' + n : '') + printDel(adresseUdgave(m));
+    },
     naarKort: () => Tale.sig(R.PRINT_HOLD),
   });
 
@@ -639,7 +639,7 @@ function sigTrin(m, t, b) {
 
 function gaaTilTrin(m, nr) {
   const t = m.trin[nr - 1];
-  naviger(hashFor.trin(m.id, nr, adresseUdgave(m)), () => sigTrin(m, t));
+  naviger(hashFor.trin(m.id, nr, adresseUdgave(m), adresseN(m)), () => sigTrin(m, t));
 }
 
 function fremskridt(m, nr) {
@@ -782,12 +782,12 @@ function trinSkaerm(m, nr) {
   const frem = () => {
     if (sidst) {
       S.lavetNu = m.id; // færdig-skærmen gemmer, at retten er lavet
-      naviger(hashFor.faerdig(m.id, adresseUdgave(m)), () => Tale.sig(R.FAERDIG));
+      naviger(hashFor.faerdig(m.id, adresseUdgave(m), adresseN(m)), () => Tale.sig(R.FAERDIG));
     } else gaaTilTrin(m, nr + 1);
   };
   const tilbage = () => {
     if (nr > 1) gaaTilTrin(m, nr - 1);
-    else { Tale.stop(); naviger(hashFor.ret(m.id, adresseUdgave(m))); }
+    else { Tale.stop(); naviger(hashFor.ret(m.id, adresseUdgave(m), adresseN(m))); }
   };
 
   const naesteTekst = sidst ? 'Færdig' : 'Næste';
@@ -830,8 +830,6 @@ const FAERDIG_NYERE = 'Det kunne ikke gemmes, fordi voksendelen er gemt med en n
 
 function faerdigSkaerm(m) {
   Lager.gem({ sidste: null });
-  // Retten er lavet: linkets portioner og udgave gælder ikke længere (et link til en anden ret bliver stående)
-  if (S.vis && S.vis.id === m.id) S.vis = null;
   const fejl = el('p', { class: 'voksen-linje', role: 'alert', hidden: true, tekst: Lager.hentFamilie(kendte(m)).laast ? FAERDIG_NYERE : FAERDIG_FEJL });
   // Retten er lavet («ny for os» i voksendelen): kun når man kom fra sidste trin, så en genindlæsning ikke tæller igen
   if (S.lavetNu === m.id) {
@@ -890,6 +888,9 @@ function vis() {
     if (!skaerm) { vis(); return; }
   } else if (r.uge) {
     skaerm = Ugeplan.skaerm(r);
+  } else if (r.side === 'ugyldig') {
+    // Et forkert antal portioner i #/ret/<id>/n…: «/n» kommer kun fra et link, så den faste tekst til et link
+    skaerm = visFejlSkaerm();
   } else {
     const m = S.retter.get(r.id);
     if (!m && (!S.ids || S.ids.includes(r.id)) && !S.indexFejl) skaerm = henterSkaerm();

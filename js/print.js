@@ -2,7 +2,8 @@
 // print.html?ret=<id>&n=<1-12> regner mængderne om til n portioner (retten på skærmen, når husstanden er sat).
 // print.html?ret=<id>&groen=1 er retten med mere grønt (js/groent.js), som retten på skærmen, når kontakten er slået til.
 // print.html?ret=<id>&grund=1 er grundretten fra en ret, et link har låst (js/vis.js): «Tilbage til opskriften» er en ny
-// indlæsning, så linket dér har «/grund», ellers ville kontakten vælge retten med mere grønt.
+// indlæsning, så linket dér har «/grund», ellers ville kontakten vælge retten med mere grønt. Af samme grund får linket
+// n med som «/n<n>» (tilbageAdresse i js/vis.js), ellers ville dagen eller husstanden vælge portionerne.
 // print.html?uge er ugeplanen og indkøbslisten (js/print-uge.js).
 // print.html?retter=<id>,<id> og print.html?alle er flere retter, hver på en ny side (js/print-flere.js), også med n og groen.
 import { el, ikon, sideTitel } from './dom.js';
@@ -15,17 +16,16 @@ import { printUge } from './print-uge.js';
 import { printFlere } from './print-flere.js';
 import { valgt, GROENT_TEKST } from './groent.js';
 import { UDGAVE } from './version.js';
-import { printUdgave, udgaveDel } from './vis.js';
+import { printUdgave, printN, tilbageAdresse } from './vis.js';
 
 const ark = document.getElementById('ark');
 const printKnap = document.getElementById('print');
 const tilbage = document.getElementById('tilbage');
 const params = new URLSearchParams(location.search);
 const id = params.get('ret') || '';
-// Kun ét n, et helt tal fra 1 til 12, skrevet som tal uden fortegn og nuller foran. Alt andet giver opskriften, som den står
-const N_RE = /^(?:[1-9]|1[0-2])$/;
-const nAlle = params.getAll('n');
-const n = nAlle.length === 1 && N_RE.test(nAlle[0]) ? Number(nAlle[0]) : null;
+// Kun ét n, et helt tal fra 1 til 12, skrevet som tal uden fortegn og nuller foran. Alt andet giver opskriften, som den
+// står (printN i js/vis.js, som «Tilbage til opskriften» også bruger)
+const n = printN(params);
 // Mere grønt kun med præcis ét groen=1. Alt andet, eller en ret uden en udgave med mere grønt, giver grundretten. Præcis ét
 // grund=1 (uden groen=1) låser grundretten i «Tilbage til opskriften» (printUdgave i js/vis.js)
 const udg = printUdgave(params);
@@ -114,8 +114,9 @@ async function start() {
     return;
   }
   // Samme udgave som printet: uden «/groen» viste linket grundretten efter print af retten med mere grønt (UI-review 02-11),
-  // og uden «/grund» retten med mere grønt efter print af en ret, et link havde låst til grundretten (review 22-11)
-  tilbage.href = 'index.html#/ret/' + id + udgaveDel(udg);
+  // og uden «/grund» retten med mere grønt efter print af en ret, et link havde låst til grundretten (review 22-11). Samme
+  // portioner: uden «/n6» stod retten til dagens eller husstandens portioner bagefter (rettelsesrunde 2, 22-11)
+  tilbage.href = tilbageAdresse(id, params);
   try {
     tegn(valgt(await hentRet(id), groen));
   } catch (e) {

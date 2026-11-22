@@ -1,5 +1,6 @@
 // test-vis.js — «Vis på iPad'en» (js/vis.js): adressen #/vis/<id>[/groen][/<n>], der kommer udefra og skal afvises, når
-// den ikke passer præcis, rækkefølgen for portionerne (linket, så dagen, så husstanden) og adressen, telefonen bygger.
+// den ikke passer præcis, rækkefølgen for portionerne (adressen, så dagen, så husstanden), adressen, telefonen bygger,
+// delene «/grund» og «/n6» i #/ret/<id>/… og printets «Tilbage til opskriften».
 // Ingen browser og intet lager: modellerne er de rigtige opskrifter fra disken. Skærmene prøves i test-forside.js (retten
 // fra linket), test-voksen-del.js (knappen under dagen) og i WebKit (E2E_DELE=vis).
 // Kør:  node test/test-vis.js
@@ -8,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { visRute, laesVisLink, linkPortioner, portionerTil, visAdresse, harTalportioner, udgaveDel, linkUdgave, printUdgave, printDel } from '../js/vis.js';
+import { visRute, laesVisLink, portionerTil, visAdresse, harTalportioner, udgaveDel, nDel, retDele, linkUdgave, printUdgave, printDel, printN, tilbageAdresse } from '../js/vis.js';
 import { lavModel } from '../js/model.js';
 import { MAKS_PORTIONER } from '../js/lager.js';
 
@@ -115,38 +116,25 @@ test('retten er ikke hentet endnu: «henter», og kunne den ikke hentes: «hentn
   assert.deepEqual(laes(GROEN + '/06', fejl), UGYLDIG);
 });
 
-// ---------- Portionerne: linket, så dagen, så husstanden ----------
+// ---------- Portionerne: adressen, så dagen, så husstanden ----------
 
 const grund = RETTER.get(GROEN);
 const groen = grund.groen;
 
-test('linkPortioner: kun samme ret og samme udgave, og kun et gyldigt n', () => {
-  assert.equal(linkPortioner({ id: GROEN, groen: true, n: 6 }, groen), 6);
-  assert.equal(linkPortioner({ id: GROEN, groen: false, n: 6 }, grund), 6);
-  assert.equal(linkPortioner({ id: GROEN, groen: true, n: 6 }, grund), null, 'linket er til udgaven med mere grønt');
-  assert.equal(linkPortioner({ id: GROEN, groen: false, n: 6 }, groen), null, 'linket er til grundretten');
-  assert.equal(linkPortioner({ id: UDEN_GROEN, groen: false, n: 6 }, grund), null, 'en anden ret');
-  assert.equal(linkPortioner({ id: GROEN, groen: false, n: null }, grund), null, 'linket havde intet n');
-  for (const n of [0, 13, 2.5, '6', NaN]) assert.equal(linkPortioner({ id: GROEN, groen: false, n }, grund), null, String(n));
-  assert.equal(linkPortioner(null, grund), null);
-  assert.equal(linkPortioner({ id: GROEN, groen: false, n: 6 }, null), null);
-});
-
-test('portionerTil: linkets n før dagens før husstandens, og husstanden regnes kun, når den skal bruges', () => {
+// Rettelsesrunde 2 (22-11): linkets n står i adressen («/n6»), ikke i hukommelsen. app.js giver kun n, når adressen er
+// retten (adresseN), og n gælder begge udgaver (antallet, der spiser)
+test('portionerTil: adressens n før dagens før husstandens, og husstanden regnes kun, når den skal bruges', () => {
   let husKald = 0;
   const husstand = () => { husKald++; return 3; };
   const dag = { ret: GROEN, n: 8, af: 'bo' };
-  const link = { id: GROEN, groen: false, n: 6 };
-  assert.equal(portionerTil(grund, { vaegt: link, dag, husstand }), 6, 'linket først');
-  assert.equal(portionerTil(groen, { vaegt: link, dag, husstand }), 8, 'linket gælder kun sin udgave: så dagen');
-  assert.equal(portionerTil(grund, { vaegt: { ...link, n: null }, dag, husstand }), 8, 'et link uden n: dagen');
-  assert.equal(portionerTil(grund, { vaegt: null, dag, husstand }), 8, 'intet link: dagen');
-  assert.equal(husKald, 0, 'husstanden er ikke regnet, når linket eller dagen gælder');
-  assert.equal(portionerTil(grund, { vaegt: null, dag: null, husstand }), 3, 'hverken link eller dag: husstanden');
-  assert.equal(portionerTil(grund, { vaegt: { id: UDEN_GROEN, groen: false, n: 6 }, dag: null, husstand }), 3, 'link til en anden ret: husstanden');
-  assert.equal(husKald, 2);
-  assert.equal(portionerTil(grund, { husstand: () => null }), null, 'ingen husstand: null (retten som i opskriften)');
-  assert.equal(portionerTil(grund), null);
+  assert.equal(portionerTil({ n: 6, dag, husstand }), 6, 'adressen først');
+  assert.equal(portionerTil({ n: null, dag, husstand }), 8, 'intet n i adressen: dagen');
+  assert.equal(husKald, 0, 'husstanden er ikke regnet, når adressen eller dagen gælder');
+  assert.equal(portionerTil({ n: null, dag: null, husstand }), 3, 'hverken n eller dag: husstanden');
+  for (const n of [0, 13, 2.5, '6', NaN, Infinity, -6]) assert.equal(portionerTil({ n, dag, husstand }), 8, 'et ugyldigt n tæller ikke: ' + String(n));
+  assert.equal(husKald, 1);
+  assert.equal(portionerTil({ husstand: () => null }), null, 'ingen husstand: null (retten som i opskriften)');
+  assert.equal(portionerTil(), null);
 });
 
 // ---------- Adressen, telefonen bygger ----------
@@ -183,11 +171,81 @@ test('udgaveDel og linkUdgave: «/grund» kun på en ret med mere grønt, og kun
   assert.equal(linkUdgave(false, RETTER.get(UDEN_GROEN)), null, 'ingen anden udgave at låse imod');
   assert.equal(linkUdgave(false, RETTER.get(UDEN_TAL)), null);
   assert.equal(linkUdgave(false, undefined), null);
-  // Hvert gyldigt link giver den adresse, app.js skifter til
-  for (const [rest, adresse] of [[GROEN + '/6', '#/ret/koedsovs/grund'], [GROEN + '/groen/6', '#/ret/koedsovs/groen'], [UDEN_GROEN + '/3', '#/ret/' + UDEN_GROEN]]) {
+  // Hvert gyldigt link giver den adresse, app.js skifter til (hashFor.ret): udgaven og portionerne
+  for (const [rest, adresse] of [[GROEN + '/6', '#/ret/koedsovs/grund/n6'], [GROEN + '/groen/6', '#/ret/koedsovs/groen/n6'], [GROEN, '#/ret/koedsovs/grund'],
+    [UDEN_GROEN + '/3', '#/ret/' + UDEN_GROEN + '/n3'], [UDEN_TAL + '/4', '#/ret/' + UDEN_TAL]]) {
     const r = laes(rest);
-    assert.equal('#/ret/' + r.id + udgaveDel(linkUdgave(r.groen, RETTER.get(r.id))), adresse, rest);
+    assert.equal('#/ret/' + r.id + udgaveDel(linkUdgave(r.groen, RETTER.get(r.id))) + nDel(r.n), adresse, rest);
   }
+});
+
+// ---------- «/n6» i #/ret/<id>/… (rettelsesrunde 2, 22-11) ----------
+
+test('nDel: kun et helt tal fra 1 til 12, og retDele læser det igen', () => {
+  for (let n = 1; n <= MAKS_PORTIONER; n++) {
+    assert.equal(nDel(n), '/n' + n);
+    assert.deepEqual(retDele(nDel(n).slice(1).split('/')), { udg: null, n, side: undefined, nr: undefined }, String(n));
+  }
+  for (const n of [0, 13, null, undefined, 2.5, '6', NaN, Infinity, -1]) assert.equal(nDel(n), '', String(n));
+});
+
+test('retDele: udgaven, så portionerne, så siden, og et forkert antal portioner afvises', () => {
+  const del = (s) => retDele(s === '' ? [] : s.split('/'));
+  const tabel = [
+    ['', { udg: null, n: null, side: undefined, nr: undefined }],
+    ['grund', { udg: 'grund', n: null, side: undefined, nr: undefined }],
+    ['groen/n6', { udg: 'groen', n: 6, side: undefined, nr: undefined }],
+    ['grund/n6/trin/8', { udg: 'grund', n: 6, side: 'trin', nr: '8' }],
+    ['n12/faerdig', { udg: null, n: 12, side: 'faerdig', nr: undefined }],
+    ['n1/trin/2', { udg: null, n: 1, side: 'trin', nr: '2' }],
+    ['trin/3', { udg: null, n: null, side: 'trin', nr: '3' }],
+    // Andre dele læses som før v15: en ukendt side er retten (app.js), og et tal uden «n» er ikke portioner
+    ['6', { udg: null, n: null, side: '6', nr: undefined }],
+    ['N6', { udg: null, n: null, side: 'N6', nr: undefined }],
+    ['n6/grund', { udg: null, n: 6, side: 'grund', nr: undefined }],
+  ];
+  for (const [s, svar] of tabel) assert.deepEqual(del(s), svar, s);
+  // På portionernes plads: kun «n» og et helt tal fra 1 til 12 uden fortegn og nuller foran
+  const afvist = ['n0', 'n13', 'n06', 'nx', 'n', 'n99', 'n012', 'n+6', 'n-6', 'n6.0', 'n6e0', 'n0x6', 'n٦', 'n６', 'n 6', 'n6 ', 'n%36', 'nInfinity',
+    'nNaN', 'n' + '9'.repeat(400), 'nn6', 'n6x', 'ny', 'nogo'];
+  for (const s of afvist) {
+    assert.equal(del(s), null, s);
+    assert.equal(del('grund/' + s + '/trin/8'), null, 'grund/' + s + '/trin/8');
+    assert.equal(del('groen/' + s), null, 'groen/' + s);
+  }
+  for (const x of [null, undefined, 'grund/n6', {}]) assert.equal(retDele(x), null, String(x));
+});
+
+// ---------- Printets «Tilbage til opskriften» (rettelsesrunde 2, 22-11) ----------
+
+test('printN: præcis ét n, et helt tal fra 1 til 12, ellers null', () => {
+  const p = (s) => printN(new URLSearchParams(s));
+  assert.equal(p('ret=koedsovs&n=6'), 6);
+  assert.equal(p('ret=koedsovs&n=1'), 1);
+  assert.equal(p('ret=koedsovs&n=12&grund=1'), 12);
+  for (const s of ['', 'n=0', 'n=13', 'n=06', 'n=x', 'n=', 'n', 'n=6&n=6', 'n=6.0', 'n=+6', 'n=%2B6', 'n=6%20', 'N=6']) assert.equal(p('ret=koedsovs&' + s), null, s);
+});
+
+test('tilbageAdresse: samme udgave og samme portioner som printet, og ugyldige værdier ignoreres', () => {
+  const t = (s) => tilbageAdresse('koedsovs', new URLSearchParams('ret=koedsovs' + s));
+  assert.equal(t(''), 'index.html#/ret/koedsovs');
+  assert.equal(t('&grund=1'), 'index.html#/ret/koedsovs/grund');
+  assert.equal(t('&groen=1'), 'index.html#/ret/koedsovs/groen');
+  assert.equal(t('&groen=1&grund=1'), 'index.html#/ret/koedsovs/groen', 'groen=1 vinder, som i printet');
+  assert.equal(t('&n=6'), 'index.html#/ret/koedsovs/n6');
+  assert.equal(t('&n=6&grund=1'), 'index.html#/ret/koedsovs/grund/n6');
+  assert.equal(t('&n=12&groen=1'), 'index.html#/ret/koedsovs/groen/n12');
+  // Ugyldige værdier ignoreres hver for sig: resten kommer stadig med
+  for (const s of ['&n=0', '&n=13', '&n=06', '&n=x', '&n=6&n=6', '&n=', '&grund=true', '&grund=', '&grund=1&grund=1', '&groen=01', '&GRUND=1']) {
+    assert.equal(t(s), 'index.html#/ret/koedsovs', s);
+  }
+  assert.equal(t('&n=06&grund=1'), 'index.html#/ret/koedsovs/grund', 'et forkert n, men grund=1');
+  assert.equal(t('&n=6&grund=true'), 'index.html#/ret/koedsovs/n6', 'et forkert grund, men n=6');
+  // Adressen, tilbageAdresse giver, læses af app.js igen til samme udgave og n (retDele)
+  const r = retDele(t('&n=6&grund=1').replace('index.html#/ret/koedsovs/', '').split('/'));
+  assert.deepEqual(r, { udg: 'grund', n: 6, side: undefined, nr: undefined });
+  // Et id, der ikke er et id, giver forsiden (print.js tjekker det også selv)
+  for (const id of ['', 'Koedsovs', '../x', 'koedsovs/grund', '<b>', null, undefined, 6]) assert.equal(tilbageAdresse(id, new URLSearchParams('n=6')), 'index.html#/', String(id));
 });
 
 test('printUdgave: præcis ét groen=1 eller ét grund=1, ellers null, og printDel læses igen til samme udgave', () => {
