@@ -2,6 +2,16 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 22-11-2026 kl. 14:51: telefonen til de voksne, iPad'en til børnene (analyse, intet bygget)
+
+- Analysen af familieappen, madspild, flere måltider og filtre ligger i `docs/analyse-familieapp-madspild-2026-11-22.md` (Opus; Fable kræver credits). Dens tal er ureviewede.
+- Jimmy vil planlægge på telefonen og lade børnene lave mad på iPad'en. Tre bud står øverst i `docs/vend-forsiden-plan-21-11-2026.md` og på siden https://claude.ai/artifact/3oLtXXBzhsEgngY8S81mD2. Hans svar gemmes i samlingen `svar` (læs med ArtifactData `list`).
+- **Afventer Jimmy** (ført op):
+  1. (22-11) Svarene på siden: hjemmeskærm eller Safari på iPad'erne, AirDrop, og ja til bud 1, 2 og 3. Bud 1 kan bygges og udgives uden ændring i gemte data, når han siger ja.
+  2. (14-11) Fase 2 (`kog-familie` v1 → v2) kræver dit ja.
+  3. (18-11, 17-11, 15-11) De øvrige punkter under «Afventer Jimmy» i 18-11-listen nedenfor (si-grænsetilfælde, gamle gruppe-mp3, `drysse` i kander, lam).
+  4. (21-11) De fire små billedfund venter på hans designvalg.
+
 ## 21-11-2026 kl. 16:38: v14 er live på GitHub Pages
 
 - Jimmy pushede `v14-rettelser:main` kl. 16:37 (`9cc63c5..716da6e`, v13 og v14 i ét push). Claude tjekkede kl. 16:38, at Pages viser `UDGAVE = 'v14 · 21-11-2026'` og `INDHOLD` `0e9e25f3a3eb8e35` i både `sw.js` og `sw-indhold.json`. Lokal `main` er spolet frem til `716da6e`. Pushpunkterne fra 20-11 og 21-11 er lukket.

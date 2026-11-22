@@ -1,5 +1,17 @@
 # Appen åbner hos de voksne (idé 21-11-2026, venter på Jimmys «ja»)
 
+## Ændringer 22-11-2026 (Jimmys retning)
+
+Jimmy 22-11 (besked læst kl. 14:46): telefonen bruges af de voksne til at planlægge, og iPad'en skal stadig bruges af børnene, fordi den er stor. Han nævnte selv at «sende det over til iPad'en», men tvivlede på, om det var for avanceret. Tre bud på siden https://claude.ai/artifact/3oLtXXBzhsEgngY8S81mD2 (svarknapper i samlingen `svar`):
+
+1. **«Vis på iPad'en»** (anbefalet først, lille): en dag i ugeplanen sendes som link (fx `#/vis/koedsovs_4`, valideret strengt som `#/hent`) med AirDrop eller Beskeder, og retten åbner trin for trin på iPad'en med portioner og «mere grønt». Ingen gemte data ændres, så regel 7 gælder.
+2. **Rolle pr. skærm** (afsnittet herunder): valget ligger bag låsen under «Mere», ikke ved første start, for et barn kan trykke på «Voksen» (rettet efter analysen 22-11). Kræver ja til `kog-enhed-v1`.
+3. **Hele ugen begge veje:** `#/hent` tilbyder «Brug som ugeplan?» på begge skærme (i dag gemmer den kun indkøbslisten). Formatet ændres ikke, men koden skriver `kog-uge-v1` ud fra et link → ja og review-workflowet. Hage: en app på hjemmeskærmen har sine egne data, adskilt fra Safari (WebKit bug 181849), og links åbner i Safari. Står Tumbi på hjemmeskærmen, skal linket sættes ind i appen.
+
+Automatisk samme plan på alle skærme kræver en server, login og GDPR for børns data: ikke nu. Ikke afprøvet: AirDrop fra Jimmys telefon til pigernes iPads, og om de bruger Tumbi fra hjemmeskærmen eller i Safari.
+
+## Oprindelig idé (21-11)
+
 Jimmy 21-11 kl. 14:36: «voksne loggede ind på voksensiden, og så kunne man vise børnene opskrifterne den vej». I dag åbner appen altid på børnenes forside, og de voksne skal holde «Voksne» i 2 s.
 
 ## Hvad der er gjort, og hvad der mangler
