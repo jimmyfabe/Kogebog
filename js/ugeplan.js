@@ -506,7 +506,7 @@ const hentPlan = () => Lager.hentUge(K.S.ids);
 // Ændrer planen: læser altid hele planen lige før (alle id'er fra index.json, ikke kun de hentede retter), så en dag,
 // der ikke er vist, aldrig gemmes tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
 // Svar: den gemte plan eller null (låst af en nyere udgave, eller lageret fejler)
-let oversigtBesked = null; // { tekst, fejl?, felt?, ret? } under oversigtens knapper (ret: ved den ret på dagskærmen)
+let oversigtBesked = null; // { tekst, fejl?, felt?, feltNavn?, dag? } under oversigtens knapper (dag: i den dags ark)
 function gemPlan(fn) {
   if (!klar()) return null;
   const p = hentPlan();
@@ -651,8 +651,10 @@ function dagArk(d, i, m, id) {
     oversigtBesked && oversigtBesked.dag === i ? oversigtBeskedEl() : null);
 }
 
-// Arket under dagen ud eller ind. Fokus bliver på dagen, og et udfoldet ark rulles frem, hvis det står under kanten
+// Arket under dagen ud eller ind. Fokus bliver på dagen, og et udfoldet ark rulles frem, hvis det står under kanten.
+// En besked i en anden dags ark glemmes, så den ikke står der igen, når det ark foldes ud senere
 function skiftArk(i) {
+  if (oversigtBesked && oversigtBesked.dag != null && oversigtBesked.dag !== i) oversigtBesked = null;
   aabenDag = aabenDag === i ? null : i;
   tegnIgen('dag-' + i);
   if (aabenDag === i) document.querySelector('.voksen-dag-ark')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -816,8 +818,8 @@ async function visPaaIpad(i, m, n) {
   const til = harTalportioner(m) ? ' til ' + portionerTekst(n) : '';
   const b = await del({ title: utenBloede(m.navn) + til + ' – åbn på iPad\'en', url }, url, {
     delt: 'Åbn linket på iPad\'en. Retten står klar, trin for trin.',
-    kopieret: 'Linket er kopieret. Send det til iPad\'en.',
-    felt: 'Kopiér linket herunder, og send det til iPad\'en.',
+    kopieret: 'Linket er kopieret. Send det til\u00a0iPad\'en.',
+    felt: 'Kopiér linket herunder, og send det til\u00a0iPad\'en.',
   });
   if (b) { oversigtBesked = { ...b, dag: i, feltNavn: 'Linket til iPad\'en' }; visBesked('dag-' + i + '-ipad'); }
 }

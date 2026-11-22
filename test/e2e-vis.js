@@ -3,7 +3,8 @@
 // iPhone (390×844): arket under en udfyldt dag har knappen (mindst 48 px, inden for skærmen), og uden delearket kopieres
 // linket til den rigtige adresse, også med «Mere grønt i maden». iPad (1180×820): linket åbnet som fra Beskeder viser
 // retten med mere grønt til 6 portioner og linserne, intet gemmes, «Start» og trinene virker, og pilen går til
-// forsiden. Et dårligt link viser den faste tekst, intet fra adressen, og «Til forsiden» virker.
+// forsiden. Et dårligt link viser den faste tekst, intet fra adressen, og «Til forsiden» virker. Et link til grundretten
+// med «Mere grønt i maden» slået til på iPad'en viser grundretten, også efter en genindlæsning midt i trinene.
 import { lavModel } from '../js/model.js';
 import { planMandag } from '../js/tid.js';
 
@@ -92,7 +93,7 @@ async function telefon(browser, H) {
     const kopi = await side.evaluate(() => window.__kopieret[0]);
     tjek(kopi === url, hvor + ': udklipsholderen har ' + url + ' (fandt ' + kopi + ')');
     const besked = await side.locator('#dag-ark-3 .uge-besked').textContent().catch(() => '');
-    tjek(besked === 'Linket er kopieret. Send det til iPad\'en.', hvor + ': beskeden i arket (' + besked + ')');
+    tjek(besked === 'Linket er kopieret. Send det til\u00a0iPad\'en.', hvor + ': beskeden i arket (' + besked + ')');
     tjek(await side.evaluate(() => document.activeElement?.dataset.fokus) === 'dag-3-ipad', hvor + ': fokus bliver på knappen');
   }
   tjek(side.fejl.length === 0, n + ' (vis på iPad\'en): ' + side.fejl.join(' | '));
@@ -145,7 +146,7 @@ async function ipad(browser, H) {
     await side.goto(BASE + '/index.html#/vis' + del);
     await side.waitForSelector(faerdig);
     const titel = await h1(side);
-    tjek(titel === 'Linket kan ikke åbnes', n + ' #/vis' + del + ': den faste tekst (' + titel + ')');
+    tjek(titel === 'Linket kan ikke\u00a0åbnes', n + ' #/vis' + del + ': den faste tekst (' + titel + ')');
     const r = await side.evaluate(() => ({ tekst: document.querySelector('#app').textContent, img: document.querySelectorAll('#app img[src="x"]').length }));
     tjek(!/hej|<img|06|13|constructor/.test(r.tekst) && r.img === 0, n + ' #/vis' + del + ': intet fra adressen på skærmen');
     tjek(await lageret() === foer, n + ' #/vis' + del + ': intet gemt');
@@ -154,6 +155,40 @@ async function ipad(browser, H) {
   await foto(side, n + '-vis-daarligt-link');
   await H.tryk(side, 'main.status-skaerm button:has-text("Til forsiden")');
   await venterPaa(side, () => location.hash === '#/' && Boolean(document.querySelector('.gruppe-knap')), null, n + ': «Til forsiden» fra den faste tekst');
+
+  // Review L7 (22-11): et link til grundretten på en iPad, hvor «Mere grønt i maden» er slået til, viser grundretten, også
+  // efter en genindlæsning midt i trinene («/grund» i adressen, review M1). Udgaven med mere grønt har et trin mere, så
+  // «Trin x af N» viser udgaven på hvert trin, og trinteksten på det første trin, der er forskelligt
+  const grund = lavModel(RETTER[RET]);
+  const forskel = grund.trin.findIndex((t, i) => t.tekst !== groen.trin[i].tekst) + 1;
+  const hn = n + ' (mere grønt slået til, link til grundretten)';
+  tjek(forskel > 2 && !grund.trin[0].voksen, 'testen regner med, at trin 1 ikke er et voksen-trin, og at trin 1 og 2 er ens (første forskel: trin ' + forskel + ')');
+  await side.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem('kog-familie-v1', JSON.stringify({ v: 1, voksne: null, boern: null, barnAndel: 0.7, udvalg: null, favoritter: [], lavet: {}, mereGroent: true }));
+  });
+  await side.goto('about:blank');
+  await side.goto(BASE + '/index.html#/vis/' + RET + '/6');
+  await side.waitForSelector(faerdig);
+  const gHash = await side.evaluate(() => location.hash);
+  tjek(gHash === '#/ret/' + RET + '/grund', hn + ': adressen låser grundretten (' + gHash + ')');
+  const gIngr = await side.evaluate(() => [...document.querySelectorAll('.ingr')].map((b) => b.getAttribute('aria-label')));
+  tjek(gIngr.length > 0 && !gIngr.some((t) => /røde linser/.test(t)), hn + ': ingen linser i ingredienserne (' + gIngr.length + ' linjer)');
+  tjek(await side.locator('.meta .skaleret').textContent().catch(() => null) === 'Til 6 portioner', hn + ': «Til 6 portioner»');
+  await H.tryk(side, '.start');
+  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/grund/trin/1', hn + ': «Start» åbner grundrettens trin 1');
+  await H.tryk(side, '.naeste');
+  await venterPaa(side, (h) => location.hash === h, '#/ret/' + RET + '/grund/trin/2', hn + ': «Næste» går til trin 2');
+  const trinEfterGenindlaesning = async (nr, hvad) => {
+    await side.reload();
+    await side.waitForSelector('.trin-nr');
+    const t = { hash: await side.evaluate(() => location.hash), nr: await side.locator('.trin-nr').textContent(), titel: await h1(side) };
+    const ventet = { hash: '#/ret/' + RET + '/grund/trin/' + nr, nr: 'Trin ' + nr + ' af ' + grund.trin.length, titel: grund.trin[nr - 1].tekst };
+    tjek(JSON.stringify(t) === JSON.stringify(ventet), hn + ': ' + hvad + ' efter en genindlæsning er grundrettens (' + JSON.stringify(t) + ')');
+  };
+  await trinEfterGenindlaesning(2, 'trin 2');
+  await gaaTil(side, '#/ret/' + RET + '/grund/trin/' + forskel);
+  await trinEfterGenindlaesning(forskel, 'trin ' + forskel + ' (det første, der er anderledes med mere grønt)');
   tjek(side.fejl.length === 0, n + ' (vis på iPad\'en): ' + side.fejl.join(' | '));
   await ctx.close();
 }

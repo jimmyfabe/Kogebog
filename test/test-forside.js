@@ -2248,6 +2248,64 @@ test('vis-link: en kørende timer i udgaven med mere grønt står før et link t
   }
 });
 
+// Review L3 (22-11): vægtningen fra linket lå i hukommelsen, til siden blev genindlæst. På en iPad, der står tændt i
+// dagevis, gjaldt gårsdagens portioner og udgave så stadig for retten. Nu glemmes den efter 12 timer (VIS_MS i app.js, som
+// FORTSAET_MS) og, når retten er lavet
+const LINSER = (x) => /røde linser/.test(x);
+
+test('vis-link: vægtningen glemmes efter 12 timer, og så gælder dagen og kontakten igen (review L3)', async () => {
+  const rigtigNu = Date.now;
+  try {
+    const nu = rigtigNu();
+    Date.now = () => nu;
+    await start('#/vis/koedsovs/6', { foer: () => { koedsovsPaaPlanen(8); medMereGroent(); } });
+    assert.equal(skaleretTekst(), 'Til 6 portioner');
+    Date.now = () => nu + 12 * 3600 * 1000 - 1;
+    gaaTil('#/ret/koedsovs/groen');
+    gaaTil('#/ret/koedsovs');
+    assert.equal(skaleretTekst(), 'Til 6 portioner', 'lige under 12 timer: linkets portioner');
+    assert.ok(!ingrNavne().some(LINSER), 'lige under 12 timer: linkets grundret, selvom kontakten er slået til');
+    Date.now = () => nu + 12 * 3600 * 1000;
+    gaaTil('#/ret/koedsovs/groen');
+    gaaTil('#/ret/koedsovs');
+    assert.ok(ingrNavne().some(LINSER), 'efter 12 timer: kontakten vælger udgaven med mere grønt');
+    assert.equal(skaleretTekst(), 'Til 8 portioner', 'efter 12 timer: dagens portioner');
+    tryk(knapMedTekst('Start'));
+    assert.equal(location.hash, '#/ret/koedsovs/groen/trin/1', 'efter 12 timer låser linket ikke længere grundretten');
+  } finally {
+    Date.now = rigtigNu;
+  }
+});
+
+test('vis-link: vægtningen glemmes, når retten er lavet, men ikke når en anden ret er lavet (review L3)', async () => {
+  await start('#/vis/koedsovs/6', { foer: () => { koedsovsPaaPlanen(8); medMereGroent(); } });
+  assert.equal(skaleretTekst(), 'Til 6 portioner');
+  gaaTil('#/ret/' + UDEN_GROEN + '/faerdig');
+  await ventPaaHentning();
+  assert.equal(overskrift(), 'Færdig!', 'en anden ret er lavet');
+  gaaTil('#/ret/koedsovs');
+  assert.equal(skaleretTekst(), 'Til 6 portioner', 'linket gælder stadig kødsovsen');
+  gaaTil('#/ret/koedsovs/grund/faerdig');
+  assert.equal(overskrift(), 'Færdig!');
+  gaaTil('#/ret/koedsovs');
+  assert.equal(skaleretTekst(), 'Til 8 portioner', 'kødsovsen er lavet: dagens portioner');
+  assert.ok(ingrNavne().some(LINSER), 'og kontaktens udgave');
+});
+
+// Review L4 (22-11): et nyt link til den ret, der allerede vises, gav samme adresse som før. visSkaerm så ingen ny skærm,
+// så siden blev stående, hvor den var rullet hen, og fokus kom ikke på overskriften
+test('vis-link: et nyt link til den ret, der allerede vises, ruller op og giver overskriften fokus (review L4)', async () => {
+  await start('#/vis/' + UDEN_GROEN);
+  assert.equal(location.hash, '#/ret/' + UDEN_GROEN);
+  window.scrollY = 900;
+  rullet = [];
+  fokus = null;
+  gaaTil('#/vis/' + UDEN_GROEN);
+  assert.equal(location.hash, '#/ret/' + UDEN_GROEN);
+  assert.equal(window.scrollY, 0, 'rullet op (' + JSON.stringify(rullet) + ')');
+  assert.ok(fokus && fokus === rod.querySelector('h1'), 'fokus på rettens overskrift');
+});
+
 test('vis-link: et link, der ikke passer, giver en fast tekst og vejen til forsiden, og et nyt link afløser det forrige', async () => {
   await start('#/vis/koedsovs/6', { foer: () => { koedsovsPaaPlanen(8); } });
   assert.equal(skaleretTekst(), 'Til 6 portioner');
@@ -2257,7 +2315,7 @@ test('vis-link: et link, der ikke passer, giver en fast tekst og vejen til forsi
   for (const hash of afvist) {
     gaaTil(hash);
     assert.equal(location.hash, hash, hash + ': adressen står');
-    assert.equal(overskrift(), 'Linket kan ikke åbnes', hash);
+    assert.equal(overskrift(), 'Linket kan ikke\u00a0åbnes', hash + ' (hårdt mellemrum, review L8)');
     assert.ok(!/hej|<b>|06|13|KOEDSOVS|constructor|proto|%/.test(rod.textContent), hash + ': intet fra adressen på skærmen');
     tryk(knapMedTekst('Til forsiden'));
     assert.equal(location.hash, '#/', hash);

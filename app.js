@@ -29,6 +29,7 @@ import { visRute, laesVisLink, portionerTil, udgaveDel, linkUdgave, printDel } f
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
 const SPAERRE_MS = 350; // et dobbelttryk må ikke springe et trin over
 const FORTSAET_MS = 12 * 3600 * 1000; // «Fortsæt» vises i 12 timer
+const VIS_MS = 12 * 3600 * 1000; // et link fra telefonen (S.vis) gælder i 12 timer, så gælder dagen og kontakten igen
 const RING_OMKREDS = 2 * Math.PI * 54;
 
 const rod = document.getElementById('app');
@@ -47,10 +48,11 @@ const S = {
   oprydning: [],
   listeBesked: null,  // indkøbslisten: en besked efter hentningen (fx at en ret ikke kunne findes)
   lavetNu: null,      // retten, hvis sidste trin lige er gjort: færdig-skærmen gemmer, at den er lavet
-  // Vægtningen fra et link fra telefonen (#/vis, js/vis.js): { id, groen, n }. Kun i hukommelsen og kun for den ret: den
-  // bestemmer rettens portioner (og udgave på #/ret/<id> uden «/groen» og «/grund»), til der kommer et nyt vis-link, eller
-  // siden genindlæses. Så gælder dagen i iPad'ens egen ugeplan og husstanden igen. Udgaven overlever en genindlæsning, for
-  // linket låser den i adressen (udgaveDel i js/vis.js)
+  // Vægtningen fra et link fra telefonen (#/vis, js/vis.js): { id, groen, n, tid }. Kun i hukommelsen og kun for den ret:
+  // den bestemmer rettens portioner (og udgave på #/ret/<id> uden «/groen» og «/grund»), til der kommer et nyt vis-link,
+  // retten er lavet (færdig-skærmen), der er gået 12 timer (VIS_MS), eller siden genindlæses. Så gælder dagen i iPad'ens
+  // egen ugeplan og husstanden igen. Læses kun gennem visVaegt. Udgaven overlever en genindlæsning, for linket låser den i
+  // adressen (udgaveDel i js/vis.js)
   vis: null,
 };
 
@@ -283,7 +285,7 @@ function listeFejlSkaerm() {
 // Et link, der ikke passer præcis. Fast tekst og intet oplæst: intet fra adressen kommer på skærmen
 function visFejlSkaerm() {
   return statusSkaerm({
-    titel: 'Linket kan ikke åbnes',
+    titel: 'Linket kan ikke\u00a0åbnes',
     tekst: 'Måske er linket skåret over i beskeden, eller iPad\'en har en ældre udgave af Tumbi Køkken. Send linket igen fra telefonen, eller vælg retten på forsiden.',
     handling: el('div', { class: 'status-knapper' }, tilForsiden()),
   });
@@ -301,11 +303,20 @@ function visLinkSkaerm(rest) {
   if (r.fejl === 'henter') return henterSkaerm();
   if (r.fejl === 'hentning') return fejlSkaermRet(r.id, S.retter.get(r.id));
   if (!r.ok) return visFejlSkaerm();
-  S.vis = { id: r.id, groen: r.groen, n: r.n };
+  S.vis = { id: r.id, groen: r.groen, n: r.n, tid: Date.now() };
   S.fra = { hash: hashFor.forside(), ret: r.id, y: 0 };
   // Udgaven låses i adressen («/groen» eller «/grund»), så en genindlæsning midt i trinene viser samme udgave
   history.replaceState(null, '', hashFor.ret(r.id, linkUdgave(r.groen, S.retter.get(r.id))));
+  // Retten er en ny skærm, også når den allerede stod på samme adresse (et nyt link til den ret, der vises): rul op, og
+  // flyt fokus til overskriften (visSkaerm)
+  S.vistHash = null;
   return null;
+}
+
+// Vægtningen fra linket, når den gælder retten med id'et (samme ret, højst 12 timer gammel), ellers null
+function visVaegt(id) {
+  if (S.vis && Date.now() - S.vis.tid >= VIS_MS) S.vis = null;
+  return S.vis && S.vis.id === id ? S.vis : null;
 }
 
 // ---------- Forsiden ----------
@@ -509,7 +520,8 @@ const udgave = (m, grund = false) => {
   const t = Timer.aktuel();
   if (t && t.ret === m.id) return valgt(m, t.groen === true);
   if (grund) return valgt(m, false);
-  if (S.vis && S.vis.id === m.id) return valgt(m, S.vis.groen);
+  const v = visVaegt(m.id);
+  if (v) return valgt(m, v.groen);
   return valgt(m, Lager.mereGroentPaa(kendte(m)));
 };
 
@@ -521,7 +533,8 @@ function adresseUdgave(m) {
   if (m.erGroen === true) return 'groen';
   if (!m.groen) return null;
   const r = rute();
-  const laast = (r.grund && r.id === m.id) || (S.vis && S.vis.id === m.id && S.vis.groen === false);
+  const v = visVaegt(m.id);
+  const laast = (r.grund && r.id === m.id) || (v !== null && v.groen === false);
   return laast ? 'grund' : null;
 }
 
@@ -538,7 +551,7 @@ function skalering(m) {
   const i = p.uge ? (Date.parse(idag()) - Date.parse(p.uge)) / 86400000 : -1;
   const dag = (p.dage[i] && p.dage[i].ret === m.id ? p.dage[i] : null) || p.dage.find((d) => d && d.ret === m.id);
   const f = Lager.hentFamilie(kendte(m));
-  const n = portionerTil(m, { vaegt: S.vis, dag, husstand: () => portionerFraHusstand(f.voksne, f.boern, f.barnAndel) });
+  const n = portionerTil(m, { vaegt: visVaegt(m.id), dag, husstand: () => portionerFraHusstand(f.voksne, f.boern, f.barnAndel) });
   const faktor = n ? faktorFor(m, n) : null;
   return faktor && faktor !== 1 ? { n, faktor } : null;
 }
@@ -817,6 +830,8 @@ const FAERDIG_NYERE = 'Det kunne ikke gemmes, fordi voksendelen er gemt med en n
 
 function faerdigSkaerm(m) {
   Lager.gem({ sidste: null });
+  // Retten er lavet: linkets portioner og udgave gælder ikke længere (et link til en anden ret bliver stående)
+  if (S.vis && S.vis.id === m.id) S.vis = null;
   const fejl = el('p', { class: 'voksen-linje', role: 'alert', hidden: true, tekst: Lager.hentFamilie(kendte(m)).laast ? FAERDIG_NYERE : FAERDIG_FEJL });
   // Retten er lavet («ny for os» i voksendelen): kun når man kom fra sidste trin, så en genindlæsning ikke tæller igen
   if (S.lavetNu === m.id) {

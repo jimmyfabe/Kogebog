@@ -1331,18 +1331,19 @@ test('«Vis på iPad\'en»: uden delearket kopieres linket, og kan det heller ik
   send(arkMedKoedsovs(), 'click');
   await vent();
   assert.deepEqual(set.kopieret, [url]);
-  assert.equal(arkBesked(), 'Linket er kopieret. Send det til iPad\'en.');
+  // Review L8 (22-11): et hårdt mellemrum, så «iPad'en.» ikke står alene på sidste linje i arket
+  assert.equal(arkBesked(), 'Linket er kopieret. Send det til\u00a0iPad\'en.');
   // Delearket fejler (fx uden tilladelse): så kopieres det
   set = falskNavigator(t, { del: () => { throw new DOMException('Nej', 'NotAllowedError'); } });
   send(arkMedKoedsovs(), 'click');
   await vent();
   assert.deepEqual([set.delt.length, set.kopieret], [1, [url]]);
-  assert.equal(arkBesked(), 'Linket er kopieret. Send det til iPad\'en.');
+  assert.equal(arkBesked(), 'Linket er kopieret. Send det til\u00a0iPad\'en.');
   // Udklipsholderen afviser også: feltet med linket
   set = falskNavigator(t, { kopi: () => { throw new DOMException('Nej', 'NotAllowedError'); } });
   send(arkMedKoedsovs(), 'click');
   await vent();
-  assert.equal(arkBesked(), 'Kopiér linket herunder, og send det til iPad\'en.');
+  assert.equal(arkBesked(), 'Kopiér linket herunder, og send det til\u00a0iPad\'en.');
   const felt = find(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0], (e) => e.tag === 'input')[0];
   assert.equal(felt.value, url);
   assert.equal(felt.attr['aria-label'], 'Linket til iPad\'en');
@@ -1350,7 +1351,8 @@ test('«Vis på iPad\'en»: uden delearket kopieres linket, og kan det heller ik
 });
 
 test('«Vis på iPad\'en»: lukker man delearket, sker der intet, og en dag, hvis ret ikke kunne hentes, har ingen knap', async (t) => {
-  t.after(() => V.rute('#/'));
+  // Review L6 (22-11): opskrifterne lægges tilbage, også når et assert fejler, så de næste tests ikke ser kødsovsen som fejl
+  t.after(() => { medOpskrifter(); V.rute('#/'); });
   const set = falskNavigator(t, { del: () => { throw new DOMException('Lukket', 'AbortError'); } });
   send(arkMedKoedsovs(), 'click');
   await vent();
@@ -1361,5 +1363,30 @@ test('«Vis på iPad\'en»: lukker man delearket, sker der intet, og en dag, hvi
   S.retter.set('koedsovs', new Error('net'));
   V.rute(location.hash);
   assert.equal(medFokusNavn(vist.at(-1), 'dag-3-ipad'), undefined);
+});
+
+// Review L9 (22-11): beskeden fra «Vis på iPad'en» hører til dagens ark. Foldes en anden dag ud, glemmes den, så den ikke
+// står i arket igen (gammel og forkert), når den første dag foldes ud senere
+test('«Vis på iPad\'en»: beskeden glemmes, når en anden dags ark foldes ud', async (t) => {
+  t.after(() => V.rute('#/'));
+  falskNavigator(t);
+  V.rute('#/');
   medOpskrifter();
+  aabnSide('');
+  lageret.set('kog-uge-v1', planMed([null, null, null, { ret: 'koedsovs', n: 6, af: 'rosa' }, { ret: 'koedsovs', n: 4, af: 'bo' }, null, null]));
+  V.rute(location.hash);
+  send(medFokusNavn(vist.at(-1), 'dag-3'), 'click');
+  send(medFokusNavn(vist.at(-1), 'dag-3-ipad'), 'click');
+  await vent();
+  assert.equal(arkBesked(), 'Linket er kopieret. Send det til\u00a0iPad\'en.');
+  // Samme dag ind og ud igen: beskeden hører til den dag og står der stadig
+  send(medFokusNavn(vist.at(-1), 'dag-3'), 'click');
+  send(medFokusNavn(vist.at(-1), 'dag-3'), 'click');
+  assert.equal(arkBesked(), 'Linket er kopieret. Send det til\u00a0iPad\'en.');
+  // Fredag foldes ud, så torsdag igen: torsdagens ark er uden den gamle besked
+  send(medFokusNavn(vist.at(-1), 'dag-4'), 'click');
+  assert.ok(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-4').length, 'fredagens ark er foldet ud');
+  send(medFokusNavn(vist.at(-1), 'dag-3'), 'click');
+  assert.ok(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3').length, 'torsdagens ark er foldet ud igen');
+  assert.equal(arkBesked(), '', 'ingen gammel besked');
 });
