@@ -22,6 +22,7 @@ import { holdSammen } from './js/indkoeb.js';
 import { UDGAVE } from './js/version.js';
 import { soeg, soegeord } from './js/soeg.js';
 import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads } from './js/grupper.js';
+import { visRute, laesVisLink, portionerTil } from './js/vis.js';
 
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
@@ -45,6 +46,10 @@ const S = {
   oprydning: [],
   listeBesked: null,  // indkøbslisten: en besked efter hentningen (fx at en ret ikke kunne findes)
   lavetNu: null,      // retten, hvis sidste trin lige er gjort: færdig-skærmen gemmer, at den er lavet
+  // Vægtningen fra et link fra telefonen (#/vis, js/vis.js): { id, groen, n }. Kun i hukommelsen og kun for den ret: den
+  // bestemmer rettens udgave og portioner, til der kommer et nyt vis-link, eller siden genindlæses. Så gælder dagen i
+  // iPad'ens egen ugeplan og husstanden igen (en genindlæsning af #/ret/<id> efter linket viser derfor dem)
+  vis: null,
 };
 
 // ---------- Hjælpere ----------
@@ -100,6 +105,8 @@ const hashFor = {
 };
 
 function rute() {
+  const v = visRute(location.hash);
+  if (v) return v;
   const u = Ugeplan.rute(location.hash);
   if (u) return u;
   const g = gruppeRute(location.hash);
@@ -259,6 +266,35 @@ function listeFejlSkaerm() {
     handling: el('div', { class: 'status-knapper' },
       knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => indlaes() }), tilForsiden()),
   });
+}
+
+// ---------- #/vis: et link fra telefonen (js/vis.js) ----------
+
+// Et link, der ikke passer præcis. Fast tekst og intet oplæst: intet fra adressen kommer på skærmen
+function visFejlSkaerm() {
+  return statusSkaerm({
+    titel: 'Linket kan ikke åbnes',
+    tekst: 'Måske er linket skåret over i beskeden, eller iPad\'en har en ældre udgave af Tumbi Køkken. Send linket igen fra telefonen, eller vælg retten på forsiden.',
+    handling: el('div', { class: 'status-knapper' }, tilForsiden()),
+  });
+}
+
+// Et nyt vis-link afløser det forrige (også et, der afvises). Et gyldigt link sætter vægtningen (S.vis), og pilen fra
+// retten fører til børnenes forside (tilbageFraRet i js/grupper.js, som «I dag»-kortet). Adressen skiftes til retten med
+// history.replaceState, så Tilbage i browseren ikke åbner linket igen, og intet gemmes i localStorage (låsen til
+// voksendelen er lukket: laasFor i js/voksen-del.js kender ikke #/vis). Svar: skærmen, eller null, når retten skal vises
+function visLinkSkaerm(rest) {
+  S.vis = null;
+  if (S.indexFejl) return listeFejlSkaerm();
+  if (!S.ids) return henterSkaerm();
+  const r = laesVisLink(rest, S.ids, S.retter);
+  if (r.fejl === 'henter') return henterSkaerm();
+  if (r.fejl === 'hentning') return fejlSkaermRet(r.id, S.retter.get(r.id));
+  if (!r.ok) return visFejlSkaerm();
+  S.vis = { id: r.id, groen: r.groen, n: r.n };
+  S.fra = { hash: hashFor.forside(), ret: r.id, y: 0 };
+  history.replaceState(null, '', hashFor.ret(r.id, r.groen));
+  return null;
 }
 
 // ---------- Forsiden ----------
@@ -454,10 +490,14 @@ const kendte = (m) => S.ids || [m.id];
 // «Mere grønt i maden» er slået til, og retten har en (js/groent.js). Ellers grundretten. Valget læses, hver gang en
 // skærm tegnes, så kontakten gælder fra næste skærm. Har retten en timer (også en, hvor tiden er gået), er det timerens
 // udgave, til timeren er stoppet: udgaven med mere grønt har et trin mere, så kontakten midt i retten flyttede ellers
-// timerens trin til et andet trin uden timer, og den kunne ikke stoppes (code review kode-1)
+// timerens trin til et andet trin uden timer, og den kunne ikke stoppes (code review kode-1).
+// Er retten åbnet med et link fra telefonen (S.vis), er det linkets udgave, også når kontakten på iPad'en siger noget andet:
+// retten skal være den, dagen har på telefonen. Timeren står stadig først
 const udgave = (m) => {
   const t = Timer.aktuel();
-  return valgt(m, t && t.ret === m.id ? t.groen === true : Lager.mereGroentPaa(kendte(m)));
+  if (t && t.ret === m.id) return valgt(m, t.groen === true);
+  if (S.vis && S.vis.id === m.id) return valgt(m, S.vis.groen);
+  return valgt(m, Lager.mereGroentPaa(kendte(m)));
 };
 
 // Timeren a står på trin nr i udgaven m af retten (samme ret, samme nummer og samme udgave)
@@ -465,14 +505,15 @@ const timerPaa = (a, m, nr) => Boolean(a) && a.ret === m.id && a.nr === nr && (a
 
 // Portionerne (docs/foraeldredel.md, afsnit 4): { n, faktor }, eller null, når der hverken er en dag i ugeplanen eller
 // en husstand, retten ikke har talportioner (bage- og søde retter), eller faktoren er 1. Med null vises retten som før.
-// Dagens n før husstandens: står retten i ugeplanen, gælder dagens antal (i dag, hvis retten står dér, ellers den første
-// dag med retten), så retten passer til indkøbslisten. Husstanden er kun reserven
+// Rækkefølgen (portionerTil i js/vis.js): et link fra telefonen (S.vis, samme ret og udgave), så dagens n, så husstanden.
+// Står retten i ugeplanen, gælder dagens antal (i dag, hvis retten står dér, ellers den første dag med retten), så retten
+// passer til indkøbslisten. Husstanden er kun reserven. Printknappen tager samme n (retSkaerm)
 function skalering(m) {
   const p = Lager.hentUge(kendte(m));
   const i = p.uge ? (Date.parse(idag()) - Date.parse(p.uge)) / 86400000 : -1;
   const dag = (p.dage[i] && p.dage[i].ret === m.id ? p.dage[i] : null) || p.dage.find((d) => d && d.ret === m.id);
   const f = Lager.hentFamilie(kendte(m));
-  const n = dag ? dag.n : portionerFraHusstand(f.voksne, f.boern, f.barnAndel);
+  const n = portionerTil(m, { vaegt: S.vis, dag, husstand: () => portionerFraHusstand(f.voksne, f.boern, f.barnAndel) });
   const faktor = n ? faktorFor(m, n) : null;
   return faktor && faktor !== 1 ? { n, faktor } : null;
 }
@@ -802,6 +843,10 @@ function vis() {
     skaerm = gruppeSkaerm(r.id);
   } else if (r.side === 'soeg') {
     skaerm = soegSkaerm();
+  } else if (r.side === 'vis') {
+    skaerm = visLinkSkaerm(r.rest);
+    // Et gyldigt link har skiftet adressen til retten: vis den (rute() giver nu retten, så det sker kun én gang)
+    if (!skaerm) { vis(); return; }
   } else if (r.uge) {
     skaerm = Ugeplan.skaerm(r);
   } else {

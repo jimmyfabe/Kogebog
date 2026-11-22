@@ -1253,3 +1253,110 @@ test('«Mere grønt i maden»: søgningen i kataloget finder retterne med mere g
   assert.ok(groenne.length >= 1 && groenne.every((id) => !fundet.false.includes(id)), 'slået fra: ingen af retterne med mere grønt (' + fundet.false.join(', ') + ')');
   assert.deepEqual(fundet.true, S.ids.filter((id) => fundet.false.includes(id) || groenne.includes(id)), 'slået til: også retterne med mere grønt');
 });
+
+// ---------- «Vis på iPad'en» under en dag (js/vis.js; linket åbnes i test-forside.js og test-vis.js) ----------
+
+const ADRESSE = 'https://jimmyfabe.github.io/Kogebog/index.html#/voksen';
+const KOEDSOVS_NAVN = () => S.retter.get('koedsovs').navn;
+const vent = async () => { for (let i = 0; i < 5; i++) await new Promise(setImmediate); };
+// Et falsk navigator med delearket og udklipsholderen: del(data) og kopi(tekst) bestemmer, hvad de gør
+function falskNavigator(t, { del, kopi } = {}) {
+  const gammel = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const href = location.href;
+  const set = { delt: [], kopieret: [] };
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: {
+      share: del ? async (d) => { set.delt.push(d); return del(d); } : undefined,
+      clipboard: { writeText: async (s) => { set.kopieret.push(s); if (kopi) return kopi(s); return undefined; } },
+    },
+  });
+  location.href = ADRESSE;
+  t.after(() => {
+    if (gammel) Object.defineProperty(globalThis, 'navigator', gammel);
+    else delete globalThis.navigator;
+    if (href === undefined) delete location.href; else location.href = href;
+  });
+  return set;
+}
+// Forsiden med kødsovsen torsdag til 6 personer, arket foldet ud. groen: «Mere grønt i maden» er slået til
+function arkMedKoedsovs({ groen = false } = {}) {
+  V.rute('#/'); // en ny side: arket og beskeden fra før er glemt
+  medOpskrifter();
+  aabnSide('');
+  lageret.set('kog-uge-v1', planMed([null, null, null, { ret: 'koedsovs', n: 6, af: 'rosa' }, null, null, null]));
+  if (groen) assert.ok(lager.gemFamilie({ mereGroent: true }, S.ids));
+  V.rute(location.hash);
+  send(medFokusNavn(vist.at(-1), 'dag-3'), 'click');
+  return medFokusNavn(vist.at(-1), 'dag-3-ipad');
+}
+const arkBesked = () => tekstAf(find(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0], (e) => harKlasse(e, 'uge-besked'))[0]);
+
+test('«Vis på iPad\'en»: knappen står i arket og deler linket til retten til dagens portioner', async (t) => {
+  t.after(() => V.rute('#/'));
+  const set = falskNavigator(t, { del: () => undefined });
+  const knap = arkMedKoedsovs();
+  assert.ok(knap, 'knappen står i arket');
+  assert.equal(knap.tag, 'button');
+  assert.equal(tekstAf(knap), 'Vis på iPad\'en');
+  assert.equal(knap.attr['aria-label'], 'Vis på iPad\'en: ' + KOEDSOVS_NAVN(), 'navnet begynder med teksten på knappen');
+  const ark = find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0];
+  assert.deepEqual(find(medKlasse(ark, 'voksen-dag-handlinger')[0], (e) => e.tag === 'button').map((b) => b.dataset.fokus),
+    ['dag-3-byt', 'dag-3-fjern', 'dag-3-aabn', 'dag-3-ipad']);
+  const foer = lageret.get('kog-uge-v1');
+  send(knap, 'click');
+  await vent();
+  assert.deepEqual(set.delt, [{ title: KOEDSOVS_NAVN() + ' til 6 portioner – åbn på iPad\'en', url: 'https://jimmyfabe.github.io/Kogebog/index.html#/vis/koedsovs/6' }]);
+  assert.deepEqual(set.kopieret, [], 'delearket virkede: intet kopieret');
+  assert.equal(arkBesked(), 'Åbn linket på iPad\'en. Retten står klar, trin for trin.');
+  assert.equal(fokus, medFokusNavn(vist.at(-1), 'dag-3-ipad'), 'fokus bliver på knappen');
+  assert.equal(lageret.get('kog-uge-v1'), foer, 'planen er ikke ændret');
+});
+
+test('«Vis på iPad\'en»: med «Mere grønt i maden» er linket til udgaven med mere grønt', async (t) => {
+  t.after(() => V.rute('#/'));
+  const set = falskNavigator(t, { del: () => undefined });
+  send(arkMedKoedsovs({ groen: true }), 'click');
+  await vent();
+  assert.equal(set.delt[0].url, 'https://jimmyfabe.github.io/Kogebog/index.html#/vis/koedsovs/groen/6');
+});
+
+test('«Vis på iPad\'en»: uden delearket kopieres linket, og kan det heller ikke, står det i et felt', async (t) => {
+  t.after(() => V.rute('#/'));
+  const url = 'https://jimmyfabe.github.io/Kogebog/index.html#/vis/koedsovs/6';
+  let set = falskNavigator(t);
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.deepEqual(set.kopieret, [url]);
+  assert.equal(arkBesked(), 'Linket er kopieret. Send det til iPad\'en.');
+  // Delearket fejler (fx uden tilladelse): så kopieres det
+  set = falskNavigator(t, { del: () => { throw new DOMException('Nej', 'NotAllowedError'); } });
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.deepEqual([set.delt.length, set.kopieret], [1, [url]]);
+  assert.equal(arkBesked(), 'Linket er kopieret. Send det til iPad\'en.');
+  // Udklipsholderen afviser også: feltet med linket
+  set = falskNavigator(t, { kopi: () => { throw new DOMException('Nej', 'NotAllowedError'); } });
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.equal(arkBesked(), 'Kopiér linket herunder, og send det til iPad\'en.');
+  const felt = find(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0], (e) => e.tag === 'input')[0];
+  assert.equal(felt.value, url);
+  assert.equal(felt.attr['aria-label'], 'Linket til iPad\'en');
+  assert.equal(felt.attr.readonly, '');
+});
+
+test('«Vis på iPad\'en»: lukker man delearket, sker der intet, og en dag, hvis ret ikke kunne hentes, har ingen knap', async (t) => {
+  t.after(() => V.rute('#/'));
+  const set = falskNavigator(t, { del: () => { throw new DOMException('Lukket', 'AbortError'); } });
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.deepEqual([set.delt.length, set.kopieret.length], [1, 0]);
+  assert.equal(arkBesked(), '', 'ingen besked');
+  // Kødsovsen kunne ikke hentes: arket har kun «Byt ret» og «Fjern»
+  arkMedKoedsovs();
+  S.retter.set('koedsovs', new Error('net'));
+  V.rute(location.hash);
+  assert.equal(medFokusNavn(vist.at(-1), 'dag-3-ipad'), undefined);
+  medOpskrifter();
+});

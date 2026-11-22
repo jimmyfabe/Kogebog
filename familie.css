@@ -193,7 +193,7 @@
   .voksen-dag-knap:hover { background: var(--creme); }
   .voksen-dag-tom .voksen-dag-knap:hover .voksen-dag-vaelg { border-style: solid; background: var(--sennep-lys); }
 }
-/* Arket under en udfyldt dag: tid, pris og kniv, hvem der valgte, portionerne og tre knapper. Rykket ind under billedet,
+/* Arket under en udfyldt dag: tid, pris og kniv, hvem der valgte, portionerne og fire knapper. Rykket ind under billedet,
    og dagen og arket står på creme, så de ses som ét */
 .voksen-dag-aaben, .voksen-dag-aaben .voksen-dag-knap { background: var(--creme); }
 .voksen-dag-ark { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 2px 18px 16px calc(8.5rem + 16px); font-size: 17px; }

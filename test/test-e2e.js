@@ -27,6 +27,7 @@ import { ugeplan } from './e2e-ugeplan.js';
 import { voksen } from './e2e-voksen.js';
 import { skaermfund } from './e2e-skaermfund.js';
 import { opdatering } from './e2e-opdatering.js';
+import { vis } from './e2e-vis.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8091').replace(/\/$/, '');
@@ -2743,10 +2744,10 @@ async function lynOgNavne(browser) {
   await ctx.close();
 }
 
-// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,skaermfund,opdatering (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
+// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,skaermfund,opdatering (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
 // «former» kører på sine egne skærme (FORMER) og ser bort fra E2E_SKAERME. «mindre» er kun tjekket for «mindre bevægelse»
 // ved timerstart (timerMindre), som også er med i «timer»
-const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,skaermfund,opdatering').split(',').map((x) => x.trim()).filter(Boolean);
+const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,skaermfund,opdatering').split(',').map((x) => x.trim()).filter(Boolean);
 const VALGTE = SKAERME.filter((s) => !process.env.E2E_SKAERME || process.env.E2E_SKAERME.split(',').includes(s.navn));
 const KOERSEL = [];
 for (const s of VALGTE) if (DELE.includes('hele')) KOERSEL.push(['hele vejen ' + s.navn, (b) => heleVejen(b, s)]);
@@ -2772,6 +2773,10 @@ if (DELE.includes('ugeplan')) {
 // Forældredelen (docs/foraeldredel.md) står i test/e2e-voksen.js og kører på de valgte skærme
 if (DELE.includes('voksen')) {
   KOERSEL.push(['voksen', (b) => voksen(b, { BASE, UD, ROD, RETTER, SKAERME, VALGTE, nySide, tjek, tjekLayout, tjekKnapOrd, foto, tryk, hold, vent, venterPaa, h1, maal, forfalskninger, LYD_TEKSTER })]);
+}
+// «Vis på iPad'en» (v15): knappen under en dag på iPhone og linket åbnet på iPad'en, i test/e2e-vis.js
+if (DELE.includes('vis')) {
+  KOERSEL.push(["vis på iPad'en", (b) => vis(b, { BASE, RETTER, SKAERME, nySide, tjek, tjekLayout, foto, tryk, hold, venterPaa, h1 })]);
 }
 
 // De visuelle fund fra UI-gennemgangen 05-11 står i test/e2e-skaermfund.js. E2E_FUND=1,3 begrænser til nogle af dem

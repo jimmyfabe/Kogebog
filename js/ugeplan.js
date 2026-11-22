@@ -22,6 +22,8 @@ import { maerkerFor, MAERKER } from './maerker.js';
 import { knivtrin } from './model.js';
 import { valgt as udgaveAf } from './groent.js';
 import { blandet } from './grupper.js';
+import { visAdresse, harTalportioner } from './vis.js';
+import { portionerTekst } from './skaler.js';
 import * as Tale from './tale.js';
 import * as R from './replikker.js';
 
@@ -546,7 +548,8 @@ function ugensData(p) {
 // voksen-del.js står for boblerne øverst, «Luk», låsen og #/voksen/dag/<n> (kataloget i vælg-tilstand). Her står ugens
 // dage, summen, advarslen og hjælpen til en tom uge (ugeIndhold), handlingerne under «Mere» (ugeHandlinger) og det, der
 // lægger en ret på en dag (saetDag). Et tryk på en tom dag går til vælg-tilstanden; et tryk på en udfyldt dag folder et
-// lille ark ud under den med portionerne, «Byt ret», «Fjern» og «Åbn retten». Ét ark ad gangen, og kun i hukommelsen
+// lille ark ud under den med portionerne, «Byt ret», «Fjern», «Åbn retten» og «Vis på iPad'en» (et link til børnenes
+// iPad, js/vis.js). Ét ark ad gangen, og kun i hukommelsen
 
 let aabenDag = null; // dagen (0-6), hvis ark er foldet ud, eller null
 
@@ -611,7 +614,7 @@ function advarselFor(p, data) {
   return null;
 }
 
-// Arket under en udfyldt dag: tid, pris og kniv, hvem der valgte, portionerne og de tre handlinger
+// Arket under en udfyldt dag: tid, pris og kniv, hvem der valgte, portionerne og de fire handlinger
 function dagArk(d, i, m, id) {
   const navn = DAGE[i];
   const lille = navn.toLowerCase();
@@ -636,11 +639,13 @@ function dagArk(d, i, m, id) {
     K.huskFra(m.id);
     K.naviger('#/ret/' + m.id);
   } }), 'dag-' + i + '-aabn') : null;
+  // Linket til børnenes iPad (js/vis.js): retten i den udgave og med de portioner, arket viser
+  const ipad = kendt ? medFokus(K.knap('Vis på iPad\'en', { klasse: 'lille', ikonNavn: 'ipad', label: 'Vis på iPad\'en: ' + m.navn, onclick: () => visPaaIpad(i, m, d.n) }), 'dag-' + i + '-ipad') : null;
   return el('div', { class: 'voksen-dag-ark', id, role: 'group', 'aria-label': navn },
     kendt ? metaLinje(m, d.n) : null,
     kendt && dyrNavn(d.af) ? el('span', { class: 'dag-af' }, K.billede(grafikDyr(d.af), '', 'dag-dyr'), el('span', { tekst: 'Valgt af ' + dyrNavn(d.af) })) : null,
     portioner ? el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', 'aria-hidden': 'true', tekst: 'Portioner' }), portioner) : null,
-    el('div', { class: 'voksen-dag-handlinger' }, byt, fjern, aabn),
+    el('div', { class: 'voksen-dag-handlinger' }, byt, fjern, aabn, ipad),
     oversigtBesked && oversigtBesked.dag === i ? oversigtBeskedEl() : null);
 }
 
@@ -802,6 +807,19 @@ async function sendLink(data) {
   if (b) { oversigtBesked = b; visBesked('send'); }
 }
 
+// «Vis på iPad'en» under dag i: linket #/vis/… til retten m (den udgave, arket viser) og dagens n (js/vis.js). Beskeden
+// står i arket under knapperne, og fokus bliver på knappen
+async function visPaaIpad(i, m, n) {
+  const url = new URL(visAdresse(m, n), location.href).href;
+  const til = harTalportioner(m) ? ' til ' + portionerTekst(n) : '';
+  const b = await del({ title: utenBloede(m.navn) + til + ' – åbn på iPad\'en', url }, url, {
+    delt: 'Åbn linket på iPad\'en. Retten står klar, trin for trin.',
+    kopieret: 'Linket er kopieret. Send det til iPad\'en.',
+    felt: 'Kopiér linket herunder, og send det til iPad\'en.',
+  });
+  if (b) { oversigtBesked = { ...b, dag: i, feltNavn: 'Linket til iPad\'en' }; visBesked('dag-' + i + '-ipad'); }
+}
+
 // Mangler en dag på listen, står det under overskriften i teksten og sidst i beskeden (code review U5, 23-10)
 async function delTekst(data) {
   const titel = 'Indkøbsliste uge ' + ugeNr(data.uge);
@@ -820,7 +838,7 @@ function oversigtBeskedEl() {
   if (!b) return null;
   const flere = Boolean(b.felt) && b.felt.includes('\n');
   const felt = b.felt ? el(flere ? 'textarea' : 'input', { class: 'kopi-felt', readonly: true, rows: flere ? '8' : null,
-    'aria-label': flere ? 'Listen som tekst' : 'Linket til telefonen' }) : null;
+    'aria-label': b.feltNavn || (flere ? 'Listen som tekst' : 'Linket til telefonen') }) : null;
   if (felt) {
     felt.value = b.felt;
     felt.addEventListener('focus', () => felt.select());

@@ -642,7 +642,7 @@ async function oversigtIpad(browser, H) {
   let dage = (await ugeLager(side)).dage.map((d) => (d ? { ret: d.ret, n: d.n } : null));
   tjek(await tekstAf(side, '.voksen-boble-tal') === antalVarer(H, dage) + ' varer', n + ': «Indkøbsliste» har tallet ' + antalVarer(H, dage) + ' varer (' + await tekstAf(side, '.voksen-boble-tal') + ')');
 
-  // 4. Arket under onsdag: tid, pris, grønt og kniv, hvem der valgte, portionerne og de tre handlinger. + to gange og
+  // 4. Arket under onsdag: tid, pris, grønt og kniv, hvem der valgte, portionerne og de fire handlinger. + to gange og
   //    − én gang: fokus bliver på knappen, og dagen siger 5 portioner. Escape lukker arket
   await aabnArk(H, side, 2);
   const ark = await side.evaluate(() => {
@@ -651,8 +651,8 @@ async function oversigtIpad(browser, H) {
     return { udfoldet: k.getAttribute('aria-expanded'), styrer: k.getAttribute('aria-controls'), af: a.querySelector('.dag-af')?.textContent || '',
       meta: Boolean(a.querySelector('.dag-meta')), knapper: [...a.querySelectorAll('.voksen-dag-handlinger .knap')].map((b) => b.textContent.trim()) };
   });
-  tjek(ark.udfoldet === 'true' && ark.styrer === 'dag-ark-2' && ark.af === 'Valgt af Bo' && ark.meta && ark.knapper.join() === 'Byt ret,Fjern,Åbn retten',
-    n + ': arket under onsdag har metalinjen, «Valgt af Bo» og Byt ret, Fjern og Åbn retten (' + JSON.stringify(ark) + ')');
+  tjek(ark.udfoldet === 'true' && ark.styrer === 'dag-ark-2' && ark.af === 'Valgt af Bo' && ark.meta && ark.knapper.join() === "Byt ret,Fjern,Åbn retten,Vis på iPad'en",
+    n + ': arket under onsdag har metalinjen, «Valgt af Bo» og Byt ret, Fjern, Åbn retten og Vis på iPad\'en (' + JSON.stringify(ark) + ')');
   for (const k of ['plus', 'plus', 'minus']) await tryk(side, '[data-fokus="dag-2-' + k + '"]');
   gemt = await ugeLager(side);
   r = await raekker(side);
