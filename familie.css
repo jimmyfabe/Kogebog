@@ -198,7 +198,10 @@
 .voksen-dag-aaben, .voksen-dag-aaben .voksen-dag-knap { background: var(--creme); }
 .voksen-dag-ark { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 2px 18px 16px calc(8.5rem + 16px); font-size: 17px; }
 .voksen-dag-ark > .uge-besked { align-self: stretch; }
-.voksen-dag-handlinger { display: flex; flex-wrap: wrap; gap: 10px; }
+/* De fire knapper to og to i lige brede kolonner (så bred som den bredeste knap): «Åbn retten» og «Vis på iPad'en» over
+   «Byt ret» og «Fjern». I én række fyldte de 616 af 616 px fra 1180 px (med pc'ens skrift), og på 768-820 px stod «Fjern»
+   alene på anden række. Telefonen har sin egen opstilling nedenfor */
+.voksen-dag-handlinger { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .voksen-dag-handlinger .knap { white-space: nowrap; }
 
 /* Hele ugen er tom: en linje hjælp og «Lad børnene vælge» (Rosa i knappen) */
@@ -266,6 +269,10 @@
   .voksen-dag-pil { width: 20px; height: 20px; }
   .voksen-dag-vaelg { padding: 0 16px 0 10px; font-size: 18px; }
   .voksen-dag-ark { padding: 2px 12px 14px; }
+  /* Arkets knapper i faste rækker: «Åbn retten» og «Vis på iPad'en» hver på sin hele række, «Byt ret» og «Fjern» lige
+     brede side om side (før tre ujævne rækker på 360 og 390 px). Rækkefølgen står i DOM'en (dagArk i js/ugeplan.js) */
+  .voksen-dag-handlinger { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
+  .voksen-dag-handlinger > .voksen-dag-hel { grid-column: 1 / -1; }
 }
 
 /* 667×375: samme kant som topbaren (24 px), som .uge i app.css */

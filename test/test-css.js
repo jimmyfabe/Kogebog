@@ -482,6 +482,23 @@ test('katalogets knapper får deres egen linje i alle rækker på telefonen, og 
   assert.doesNotMatch(FAM, /\.med-udvalg/, '.med-udvalg bruges ikke længere');
 });
 
+// Review M2 (22-11, v15): på 360, 390 og 768 px stod arkets fire knapper under en dag i tre ujævne rækker. På telefonen
+// står «Åbn retten» og «Vis på iPad'en» hver på sin hele række og «Byt ret» og «Fjern» lige brede side om side; ellers to
+// og to i lige brede kolonner. Rækkefølgen står i DOM'en (dagArk i js/ugeplan.js), så Tab følger det, man ser: ingen order.
+// e2e måler opstillingen i WebKit (E2E_DELE=ugeplan, trin 10)
+test('arkets knapper under en dag: to lige brede kolonner, og «Åbn» og «Vis» på hele rækken på telefonen (familie.css)', () => {
+  const FAM = fs.readFileSync(path.join(ROD, 'familie.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rod = blokke(FAM);
+  for (const [b, h] of [[360, 740], [390, 844], [700, 844], [768, 1024], [1180, 820], [1280, 800]]) {
+    const g = gaeldende(rod, '.voksen-dag-handlinger', b, h);
+    assert.equal(g.display, 'grid', b + ' px');
+    assert.equal(g['grid-template-columns'], '1fr 1fr', b + ' px');
+    assert.equal(g['align-self'], b <= 700 ? 'stretch' : undefined, b + ' px: hele arkets bredde kun på telefonen');
+    assert.equal(gaeldende(rod, '.voksen-dag-handlinger > .voksen-dag-hel', b, h)['grid-column'], b <= 700 ? '1 / -1' : undefined, b + ' px');
+  }
+  assert.doesNotMatch(FAM, /\border\s*:/, 'ingen order i familie.css: rækkefølgen står i DOM\'en');
+});
+
 // Review U7 (15-11): på 390 px stod katalogets knapper til højre med 21 px luft til venstre og 10 px til højre. «Med» står
 // nu i venstre side (margin-right: auto tager luften), og hjertet, «Åbn» og «Print» står stadig til højre, samme sted i alle
 // rækker, også dem uden «Med». Kun på telefonen, hvor knapperne har deres egen linje. e2e måler det i WebKit

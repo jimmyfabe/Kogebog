@@ -1301,8 +1301,11 @@ test('«Vis på iPad\'en»: knappen står i arket og deler linket til retten til
   assert.equal(tekstAf(knap), 'Vis på iPad\'en');
   assert.equal(knap.attr['aria-label'], 'Vis på iPad\'en: ' + KOEDSOVS_NAVN(), 'navnet begynder med teksten på knappen');
   const ark = find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0];
-  assert.deepEqual(find(medKlasse(ark, 'voksen-dag-handlinger')[0], (e) => e.tag === 'button').map((b) => b.dataset.fokus),
-    ['dag-3-byt', 'dag-3-fjern', 'dag-3-aabn', 'dag-3-ipad']);
+  // Review M2 (22-11): rækkefølgen i DOM'en er den, telefonen viser (Åbn og Vis hver på sin række, så Byt og Fjern side om
+  // side), så Tab følger skærmen. Åbn og Vis har klassen til den hele række (familie.css)
+  const handlinger = find(medKlasse(ark, 'voksen-dag-handlinger')[0], (e) => e.tag === 'button');
+  assert.deepEqual(handlinger.map((b) => b.dataset.fokus), ['dag-3-aabn', 'dag-3-ipad', 'dag-3-byt', 'dag-3-fjern']);
+  assert.deepEqual(handlinger.map((b) => harKlasse(b, 'voksen-dag-hel')), [true, true, false, false]);
   const foer = lageret.get('kog-uge-v1');
   send(knap, 'click');
   await vent();

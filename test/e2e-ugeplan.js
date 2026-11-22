@@ -496,6 +496,49 @@ async function aabnArk(H, side, i) {
   await H.tryk(side, '[data-fokus="dag-' + i + '"]');
   await side.waitForSelector('#dag-ark-' + i);
 }
+// Review M2 (22-11, v15): arkets fire knapper under dag i stod i tre ujævne rækker på 360, 390 og 768 px. Hver række er nu
+// enten én knap i hele bredden eller to lige brede knapper, og kanterne flugter med knappernes gitter. Rækkefølgen på
+// skærmen er DOM'ens (Tab følger det, man ser), og alle er mindst 48 px. På telefonen (højst 700 px) er rækkerne
+// «Åbn retten» / «Vis på iPad'en» / «Byt ret» og «Fjern», og gitteret er hele arkets bredde
+async function tjekArkKnapper(H, side, i, bredde, hvor) {
+  const m = await side.evaluate((nr) => {
+    const ark = document.getElementById('dag-ark-' + nr);
+    const g = ark?.querySelector('.voksen-dag-handlinger');
+    if (!g) return null;
+    const rund = (r) => ({ v: Math.round(r.left), h: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.width), hoej: Math.round(r.height) });
+    const st = getComputedStyle(ark);
+    const a = ark.getBoundingClientRect();
+    return {
+      gitter: rund(g.getBoundingClientRect()),
+      arkIndhold: { v: Math.round(a.left + parseFloat(st.paddingLeft)), h: Math.round(a.right - parseFloat(st.paddingRight)) },
+      knapper: [...g.querySelectorAll('.knap')].map((k) => ({ tekst: k.textContent.trim(), ...rund(k.getBoundingClientRect()) })),
+    };
+  }, i);
+  if (!m) { H.tjek(false, hvor + ': arkets knapper findes ikke'); return; }
+  const raekker = [];
+  for (const k of m.knapper) {
+    const r = raekker.find((x) => Math.abs(x[0].t - k.t) <= 1);
+    if (r) r.push(k); else raekker.push([k]);
+  }
+  const ens = (x, y) => Math.abs(x - y) <= 1;
+  const fejl = [];
+  raekker.forEach((r, nr) => {
+    const navne = r.map((k) => k.tekst).join(' | ');
+    if (r.length === 1 && !(ens(r[0].v, m.gitter.v) && ens(r[0].h, m.gitter.h))) fejl.push('række ' + (nr + 1) + ' (' + navne + ') står alene uden at fylde rækken');
+    if (r.length === 2 && !(ens(r[0].v, m.gitter.v) && ens(r[1].h, m.gitter.h) && ens(r[0].b, r[1].b))) fejl.push('række ' + (nr + 1) + ' (' + navne + ') er ikke to lige brede knapper fra kant til kant');
+    if (r.length > 2) fejl.push('række ' + (nr + 1) + ' har ' + r.length + ' knapper (' + navne + ')');
+  });
+  const visuel = raekker.flat().map((k) => k.tekst).join();
+  if (visuel !== m.knapper.map((k) => k.tekst).join()) fejl.push('rækkefølgen på skærmen (' + visuel + ') er ikke DOM\'ens');
+  const smaa = m.knapper.filter((k) => k.b < 48 || k.hoej < 48).map((k) => k.tekst + ' ' + k.b + '×' + k.hoej);
+  if (smaa.length) fejl.push('under 48 px: ' + smaa.join(', '));
+  if (bredde <= 700) {
+    const forventet = [["Åbn retten"], ["Vis på iPad'en"], ['Byt ret', 'Fjern']];
+    if (JSON.stringify(raekker.map((r) => r.map((k) => k.tekst))) !== JSON.stringify(forventet)) fejl.push('rækkerne på telefonen er ' + JSON.stringify(raekker.map((r) => r.map((k) => k.tekst))));
+    if (!(ens(m.gitter.v, m.arkIndhold.v) && ens(m.gitter.h, m.arkIndhold.h))) fejl.push('gitteret (' + m.gitter.v + '-' + m.gitter.h + ') fylder ikke arket (' + m.arkIndhold.v + '-' + m.arkIndhold.h + ')');
+  }
+  H.tjek(!fejl.length, hvor + ': arkets knapper står i hele rækker med flugtende kanter (' + (fejl.join('; ') || raekker.map((r) => r.map((k) => k.tekst + ' ' + k.b + 'px').join(' | ')).join(' / ')) + ')');
+}
 // «Mere» (ugeplanens handlinger og familien) fra forsiden, og «Tilbage» til forsiden
 async function tilMere(H, side) {
   await H.tryk(side, '[data-fokus="mere"]');
@@ -651,8 +694,8 @@ async function oversigtIpad(browser, H) {
     return { udfoldet: k.getAttribute('aria-expanded'), styrer: k.getAttribute('aria-controls'), af: a.querySelector('.dag-af')?.textContent || '',
       meta: Boolean(a.querySelector('.dag-meta')), knapper: [...a.querySelectorAll('.voksen-dag-handlinger .knap')].map((b) => b.textContent.trim()) };
   });
-  tjek(ark.udfoldet === 'true' && ark.styrer === 'dag-ark-2' && ark.af === 'Valgt af Bo' && ark.meta && ark.knapper.join() === "Byt ret,Fjern,Åbn retten,Vis på iPad'en",
-    n + ': arket under onsdag har metalinjen, «Valgt af Bo» og Byt ret, Fjern, Åbn retten og Vis på iPad\'en (' + JSON.stringify(ark) + ')');
+  tjek(ark.udfoldet === 'true' && ark.styrer === 'dag-ark-2' && ark.af === 'Valgt af Bo' && ark.meta && ark.knapper.join() === "Åbn retten,Vis på iPad'en,Byt ret,Fjern",
+    n + ': arket under onsdag har metalinjen, «Valgt af Bo» og Åbn retten, Vis på iPad\'en, Byt ret og Fjern (' + JSON.stringify(ark) + ')');
   for (const k of ['plus', 'plus', 'minus']) await tryk(side, '[data-fokus="dag-2-' + k + '"]');
   gemt = await ugeLager(side);
   r = await raekker(side);
@@ -776,6 +819,7 @@ async function oversigtIpad(browser, H) {
       return { byt: top('[data-fokus="dag-2-byt"]'), fjern: top('[data-fokus="dag-2-fjern"]') };
     });
     tjek(linje.byt >= 0 && linje.byt === linje.fjern, hvor + ': «Fjern» står på linje med «Byt ret» (' + JSON.stringify(linje) + ')');
+    await tjekArkKnapper(H, side, 2, b, hvor);
     await tilMere(H, side);
     await tjekLayout(side, hvor + ' «Mere»');
     await tjekKnapOrd(side, '.voksen-mere-side .voksen-knapper .knap, .voksen-mere-side .boern-vaelger', hvor + ' «Mere»');

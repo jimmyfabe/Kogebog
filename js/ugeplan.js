@@ -548,8 +548,8 @@ function ugensData(p) {
 // voksen-del.js står for boblerne øverst, «Luk», låsen og #/voksen/dag/<n> (kataloget i vælg-tilstand). Her står ugens
 // dage, summen, advarslen og hjælpen til en tom uge (ugeIndhold), handlingerne under «Mere» (ugeHandlinger) og det, der
 // lægger en ret på en dag (saetDag). Et tryk på en tom dag går til vælg-tilstanden; et tryk på en udfyldt dag folder et
-// lille ark ud under den med portionerne, «Byt ret», «Fjern», «Åbn retten» og «Vis på iPad'en» (et link til børnenes
-// iPad, js/vis.js). Ét ark ad gangen, og kun i hukommelsen
+// lille ark ud under den med portionerne, «Åbn retten», «Vis på iPad'en» (et link til børnenes iPad, js/vis.js), «Byt ret»
+// og «Fjern». Ét ark ad gangen, og kun i hukommelsen
 
 let aabenDag = null; // dagen (0-6), hvis ark er foldet ud, eller null
 
@@ -634,18 +634,20 @@ function dagArk(d, i, m, id) {
     } else fejlVed();
     tegnIgen('dag-' + i);
   } }), 'dag-' + i + '-fjern');
-  // Pilen fra retten fører tilbage hertil (huskFra i app.js). Retten ligger uden for låsen, så holdet kommer først
-  const aabn = kendt ? medFokus(K.knap('Åbn retten', { klasse: 'lille', label: 'Åbn retten ' + m.navn, onclick: () => {
+  // Pilen fra retten fører tilbage hertil (huskFra i app.js). Retten ligger uden for låsen, så holdet kommer først.
+  // voksen-dag-hel: «Åbn retten» og «Vis på iPad'en» står hver på sin hele række på telefonen (familie.css)
+  const aabn = kendt ? medFokus(K.knap('Åbn retten', { klasse: 'lille voksen-dag-hel', label: 'Åbn retten ' + m.navn, onclick: () => {
     K.huskFra(m.id);
     K.naviger('#/ret/' + m.id);
   } }), 'dag-' + i + '-aabn') : null;
   // Linket til børnenes iPad (js/vis.js): retten i den udgave og med de portioner, arket viser
-  const ipad = kendt ? medFokus(K.knap('Vis på iPad\'en', { klasse: 'lille', ikonNavn: 'ipad', label: 'Vis på iPad\'en: ' + m.navn, onclick: () => visPaaIpad(i, m, d.n) }), 'dag-' + i + '-ipad') : null;
+  const ipad = kendt ? medFokus(K.knap('Vis på iPad\'en', { klasse: 'lille voksen-dag-hel', ikonNavn: 'ipad', label: 'Vis på iPad\'en: ' + m.navn, onclick: () => visPaaIpad(i, m, d.n) }), 'dag-' + i + '-ipad') : null;
+  // Rækkefølgen er den, man ser på telefonen (Åbn, Vis, så Byt og Fjern side om side), så Tab følger skærmen
   return el('div', { class: 'voksen-dag-ark', id, role: 'group', 'aria-label': navn },
     kendt ? metaLinje(m, d.n) : null,
     kendt && dyrNavn(d.af) ? el('span', { class: 'dag-af' }, K.billede(grafikDyr(d.af), '', 'dag-dyr'), el('span', { tekst: 'Valgt af ' + dyrNavn(d.af) })) : null,
     portioner ? el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', 'aria-hidden': 'true', tekst: 'Portioner' }), portioner) : null,
-    el('div', { class: 'voksen-dag-handlinger' }, byt, fjern, aabn, ipad),
+    el('div', { class: 'voksen-dag-handlinger' }, aabn, ipad, byt, fjern),
     oversigtBesked && oversigtBesked.dag === i ? oversigtBeskedEl() : null);
 }
 
