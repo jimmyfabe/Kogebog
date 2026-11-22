@@ -2,12 +2,14 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
-## 22-11-2026 kl. 19:20: v15 «Vis på iPad'en» klar på grenen, mangler kort genreview og udgivelse (gren `v15-vis-paa-ipad`, HEAD d8a70df)
+## 22-11-2026 kl. 22:00: v15 «Vis på iPad'en» er reviewet og klar · venter på Jimmys push (gren `v15-vis-paa-ipad`)
+
+- **Næste (Jimmy, 22-11):** kør i PowerShell `cd D:\Claude\Kogebog; git push origin v15-vis-paa-ipad:main`. Det er en fast-forward fra `main` (716da6e). Bagefter tjekkes det, at Pages viser `v15 · 22-11-2026`. Udgives ikke af den planlagte kørsel, fordi den er ubemandet.
+- **Genreview af runde 3 (22-11 kl. 22:00):** ingen HØJ/MELLEM. LAV, ikke rettet: spærren på «Fjern» tager kun dobbelttryk under 600 ms (den holdbare løsning er hold eller fortryd, som «Ny uge»); `Lager.mereGroentPaa(kendte(m))` står to steder i app.js. Revieweren kørte `git worktree prune` (fjerner kun poster for worktree-mapper, der ikke findes mere).
 
 - **Jimmy 22-11:** «giv den gas» til bud 1; login og automatisk deling vurderet: **nej nu** (server, login, børnedata hos en ekstern tjeneste, drift for altid, appen holder op med at virke uden net). Genovervejes, hvis andre familier skal bruge Tumbi. Bud 2 og 3 venter (rører gemte data → hans ja + review-workflowet).
 - **Bygget:** knappen «Vis på iPad'en» i dagens ark deler `#/vis/<id>[/groen][/<n>]` (`js/vis.js`, streng validering). iPad'en viser retten med linkets portioner og udgave; intet gemmes. `/grund` og `&grund=1` låser grundretten, så en genindlæsning ikke skifter udgave. Knapgitter: Åbn og Vis på hele rækker under 700 px, 2×2 over.
 - **Review, tre runder (alle MELLEM rettet med en test, der fejler mod koden før):** runde 1: udgaven ved genindlæsning og knapgitteret (0373f84, c289e00, 1a4f0ec). Runde 2: linkets portioner står nu i adressen (`/n<tal>`, `S.vis` er fjernet), `tilbageAdresse` i `js/vis.js`, beskeden glemmes ved +/− og er så bred som knapperne (bb558ba, fd4b29e). Runde 3: timer-pillen på forsiden går til `/grund`, når kontakten står på mere grønt; «Fjern» gør intet de første 600 ms efter en besked (dobbelttryk tømte dagen på iPad); strengere `/n` (d8a70df, lavet i hovedsessionen, fordi 5-timers-kvoten var over 80 %).
-- **Mangler:** et kort code review af d8a70df efter kvotens nulstilling (22-11 kl. 21:50), og derefter udgivelse (`git push origin d8a70df:main`, Jimmy kører den, hvis filteret afviser).
 - **Tal (22-11 kl. 19:17, gennem låsen):** node 18/19 (kendt `test-lyd`: 3 gamle gruppe-mp3), e2e `vis,ugeplan,voksen` 2.043/0, `hele` på iPad 48.695/0.
 - **Bevidste valg (LAV, ikke rettet):** printets «Tilbage» lægger de viste portioner i adressen (`/n8`), også for en ret åbnet fra forsiden; feltet med linket viser kun begyndelsen (et `input`; kopiering virker); timer-pillen fra forsiden mister `n` (trinene viser ingen mængder).
 - **Ikke afprøvet:** delearket og AirDrop på rigtig iPhone/iPad; et link åbnet i en installeret app på iPad'en; 360 px i UI-reviewet.
