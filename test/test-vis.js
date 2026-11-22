@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { visRute, laesVisLink, linkPortioner, portionerTil, visAdresse, harTalportioner } from '../js/vis.js';
+import { visRute, laesVisLink, linkPortioner, portionerTil, visAdresse, harTalportioner, udgaveDel, linkUdgave, printUdgave, printDel } from '../js/vis.js';
 import { lavModel } from '../js/model.js';
 import { MAKS_PORTIONER } from '../js/lager.js';
 
@@ -172,4 +172,32 @@ test('visAdresse: kødsovsen til 6 med og uden mere grønt, en ret uden talporti
   assert.equal(visAdresse(groen, 6), '#/vis/koedsovs/groen/6');
   assert.equal(visAdresse(RETTER.get(UDEN_TAL), 6), '#/vis/' + UDEN_TAL);
   for (const n of [0, 13, null, undefined, 2.5, '6']) assert.equal(visAdresse(grund, n), '#/vis/koedsovs', String(n));
+});
+
+// ---------- Udgaven i adressen og printets grund=1 (review M1, 22-11) ----------
+
+test('udgaveDel og linkUdgave: «/grund» kun på en ret med mere grønt, og kun når linket er til grundretten', () => {
+  assert.deepEqual(['groen', 'grund', null, undefined, '', 'GRUND', true].map(udgaveDel), ['/groen', '/grund', '', '', '', '', '']);
+  assert.equal(linkUdgave(true, grund), 'groen');
+  assert.equal(linkUdgave(false, grund), 'grund', 'grundretten låses på en ret med mere grønt');
+  assert.equal(linkUdgave(false, RETTER.get(UDEN_GROEN)), null, 'ingen anden udgave at låse imod');
+  assert.equal(linkUdgave(false, RETTER.get(UDEN_TAL)), null);
+  assert.equal(linkUdgave(false, undefined), null);
+  // Hvert gyldigt link giver den adresse, app.js skifter til
+  for (const [rest, adresse] of [[GROEN + '/6', '#/ret/koedsovs/grund'], [GROEN + '/groen/6', '#/ret/koedsovs/groen'], [UDEN_GROEN + '/3', '#/ret/' + UDEN_GROEN]]) {
+    const r = laes(rest);
+    assert.equal('#/ret/' + r.id + udgaveDel(linkUdgave(r.groen, RETTER.get(r.id))), adresse, rest);
+  }
+});
+
+test('printUdgave: præcis ét groen=1 eller ét grund=1, ellers null, og printDel læses igen til samme udgave', () => {
+  const p = (s) => printUdgave(new URLSearchParams(s));
+  assert.equal(p('ret=koedsovs&groen=1'), 'groen');
+  assert.equal(p('ret=koedsovs&grund=1'), 'grund');
+  assert.equal(p('ret=koedsovs&n=6&grund=1'), 'grund');
+  assert.equal(p('ret=koedsovs&groen=1&grund=1'), 'groen', 'groen=1 står først, som før v15');
+  for (const s of ['ret=koedsovs', 'grund=1&grund=1', 'grund=true', 'grund=', 'grund', 'grund=0', 'grund=01', 'grund=1 ', 'GRUND=1', 'grund=%31x',
+    'groen=1&groen=1', 'groen=true']) assert.equal(p('ret=koedsovs&' + s), null, s);
+  for (const u of ['groen', 'grund', null]) assert.equal(p('ret=koedsovs&n=6' + printDel(u)), u, String(u));
+  assert.equal(printDel(undefined), '');
 });

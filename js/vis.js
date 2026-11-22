@@ -3,6 +3,8 @@
 //   #/vis/<id>/<n>         retten til n portioner
 //   #/vis/<id>/groen/<n>   retten med mere grønt (js/groent.js) til n portioner
 //   #/vis/<id>, #/vis/<id>/groen   uden n (fx en ret uden talportioner)
+// Et gyldigt link skifter adressen til #/ret/<id>/groen eller #/ret/<id>/grund (#/ret/<id> på en ret uden mere grønt), så
+// udgaven er låst, også efter en genindlæsning (udgaveDel herunder)
 // Linket kommer udefra. laesVisLink afviser alt, der ikke passer præcis: id'et skal være et af id'erne fra index.json (et
 // Set, så «constructor» og «__proto__» ikke slipper igennem), «groen» kun på en ret med mere grønt, og n kun et helt tal
 // fra 1 til MAKS_PORTIONER (js/lager.js) uden fortegn og nuller foran. Adressen afkodes ikke, så «%» afvises som alt andet.
@@ -74,3 +76,29 @@ export function visAdresse(m, n) {
   const medN = harTalportioner(m) && erPortioner(n) ? '/' + n : '';
   return '#/vis/' + m.id + (m.erGroen === true ? '/groen' : '') + medN;
 }
+
+// ---------- Udgaven i adressen: «/groen» og «/grund» ----------
+// Et link låser rettens udgave i adressen, så en genindlæsning (også printets «Tilbage til opskriften», der er en ny
+// indlæsning) viser samme udgave: #/ret/<id>/groen er retten med mere grønt, og #/ret/<id>/grund er grundretten, også
+// når «Mere grønt i maden» er slået til på iPad'en. «/grund» står kun på en ret med mere grønt (ellers er der ingen anden
+// udgave at låse imod), og kun når et link har låst den. Uden link står der intet, og kontakten og en timer vælger som før.
+// udg er «groen», «grund» eller null
+
+// Delen efter id'et i #/ret/<id>…
+export const udgaveDel = (udg) => (udg === 'groen' ? '/groen' : udg === 'grund' ? '/grund' : '');
+
+// Den udgave, et gyldigt link låser: «groen», eller «grund» på en ret med mere grønt (m: grundrettens model), ellers null
+export const linkUdgave = (groen, m) => (groen === true ? 'groen' : m && m.groen ? 'grund' : null);
+
+// Printets adresse (print.html?ret=<id>…): præcis ét groen=1 er retten med mere grønt (som før v15); ellers låser præcis
+// ét grund=1 grundretten. Alt andet («grund=true», «grund=», to gange) er null. params: URLSearchParams
+export function printUdgave(params) {
+  const een = (k) => {
+    const v = params.getAll(k);
+    return v.length === 1 && v[0] === '1';
+  };
+  return een('groen') ? 'groen' : een('grund') ? 'grund' : null;
+}
+
+// Delen til printets adresse, som printUdgave læser igen
+export const printDel = (udg) => (udg === 'groen' ? '&groen=1' : udg === 'grund' ? '&grund=1' : '');
