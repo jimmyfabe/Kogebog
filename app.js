@@ -142,14 +142,16 @@ function timerPille() {
   // «Tiden er gået» afløser tallet, når tiden er gået. På smalle skærme får fremskridtet sin egen række under pillen (app.css)
   const slut = el('span', { class: 'pille-slut', tekst: 'Tiden er gået' });
   const b = el('button', { type: 'button', class: 'knap pille', hidden: true }, ikon('ur'), tal, slut);
-  // Til timerens trin i timerens udgave. En timer i grundretten beholder «/grund», når et link har låst retten, og
-  // linkets portioner følger med, når adressen er timerens ret
+  // Til timerens trin i timerens udgave. En timer i grundretten får «/grund», når kontakten ellers ville vælge udgaven med
+  // mere grønt, også fra forsiden: ellers viste trinene den anden udgave (et andet trin), når timeren var stoppet (code
+  // review runde 2, MELLEM). Linkets portioner følger med, når adressen er timerens ret
   b.addEventListener('click', klik(() => {
     const t = Timer.aktuel();
     if (!t) return;
     const m = S.retter.get(t.ret);
     const hentet = m && !(m instanceof Error);
-    const udg = t.groen === true ? 'groen' : hentet ? adresseUdgave(m) : null;
+    const grund = hentet && t.groen !== true && Boolean(m.groen) && Lager.mereGroentPaa(kendte(m));
+    const udg = t.groen === true ? 'groen' : grund ? 'grund' : hentet ? adresseUdgave(m) : null;
     naviger(hashFor.trin(t.ret, t.nr, udg, hentet ? adresseN(m) : null));
   }));
   function tegn() {

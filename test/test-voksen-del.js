@@ -1422,6 +1422,22 @@ test('«Vis på iPad\'en»: beskeden glemmes, når dagens portioner ændres med 
   assert.equal(find(find(vist.at(-1), (e) => e.attr.id === 'dag-ark-3')[0], (e) => e.tag === 'input').length, 0, 'intet felt med det gamle link');
 });
 
+// UI-review runde 2, M1 (22-11): beskeden ruller siden, så et ekstra tryk på «Vis på iPad'en» ramte «Fjern», der tømte
+// dagen. «Fjern» gør intet de første 600 ms efter en besked, og virker bagefter som før
+test('«Vis på iPad\'en»: et tryk på «Fjern» lige efter beskeden tømmer ikke dagen', async (t) => {
+  t.after(() => V.rute('#/'));
+  const ret = () => JSON.parse(lageret.get('kog-uge-v1')).dage[3];
+  falskNavigator(t);
+  send(arkMedKoedsovs(), 'click');
+  await vent();
+  assert.match(arkBesked(), /^Linket er kopieret/);
+  send(medFokusNavn(vist.at(-1), 'dag-3-fjern'), 'click');
+  assert.equal(ret()?.ret, 'koedsovs', 'retten står der stadig');
+  await new Promise((r) => setTimeout(r, 650));
+  send(medFokusNavn(vist.at(-1), 'dag-3-fjern'), 'click');
+  assert.equal(ret(), null, 'bagefter fjerner «Fjern» retten som før');
+});
+
 // Rettelsesrunde 2, LAV 5 (22-11): beskeden står i samme beholder som knapperne (voksen-dag-bund), så familie.css kan give
 // den knappernes bredde. e2e måler bredden i WebKit (E2E_DELE=vis)
 test('«Vis på iPad\'en»: beskeden står under knapperne i samme beholder', async (t) => {

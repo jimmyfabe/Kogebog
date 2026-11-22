@@ -525,9 +525,15 @@ function tegnIgen(fokus) {
   if (fokus) document.querySelector('[data-fokus="' + fokus + '"]')?.focus({ preventScroll: true });
 }
 
+// Beskeden ruller siden, så et ekstra tryk på «Vis på iPad'en» kunne ramme «Fjern», der tømte dagen uden at spørge
+// (UI-review runde 2, M1, set på iPad: ca. 43 px). Arkets «Fjern» gør derfor intet lige efter en besked
+const FJERN_SPAERRE_MS = 600;
+let fjernSpaerTil = 0;
+
 // Efter «Send til telefon» og «Del som tekst»: beskeden under knapperne rulles frem, så vejledningen (og feltet) kan ses.
 // Fokus bliver på knappen. På iPad'en lå beskeden under bunden (UI-review V1, 23-10). Uden animation ved «mindre bevægelse»
 function visBesked(fokus) {
+  fjernSpaerTil = performance.now() + FJERN_SPAERRE_MS;
   tegnIgen(fokus);
   document.querySelector('.uge-besked')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -633,6 +639,7 @@ function dagArk(d, i, m, id) {
   } }) : null;
   const byt = medFokus(K.knap('Byt ret', { klasse: 'lille', ikonNavn: 'igen', label: 'Byt retten ' + lille, onclick: () => K.naviger('#/voksen/dag/' + (i + 1)) }), 'dag-' + i + '-byt');
   const fjern = medFokus(K.knap('Fjern', { klasse: 'lille', ikonNavn: 'kryds', label: 'Fjern retten fra ' + lille, onclick: () => {
+    if (performance.now() < fjernSpaerTil) return;
     if (gemPlan((q) => { q.dage[i] = null; return { dage: q.dage }; })) {
       aabenDag = null;
       K.annoncer('Retten er fjernet fra ' + lille + '.');

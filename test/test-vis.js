@@ -202,9 +202,12 @@ test('retDele: udgaven, så portionerne, så siden, og et forkert antal portione
     // Andre dele læses som før v15: en ukendt side er retten (app.js), og et tal uden «n» er ikke portioner
     ['6', { udg: null, n: null, side: '6', nr: undefined }],
     ['N6', { udg: null, n: null, side: 'N6', nr: undefined }],
-    ['n6/grund', { udg: null, n: 6, side: 'grund', nr: undefined }],
   ];
   for (const [s, svar] of tabel) assert.deepEqual(del(s), svar, s);
+  // Efter portionerne kommer kun siden: en udgave eller et antal mere afvises (code review runde 2, LAV)
+  for (const s of ['n6/grund', 'n6/groen', 'n6/n6', 'n6/n13', 'n6/grund/trin/2', 'grund/n6/groen/trin/2', 'groen/n6/n6/faerdig']) {
+    assert.equal(del(s), null, s);
+  }
   // På portionernes plads: kun «n» og et helt tal fra 1 til 12 uden fortegn og nuller foran
   const afvist = ['n0', 'n13', 'n06', 'nx', 'n', 'n99', 'n012', 'n+6', 'n-6', 'n6.0', 'n6e0', 'n0x6', 'n٦', 'n６', 'n 6', 'n6 ', 'n%36', 'nInfinity',
     'nNaN', 'n' + '9'.repeat(400), 'nn6', 'n6x', 'ny', 'nogo'];

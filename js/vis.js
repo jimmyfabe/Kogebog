@@ -104,6 +104,8 @@ export function retDele(dele) {
   if (typeof d[0] === 'string' && d[0].startsWith('n')) {
     n = laesN(d.shift().slice(1));
     if (n === null) return null;
+    // Efter portionerne kommer kun siden: en udgave eller et antal mere («n6/groen», «n6/n6») afvises (code review runde 2, LAV)
+    if (typeof d[0] === 'string' && (d[0] === 'groen' || d[0] === 'grund' || d[0].startsWith('n'))) return null;
   }
   return { udg, n, side: d[0], nr: d[1] };
 }

@@ -2289,6 +2289,26 @@ test('vis-link: timer-pillen beholder «/grund» og «/n6», når et link har l�
   }
 });
 
+// Code review runde 2 (22-11, MELLEM): fra forsiden kendte pillen ikke linkets «/grund», og når timeren var stoppet, viste
+// trinene udgaven med mere grønt (et andet trin). En timer i grundretten går nu til «/grund», når kontakten ellers ville
+// vælge den anden udgave
+test('vis-link: timer-pillen på forsiden fører til grundrettens trin, når kontakten står på mere grønt', async () => {
+  const Timer = await import('../js/timer.js');
+  try {
+    await start('#/vis/koedsovs/6', { foer: () => { gemtTimer(Date.now() + 600000)(); medMereGroent(); } });
+    assert.equal(location.hash, '#/ret/koedsovs/grund/n6');
+    gaaTil('#/');
+    tryk(rod.querySelector('.pille'));
+    assert.equal(location.hash, '#/ret/koedsovs/grund/trin/8');
+    assert.equal(overskrift(), KOEDSOVS_GRUND.trin[7].tekst);
+    Timer.stop();
+    gaaTil(location.hash);
+    assert.equal(overskrift(), KOEDSOVS_GRUND.trin[7].tekst, 'timeren er stoppet: stadig grundrettens trin 8');
+  } finally {
+    Timer.stop();
+  }
+});
+
 // Review L5 (22-11): en timer på retten i den anden udgave står før linket (bevidst: ellers flyttede timerens trin til et
 // andet trin, som da kontakten blev slået til midt i retten, code review kode-1). Når timeren er stoppet, gælder linket
 test('vis-link: en kørende timer i udgaven med mere grønt står før et link til grundretten (review L5)', async () => {
