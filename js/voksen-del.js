@@ -310,6 +310,9 @@ let sidsteSide = null;
 let besked = null;  // { tekst, fejl?, ret? } under knapperne (ret: i rækken med den ret)
 let naesteBesked = null; // beskeden til forsiden efter «Brug ugeplanen» (bud 3): den første forside, der vises, tager den
 let brugFra = '#/voksen'; // hvor «Tilbage» på #/voksen/brug fører hen: indkøbslisten, «Mere» eller forsiden
+// Voksendelens forside har en besked, eller en venter på den: app.js genindlæser ikke til en ny udgave imens, så beskeden
+// ikke forsvinder (review CR-L2, 24-11)
+export const harBesked = () => naesteBesked !== null || (sidsteSide === 'hub' && besked !== null);
 let kladde = null;  // husstanden, til den gemmes: { voksne, boern, barnAndel } (kun i hukommelsen)
 const filtre = new Set(); // udvalgets filterchips (nøgler fra MAERKER): huskes, til siden lukkes
 // Søgefeltets tekst pr. side ('udvalg', 'favoritter', 'katalog') og katalogets valg (gruppen, null = alle, og mærkerne).

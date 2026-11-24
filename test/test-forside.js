@@ -1151,6 +1151,50 @@ test('en ny udgave: på de voksnes skærm genindlæses voksendelens forside, men
   });
 });
 
+// Review CR-L2 (24-11): «Brug ugeplanen» med en ventende udgave genindlæste voksendelens forside, så «Ugeplanen er hentet»
+// aldrig nåede frem. Forsiden genindlæses ikke, mens den har en besked (eller en venter på den), og ikke når den bare
+// tegnes igen på samme adresse (fx efter «Gør skærmen til de voksnes igen»), kun når den vises efter et adresseskift
+test('en ny udgave: på de voksnes skærm venter genindlæsningen, mens forsiden har en besked (review CR-L2)', async () => {
+  await medSW(true, async ({ sw, genindlaest, indlaest, synlighed }) => {
+    const kode = kod(planMandag(), [{ ret: 'koedsovs', n: 4 }, null, null, null, null, null, null], { mereGroent: true });
+    await start('#/voksen/brug/' + kode, { foer: enhed({ voksen: true }) });
+    await indlaest();
+    sw.skift();
+    assert.equal(genindlaest(), 0, '«Brug som ugeplan?» står stille');
+    tryk(knapMedTekst('Brug ugeplanen'));
+    assert.equal(lokation.hash, '#/voksen');
+    assert.equal(genindlaest(), 0, 'ikke, mens beskeden venter på forsiden');
+    assert.notEqual(rod.inert, true);
+    assert.match(rod.querySelector('.uge-besked').textContent, /^Ugeplanen er hentet\./);
+    sw.skift();
+    assert.equal(genindlaest(), 0, 'heller ikke ved endnu en udgave, mens beskeden står');
+    await synlighed('hidden');
+    await synlighed('visible');
+    assert.equal(genindlaest(), 0, 'eller når appen kommer frem igen');
+    gaaTil('#/voksen/mere');
+    assert.equal(genindlaest(), 0);
+    gaaTil('#/voksen');
+    assert.equal(genindlaest(), 1, 'beskeden er set: næste gang forsiden vises');
+  });
+});
+
+test('en ny udgave: «Gør skærmen til de voksnes igen» genindlæser ikke midt i trykket, kun når forsiden vises igen (review CR-L2)', async () => {
+  await medSW(true, async ({ sw, genindlaest }) => {
+    await start('#/', { foer: enhed({ voksen: true, hosBoern: true }) });
+    holdInde(rod.querySelector('.voksen-hold'));
+    assert.equal(lokation.hash, '#/voksen');
+    sw.skift();
+    assert.equal(genindlaest(), 0, 'givet til børnene: holdet giver 10 minutter, og forsiden står stille');
+    tryk(knapMedTekst('Gør skærmen til de voksnes igen'));
+    assert.equal(JSON.parse(lageret.get('kog-enhed-v1')).hosBoern, false);
+    assert.equal(genindlaest(), 0, 'samme adresse, tegnet igen: ingen genindlæsning');
+    assert.ok(knapMedTekst('Børnenes køkken'), '«Børnenes køkken» står i knappens sted');
+    gaaTil('#/voksen/mere');
+    gaaTil('#/voksen');
+    assert.equal(genindlaest(), 1);
+  });
+});
+
 test('en ny udgave: forsiden genindlæses ikke, mens der er en timer, heller ikke en færdig, men gerne efter «Stop» eller «Ok»', async () => {
   const Timer = await import('../js/timer.js');
   try {

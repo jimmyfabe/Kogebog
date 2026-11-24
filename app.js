@@ -866,8 +866,10 @@ function faerdigSkaerm(m) {
 
 function vis() {
   for (const fn of S.oprydning.splice(0)) fn();
-  // På de voksnes skærm er voksendelens forside startskærmen: en ny udgave hentes dér, som på børnenes forside nedenfor
-  if (VoksenDel.voksenSide(location.hash) && genindlaesTilNyUdgave()) return;
+  // På de voksnes skærm er voksendelens forside startskærmen: en ny udgave hentes dér, som på børnenes forside nedenfor.
+  // Kun når den vises efter et adresseskift, ikke når voksendelen tegner samme skærm igen (tegnIgen, fx efter «Gør skærmen
+  // til de voksnes igen»): så forsvandt det, knappen lige havde gjort, i en genindlæsning (review CR-L2, 24-11)
+  if (VoksenDel.voksenSide(location.hash) && location.hash !== S.vistHash && genindlaesTilNyUdgave()) return;
   // Voksendelen (#/voksen…) viser selv sin skærm gennem visSkaerm. En anden adresse lukker dens lås, så pilen fra en ret
   // ender på holdet, og rullepladsen venter, til holdet er klaret: først da står skærmen, retten blev åbnet fra, der
   if (VoksenDel.rute(location.hash)) {
@@ -967,9 +969,10 @@ let udgaveFejl = null;      // klokkeslættet («18:41»), da en ny udgave sidst
 // Skærmen, der må genindlæses under: børnenes forside, og på de voksnes skærm (kog-enhed-v1, ikke givet til børnene)
 // voksendelens forside #/voksen, som appen starter på dér (bud 3: telefonen kom aldrig forbi børnenes forside og blev på
 // den gamle udgave). Ikke andre steder i voksendelen, og ikke på en anden enhed: dér ligger låsen kun i hukommelsen, så en
-// genindlæsning ville lukke den
+// genindlæsning ville lukke den. Og ikke, mens forsiden har en besked, eller en venter på den (fx «Ugeplanen er hentet»
+// efter «Brug ugeplanen»): den forsvandt i genindlæsningen (review CR-L2, 24-11)
 function erStartskaerm() {
-  if (VoksenDel.voksenSide(location.hash)) return /^#\/voksen\/?$/.test(location.hash) && Lager.erVoksenSkaerm();
+  if (VoksenDel.voksenSide(location.hash)) return /^#\/voksen\/?$/.test(location.hash) && Lager.erVoksenSkaerm() && !VoksenDel.harBesked();
   return rute().side === 'forside';
 }
 
