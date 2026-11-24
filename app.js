@@ -866,6 +866,8 @@ function faerdigSkaerm(m) {
 
 function vis() {
   for (const fn of S.oprydning.splice(0)) fn();
+  // På de voksnes skærm er voksendelens forside startskærmen: en ny udgave hentes dér, som på børnenes forside nedenfor
+  if (VoksenDel.voksenSide(location.hash) && genindlaesTilNyUdgave()) return;
   // Voksendelen (#/voksen…) viser selv sin skærm gennem visSkaerm. En anden adresse lukker dens lås, så pilen fra en ret
   // ender på holdet, og rullepladsen venter, til holdet er klaret: først da står skærmen, retten blev åbnet fra, der
   if (VoksenDel.rute(location.hash)) {
@@ -951,9 +953,9 @@ window.addEventListener('hashchange', () => {
 // clients.claim), men den side, der allerede er åben, kører videre med den gamle kode. Måske spørger iOS også kun efter en
 // ny sw.js, når appen startes forfra, og ikke, når den hentes frem fra baggrunden (ikke afprøvet på iPhone/iPad). Og en app
 // på hjemmeskærmen har ingen genindlæs-knap. Derfor spørger appen selv, når den kommer frem igen (visibilitychange og
-// pageshow), og genindlæser selv, når den nye udgave har taget over (controllerchange). Men kun på børnenes forside: midt
-// i en ret eller i voksendelen må skærmen ikke skifte under barnet eller den voksne, så dér venter genindlæsningen, til
-// forsiden vises næste gang (vis()).
+// pageshow), og genindlæser selv, når den nye udgave har taget over (controllerchange). Men kun på børnenes forside (og på
+// de voksnes skærm voksendelens forside, erStartskaerm): midt i en ret eller i voksendelen må skærmen ikke skifte under
+// barnet eller den voksne, så dér venter genindlæsningen, til forsiden vises næste gang (vis()).
 const MED_SW = 'serviceWorker' in navigator && location.protocol !== 'file:';
 let nyUdgaveKlar = false;   // en ny service worker har taget over en side, der allerede var styret af en gammel
 let genindlaeser = false;   // højst én genindlæsning pr. ny udgave (location.reload() er ikke øjeblikkelig)
@@ -962,10 +964,19 @@ const GENINDLAES_MS = 10000;
 let udgaveTjekket = false;  // forsidens ukendte grupper beder højst én gang pr. sideindlæsning om en ny udgave
 let udgaveFejl = null;      // klokkeslættet («18:41»), da en ny udgave sidst ikke kunne installeres (code review M1)
 
+// Skærmen, der må genindlæses under: børnenes forside, og på de voksnes skærm (kog-enhed-v1, ikke givet til børnene)
+// voksendelens forside #/voksen, som appen starter på dér (bud 3: telefonen kom aldrig forbi børnenes forside og blev på
+// den gamle udgave). Ikke andre steder i voksendelen, og ikke på en anden enhed: dér ligger låsen kun i hukommelsen, så en
+// genindlæsning ville lukke den
+function erStartskaerm() {
+  if (VoksenDel.voksenSide(location.hash)) return /^#\/voksen\/?$/.test(location.hash) && Lager.erVoksenSkaerm();
+  return rute().side === 'forside';
+}
+
 // Svar: true, når siden genindlæses
 function genindlaesTilNyUdgave() {
   if (!nyUdgaveKlar || genindlaesOpgivet) return false;
-  if (VoksenDel.voksenSide(location.hash) || rute().side !== 'forside') return false;
+  if (!erStartskaerm()) return false;
   if (genindlaeser) return true;
   // En kørende timer venter også, til nogen trykker «Stop»: efter en genindlæsning kræver alarmens lyd og skærmlåsen et
   // nyt tryk (browserens regel for lyd; ikke afprøvet på iPhone/iPad). Timer.gendan genskaber tiden, men ikke lyden, og

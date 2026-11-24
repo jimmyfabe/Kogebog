@@ -1117,6 +1117,40 @@ test('en ny udgave: voksendelen og dens gamle adresser genindlæses ikke', async
   });
 });
 
+// Bud 3: de voksnes skærm (kog-enhed-v1) starter på voksendelens forside og kom aldrig forbi børnenes forside, så den blev
+// på den gamle udgave. Dér genindlæses på #/voksen, men ikke på voksendelens andre sider, og ikke på en anden enhed (dér
+// ligger låsen kun i hukommelsen, så en genindlæsning ville lukke den, se testen ovenfor)
+const enhed = (e) => () => lageret.set('kog-enhed-v1', JSON.stringify({ v: 1, ...e }));
+test('en ny udgave: på de voksnes skærm genindlæses voksendelens forside, men ikke de andre sider i voksendelen', async () => {
+  await medSW(true, async ({ sw, genindlaest }) => {
+    await start('#/', { foer: enhed({ voksen: true }) });
+    assert.equal(lokation.hash, '#/voksen', 'appen starter på voksendelens forside');
+    assert.equal(overskrift(), 'Ugeplan');
+    sw.skift();
+    assert.equal(genindlaest(), 1);
+    assert.equal(rod.inert, true, 'den gamle skærm kan ikke trykkes på imens');
+  });
+  await medSW(true, async ({ sw, genindlaest }) => {
+    await start('#/voksen/mere', { foer: enhed({ voksen: true }) });
+    sw.skift();
+    assert.equal(genindlaest(), 0, '«Mere» står stille');
+    for (const hash of ['#/voksen/katalog', '#/voksen/dag/3', '#/voksen/brug/v1.x', '#/voksen/husstand', '#/indkoeb', '#/ret/koedsovs']) {
+      gaaTil(hash);
+      assert.equal(genindlaest(), 0, hash);
+    }
+    gaaTil('#/voksen');
+    assert.equal(genindlaest(), 1, 'når voksendelens forside vises');
+  });
+  // Givet til børnene (hosBoern): som på enhver anden enhed
+  await medSW(true, async ({ sw, genindlaest }) => {
+    await start('#/voksen', { foer: enhed({ voksen: true, hosBoern: true }) });
+    sw.skift();
+    assert.equal(genindlaest(), 0, 'holdet står på #/voksen');
+    gaaTil('#/');
+    assert.equal(genindlaest(), 1);
+  });
+});
+
 test('en ny udgave: forsiden genindlæses ikke, mens der er en timer, heller ikke en færdig, men gerne efter «Stop» eller «Ok»', async () => {
   const Timer = await import('../js/timer.js');
   try {
