@@ -43,7 +43,7 @@ import { valgt } from './groent.js';
 import { blandet } from './grupper.js';
 import { rute as ugeRute, retterTilBoern, BOERN_KORT, glemVisning, ugeIndhold, ugeHandlinger, antalVarer, saetDag, metaLinje, sorterValg,
   laastPlanSkaerm, laesLink, brugLink, kopierLink, beskedBoks, planForm } from './ugeplan.js';
-import { ukendtTekst } from './plankode.js';
+import { ukendtTekst, GAMMEL_TEKST } from './plankode.js';
 import { UDGAVE } from './version.js';
 
 export const LUK_MS = 10 * 60 * 1000;   // voksendelen lukker efter 10 minutter uden tryk
@@ -767,7 +767,7 @@ function forsideSkaerm() {
 // Nederst: hvornår voksendelen lukker, og «Luk». På de voksnes skærm lukker den ikke af sig selv, så knappen giver i
 // stedet skærmen til børnene («Børnenes køkken»), og teksten siger vejen tilbage. Er de voksnes skærm givet til børnene,
 // står «Gør skærmen til de voksnes igen» ved «Luk» (review S-L3)
-const BOERN_TEKST = 'En voksen holder «Voksne» for at komme tilbage.';
+const BOERN_TEKST = 'Hold «Voksne» i 2 sekunder for at komme tilbage hertil.';
 const LUK_MIN = LUK_MS / 60000;
 const HJEM_FEJL = 'Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter ' +
   LUK_MIN + ' minutter uden tryk. ' + LAGER_FEJL;
@@ -785,7 +785,9 @@ function forsideBund() {
       el('div', { class: 'voksen-knapper' }, igen, lukKnap)),
     besked && besked.igen ? beskedEl(besked) : null];
   }
-  const knap = medFokus(K.knap('Børnenes køkken', { klasse: 'lille', ikonNavn: 'hjem', onclick: tilBoernene }), 'boernenes-koekken');
+  // Personerne og ikke huset: huset er topbarens «Til forsiden» lige over (review U-L4, 24-11)
+  const knap = medFokus(K.knap('Børnenes køkken', { klasse: 'lille', onclick: tilBoernene }), 'boernenes-koekken');
+  knap.prepend(stregIkon(PERSONER));
   knap.setAttribute('aria-describedby', 'boern-tekst');
   return [el('div', { class: 'voksen-bund' }, el('p', { id: 'boern-tekst', class: 'voksen-luk-tekst', tekst: BOERN_TEKST }), knap),
     besked && besked.koekken ? beskedEl(besked) : null];
@@ -850,7 +852,7 @@ function brugFejl(l) {
     return brugStatus(l.besked.replace(/\.$/, ''), 'Denne enhed har en ældre udgave af Tumbi Køkken. Tryk på «Prøv igen», så hentes den nye udgave.',
       K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => location.reload() }));
   }
-  if (l.fejl === 'gammel') return brugStatus(l.besked.replace(/\.$/, ''), 'Linket er til en uge, der ligger mere end 8 uger tilbage. Lav en ny ugeplan, og send linket igen.');
+  if (l.fejl === 'gammel') return brugStatus(l.besked.replace(/\.$/, ''), GAMMEL_TEKST);
   return brugStatus(l.besked.replace(/\.$/, ''), 'Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind under «Mere».');
 }
 
@@ -904,7 +906,7 @@ function brugSkaerm(kode) {
     safari,
     el('div', { class: 'voksen-knapper' },
       l.samme ? null : medFokus(K.knap(iSafari ? 'Brug her i Safari' : 'Brug ugeplanen',
-        { klasse: iSafari ? '' : 'primaer', ikonNavn: 'kalender', onclick: () => brug(kode) }), 'brug'),
+        { klasse: iSafari ? 'lille' : 'primaer', ikonNavn: 'kalender', onclick: () => brug(kode) }), 'brug'),
       medFokus(brugTilbage(), 'brug-tilbage')),
     besked && !besked.kopi ? beskedEl(besked) : null,
     el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage i linket' }, l.plan.dage.map((d, i) => brugDag(uge, d, i))));
@@ -944,7 +946,7 @@ async function kopierBrug(kode) {
 // på denne enhed (kog-enhed-v1), aldrig i et link. Slået til: appen starter her uden hold, og låsen står åben, til
 // skærmen gives til børnene med «Børnenes køkken» på forsiden
 const ENHED_NAVN = 'De voksnes skærm';
-const ENHED_HJAELP = 'Åbner på ugeplanen uden hold. Giv den til børnene med «Børnenes køkken».';
+const ENHED_HJAELP = 'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Voksne». Giv den til børnene med «Børnenes køkken».';
 function enhedKontakt() {
   const e = Lager.hentEnhed();
   const til = e.voksen === true;

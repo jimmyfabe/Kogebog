@@ -15,7 +15,7 @@
 // som tekst (js/dom.js). app.js ejer ruterne og tilstanden (S) og giver sine hjælpere med init().
 import { el, ikon, ledLinje, printLink, retNavn } from './dom.js';
 import * as Lager from './lager.js';
-import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESKED_NYERE, BESKED_GAMMEL } from './plankode.js';
+import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESKED_NYERE, BESKED_GAMMEL, GAMMEL_TEKST } from './plankode.js';
 import { saml, grupper, tekst as listeTekst, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikIngrediens, grafikRet, grafikDyr } from './katalog.js';
 import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE } from './tid.js';
@@ -103,8 +103,11 @@ function hentFejl() {
 
 // Nødudgangen: en hjemmeskærm-app deler ikke lager med Safari, så linket kan sættes ind her (afsnit 2, vej a2).
 // Det, der skrives i feltet, vises aldrig: koden går gennem afkod, og kun den genskrevne kode kommer i adressen.
-// Som standard telefonens felt til listen (#/hent/<kode>); planForm er samme felt til ugeplanen under «Mere» (bud 3)
-function linkForm({ id = 'link', navn = 'Sæt linket ind', knapTekst = 'Hent listen', ikonNavn = 'kurv', til = '#/hent/' } = {}) {
+// Som standard telefonens felt til listen (#/hent/<kode>); planForm er samme felt til ugeplanen under «Mere» (bud 3),
+// med sin egen hjælpetekst og en almindelig knap (review U-L6 og U-L7, 24-11: den gule knap fyldte 456 px på iPad'en)
+const LINK_HJAELP = 'Hold fingeren på linket i beskeden, vælg Kopiér, og sæt det ind her.';
+function linkForm({ id = 'link', navn = 'Sæt linket ind', hjaelp = LINK_HJAELP, knapTekst = 'Hent listen', ikonNavn = 'kurv', primaer = true,
+  til = '#/hent/' } = {}) {
   const felt = el('input', {
     id: id + '-felt', class: 'link-felt', type: 'text', inputmode: 'url', autocomplete: 'off', autocapitalize: 'none',
     autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: '2000', 'aria-describedby': id + '-hjaelp ' + id + '-fejl',
@@ -112,9 +115,9 @@ function linkForm({ id = 'link', navn = 'Sæt linket ind', knapTekst = 'Hent lis
   const fejl = el('p', { id: id + '-fejl', class: 'felt-fejl', role: 'alert' });
   const form = el('form', { class: 'link-form', novalidate: true },
     el('label', { for: id + '-felt', class: 'felt-navn', tekst: navn }),
-    el('p', { id: id + '-hjaelp', class: 'felt-hjaelp', tekst: 'Hold fingeren på linket i beskeden, vælg Kopiér, og sæt det ind her.' }),
+    el('p', { id: id + '-hjaelp', class: 'felt-hjaelp', tekst: hjaelp }),
     el('div', { class: 'link-raekke' }, felt,
-      el('button', { type: 'submit', class: 'knap primaer link-knap' }, ikon(ikonNavn), el('span', { tekst: knapTekst }))),
+      el('button', { type: 'submit', class: primaer ? 'knap primaer link-knap' : 'knap link-knap' }, ikon(ikonNavn), el('span', { tekst: knapTekst }))),
     fejl);
   const siger = (tekst) => {
     fejl.textContent = tekst;
@@ -140,7 +143,9 @@ function linkForm({ id = 'link', navn = 'Sæt linket ind', knapTekst = 'Hent lis
 
 // «Mere» → «Hent en ugeplan fra et link» (docs/v16-to-skaerme.md, bud 3): iPad'ens vej, når Tumbi ligger på
 // hjemmeskærmen. Koden går til #/voksen/brug/<kode>, der viser ugen, før den bliver ugeplanen
-export const planForm = () => linkForm({ id: 'plan-link', navn: 'Hent en ugeplan fra et link', knapTekst: 'Hent', ikonNavn: 'kalender', til: '#/voksen/brug/' });
+export const planForm = () => linkForm({ id: 'plan-link', navn: 'Hent en ugeplan fra et link',
+  hjaelp: 'Sæt linket ind, som du kopierede i Safari eller fra en besked.', knapTekst: 'Hent', ikonNavn: 'kalender', primaer: false,
+  til: '#/voksen/brug/' });
 
 // ---------- #/hent/<kode> ----------
 
@@ -163,7 +168,7 @@ const videreKnap = () => (K.fraVoksne?.()
 function linkFejl(fejl) {
   const [besked, tekst] = {
     nyere: [BESKED_NYERE, 'Telefonen har en ældre udgave af Tumbi Køkken. Genindlæs siden, og åbn linket igen.'],
-    gammel: [BESKED_GAMMEL, 'Linket er til en uge, der ligger mere end 8 uger tilbage. Lav en ny ugeplan, og send linket igen.'],
+    gammel: [BESKED_GAMMEL, GAMMEL_TEKST],
   }[fejl] || [BESKED_UGYLDIG, 'Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind herunder.'];
   return K.statusSkaerm({
     titel: besked.replace(/\.$/, ''),
@@ -479,7 +484,7 @@ function brugKort(liste) {
   const l = laesLink(liste.kode);
   if (!l || !l.ok || l.samme || l.tom) return null;
   return el('div', { class: 'brug-kort' },
-    el('p', { tekst: 'Linket har en anden ugeplan end den her.' }),
+    el('p', { tekst: 'Linket har en anden ugeplan end ugeplanen på denne skærm.' }),
     K.knap('Brug som ugeplan', { klasse: 'lille', ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen/brug/' + l.kode) }));
 }
 

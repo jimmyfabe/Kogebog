@@ -217,7 +217,7 @@
 .knap.voksen-boern { padding-left: 18px; }
 
 /* Nederst: hvornår voksendelen lukker, og «Luk» */
-.voksen-bund { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.voksen-bund { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px 16px; }
 .voksen-luk-tekst { font-size: 16px; font-weight: 700; color: var(--kakao-blid); }
 
 /* «Mere»: to afsnit, «Ugeplanen» og «Familien», med samme luft som resten */

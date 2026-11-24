@@ -16,6 +16,8 @@ export const MAKS_DAGE_VAEK = 56; // ugens mandag højst 8 uger før eller efter
 export const BESKED_NYERE = 'Lavet med en nyere udgave. Opdatér appen.';
 export const BESKED_UGYLDIG = 'Linket kan ikke læses.';
 export const BESKED_GAMMEL = 'Linket er for gammelt.';
+// Teksten under BESKED_GAMMEL på skærmene (#/hent og #/voksen/brug): ét sted (review CR-L5, 24-11)
+export const GAMMEL_TEKST = 'Linket er til en uge, der ligger mere end ' + MAKS_DAGE_VAEK / 7 + ' uger tilbage. Lav en ny ugeplan, og send linket igen.';
 
 const TEGN_RE = /^[a-z0-9._~-]*$/;
 // En dag: tom eller id_portioner med portioner 1-12 uden foranstillet nul. Hele koden er præcis syv dage

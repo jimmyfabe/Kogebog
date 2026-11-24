@@ -852,8 +852,6 @@ test('indkøbslisten gemmes og renses: kendte varer, m 0-100.000, højst 200, af
   assert.equal(l.skrevet.every((k) => k === 'kog-liste-v1'), true);
 });
 
-// Code review af trin 1-5 (22-10): samme fejl som M1 i gemUge (f314805). { varer: undefined } tømte listen, og
-// afkrydsningerne forsvandt med den, fordi de kun gælder varer på listen
 // Bud 3: planen fra ugeFraLink gemmes i kog-uge-v1's nuværende format, og «af: 'bo'» består rensningen (et «af» uden for
 // DYR havde fået rensUge til at smide dagen væk)
 test('ugeFraLink: planen gemmes med gemUge i det nuværende format og læses tilbage uden tab', () => {
@@ -868,6 +866,8 @@ test('ugeFraLink: planen gemmes med gemUge i det nuværende format og læses til
   assert.equal(ugeFraLink(lager.hentUge(UGEPLAN), af(GOD), { retter: UGEPLAN, nu: NU }).samme, true, 'samme link igen');
 });
 
+// Code review af trin 1-5 (22-10): samme fejl som M1 i gemUge (f314805). { varer: undefined } tømte listen, og
+// afkrydsningerne forsvandt med den, fordi de kun gælder varer på listen
 test('et felt sat til undefined lader den gemte liste stå', () => {
   const l = medLager();
   lager.gemListe(LISTE_DATA);

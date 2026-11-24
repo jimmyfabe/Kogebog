@@ -518,6 +518,18 @@ test('beskeden under arkets knapper er lige så bred som knapperne (familie.css)
   assert.doesNotMatch(FAM, /\.voksen-dag-ark\s*>\s*\.uge-besked/, 'beskeden står ikke længere direkte i arket');
 });
 
+// Review U-L5 (24-11): på iPad'en stod «Hold «Voksne» …» i venstre side og «Børnenes køkken» helt ude til højre. Teksten og
+// knappen står nu sammen i forsidens bund, på alle skærme
+test('voksenforsidens bund: teksten står ved knappen, ikke i hver sin side (familie.css)', () => {
+  const FAM = fs.readFileSync(path.join(ROD, 'familie.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rod = blokke(FAM);
+  for (const [b, h] of [[360, 740], [390, 844], [768, 1024], [1180, 820], [1280, 800]]) {
+    const bund = gaeldende(rod, '.voksen-bund', b, h);
+    assert.equal(bund.display, 'flex', b + ' px');
+    assert.ok([undefined, 'flex-start', 'start', 'normal'].includes(bund['justify-content']), b + ' px: ' + bund['justify-content']);
+  }
+});
+
 // Review U7 (15-11): på 390 px stod katalogets knapper til højre med 21 px luft til venstre og 10 px til højre. «Med» står
 // nu i venstre side (margin-right: auto tager luften), og hjertet, «Åbn» og «Print» står stadig til højre, samme sted i alle
 // rækker, også dem uden «Med». Kun på telefonen, hvor knapperne har deres egen linje. e2e måler det i WebKit

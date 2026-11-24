@@ -9,6 +9,14 @@
   **Årsag:** børnene holder selv «Ugeplan» for at komme til deres valg, og med planens regel ville det hold gøre telefonen
   til de voksnes for altid (låsen åben, start på voksendelen). Valget er let at fortryde: holdet skal bare gemme
   `hosBoern: false` igen (`aabn` og vagten i `js/voksen-del.js`).
+- **«Brug som ugeplan?» (review U-M1, U-M2):** knapperne står lige under overskriften, noterne og Safari-boksen, og ugen
+  under dem. I en Safari-fane er «Kopiér linket» den primære knap, og «Brug ugeplanen» hedder «Brug her i Safari» (lille).
+  Er familien gemt med en nyere udgave, siger skærmen, at «Mere grønt i maden» ikke kan slås til her (review CR-L3).
+- **Tekster (review U-M3, U-L5, U-L6, U-L8):** kontakten: «Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden
+  at holde «Voksne». Giv den til børnene med «Børnenes køkken».» Under «Børnenes køkken»: «Hold «Voksne» i 2 sekunder for
+  at komme tilbage hertil.» Feltet under «Mere»: «Sæt linket ind, som du kopierede i Safari eller fra en besked.» og en
+  almindelig «Hent»-knap. Kortet over listen: «Linket har en anden ugeplan end ugeplanen på denne skærm.»
+- **Feltet** læser også `#/voksen/brug/<kode>`, og teksten skæres til 4000 tegn først (review CR-L4, S-L4).
 
 > Plan skrevet 24-11-2026 kl. 19:25 på grenen `v16-voksen-og-uge` (fra 785e74b = v15 + STATUS).
 > Jimmys svar (siden https://claude.ai/artifact/3oLtXXBzhsEgngY8S81mD2, samlingen `svar`, 24-11 kl. 18:14 UTC):

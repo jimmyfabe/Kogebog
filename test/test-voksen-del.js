@@ -1581,7 +1581,13 @@ test('de voksnes skærm: forsiden har «Børnenes køkken» i stedet for «Luk»
   assert.equal(tekstAf(b), 'Børnenes køkken');
   assert.equal(b.attr['aria-label'], undefined, 'navnet er den synlige tekst');
   const tekst = medKlasse(medKlasse(skaerm, 'voksen-bund')[0], 'voksen-luk-tekst')[0];
-  assert.equal(tekstAf(tekst), 'En voksen holder «Voksne» for at komme tilbage.');
+  // Review U-L5 (24-11): hvad man gør, og hvor man kommer hen
+  assert.equal(tekstAf(tekst), 'Hold «Voksne» i 2 sekunder for at komme tilbage hertil.');
+  // Review U-L4 (24-11): personerne, ikke huset, som er topbarens «Til forsiden»
+  const tegning = find(b, (e) => e.tag === 'path').map((p) => p.attr.d);
+  assert.equal(b.born[0].tag, 'svg', 'ikonet står før teksten');
+  assert.equal(b.born[0].attr['aria-hidden'], 'true');
+  assert.ok(tegning.length > 0 && !tegning.includes('M3.5 11.5 12 4.5l8.5 7'), 'ikke husets streger: ' + tegning);
   assert.equal(b.attr['aria-describedby'], tekst.attr.id);
   assert.doesNotMatch(tekstAf(skaerm), /Lukker efter/);
   send(b, 'click');
@@ -1718,7 +1724,8 @@ test('«De voksnes skærm»: kontakten under «Denne skærm» slår til og fra, 
   assert.equal(k.attr['aria-checked'], 'false');
   assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === k.attr['aria-labelledby'])[0]), 'De voksnes skærm');
   assert.deepEqual(k.attr['aria-describedby'].split(' '), ['enhed-status', 'enhed-hjaelp']);
-  assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === 'enhed-hjaelp')[0]), 'Åbner på ugeplanen uden hold. Giv den til børnene med «Børnenes køkken».');
+  assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === 'enhed-hjaelp')[0]),
+    'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Voksne». Giv den til børnene med «Børnenes køkken».', 'review U-M3');
   assert.equal(enhedStatus(), 'Slået fra');
   assert.equal(lageret.has(ENHED), false, 'at vise «Mere» gemmer intet');
   annonceret.length = 0;
@@ -1776,7 +1783,7 @@ test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver
 // #/voksen/brug/<kode> («Brug som ugeplan?»), kortet over indkøbslisten, feltet under «Mere», «Send til iPad'en» og
 // versionsnummeret under «Mere». Koden laves med appens egen kod() til ugen, appen planlægger (planMandag)
 
-const { kod } = await import('../js/plankode.js');
+const { kod, GAMMEL_TEKST } = await import('../js/plankode.js');
 const { planMandag, ugeNr, dagDato } = await import('../js/tid.js');
 const { UDGAVE } = await import('../js/version.js');
 const UGEN = [{ ret: 'koedsovs', n: 4 }, null, { ret: 'bolognese-one-pot', n: 6 }, null, null, null, null];
@@ -1968,7 +1975,8 @@ test('bud 3: et link, der ikke kan læses, er for gammelt eller fra en nyere udg
   const gammelUge = new Date(Date.UTC(aa, md - 1, dd) - 12 * 7 * 86400000).toISOString().slice(0, 10);
   const gammel = visBrug(kod(gammelUge, UGEN));
   assert.equal(gammel.status.titel, 'Linket er for gammelt');
-  assert.match(gammel.status.tekst, /Lav en ny ugeplan, og send linket igen\.$/);
+  assert.equal(gammel.status.tekst, GAMMEL_TEKST, 'review CR-L5: samme tekst som #/hent');
+  assert.equal(GAMMEL_TEKST, 'Linket er til en uge, der ligger mere end 8 uger tilbage. Lav en ny ugeplan, og send linket igen.');
   const nyere = visBrug('v3.20261026.x.0000');
   assert.equal(nyere.status.titel, 'Lavet med en nyere udgave. Opdatér appen');
   assert.deepEqual(statusKnapper(nyere).map(tekstAf), ['Prøv igen', 'Tilbage']);
@@ -2029,7 +2037,7 @@ test('bud 3: i en Safari-fane på iOS siger skærmen, at ugeplanen kun gemmes d�
   // den primære knap, og «Brug» siger, at ugeplanen kun kommer her i Safari
   assert.deepEqual(knapTekster(skaerm), ['Kopiér linket', 'Brug her i Safari', 'Tilbage']);
   assert.ok(harKlasse(medFokusNavn(skaerm, 'kopier'), 'primaer'), '«Kopiér linket» er primær i Safari');
-  assert.ok(!harKlasse(medFokusNavn(skaerm, 'brug'), 'primaer'), '«Brug her i Safari» er ikke primær');
+  assert.ok(!harKlasse(medFokusNavn(skaerm, 'brug'), 'primaer') && harKlasse(medFokusNavn(skaerm, 'brug'), 'lille'), '«Brug her i Safari» er en lille knap');
   send(medFokusNavn(skaerm, 'kopier'), 'click');
   await vent();
   assert.deepEqual(set.kopieret, [BRUG_ADRESSE(kode)]);
@@ -2062,7 +2070,7 @@ test('bud 3: indkøbslisten fra et link til en anden ugeplan har kortet «Brug s
   assert.equal(location.hash, '#/indkoeb', 'listen er gemt');
   const kort = medKlasse(liste, 'brug-kort');
   assert.equal(kort.length, 1);
-  assert.equal(tekstAf(find(kort[0], (e) => e.tag === 'p')[0]), 'Linket har en anden ugeplan end den her.');
+  assert.equal(tekstAf(find(kort[0], (e) => e.tag === 'p')[0]), 'Linket har en anden ugeplan end ugeplanen på denne skærm.', 'review U-L8');
   const knap = find(kort[0], (e) => e.tag === 'button')[0];
   assert.equal(tekstAf(knap), 'Brug som ugeplan');
   send(knap, 'click');
@@ -2091,6 +2099,9 @@ test('bud 3: «Mere» → «Hent en ugeplan fra et link»: et felt og «Hent», 
   assert.equal(label.attr.for, 'plan-link-felt');
   assert.equal(felt.attr['aria-describedby'], 'plan-link-hjaelp plan-link-fejl');
   assert.equal(tekstAf(find(form, (e) => e.attr.type === 'submit')[0]), 'Hent');
+  // Review U-L6 og U-L7 (24-11): sin egen hjælpetekst (ikke «linket i beskeden»), og «Hent» er ikke den gule knap
+  assert.equal(tekstAf(find(form, (e) => e.attr.id === 'plan-link-hjaelp')[0]), 'Sæt linket ind, som du kopierede i Safari eller fra en besked.');
+  assert.ok(!harKlasse(find(form, (e) => e.attr.type === 'submit')[0], 'primaer'), '«Hent» er ikke primær');
   assert.deepEqual(find(skaerm, (e) => e.tag === 'h2').map(tekstAf), ['Ugeplanen', 'Familien', 'Denne skærm'], 'feltet står under «Ugeplanen»');
   const fejl = () => tekstAf(find(form, (e) => e.attr.id === 'plan-link-fejl')[0]);
   for (const [tekst, forventet] of [
