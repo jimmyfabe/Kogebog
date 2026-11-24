@@ -4,8 +4,8 @@
 // grundretten. Grundrettens data er som før feltet kom (uden en ny v: en ældre udgave af appen dropper bare feltet).
 // timer er også gemt, når tiden er gået, til nogen trykker «Ok» (slut ligger så i fortiden).
 // Der er ingen fremskridt eller børnedata her; mister vi det, mister man kun «Fortsæt» og en kørende timer.
-// Ugeplanen, indkøbslisten og familien har deres egne nøgler længere nede (hentUge/gemUge/hentListe/gemListe/
-// hentFamilie/gemFamilie).
+// Ugeplanen, indkøbslisten, familien og enheden har deres egne nøgler længere nede (hentUge/gemUge/hentListe/gemListe/
+// hentFamilie/gemFamilie/hentEnhed/gemEnhed).
 import { VARER, DYR } from './katalog.js';
 import { erMandag } from './plankode.js';
 
@@ -310,4 +310,42 @@ export function markerLavet(id, dato, retter) {
     const gange = Object.hasOwn(gl.lavet, id) ? gl.lavet[id].gange : 0;
     return { lavet: { ...gl.lavet, [id]: { gange: Math.min(gange + 1, MAKS_GANGE), sidst: dato } } };
   });
+}
+
+// ---------- Denne skærm (docs/v16-to-skaerme.md, bud 2) ----------
+//   kog-enhed-v1 (hver enhed for sig): { v: 1, voksen, hosBoern }
+// voksen: «De voksnes skærm» (kontakten under «Mere»): appen starter på voksendelens forside, og låsen står åben.
+// hosBoern: skærmen er givet til børnene med «Børnenes køkken», til en voksen holder «Voksne» igen. Kun true tæller i
+// begge; ukendte felter falder fra. En manglende nøgle er { voksen: false, hosBoern: false }: appen opfører sig som før.
+// Samme versionsvagt som de andre nøgler (et højere v læses som tomt og skrives aldrig over), og nøglen følger aldrig med
+// et link
+const ENHED = 'kog-enhed-v1';
+const ENHED_V = 1;
+const MIGRER_ENHED = {};
+
+export const tomEnhed = () => ({ v: ENHED_V, voksen: false, hosBoern: false });
+
+function rensEnhed(j) {
+  const ud = tomEnhed();
+  if (!j) return ud;
+  ud.voksen = j.voksen === true;
+  ud.hosBoern = j.hosBoern === true;
+  return ud;
+}
+
+// Svaret har altid «laast» (true: en nyere udgave har skrevet nøglen; så er enheden som en uden nøglen)
+export function hentEnhed() {
+  const { j, laast } = laesMedVagt(ENHED, ENHED_V, MIGRER_ENHED);
+  return { ...rensEnhed(j), laast };
+}
+
+// Gemmer ændringen oven på det gemte og returnerer det gemte, eller null, når nøglen er låst, eller lageret fejler. Et
+// felt sat til undefined er ingen ændring
+export function gemEnhed(aendring) {
+  const { j, laast } = laesMedVagt(ENHED, ENHED_V, MIGRER_ENHED);
+  if (laast) return null;
+  const ny = rensEnhed({ ...rensEnhed(j), ...udenUndefined(aendring), v: ENHED_V });
+  if (!skriv(ENHED, ny)) return null;
+  bevar();
+  return ny;
 }

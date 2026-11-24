@@ -59,7 +59,7 @@
 /* «Mere» → «Familien»: et kort pr. emne med navnet og hvordan det står til lige nu. To kolonner på iPad og desktop, én på
    telefonen. Kontakten «Mere grønt i maden» står under kortene i samme gitter, så den er lige så bred som et kort.
    .knap.voksen-punkt alene (96 px) er fra den gamle oversigt med tre store kort øverst; nu står kortene kun i .voksen-mere */
-.voksen-menu, .voksen-groent { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px 20px; }
+.voksen-menu, .voksen-groent, .voksen-enhed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px 20px; }
 .voksen-menu > li { display: flex; min-width: 0; }
 .knap.voksen-punkt { width: 100%; min-height: 96px; padding: 14px 22px; justify-content: flex-start; gap: 16px; border-radius: 24px; text-align: left; }
 .voksen-punkt .ikon { width: 34px; height: 34px; }
@@ -87,7 +87,10 @@
 .voksen-kontakt-prik { position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--kakao); transition: transform .15s ease-out; }
 .voksen-kontakt[aria-checked="true"] .voksen-kontakt-spor { background: var(--urt); }
 .voksen-kontakt[aria-checked="true"] .voksen-kontakt-prik { transform: translateX(28px); }
-.voksen-groent > .uge-besked { grid-column: 1 / -1; }
+.voksen-groent > .uge-besked, .voksen-enhed > .uge-besked { grid-column: 1 / -1; }
+/* «Denne skærm» → «De voksnes skærm» (bud 2): kontakten som «Mere grønt i maden», og hvad den gør ved siden af den (under
+   den på telefonen). Teksten står midt for kortet, så den hører til det */
+.voksen-enhed > .voksen-hjaelp { align-self: center; }
 
 /* Husstanden: voksne, børn og hvor meget et barn spiser, og summen nederst */
 .husstand { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px; border: var(--kant); border-radius: 22px; background: var(--hvid); }

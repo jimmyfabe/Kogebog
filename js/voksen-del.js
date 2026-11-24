@@ -21,6 +21,10 @@
 // #/hent/…) kræver den ikke, men lukker den. Åbnes en adresse bag låsen uden låsen (et bogmærke, eller tilbage fra
 // printet), kommer holdet først. Kun ANTAL voksne og børn gemmes, aldrig hvem (regel 6). Lageret røres kun gennem
 // js/lager.js, og al tekst sættes som tekst (js/dom.js). Udseendet står i familie.css.
+// De voksnes skærm (docs/v16-to-skaerme.md, bud 2; kontakten under «Mere», kog-enhed-v1): på en voksenenhed, der ikke er
+// givet til børnene, står låsen altid åben (ingen 10 minutter, og børnenes adresser lukker den ikke), appen starter på
+// forsiden her (startAdresse), og «Luk» hedder «Børnenes køkken». Den giver skærmen til børnene, til et hold gør den til
+// de voksnes igen. Givet til børnene opfører appen sig som på enhver anden enhed.
 import { el, ikon, svgEl, printLink as printLinkDom } from './dom.js';
 import * as Lager from './lager.js';
 import { MAKS_PERSONER, MAKS_PORTIONER, MAKS_UDVALG as UDVALG_MAKS } from './lager.js';
@@ -104,6 +108,14 @@ export function laasFor(hash) {
   return u.side === 'vaelg' ? 'luk' : 'fri';
 }
 
+// Adressen, appen skal starte på (app.js, før første vis()): på de voksnes skærm, når den ikke er givet til børnene,
+// er en start uden dybt link ('', '#' eller '#/') voksendelens forside. Ellers null: adressen står, som den er, også et
+// link til en ret, listen eller børnenes valg. enhed: hentEnhed() fra js/lager.js
+export function startAdresse(hash, enhed) {
+  if (enhed?.voksen !== true || enhed.hosBoern === true) return null;
+  return hash === '' || hash === '#' || hash === '#/' ? '#/voksen' : null;
+}
+
 // «Fyld op med nye»: op til «antal» af kandidaterne (i deres rækkefølge), som ikke er i udvalget og aldrig er lavet
 // («lavet» fra familien), og aldrig flere end «maks» i alt. Svar: de nye id'er (de gamle først)
 export function fyldOp(ids, kandidater, lavet, { antal = FYLD_OP, maks = UDVALG_MAKS } = {}) {
@@ -182,8 +194,15 @@ let lukTid = 0;
 
 const udloebet = () => Date.now() - sidstTryk >= LUK_MS;
 
+// De voksnes skærm, og den er ikke givet til børnene: låsen står åben uden hold. Læses af lageret hver gang, så kontakten,
+// «Børnenes køkken» og holdet gælder med det samme
+const voksenEnhed = () => {
+  const e = Lager.hentEnhed();
+  return e.voksen && !e.hosBoern;
+};
+
 export function erLaastOp() {
-  return aaben && !udloebet();
+  return voksenEnhed() || (aaben && !udloebet());
 }
 
 function laasOp() {
@@ -197,6 +216,9 @@ function laas() {
   aaben = false;
   listeFraVoksen = false;
   clearTimeout(lukTid);
+  // Intet gammelt håndtag bagefter: Nodes falske timere i testene mister en ventende timer, når clearTimeout får et
+  // håndtag fra en tidligere test (målt med Node 24.21)
+  lukTid = 0;
   glemSoegning();
 }
 
@@ -213,9 +235,10 @@ function lukOgVis() {
   if (laasFor(location.hash) === 'bag') K.vis();
 }
 
-// Timeren: er der trykket imens, venter den resten af tiden
+// Timeren: er der trykket imens, venter den resten af tiden. De voksnes skærm lukker ikke af sig selv: timeren stopper,
+// og slås kontakten fra, starter den forfra (laasOp i skiftEnhed)
 function vagt() {
-  if (!aaben) return;
+  if (!aaben || voksenEnhed()) return;
   if (udloebet()) lukOgVis();
   else lukTid = setTimeout(vagt, sidstTryk + LUK_MS - Date.now());
 }
@@ -223,19 +246,41 @@ function vagt() {
 // Hvert tryk og hver tast holder voksendelen åben. Er tiden gået, før timeren nåede at komme (iPad'en sov), lukker
 // trykket den i stedet for at forlænge den
 function tryk() {
-  if (!aaben) return;
+  if (!aaben || voksenEnhed()) return;
   if (udloebet()) lukOgVis();
   else sidstTryk = Date.now();
+}
+
+// Et hold er lykkedes (forsidens «Voksne», børnenes «Ugeplan» og vagten): voksendelen er åben, og en skærm, der var givet
+// til børnene, er de voksnes igen. Kan det ikke gemmes, er voksendelen åben som på en anden enhed (10 minutter), og
+// forsiden og «Denne skærm» siger hvorfor (hjemFejl)
+let hjemFejl = false;
+function holdLykkedes() {
+  laasOp();
+  hjemFejl = Lager.hentEnhed().hosBoern && !Lager.gemEnhed({ hosBoern: false });
 }
 
 // Et hold (forsidens «Voksne», børnenes «Ugeplan»): lås op, og gå til forsiden eller til hash, når den ligger bag låsen
 // (en gammel adresse som dens nye)
 export function aabn(hash = '#/voksen') {
-  laasOp();
+  holdLykkedes();
   K.naviger(laasFor(hash) === 'bag' ? nyAdresse(hash) || hash : '#/voksen');
 }
 
 function luk() {
+  laas();
+  K.naviger('#/');
+}
+
+// «Børnenes køkken» på de voksnes skærm: skærmen er børnenes, til en voksen holder «Voksne». Kan det ikke gemmes, står
+// låsen stadig åben, så den voksne får det at vide, før skærmen gives videre, og bliver på forsiden
+const KOEKKEN_FEJL = 'Skærmen kunne ikke gives til børnene: valget kunne ikke gemmes på denne enhed, så voksendelen er stadig åben. ';
+function tilBoernene() {
+  if (!Lager.gemEnhed({ hosBoern: true })) {
+    besked = { fejl: true, koekken: true, tekst: KOEKKEN_FEJL + LAGER_FEJL };
+    tegnIgen('boernenes-koekken');
+    return;
+  }
   laas();
   K.naviger('#/');
 }
@@ -278,7 +323,8 @@ export function rute(hash) {
   const zone = laasFor(hash);
   const fraListe = zone === 'fri' && fraVoksne();
   if (zone !== 'fri') listeFraVoksen = false;
-  if (zone !== 'bag' && !fraListe) laas();
+  // De voksnes skærm har ingen lås at lukke: søgningen og filtrene huskes, også når en ret åbnes fra «Retter»
+  if (zone !== 'bag' && !fraListe && !voksenEnhed()) laas();
   const side = zone === 'bag' ? voksenSide(hash) : null;
   if (!side) sidsteSide = null;
   if (side) {
@@ -535,7 +581,7 @@ function vagtSkaerm() {
         label: 'Voksne: hold knappen inde i 2 sekunder for at åbne voksendelen.',
         indhold: [el('span', { tekst: 'Voksne: hold' })],
         naarFaerdig: () => {
-          laasOp();
+          holdLykkedes();
           K.vis();
           document.querySelector('main h1')?.focus({ preventScroll: true });
         },
@@ -680,9 +726,25 @@ function forsideSkaerm() {
     ...bobler(),
     ...ugeIndhold(),
     fejlLinje(),
-    el('div', { class: 'voksen-bund' },
-      el('p', { class: 'voksen-luk-tekst', tekst: 'Lukker efter ' + LUK_MS / 60000 + ' minutter uden tryk' }),
-      medFokus(K.knap('Luk', { klasse: 'lille', ikonNavn: 'kryds', label: 'Luk voksendelen', onclick: luk }), 'luk')));
+    ...forsideBund());
+}
+
+// Nederst: hvornår voksendelen lukker, og «Luk». På de voksnes skærm lukker den ikke af sig selv, så knappen giver i
+// stedet skærmen til børnene («Børnenes køkken»), og teksten siger vejen tilbage
+const BOERN_TEKST = 'En voksen holder «Voksne» for at komme tilbage.';
+const HJEM_FEJL = 'Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter ' +
+  LUK_MS / 60000 + ' minutter uden tryk. ' + LAGER_FEJL;
+function forsideBund() {
+  if (!voksenEnhed()) {
+    return [hjemFejl ? beskedEl({ fejl: true, tekst: HJEM_FEJL }) : null,
+      el('div', { class: 'voksen-bund' },
+        el('p', { class: 'voksen-luk-tekst', tekst: 'Lukker efter ' + LUK_MS / 60000 + ' minutter uden tryk' }),
+        medFokus(K.knap('Luk', { klasse: 'lille', ikonNavn: 'kryds', label: 'Luk voksendelen', onclick: luk }), 'luk'))];
+  }
+  const knap = medFokus(K.knap('Børnenes køkken', { klasse: 'lille', ikonNavn: 'hjem', onclick: tilBoernene }), 'boernenes-koekken');
+  knap.setAttribute('aria-describedby', 'boern-tekst');
+  return [el('div', { class: 'voksen-bund' }, el('p', { id: 'boern-tekst', class: 'voksen-luk-tekst', tekst: BOERN_TEKST }), knap),
+    besked && besked.koekken ? beskedEl(besked) : null];
 }
 
 // ---------- #/voksen/mere ----------
@@ -710,7 +772,50 @@ function mereSkaerm(f) {
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-familie' },
       el('h2', { class: 'voksen-afsnit', id: 'mere-familie', tekst: 'Familien' }),
       el('ul', { class: 'voksen-menu voksen-mere', 'aria-labelledby': 'mere-familie' }, familie.map(punkt)),
-      groentKontakt(f)));
+      groentKontakt(f)),
+    el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-enhed' },
+      el('h2', { class: 'voksen-afsnit', id: 'mere-enhed', tekst: 'Denne skærm' }),
+      enhedKontakt()));
+}
+
+// «De voksnes skærm» (docs/v16-to-skaerme.md, bud 2): kontakten under «Denne skærm», som «Mere grønt i maden». Gemmes kun
+// på denne enhed (kog-enhed-v1), aldrig i et link. Slået til: appen starter her uden hold, og låsen står åben, til
+// skærmen gives til børnene med «Børnenes køkken» på forsiden
+const ENHED_NAVN = 'De voksnes skærm';
+const ENHED_HJAELP = 'Åbner på ugeplanen uden hold. Giv den til børnene med «Børnenes køkken».';
+function enhedKontakt() {
+  const e = Lager.hentEnhed();
+  const til = e.voksen === true;
+  const fejl = besked && besked.enhed ? besked : hjemFejl ? { fejl: true, tekst: HJEM_FEJL } : null;
+  return el('div', { class: 'voksen-enhed' },
+    medFokus(el('button', {
+      type: 'button',
+      class: 'knap voksen-kontakt',
+      role: 'switch',
+      'aria-checked': String(til),
+      'aria-labelledby': 'enhed-navn',
+      'aria-describedby': 'enhed-status enhed-hjaelp',
+      disabled: e.laast,
+      onclick: K.klik(() => skiftEnhed(!til)),
+    }, el('span', { class: 'voksen-kontakt-spor', 'aria-hidden': 'true' }, el('span', { class: 'voksen-kontakt-prik' })),
+    el('span', { class: 'voksen-punkt-tekst' },
+      el('span', { id: 'enhed-navn', class: 'voksen-punkt-navn', tekst: ENHED_NAVN }),
+      el('span', { id: 'enhed-status', class: 'voksen-punkt-status', tekst: e.laast ? NYERE : til ? 'Slået til' : 'Slået fra' }))), 'enhed'),
+    el('p', { id: 'enhed-hjaelp', class: 'voksen-hjaelp', tekst: ENHED_HJAELP }),
+    fejl ? beskedEl(fejl) : null);
+}
+
+// Slået til: skærmen er de voksnes (og ikke givet til børnene). Slået fra: som andre enheder, og låsen lukker 10 minutter
+// fra nu, som efter et hold. Kan det ikke gemmes, siger en besked under kontakten det, og kontakten står, som den stod
+function skiftEnhed(til) {
+  const ny = Lager.gemEnhed({ voksen: til, hosBoern: false });
+  besked = ny ? null : { ...gemFejl('Valget'), enhed: true };
+  if (ny) {
+    hjemFejl = false;
+    if (!til) laasOp();
+  }
+  tegnIgen('enhed');
+  if (ny) K.annoncer(ENHED_NAVN + ' er slået ' + (til ? 'til.' : 'fra.'));
 }
 
 // ---------- #/voksen/husstand ----------

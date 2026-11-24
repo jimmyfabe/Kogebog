@@ -1,5 +1,6 @@
-// test-familie.js — familien til voksendelen i js/lager.js (kog-familie-v1, docs/foraeldredel.md, afsnit 3) med et
-// falsk localStorage: standardværdier, rens, versionsvagten, et fuldt lager og de gamle nøgler, der ikke må røres.
+// test-familie.js — familien til voksendelen i js/lager.js (kog-familie-v1, docs/foraeldredel.md, afsnit 3) og enheden
+// (kog-enhed-v1, docs/v16-to-skaerme.md, bud 2) med et falsk localStorage: standardværdier, rens, versionsvagten, et fuldt
+// lager og de gamle nøgler, der ikke må røres.
 // Kør:  node test/test-familie.js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -331,4 +332,103 @@ test('kog-v1, kog-uge-v1 og kog-liste-v1 er byte-uændrede efter gemFamilie, ski
   lager.gem({ timer: null });
   lager.gemListe({ koebt: [] });
   assert.equal(l.data.get(NOEGLE), foer);
+});
+
+// ---------- Denne skærm: kog-enhed-v1 (docs/v16-to-skaerme.md, bud 2) ----------
+// { v: 1, voksen, hosBoern }: «De voksnes skærm» og «Børnenes køkken». Samme versionsvagt som familien, ingen rens() fra kog-v1
+const ENHED = 'kog-enhed-v1';
+const TOM_ENHED = { v: 1, voksen: false, hosBoern: false };
+const gemtEnhed = (l) => JSON.parse(l.data.get(ENHED));
+
+test('enheden: en manglende nøgle er som i dag (ikke de voksnes skærm), og at læse skriver intet', () => {
+  const l = medLager();
+  assert.deepEqual(lager.tomEnhed(), TOM_ENHED);
+  assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: false });
+  const a = lager.tomEnhed();
+  a.voksen = true;
+  assert.deepEqual(lager.tomEnhed(), TOM_ENHED, 'tomEnhed giver et nyt objekt hver gang');
+  assert.deepEqual(l.skrevet, []);
+});
+
+test('enheden: gemEnhed gemmer oven på det gemte, et felt sat til undefined er ingen ændring, og kun nøglen skrives', () => {
+  const l = medLager();
+  assert.deepEqual(lager.gemEnhed({ voksen: true }), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(lager.gemEnhed({ hosBoern: true }), { v: 1, voksen: true, hosBoern: true }, '«Børnenes køkken» beholder voksen');
+  assert.deepEqual(lager.gemEnhed({ voksen: undefined, hosBoern: false }), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(lager.hentEnhed(), { v: 1, voksen: true, hosBoern: false, laast: false });
+  assert.deepEqual(lager.gemEnhed({ voksen: false, hosBoern: false }), TOM_ENHED);
+  assert.deepEqual(l.skrevet, [ENHED, ENHED, ENHED, ENHED]);
+});
+
+test('enheden: rensningen — kun true tæller, ukendte felter og et ukendt format falder fra', () => {
+  const tabel = [
+    [{ v: 1, voksen: true, hosBoern: false }, { v: 1, voksen: true, hosBoern: false }],
+    [{ v: 1, voksen: true, hosBoern: true }, { v: 1, voksen: true, hosBoern: true }],
+    [{ v: 1, voksen: 'true', hosBoern: 1 }, TOM_ENHED],
+    [{ v: 1, voksen: 1, hosBoern: 'ja' }, TOM_ENHED],
+    [{ v: 1, voksen: true, hosBoern: null, navn: 'x', laast: true, uge: '2026-11-23' }, { v: 1, voksen: true, hosBoern: false }],
+    [{ v: 1 }, TOM_ENHED],
+    [{ voksen: true }, TOM_ENHED],                 // uden v: ikke et kendt format
+    [{ v: '1', voksen: true }, TOM_ENHED],
+    [{ v: 0, voksen: true }, TOM_ENHED],           // lavere v uden migrering
+    [[true, true], TOM_ENHED],
+    ['ikke json', TOM_ENHED],
+    ['null', TOM_ENHED],
+    ['true', TOM_ENHED],
+  ];
+  for (const [raa, forventet] of tabel) {
+    const l = medLager({ [ENHED]: raa });
+    assert.deepEqual(lager.hentEnhed(), { ...forventet, laast: false }, JSON.stringify(raa));
+    assert.deepEqual(l.skrevet, [], JSON.stringify(raa) + ': at læse skriver intet');
+  }
+  // Ved en skrivning falder de også fra: ændringen renses som det gemte
+  const l = medLager({ [ENHED]: { v: 1, voksen: true, ekstra: 'x' } });
+  assert.deepEqual(lager.gemEnhed({ hosBoern: true, ekstra: 'y' }), { v: 1, voksen: true, hosBoern: true });
+  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: true, hosBoern: true });
+  assert.deepEqual(lager.gemEnhed({ voksen: 'false', v: 7 }), { v: 1, voksen: false, hosBoern: true });
+  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: false, hosBoern: true });
+});
+
+test('enheden: versionsvagten — et højere v læses som tomt og låst, og gemEnhed skriver intet', () => {
+  for (const v of [2, 99, 1.5]) {
+    const raa = JSON.stringify({ v, voksen: true, hosBoern: false });
+    const l = medLager({ [ENHED]: raa });
+    assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: true }, 'v: ' + v);
+    assert.equal(lager.gemEnhed({ voksen: true }), null, 'v: ' + v);
+    assert.equal(lager.gemEnhed({ hosBoern: true }), null, 'v: ' + v);
+    assert.equal(lager.gemEnhed({ voksen: false, hosBoern: false }), null, 'v: ' + v);
+    assert.deepEqual(l.skrevet, [], 'v: ' + v);
+    assert.equal(l.data.get(ENHED), raa, 'v: ' + v + ': byte-uændret');
+  }
+});
+
+test('enheden: privat browsing og fuldt lager — læsningen er som i dag, og skrivningen giver null', () => {
+  const l = medLager({ [ENHED]: { v: 1, voksen: true } });
+  l.fejl = 'laes';
+  assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: false });
+  l.fejl = 'skriv';
+  assert.deepEqual(lager.hentEnhed(), { v: 1, voksen: true, hosBoern: false, laast: false });
+  assert.equal(lager.gemEnhed({ hosBoern: true }), null);
+  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: true });
+  Object.defineProperty(globalThis, 'localStorage', { value: undefined, configurable: true, writable: true });
+  assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: false });
+  assert.equal(lager.gemEnhed({ voksen: true }), null);
+});
+
+test('enheden: de andre nøgler er byte-uændrede efter gemEnhed, og de skriver ikke i enheden', () => {
+  const gamle = {
+    'kog-v1': '{"v":1,"sidste":null,"timer":null}',
+    'kog-uge-v1': '{"v":1,"uge":"2026-10-26","dage":[null,null,null,null,null,null,null],"n":4,"prBarn":1,"rettet":null}',
+    'kog-liste-v1': '{"v":1,"kode":null,"uge":null,"varer":[],"koebt":[],"harVi":[],"hentet":null}',
+    [NOEGLE]: JSON.stringify({ v: 1, ...FAMILIE }),
+  };
+  const l = medLager(gamle);
+  assert.notEqual(lager.gemEnhed({ voksen: true }), null);
+  for (const [k, v] of Object.entries(gamle)) assert.equal(l.data.get(k), v, k);
+  const foer = l.data.get(ENHED);
+  lager.gemFamilie({ mereGroent: false }, RETTER);
+  lager.gemUge({ n: 5 }, RETTER);
+  lager.gem({ timer: null });
+  assert.equal(l.data.get(ENHED), foer);
 });

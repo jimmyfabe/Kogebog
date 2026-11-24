@@ -1119,6 +1119,10 @@ async function indlaes() {
   vis();
 }
 
+// De voksnes skærm (kog-enhed-v1, startAdresse i js/voksen-del.js): en start uden dybt link går til voksendelens forside.
+// Før første vis(), så børnenes forside ikke tegnes først, og med history.replaceState (intet ekstra punkt i historikken)
+const startHash = VoksenDel.startAdresse(location.hash, Lager.hentEnhed());
+if (startHash) history.replaceState(null, '', startHash);
 Ugeplan.init({ S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, huskFra,
   voksne: (hash) => VoksenDel.aabn(hash), fraVoksne: () => VoksenDel.fraVoksne() });
 VoksenDel.init({ S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, visSkaerm, huskFra });

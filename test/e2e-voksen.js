@@ -12,6 +12,8 @@
 // skærm: feltet tegnes ikke om, mens der skrives, «jul» giver juleretterne, grupperne, ingen træf, hjertet og «Med».
 // 14. «Mere grønt i maden» på iPad'en og telefonen: kontakten, retten, trinnet og printet (strengt groen=1), ugeplanens
 // pris, linket (plankode v2) og listen på telefonen, og at kontakten ikke rører den gemte plan
+// 15. De voksnes skærm (kog-enhed-v1) på telefonen: start på voksendelens forside, «Børnenes køkken», holdet tilbage og
+// kontakten under «Mere»
 import fs from 'node:fs';
 import path from 'node:path';
 import { portionerFraHusstand, faktorFor, skaleretIngrediens, voksenNoter } from '../js/skaler.js';
@@ -49,6 +51,7 @@ export async function voksen(browser, H) {
   await husstandLoft(browser, H);
   await henterFoerHoldet(browser, H);
   for (const skaerm of H.VALGTE.filter((s) => s.navn !== 'desktop')) await mereGroent(browser, H, skaerm);
+  await voksenEnhed(browser, H);
 }
 
 const ugeplanRetter = (RETTER) => Object.keys(RETTER).filter((id) => RETTER[id].tumbi.ugeplan === true);
@@ -576,7 +579,7 @@ async function katalog(browser, H, skaerm) {
   await side.waitForSelector('.gruppe-knap');
 
   // Forsiden (v11): boblerne Indkøbsliste · Retter · Mere. «Mere» har ugeplanens handlinger og familien: husstand, udvalg
-  // og favoritter, lige høje, og kontakten «Mere grønt i maden» er som dem (review F5, 15-11)
+  // og favoritter, lige høje, og kontakterne «Mere grønt i maden» og «De voksnes skærm» (v16) er som dem (review F5, 15-11)
   await aabnVoksen(H, side, '', n + ' katalog: forsiden');
   await tryk(side, '[data-fokus="mere"]');
   await venterPaa(side, () => location.hash === '#/voksen/mere' && document.querySelector('main.voksen-mere-side'), null, n + ': «Mere» åbner ugeplanens handlinger og familien');
@@ -584,12 +587,13 @@ async function katalog(browser, H, skaerm) {
     afsnit: [...document.querySelectorAll('main .voksen-afsnit')].map((h) => h.textContent),
     mere: [...document.querySelectorAll('.voksen-mere .voksen-punkt')].map((b) => b.dataset.fokus),
     hoejder: [...document.querySelectorAll('.voksen-mere .voksen-punkt')].map((b) => Math.round(b.getBoundingClientRect().height)),
-    kontakt: Math.round(document.querySelector('.voksen-kontakt')?.getBoundingClientRect().height || 0),
+    kontakter: [...document.querySelectorAll('.voksen-kontakt')].map((b) => Math.round(b.getBoundingClientRect().height)),
   }));
-  tjek(await h1(side) === 'Mere' && menu.afsnit.join() === 'Ugeplanen,Familien' && menu.mere.join() === 'husstand,udvalg,favoritter',
-    n + ': «Mere» har afsnittene Ugeplanen og Familien med husstand, udvalg og favoritter (' + JSON.stringify(menu) + ')');
-  tjek(menu.hoejder.every((h) => h >= 48) && Math.max(...menu.hoejder) - Math.min(...menu.hoejder) <= 1 && Math.abs(menu.kontakt - Math.max(...menu.hoejder)) <= 2,
-    n + ': kortene under «Mere» er mindst 48 px og lige høje, og kontakten er som dem (' + menu.hoejder.join(', ') + ' · kontakt ' + menu.kontakt + ')');
+  tjek(await h1(side) === 'Mere' && menu.afsnit.join() === 'Ugeplanen,Familien,Denne skærm' && menu.mere.join() === 'husstand,udvalg,favoritter',
+    n + ': «Mere» har afsnittene Ugeplanen, Familien og Denne skærm med husstand, udvalg og favoritter (' + JSON.stringify(menu) + ')');
+  tjek(menu.hoejder.every((h) => h >= 48) && Math.max(...menu.hoejder) - Math.min(...menu.hoejder) <= 1 && menu.kontakter.length === 2
+    && menu.kontakter.every((k) => Math.abs(k - Math.max(...menu.hoejder)) <= 2),
+    n + ': kortene under «Mere» er mindst 48 px og lige høje, og de to kontakter er som dem (' + menu.hoejder.join(', ') + ' · kontakter ' + menu.kontakter.join(', ') + ')');
   await tjekLayout(side, n + ' «Mere»');
   await tjekKnapOrd(side, '.voksen-mere-side .voksen-knapper .knap, .voksen-mere-side .boern-vaelger', n + ' «Mere»');
   await foto(side, n + '-voksen-mere', { fullPage: true });
@@ -1357,5 +1361,80 @@ async function mereGroent(browser, H, skaerm) {
     return;
   }
   tjek(side.fejl.length === 0, n + ' (mere grønt): ' + side.fejl.join(' | '));
+  await ctx.close();
+}
+
+// 15. De voksnes skærm (kog-enhed-v1, docs/v16-to-skaerme.md, bud 2) på telefonen: en start uden dybt link går til
+// voksendelens forside uden hold og uden et ekstra punkt i historikken, «Børnenes køkken» giver skærmen til børnene (og en
+// genindlæsning bliver hos dem), holdet gør den til de voksnes igen, børnenes adresser lukker ikke låsen, og kontakten
+// under «Mere» slår den fra
+const ENHED = 'kog-enhed-v1';
+const BOERN_TEKST = 'En voksen holder «Voksne» for at komme tilbage.';
+const enhedKontakt = (side) => side.evaluate(() => {
+  const b = document.querySelector('[data-fokus="enhed"]');
+  return b ? { rolle: b.getAttribute('role'), til: b.getAttribute('aria-checked'), laast: b.disabled,
+    status: (document.getElementById('enhed-status')?.textContent || '').replace(/\s+/g, ' '),
+    hoejde: Math.round(b.getBoundingClientRect().height) } : null;
+});
+
+async function voksenEnhed(browser, H) {
+  const { BASE, SKAERME, nySide, tjek, tjekLayout, tryk, venterPaa } = H;
+  const skaerm = SKAERME.find((s) => s.navn === 'iphone');
+  const n = skaerm.navn;
+  console.log('[' + n + '] voksendelen: de voksnes skærm');
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block' });
+  await side.goto(BASE + '/index.html');
+  await side.waitForSelector('.gruppe-knap');
+  await side.evaluate(() => localStorage.clear());
+  const historik = await side.evaluate(() => history.length);
+  await saetLager(side, ENHED, { v: 1, voksen: true, hosBoern: false });
+  await side.reload();
+  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .voksen-uge'), null,
+    n + ': starten uden dybt link går til voksendelens forside');
+  tjek(await side.locator('.voksen-vagt').count() === 0 && await side.evaluate(() => history.length) === historik,
+    n + ': uden hold og uden et ekstra punkt i historikken');
+  const bund = await side.evaluate(() => {
+    const b = document.querySelector('[data-fokus="boernenes-koekken"]');
+    const r = b?.getBoundingClientRect();
+    return { tekst: (b?.textContent || '').replace(/\s+/g, ' ').trim(), h: r ? Math.round(r.height) : 0, w: r ? Math.round(r.width) : 0,
+      beskrevet: b?.getAttribute('aria-describedby'), hjaelp: document.getElementById('boern-tekst')?.textContent || '',
+      luk: document.querySelectorAll('.knap[aria-label="Luk voksendelen"]').length };
+  });
+  tjek(bund.tekst === 'Børnenes køkken' && bund.h >= 48 && bund.w >= 48 && bund.beskrevet === 'boern-tekst' && bund.hjaelp === BOERN_TEKST && bund.luk === 0,
+    n + ': forsiden har «Børnenes køkken» (mindst 48 px) med forklaringen og ingen «Luk» (' + JSON.stringify(bund) + ')');
+  await tjekLayout(side, n + ' de voksnes skærm');
+
+  await tryk(side, '[data-fokus="boernenes-koekken"]');
+  await venterPaa(side, () => location.hash === '#/' && document.querySelector('.gruppe-knap'), null, n + ': «Børnenes køkken» går til børnenes forside');
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: true }), n + ': skærmen er gemt som børnenes');
+  await gaaTil(side, '#/voksen');
+  await venterPaa(side, () => document.querySelector('.voksen-vagt'), null, n + ': hos børnene kræver voksendelen et hold');
+  await gaaTil(side, '#/');
+  await side.reload();
+  await side.waitForSelector('.gruppe-knap');
+  tjek(await hash(side) === '#/', n + ': en genindlæsning hos børnene bliver på deres forside (' + await hash(side) + ')');
+
+  await holdHer(H, side, '.forside-voksen .voksen-hold');
+  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside'), null, n + ': holdet åbner voksendelen');
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: false }), n + ': holdet gør skærmen til de voksnes igen');
+  // Børnenes adresser lukker ikke låsen på de voksnes skærm
+  await gaaTil(side, '#/');
+  await side.waitForSelector('.gruppe-knap');
+  await gaaTil(side, '#/voksen/mere');
+  await venterPaa(side, () => document.querySelector('main.voksen-mere-side, .voksen-vagt'), null, n + ': «Mere» eller holdet');
+  tjek(await side.locator('.voksen-vagt').count() === 0, n + ': fra børnenes forside til «Mere» uden et nyt hold');
+  const til = await enhedKontakt(side);
+  tjek(til && til.rolle === 'switch' && til.til === 'true' && til.status === 'Slået til' && !til.laast && til.hoejde >= 48,
+    n + ': kontakten «De voksnes skærm» står til (' + JSON.stringify(til) + ')');
+  await tjekLayout(side, n + ' «Mere» på de voksnes skærm');
+  await tryk(side, '[data-fokus="enhed"]');
+  await venterPaa(side, () => document.querySelector('[data-fokus="enhed"]')?.getAttribute('aria-checked') === 'false', null, n + ': kontakten slås fra');
+  const fra = await enhedKontakt(side);
+  tjek(fra?.status === 'Slået fra' && JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: false, hosBoern: false }),
+    n + ': slået fra og gemt (' + JSON.stringify(fra) + ')');
+  await side.goto(BASE + '/index.html');
+  await side.waitForSelector('.gruppe-knap');
+  tjek(await hash(side) === '', n + ': slået fra starter appen på børnenes forside som før (' + await hash(side) + ')');
+  tjek(side.fejl.length === 0, n + ' (de voksnes skærm): ' + side.fejl.join(' | '));
   await ctx.close();
 }

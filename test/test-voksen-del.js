@@ -861,7 +861,7 @@ test('«Mere»: ugeplanens handlinger og familiens husstand, udvalg, favoritter 
   medOpskrifter();
   let skaerm = aabnSide('mere');
   assert.equal(h1I(skaerm), 'Mere');
-  assert.deepEqual(find(skaerm, (e) => e.tag === 'h2').map(tekstAf), ['Ugeplanen', 'Familien']);
+  assert.deepEqual(find(skaerm, (e) => e.tag === 'h2').map(tekstAf), ['Ugeplanen', 'Familien', 'Denne skærm']);
   const lister = find(skaerm, (e) => e.tag === 'ul' && harKlasse(e, 'voksen-menu'));
   assert.equal(lister.length, 1);
   assert.deepEqual(find(lister[0], (e) => harKlasse(e, 'voksen-punkt')).map((b) => b.dataset.fokus), ['husstand', 'udvalg', 'favoritter']);
@@ -1449,4 +1449,284 @@ test('«Vis på iPad\'en»: beskeden står under knapperne i samme beholder', as
   const bund = medKlasse(ark, 'voksen-dag-bund');
   assert.equal(bund.length, 1, 'én beholder til knapperne og beskeden');
   assert.deepEqual(bund[0].born.filter((e) => e && e.tag).map((e) => e.className), ['voksen-dag-handlinger', 'uge-besked'], 'knapperne, så beskeden');
+});
+
+// ---------- De voksnes skærm (kog-enhed-v1, docs/v16-to-skaerme.md, bud 2) ----------
+// En voksenenhed, der ikke er givet til børnene: låsen står altid åben, appen starter på voksendelens forside, og «Luk»
+// hedder «Børnenes køkken». Holdet gør skærmen til de voksnes igen. Uden nøglen er alt som før
+
+const ENHED = 'kog-enhed-v1';
+const saetEnhed = (e) => lageret.set(ENHED, JSON.stringify({ v: 1, ...e }));
+const gemtEnhed = () => JSON.parse(lageret.get(ENHED) ?? 'null');
+// Hver test starter som en enhed uden nøglen, med låsen lukket på børnenes forside
+function udenEnhed() {
+  lageret.clear();
+  location.hash = '#/';
+  V.rute('#/');
+}
+function visAdresse(hash) {
+  location.hash = hash;
+  V.rute(hash);
+  return vist.at(-1);
+}
+// Et hold på 2 s, som fingeren gør det (js/hold.js): requestAnimationFrame kører kun, når testen siger til, og uret er falsk
+function holdInde(b) {
+  assert.ok(b, 'holdknappen findes ikke');
+  const gl = { raf: globalThis.requestAnimationFrame, caf: globalThis.cancelAnimationFrame, perf: Object.getOwnPropertyDescriptor(globalThis, 'performance') };
+  let ur = 0;
+  let tegn = null;
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => ur }, configurable: true });
+  globalThis.requestAnimationFrame = (fn) => { tegn = fn; return 1; };
+  globalThis.cancelAnimationFrame = () => {};
+  b.isConnected = true;
+  try {
+    for (const fn of b.lyt.pointerdown) fn({ pointerType: 'touch', button: 0 });
+    ur += 2500;
+    tegn();
+  } finally {
+    globalThis.requestAnimationFrame = gl.raf;
+    globalThis.cancelAnimationFrame = gl.caf;
+    Object.defineProperty(globalThis, 'performance', gl.perf);
+  }
+}
+const vagtHold = (skaerm) => find(skaerm.status.handling, (e) => e.tag === 'button' && harKlasse(e, 'voksen-vagt'))[0];
+
+test('startAdresse: de voksnes skærm starter på voksendelens forside, men kun uden dybt link og ikke hos børnene', () => {
+  const voksen = { v: 1, voksen: true, hosBoern: false, laast: false };
+  for (const h of ['', '#', '#/']) assert.equal(V.startAdresse(h, voksen), '#/voksen', JSON.stringify(h));
+  for (const h of ['#/ret/koedsovs', '#/ret/koedsovs/trin/2', '#/voksen/mere', '#/voksen', '#/hent/v1.abc', '#/indkoeb', '#/uge/vaelg',
+    '#/uge', '#/vis/koedsovs', '#/gruppe/kylling', '#/soeg', '#//', '#/ ', '#voksen', '#x']) {
+    assert.equal(V.startAdresse(h, voksen), null, h + ': et dybt link står, som det er');
+  }
+  const ikke = [{ ...voksen, hosBoern: true }, { ...voksen, voksen: false }, lager.tomEnhed(), { ...lager.tomEnhed(), laast: true },
+    { voksen: 'true', hosBoern: false }, { voksen: 1 }, {}, null, undefined];
+  for (const e of ikke) for (const h of ['', '#', '#/']) assert.equal(V.startAdresse(h, e), null, JSON.stringify(e) + ' ' + JSON.stringify(h));
+});
+
+test('uden kog-enhed-v1 er alt som før: låst, «Luk» på forsiden, starten er børnenes, og holdet gemmer intet', (t) => {
+  t.after(udenEnhed);
+  medOpskrifter();
+  udenEnhed();
+  assert.equal(V.erLaastOp(), false);
+  assert.equal(V.startAdresse('', lager.hentEnhed()), null);
+  assert.equal(visAdresse('#/voksen').status?.titel, 'Til de voksne');
+  V.aabn();
+  assert.equal(lageret.has(ENHED), false, 'holdet skriver ikke nøglen');
+  const skaerm = visAdresse('#/voksen');
+  const luk = medFokusNavn(skaerm, 'luk');
+  assert.equal(luk.attr['aria-label'], 'Luk voksendelen');
+  assert.equal(tekstAf(medKlasse(medKlasse(skaerm, 'voksen-bund')[0], 'voksen-luk-tekst')[0]), 'Lukker efter 10 minutter uden tryk');
+  assert.equal(medFokusNavn(skaerm, 'boernenes-koekken'), undefined);
+  send(luk, 'click');
+  assert.equal(location.hash, '#/');
+  assert.equal(V.erLaastOp(), false);
+  assert.equal(lageret.has(ENHED), false, '«Luk» skriver ikke nøglen');
+  // En nøgle fra en nyere udgave er som ingen nøgle
+  lageret.set(ENHED, JSON.stringify({ v: 2, voksen: true, hosBoern: false }));
+  assert.equal(V.erLaastOp(), false, 'v: 2 er låst som uden nøgle');
+  assert.equal(V.startAdresse('', lager.hentEnhed()), null);
+});
+
+test('de voksnes skærm: låsen står åben uden hold og lukker hverken efter 10 minutter eller på børnenes adresser', (t) => {
+  t.after(() => { mock.timers.reset(); udenEnhed(); });
+  medOpskrifter();
+  udenEnhed();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  saetEnhed({ voksen: true, hosBoern: false });
+  assert.equal(V.erLaastOp(), true, 'uden hold');
+  assert.equal(h1I(visAdresse('#/voksen/mere')), 'Mere', '«Mere» uden vagten');
+  const foer = visKald;
+  mock.timers.tick(3 * V.LUK_MS);
+  tryk();
+  assert.equal(V.erLaastOp(), true, 'efter 30 minutter og et tryk');
+  assert.equal(visKald, foer, 'skærmen tegnes ikke om til holdet');
+  for (const h of ['#/', '#/ret/koedsovs', '#/gruppe/kylling', '#/uge/vaelg', '#/uge/vaelg/rosa', '#/indkoeb', '#/hent/abc']) {
+    assert.equal(V.rute(h), false, h);
+    assert.equal(V.erLaastOp(), true, h + ': låsen står stadig åben');
+  }
+  assert.equal(h1I(visAdresse('#/voksen')), 'Ugeplan', 'tilbage til voksendelen uden hold');
+  // Også efter et hold: timeren fra holdet lukker ikke de voksnes skærm
+  V.aabn();
+  const efterHold = visKald;
+  mock.timers.tick(V.LUK_MS);
+  tryk();
+  mock.timers.tick(V.LUK_MS);
+  assert.equal(V.erLaastOp(), true);
+  assert.equal(visKald, efterHold, 'intet hold efter 10 minutter');
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false }, 'holdet skriver intet, når skærmen ikke er hos børnene');
+});
+
+test('de voksnes skærm: søgningen i «Retter» huskes, når en ret åbnes og lukkes (ingen lås at lukke)', (t) => {
+  t.after(udenEnhed);
+  medOpskrifter();
+  udenEnhed();
+  saetEnhed({ voksen: true, hosBoern: false });
+  skriv(visAdresse('#/voksen/katalog'), 'jul');
+  V.rute('#/ret/koedsovs');
+  assert.equal(feltI(visAdresse('#/voksen/katalog')).value, 'jul');
+});
+
+test('de voksnes skærm: forsiden har «Børnenes køkken» i stedet for «Luk», og den giver skærmen til børnene', (t) => {
+  t.after(udenEnhed);
+  medOpskrifter();
+  udenEnhed();
+  saetEnhed({ voksen: true, hosBoern: false });
+  const skaerm = visAdresse('#/voksen');
+  assert.equal(h1I(skaerm), 'Ugeplan');
+  assert.equal(medFokusNavn(skaerm, 'luk'), undefined, 'ingen «Luk»');
+  const b = medFokusNavn(skaerm, 'boernenes-koekken');
+  assert.equal(tekstAf(b), 'Børnenes køkken');
+  assert.equal(b.attr['aria-label'], undefined, 'navnet er den synlige tekst');
+  const tekst = medKlasse(medKlasse(skaerm, 'voksen-bund')[0], 'voksen-luk-tekst')[0];
+  assert.equal(tekstAf(tekst), 'En voksen holder «Voksne» for at komme tilbage.');
+  assert.equal(b.attr['aria-describedby'], tekst.attr.id);
+  assert.doesNotMatch(tekstAf(skaerm), /Lukker efter/);
+  send(b, 'click');
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: true });
+  assert.equal(location.hash, '#/');
+  assert.equal(V.erLaastOp(), false, 'låsen er lukket');
+  assert.equal(visAdresse('#/voksen').status?.titel, 'Til de voksne', 'hos børnene kræver voksendelen holdet');
+  assert.equal(V.startAdresse('', lager.hentEnhed()), null, 'hos børnene starter appen på børnenes forside');
+});
+
+test('de voksnes skærm: kan «Børnenes køkken» ikke gemmes, bliver man på forsiden med en besked, og låsen er åben', (t) => {
+  const setItem = globalThis.localStorage.setItem;
+  t.after(() => { globalThis.localStorage.setItem = setItem; udenEnhed(); });
+  medOpskrifter();
+  udenEnhed();
+  saetEnhed({ voksen: true, hosBoern: false });
+  visAdresse('#/voksen');
+  globalThis.localStorage.setItem = () => { throw new Error('lageret er fuldt'); };
+  send(medFokusNavn(vist.at(-1), 'boernenes-koekken'), 'click');
+  assert.equal(location.hash, '#/voksen');
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  const fejl = find(vist.at(-1), (e) => e.attr.role === 'alert');
+  assert.equal(fejl.length, 1);
+  assert.match(tekstAf(fejl[0]), /^Skærmen kunne ikke gives til børnene: valget kunne ikke gemmes på denne enhed, så voksendelen er stadig åben\. Måske/);
+  assert.equal(fokus, medFokusNavn(vist.at(-1), 'boernenes-koekken'), 'fokus bliver på knappen');
+  assert.equal(V.erLaastOp(), true);
+});
+
+test('de voksnes skærm: holdet (forsidens «Voksne» og vagten) gør skærmen til de voksnes igen', (t) => {
+  t.after(() => { mock.timers.reset(); udenEnhed(); });
+  medOpskrifter();
+  udenEnhed();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  // Forsidens «Voksne: hold» (og børnenes «Ugeplan: hold») kalder aabn
+  saetEnhed({ voksen: true, hosBoern: true });
+  assert.equal(V.erLaastOp(), false);
+  V.aabn();
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.equal(location.hash, '#/voksen');
+  mock.timers.tick(2 * V.LUK_MS);
+  assert.equal(V.erLaastOp(), true, 'de voksnes igen: ingen 10 minutter');
+  assert.ok(medFokusNavn(visAdresse('#/voksen'), 'boernenes-koekken'), '«Børnenes køkken» igen');
+  // Vagten ved et dybt link
+  lageret.clear();
+  V.rute('#/');
+  saetEnhed({ voksen: true, hosBoern: true });
+  const vagt = visAdresse('#/voksen/mere');
+  assert.equal(vagt.status?.titel, 'Til de voksne');
+  holdInde(vagtHold(vagt));
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.equal(V.erLaastOp(), true);
+  assert.equal(h1I(vist.at(-1)), 'Mere', 'holdet viser adressens side');
+});
+
+test('de voksnes skærm: kan holdet ikke gemme det, er voksendelen åben i 10 minutter, og forsiden og «Mere» siger hvorfor', (t) => {
+  const setItem = globalThis.localStorage.setItem;
+  t.after(() => { globalThis.localStorage.setItem = setItem; mock.timers.reset(); udenEnhed(); });
+  medOpskrifter();
+  udenEnhed();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  saetEnhed({ voksen: true, hosBoern: true });
+  globalThis.localStorage.setItem = () => { throw new Error('lageret er fuldt'); };
+  V.aabn();
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: true });
+  const skaerm = visAdresse('#/voksen');
+  const fejl = find(skaerm, (e) => e.attr.role === 'alert');
+  assert.equal(fejl.length, 1);
+  assert.match(tekstAf(fejl[0]), /^Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter 10 minutter uden tryk\./);
+  assert.ok(medFokusNavn(skaerm, 'luk'), '«Luk» som på en anden enhed');
+  assert.match(tekstAf(find(visAdresse('#/voksen/mere'), (e) => e.attr.role === 'alert')[0]), /^Skærmen står stadig som børnenes/);
+  mock.timers.tick(V.LUK_MS);
+  assert.equal(V.erLaastOp(), false, 'lukker efter 10 minutter');
+  // Lykkes det næste hold, er beskeden væk
+  globalThis.localStorage.setItem = setItem;
+  V.aabn();
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.equal(find(visAdresse('#/voksen'), (e) => e.attr.role === 'alert').length, 0);
+});
+
+const enhedKontakt = () => medFokusNavn(vist.at(-1), 'enhed');
+const enhedStatus = () => tekstAf(find(vist.at(-1), (e) => e.attr.id === 'enhed-status')[0]);
+
+test('«De voksnes skærm»: kontakten under «Denne skærm» slår til og fra, og slået fra lukker låsen om 10 minutter', (t) => {
+  t.after(() => { mock.timers.reset(); udenEnhed(); });
+  medOpskrifter();
+  udenEnhed();
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  const skaerm = aabnSide('mere');
+  const sektion = find(skaerm, (e) => e.tag === 'section' && e.attr['aria-labelledby'] === 'mere-enhed')[0];
+  assert.equal(tekstAf(find(sektion, (e) => e.tag === 'h2')[0]), 'Denne skærm');
+  assert.deepEqual(find(skaerm, (e) => e.tag === 'h2').map(tekstAf), ['Ugeplanen', 'Familien', 'Denne skærm']);
+  const k = enhedKontakt();
+  assert.ok(find(sektion, (e) => e === k).length, 'kontakten står under «Denne skærm»');
+  assert.equal(k.tag, 'button');
+  assert.equal(k.attr.role, 'switch');
+  assert.equal(k.attr['aria-checked'], 'false');
+  assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === k.attr['aria-labelledby'])[0]), 'De voksnes skærm');
+  assert.deepEqual(k.attr['aria-describedby'].split(' '), ['enhed-status', 'enhed-hjaelp']);
+  assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === 'enhed-hjaelp')[0]), 'Åbner på ugeplanen uden hold. Giv den til børnene med «Børnenes køkken».');
+  assert.equal(enhedStatus(), 'Slået fra');
+  assert.equal(lageret.has(ENHED), false, 'at vise «Mere» gemmer intet');
+  annonceret.length = 0;
+  send(k, 'click');
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.equal(enhedKontakt().attr['aria-checked'], 'true');
+  assert.equal(enhedStatus(), 'Slået til');
+  assert.equal(fokus, enhedKontakt(), 'fokus bliver på kontakten');
+  assert.deepEqual(annonceret, ['De voksnes skærm er slået til.']);
+  mock.timers.tick(2 * V.LUK_MS);
+  assert.equal(V.erLaastOp(), true, 'slået til: låsen lukker ikke');
+  V.rute(location.hash);
+  send(enhedKontakt(), 'click');
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: false, hosBoern: false });
+  assert.equal(enhedKontakt().attr['aria-checked'], 'false');
+  assert.equal(enhedStatus(), 'Slået fra');
+  assert.deepEqual(annonceret, ['De voksnes skærm er slået til.', 'De voksnes skærm er slået fra.']);
+  assert.equal(V.erLaastOp(), true, 'slået fra: låsen står åben 10 minutter fra nu');
+  mock.timers.tick(V.LUK_MS - 1);
+  assert.equal(V.erLaastOp(), true);
+  mock.timers.tick(1);
+  assert.equal(V.erLaastOp(), false);
+  assert.equal(vist.at(-1).status?.titel, 'Til de voksne', '«Mere» bliver til holdet');
+});
+
+test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver en besked uden skift, og en nyere udgave låser kontakten', (t) => {
+  const setItem = globalThis.localStorage.setItem;
+  t.after(() => { globalThis.localStorage.setItem = setItem; udenEnhed(); });
+  medOpskrifter();
+  udenEnhed();
+  aabnSide('mere');
+  saetEnhed({ voksen: false, hosBoern: true, ekstra: 1 });
+  V.rute(location.hash);
+  send(enhedKontakt(), 'click');
+  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  globalThis.localStorage.setItem = () => { throw new Error('lageret er fuldt'); };
+  annonceret.length = 0;
+  send(enhedKontakt(), 'click');
+  assert.equal(enhedKontakt().attr['aria-checked'], 'true', 'kontakten står, som den stod');
+  const fejl = find(vist.at(-1), (e) => e.attr.role === 'alert');
+  assert.equal(fejl.length, 1);
+  assert.match(tekstAf(fejl[0]), /^Valget kunne ikke gemmes på denne enhed\./);
+  assert.deepEqual(annonceret, [], 'intet «slået fra», når det ikke blev gemt');
+  globalThis.localStorage.setItem = setItem;
+  const nyere = JSON.stringify({ v: 2, voksen: true, hosBoern: false });
+  lageret.set(ENHED, nyere);
+  V.rute(location.hash);
+  assert.equal(enhedKontakt().attr.disabled, '');
+  assert.equal(enhedKontakt().attr['aria-checked'], 'false');
+  assert.equal(enhedStatus(), 'Lavet med en nyere udgave');
+  assert.equal(lageret.get(ENHED), nyere);
 });
