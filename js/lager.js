@@ -315,7 +315,8 @@ export function markerLavet(id, dato, retter) {
 // ---------- Denne skærm (docs/v16-to-skaerme.md, bud 2) ----------
 //   kog-enhed-v1 (hver enhed for sig): { v: 1, voksen, hosBoern }
 // voksen: «De voksnes skærm» (kontakten under «Mere»): appen starter på voksendelens forside, og låsen står åben.
-// hosBoern: skærmen er givet til børnene med «Børnenes køkken», til en voksen holder «Voksne» igen. Kun true tæller i
+// hosBoern: skærmen er givet til børnene med «Børnenes køkken», til en voksen holder «Voksne» og trykker «Gør skærmen til
+// de voksnes igen» på voksendelens forside (et hold alene giver kun 10 minutter, review S-L3). Kun true tæller i
 // begge; ukendte felter falder fra. En manglende nøgle er { voksen: false, hosBoern: false }: appen opfører sig som før.
 // Samme versionsvagt som de andre nøgler (et højere v læses som tomt og skrives aldrig over), og nøglen følger aldrig med
 // et link

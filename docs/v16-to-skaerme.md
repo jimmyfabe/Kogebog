@@ -1,5 +1,15 @@
 # v16: Tumbi på to skærme (bud 2 og 3)
 
+## Ændringer efter review (24-11-2026)
+
+- **Holdet gør ikke længere skærmen til de voksnes (review S-L3, dommerens valg, afviger fra planen nedenfor).** På en
+  enhed med `voksen && hosBoern` giver et vellykket hold (forsidens «Voksne», børnenes «Ugeplan» og vagten) kun de normale
+  10 minutter, som på enhver anden enhed, og `hosBoern` bliver stående. Voksendelens forside viser så knappen «Gør skærmen
+  til de voksnes igen» (mindst 48 px) ved «Luk»; den gemmer `hosBoern: false`, og kan det ikke gemmes, siger forsiden det.
+  **Årsag:** børnene holder selv «Ugeplan» for at komme til deres valg, og med planens regel ville det hold gøre telefonen
+  til de voksnes for altid (låsen åben, start på voksendelen). Valget er let at fortryde: holdet skal bare gemme
+  `hosBoern: false` igen (`aabn` og vagten i `js/voksen-del.js`).
+
 > Plan skrevet 24-11-2026 kl. 19:25 på grenen `v16-voksen-og-uge` (fra 785e74b = v15 + STATUS).
 > Jimmys svar (siden https://claude.ai/artifact/3oLtXXBzhsEgngY8S81mD2, samlingen `svar`, 24-11 kl. 18:14 UTC):
 > bud 2 «Ja», bud 3 «Ja», iPad'erne åbner Tumbi «Fra hjemmeskærmen», AirDrop «Ja». Baggrund: `vend-forsiden-plan-21-11-2026.md`.

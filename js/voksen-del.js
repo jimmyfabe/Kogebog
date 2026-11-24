@@ -26,8 +26,9 @@
 // js/lager.js, og al tekst sættes som tekst (js/dom.js). Udseendet står i familie.css.
 // De voksnes skærm (docs/v16-to-skaerme.md, bud 2; kontakten under «Mere», kog-enhed-v1): på en voksenenhed, der ikke er
 // givet til børnene, står låsen altid åben (ingen 10 minutter, og børnenes adresser lukker den ikke), appen starter på
-// forsiden her (startAdresse), og «Luk» hedder «Børnenes køkken». Den giver skærmen til børnene, til et hold gør den til
-// de voksnes igen. Givet til børnene opfører appen sig som på enhver anden enhed.
+// forsiden her (startAdresse), og «Luk» hedder «Børnenes køkken». Den giver skærmen til børnene. Givet til børnene
+// opfører appen sig som på enhver anden enhed (et hold giver 10 minutter), men voksendelens forside har knappen «Gør
+// skærmen til de voksnes igen» (review S-L3, 24-11).
 import { el, ikon, svgEl, printLink as printLinkDom } from './dom.js';
 import * as Lager from './lager.js';
 import { MAKS_PERSONER, MAKS_PORTIONER, MAKS_UDVALG as UDVALG_MAKS } from './lager.js';
@@ -261,19 +262,12 @@ function tryk() {
   else sidstTryk = Date.now();
 }
 
-// Et hold er lykkedes (forsidens «Voksne», børnenes «Ugeplan» og vagten): voksendelen er åben, og en skærm, der var givet
-// til børnene, er de voksnes igen. Kan det ikke gemmes, er voksendelen åben som på en anden enhed (10 minutter), og
-// forsiden og «Denne skærm» siger hvorfor (hjemFejl)
-let hjemFejl = false;
-function holdLykkedes() {
-  laasOp();
-  hjemFejl = Lager.hentEnhed().hosBoern && !Lager.gemEnhed({ hosBoern: false });
-}
-
-// Et hold (forsidens «Voksne», børnenes «Ugeplan»): lås op, og gå til forsiden eller til hash, når den ligger bag låsen
-// (en gammel adresse som dens nye)
+// Et hold (forsidens «Voksne», børnenes «Ugeplan»): lås op i 10 minutter, og gå til forsiden eller til hash, når den
+// ligger bag låsen (en gammel adresse som dens nye). Holdet gemmer intet: på de voksnes skærm, der er givet til
+// børnene, er det kun 10 minutter, for børnenes eget hold på «Ugeplan» må ikke gøre skærmen til de voksnes for altid
+// (review S-L3, 24-11). Det gør knappen «Gør skærmen til de voksnes igen» på forsiden (tilVoksne)
 export function aabn(hash = '#/voksen') {
-  holdLykkedes();
+  laasOp();
   K.naviger(laasFor(hash) === 'bag' ? nyAdresse(hash) || hash : '#/voksen');
 }
 
@@ -293,6 +287,21 @@ function tilBoernene() {
   }
   laas();
   K.naviger('#/');
+}
+
+// «Gør skærmen til de voksnes igen» på forsiden, når de voksnes skærm er givet til børnene, og en voksen har holdt
+// «Voksne» (review S-L3): skærmen åbner igen på ugeplanen uden hold. Fokus går til «Børnenes køkken», der står i knappens
+// sted. Kan det ikke gemmes, siger en besked det, og voksendelen lukker efter 10 minutter som før
+const VOKSNE_IGEN = 'Skærmen er de voksnes igen. Den åbner her uden hold.';
+function tilVoksne() {
+  if (!Lager.gemEnhed({ hosBoern: false })) {
+    besked = { fejl: true, igen: true, tekst: HJEM_FEJL };
+    tegnIgen('voksne-igen');
+    return;
+  }
+  besked = null;
+  tegnIgen('boernenes-koekken');
+  K.annoncer(VOKSNE_IGEN);
 }
 
 // ---------- Ruten og skærmene ----------
@@ -603,7 +612,7 @@ function vagtSkaerm() {
         label: 'Voksne: hold knappen inde i 2 sekunder for at åbne voksendelen.',
         indhold: [el('span', { tekst: 'Voksne: hold' })],
         naarFaerdig: () => {
-          holdLykkedes();
+          laasOp();
           K.vis();
           document.querySelector('main h1')?.focus({ preventScroll: true });
         },
@@ -753,16 +762,25 @@ function forsideSkaerm() {
 }
 
 // Nederst: hvornår voksendelen lukker, og «Luk». På de voksnes skærm lukker den ikke af sig selv, så knappen giver i
-// stedet skærmen til børnene («Børnenes køkken»), og teksten siger vejen tilbage
+// stedet skærmen til børnene («Børnenes køkken»), og teksten siger vejen tilbage. Er de voksnes skærm givet til børnene,
+// står «Gør skærmen til de voksnes igen» ved «Luk» (review S-L3)
 const BOERN_TEKST = 'En voksen holder «Voksne» for at komme tilbage.';
+const LUK_MIN = LUK_MS / 60000;
 const HJEM_FEJL = 'Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter ' +
-  LUK_MS / 60000 + ' minutter uden tryk. ' + LAGER_FEJL;
+  LUK_MIN + ' minutter uden tryk. ' + LAGER_FEJL;
 function forsideBund() {
   if (!voksenEnhed()) {
-    return [hjemFejl ? beskedEl({ fejl: true, tekst: HJEM_FEJL }) : null,
-      el('div', { class: 'voksen-bund' },
-        el('p', { class: 'voksen-luk-tekst', tekst: 'Lukker efter ' + LUK_MS / 60000 + ' minutter uden tryk' }),
-        medFokus(K.knap('Luk', { klasse: 'lille', ikonNavn: 'kryds', label: 'Luk voksendelen', onclick: luk }), 'luk'))];
+    const lukKnap = medFokus(K.knap('Luk', { klasse: 'lille', ikonNavn: 'kryds', label: 'Luk voksendelen', onclick: luk }), 'luk');
+    const e = Lager.hentEnhed();
+    if (!(e.voksen && e.hosBoern)) {
+      return [el('div', { class: 'voksen-bund' }, el('p', { class: 'voksen-luk-tekst', tekst: 'Lukker efter ' + LUK_MIN + ' minutter uden tryk' }), lukKnap)];
+    }
+    const igen = medFokus(K.knap('Gør skærmen til de voksnes igen', { klasse: 'lille', ikonNavn: 'tjek', onclick: tilVoksne }), 'voksne-igen');
+    igen.setAttribute('aria-describedby', 'igen-tekst');
+    return [el('div', { class: 'voksen-bund' },
+      el('p', { id: 'igen-tekst', class: 'voksen-luk-tekst', tekst: 'Givet til børnene: lukker efter ' + LUK_MIN + ' minutter uden tryk' }),
+      el('div', { class: 'voksen-knapper' }, igen, lukKnap)),
+    besked && besked.igen ? beskedEl(besked) : null];
   }
   const knap = medFokus(K.knap('Børnenes køkken', { klasse: 'lille', ikonNavn: 'hjem', onclick: tilBoernene }), 'boernenes-koekken');
   knap.setAttribute('aria-describedby', 'boern-tekst');
@@ -916,7 +934,7 @@ const ENHED_HJAELP = 'Åbner på ugeplanen uden hold. Giv den til børnene med �
 function enhedKontakt() {
   const e = Lager.hentEnhed();
   const til = e.voksen === true;
-  const fejl = besked && besked.enhed ? besked : hjemFejl ? { fejl: true, tekst: HJEM_FEJL } : null;
+  const fejl = besked && besked.enhed ? besked : null;
   return el('div', { class: 'voksen-enhed' },
     medFokus(el('button', {
       type: 'button',
@@ -940,10 +958,7 @@ function enhedKontakt() {
 function skiftEnhed(til) {
   const ny = Lager.gemEnhed({ voksen: til, hosBoern: false });
   besked = ny ? null : { ...gemFejl('Valget'), enhed: true };
-  if (ny) {
-    hjemFejl = false;
-    if (!til) laasOp();
-  }
+  if (ny && !til) laasOp();
   tegnIgen('enhed');
   if (ny) K.annoncer(ENHED_NAVN + ' er slået ' + (til ? 'til.' : 'fra.'));
 }
