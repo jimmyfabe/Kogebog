@@ -2,9 +2,9 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
-## 22-11-2026 kl. 22:00: v15 «Vis på iPad'en» er reviewet og klar · venter på Jimmys push (gren `v15-vis-paa-ipad`)
+## 24-11-2026 kl. 19:07: v15 «Vis på iPad'en» er live (Jimmy pushede; Pages viser `v15 · 22-11-2026`, tjekket 24-11)
 
-- **Næste (Jimmy, 22-11):** kør i PowerShell `cd D:\Claude\Kogebog; git push origin v15-vis-paa-ipad:main`. Det er en fast-forward fra `main` (716da6e). Bagefter tjekkes det, at Pages viser `v15 · 22-11-2026`. Udgives ikke af den planlagte kørsel, fordi den er ubemandet.
+- **Udgivet (24-11):** `origin/main` = eda112e. Tidligere næste skridt (Jimmy, 22-11) er gjort: kør i PowerShell `cd D:\Claude\Kogebog; git push origin v15-vis-paa-ipad:main`. Det er en fast-forward fra `main` (716da6e). Bagefter tjekkes det, at Pages viser `v15 · 22-11-2026`. Udgives ikke af den planlagte kørsel, fordi den er ubemandet.
 - **Genreview af runde 3 (22-11 kl. 22:00):** ingen HØJ/MELLEM. LAV, ikke rettet: spærren på «Fjern» tager kun dobbelttryk under 600 ms (den holdbare løsning er hold eller fortryd, som «Ny uge»); `Lager.mereGroentPaa(kendte(m))` står to steder i app.js. Revieweren kørte `git worktree prune` (fjerner kun poster for worktree-mapper, der ikke findes mere).
 
 - **Jimmy 22-11:** «giv den gas» til bud 1; login og automatisk deling vurderet: **nej nu** (server, login, børnedata hos en ekstern tjeneste, drift for altid, appen holder op med at virke uden net). Genovervejes, hvis andre familier skal bruge Tumbi. Bud 2 og 3 venter (rører gemte data → hans ja + review-workflowet).
