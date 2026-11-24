@@ -55,6 +55,7 @@ export async function voksen(browser, H) {
   for (const skaerm of H.VALGTE.filter((s) => s.navn !== 'desktop')) await mereGroent(browser, H, skaerm);
   await voksenEnhed(browser, H);
   await brugUgeplan(browser, H);
+  for (const navn of ['iphone', 'ipad']) await brugOverKanten(browser, H, navn);
 }
 
 const ugeplanRetter = (RETTER) => Object.keys(RETTER).filter((id) => RETTER[id].tumbi.ugeplan === true);
@@ -1369,10 +1370,10 @@ async function mereGroent(browser, H, skaerm) {
 
 // 15. De voksnes skærm (kog-enhed-v1, docs/v16-to-skaerme.md, bud 2) på telefonen: en start uden dybt link går til
 // voksendelens forside uden hold og uden et ekstra punkt i historikken, «Børnenes køkken» giver skærmen til børnene (og en
-// genindlæsning bliver hos dem), holdet gør den til de voksnes igen, børnenes adresser lukker ikke låsen, og kontakten
-// under «Mere» slår den fra
+// genindlæsning bliver hos dem), holdet giver kun de 10 minutter, og «Gør skærmen til de voksnes igen» gør den til de
+// voksnes (review S-L3, 24-11), børnenes adresser lukker ikke låsen, og kontakten under «Mere» slår den fra
 const ENHED = 'kog-enhed-v1';
-const BOERN_TEKST = 'En voksen holder «Voksne» for at komme tilbage.';
+const BOERN_TEKST = 'Hold «Voksne» i 2 sekunder for at komme tilbage hertil.';
 const enhedKontakt = (side) => side.evaluate(() => {
   const b = document.querySelector('[data-fokus="enhed"]');
   return b ? { rolle: b.getAttribute('role'), til: b.getAttribute('aria-checked'), laast: b.disabled,
@@ -1419,7 +1420,24 @@ async function voksenEnhed(browser, H) {
 
   await holdHer(H, side, '.forside-voksen .voksen-hold');
   await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside'), null, n + ': holdet åbner voksendelen');
-  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: false }), n + ': holdet gør skærmen til de voksnes igen');
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: true }),
+    n + ': holdet giver kun de 10 minutter, skærmen er stadig børnenes (review S-L3)');
+  const igen = await side.evaluate(() => {
+    const b = document.querySelector('[data-fokus="voksne-igen"]');
+    const r = b?.getBoundingClientRect();
+    return { tekst: (b?.textContent || '').replace(/\s+/g, ' ').trim(), h: r ? Math.round(r.height) : 0, w: r ? Math.round(r.width) : 0,
+      beskrevet: b?.getAttribute('aria-describedby'), hjaelp: document.getElementById('igen-tekst')?.textContent || '',
+      luk: document.querySelectorAll('.knap[aria-label="Luk voksendelen"]').length };
+  });
+  tjek(igen.tekst === 'Gør skærmen til de voksnes igen' && igen.h >= 48 && igen.w >= 48 && igen.beskrevet === 'igen-tekst'
+    && igen.hjaelp === 'Givet til børnene: lukker efter 10 minutter uden tryk' && igen.luk === 1,
+    n + ': forsiden har «Gør skærmen til de voksnes igen» (mindst 48 px) ved «Luk» (' + JSON.stringify(igen) + ')');
+  await tjekLayout(side, n + ' givet til børnene, efter holdet');
+  await tryk(side, '[data-fokus="voksne-igen"]');
+  await venterPaa(side, () => document.querySelector('[data-fokus="boernenes-koekken"]'), null, n + ': «Børnenes køkken» står i knappens sted');
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: false }),
+    n + ': «Gør skærmen til de voksnes igen» gør skærmen til de voksnes');
+  tjek(await side.evaluate(() => document.activeElement?.dataset?.fokus) === 'boernenes-koekken', n + ': fokus på «Børnenes køkken»');
   // Børnenes adresser lukker ikke låsen på de voksnes skærm
   await gaaTil(side, '#/');
   await side.waitForSelector('.gruppe-knap');
@@ -1501,7 +1519,7 @@ async function brugUgeplan(browser, H) {
     const knap = k.querySelector('.knap');
     return { tekst: k.querySelector('p').textContent, knap: knap.textContent.replace(/\s+/g, ' ').trim(), h: Math.round(knap.getBoundingClientRect().height) };
   });
-  tjek(kort.tekst === 'Linket har en anden ugeplan end den her.' && kort.knap === 'Brug som ugeplan' && kort.h >= 48,
+  tjek(kort.tekst === 'Linket har en anden ugeplan end ugeplanen på denne skærm.' && kort.knap === 'Brug som ugeplan' && kort.h >= 48,
     n + ': kortet øverst på listen (' + JSON.stringify(kort) + ')');
   await tjekLayout(side, n + ' listen med kortet');
   await tryk(side, '.brug-kort .knap');
@@ -1518,6 +1536,15 @@ async function brugUgeplan(browser, H) {
     n + ': skærmen viser linkets uge (' + JSON.stringify(vist.dage) + ')');
   tjek(JSON.stringify(vist.noter) === JSON.stringify(['Det erstatter ugeplanen, der er her nu.']), n + ': den siger, at planen erstattes (' + JSON.stringify(vist.noter) + ')');
   tjek(vist.safari.startsWith('Bruger I Tumbi fra hjemmeskærmen?'), n + ': Safari-boksen i en Safari-fane (' + vist.safari + ')');
+  // Review U-M2 (24-11): i Safari er «Kopiér linket» den primære knap, og «Brug» siger, at ugeplanen kun kommer her i Safari
+  const safariKnapper = await side.evaluate(() => {
+    const k = document.querySelector('[data-fokus="kopier"]');
+    const b = document.querySelector('[data-fokus="brug"]');
+    return { kopier: k?.className || '', brug: (b?.textContent || '').replace(/\s+/g, ' ').trim(), brugKlasse: b?.className || '' };
+  });
+  tjek(/\bprimaer\b/.test(safariKnapper.kopier) && safariKnapper.brug === 'Brug her i Safari' && !/\bprimaer\b/.test(safariKnapper.brugKlasse),
+    n + ': «Kopiér linket» er primær, og «Brug her i Safari» er ikke (' + JSON.stringify(safariKnapper) + ')');
+  await overKanten(side, n + ' «Brug som ugeplan?»', tjek);
   const knapperBrug = await synligeKnapper(side);
   tjek(knapperBrug.length >= 3 && knapperBrug.every((k) => k.h >= 48), n + ': knapperne er mindst 48 px (' + JSON.stringify(knapperBrug) + ')');
   await tjekLayout(side, n + ' «Brug som ugeplan?»');
@@ -1527,7 +1554,7 @@ async function brugUgeplan(browser, H) {
   tjek(await side.evaluate(() => window.__kopieret[0]) === url, n + ': linket i udklipsholderen er #/hent/<kode>');
   tjek((await tekstAf(side, '.brug-safari .uge-besked')).startsWith('Linket er kopieret.'), n + ': beskeden står i Safari-boksen');
   await tryk(side, '[data-fokus="brug"]');
-  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .uge-besked'), null, n + ': «Brug ugeplanen» går til forsiden med beskeden');
+  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .uge-besked'), null, n + ': «Brug her i Safari» går til forsiden med beskeden');
   tjek(await tekstAf(side, 'main.voksen-forside .uge-besked') === 'Ugeplanen er hentet.', n + ': «Ugeplanen er hentet.»');
   const gemt = await laesLager(side, UGE);
   tjek(gemt && typeof gemt.rettet === 'number' && gemt.rettet > 1 && ens({ ...gemt, rettet: 0 },
@@ -1554,5 +1581,52 @@ async function brugUgeplan(browser, H) {
   await tryk(side, '[data-fokus="brug-tilbage"]');
   await venterPaa(side, () => location.hash === '#/voksen/mere' && document.querySelector('main.voksen-mere-side'), null, n + ': «Tilbage» går til «Mere»');
   tjek(side.fejl.length === 0, n + ' (brug ugeplanen): ' + side.fejl.join(' | '));
+  await ctx.close();
+}
+
+// Review U-M1 (24-11): «Brug ugeplanen» og «Kopiér linket» stod under kanten. Ved rulning 0 skal begge stå helt inde på
+// skærmen, og knapperne skal stå før ugen
+async function overKanten(side, navn, tjek) {
+  const m = await side.evaluate(() => {
+    window.scrollTo(0, 0);
+    const kant = (sel) => {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? { top: Math.round(r.top), bund: Math.round(r.bottom) } : null;
+    };
+    const knapper = document.querySelector('main.voksen-brug .voksen-knapper');
+    const uge = document.querySelector('main.voksen-brug .voksen-uge');
+    return { hoejde: window.innerHeight, kopier: kant('[data-fokus="kopier"]'), brug: kant('[data-fokus="brug"]'),
+      foerUgen: Boolean(knapper && uge && (knapper.compareDocumentPosition(uge) & Node.DOCUMENT_POSITION_FOLLOWING)) };
+  });
+  const inde = (k) => k && k.top >= 0 && k.bund <= m.hoejde;
+  tjek(inde(m.kopier) && inde(m.brug) && m.foerUgen,
+    navn + ': «Kopiér linket» og «Brug» står over kanten ved rulning 0, og knapperne før ugen (' + JSON.stringify(m) + ')');
+}
+
+// Det værste tilfælde for U-M1: en hel uge med «Mere grønt i maden», en anden plan her (to noter) og Safari-boksen, på
+// telefonen (390×844) og iPad'en (1180×820)
+async function brugOverKanten(browser, H, navn) {
+  const { BASE, RETTER, SKAERME, nySide, tjek, tjekLayout, venterPaa } = H;
+  const skaerm = SKAERME.find((s) => s.navn === navn);
+  if (!skaerm) return;
+  console.log('[' + navn + '] voksendelen: «Brug som ugeplan?» med en hel uge over kanten');
+  const retter = ugeplanRetter(RETTER);
+  const uge = planMandag(new Date());
+  const kode = kod(uge, Array.from({ length: 7 }, (_, i) => ({ ret: retter[i % retter.length], n: 4 })), { mereGroent: true });
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block' });
+  await ctx.addInitScript(() => Object.defineProperty(navigator, 'standalone', { configurable: true, value: false }));
+  await side.goto(BASE + '/index.html');
+  await side.waitForSelector('.gruppe-knap');
+  await side.evaluate(() => localStorage.clear());
+  await saetLager(side, UGE, { v: 1, uge, dage: [{ ret: retter[1], af: 'rosa', n: 4 }, null, null, null, null, null, null], n: 4, prBarn: 1, rettet: 1 });
+  await side.goto(BASE + '/index.html#/voksen/brug/' + kode);
+  await holdHer(H, side, '.voksen-vagt');
+  await venterPaa(side, () => document.querySelector('main.voksen-brug'), null, navn + ': holdet åbner «Brug som ugeplan?»');
+  const noter = await side.evaluate(() => [...document.querySelectorAll('.brug-note')].map((p) => p.textContent));
+  tjek(noter.length === 2, navn + ': to noter (grønt og «erstatter») (' + JSON.stringify(noter) + ')');
+  await overKanten(side, navn + ' hel uge', tjek);
+  await tjekLayout(side, navn + ' «Brug som ugeplan?» med en hel uge');
+  await H.foto(side, navn + '-brug-hel-uge');
+  tjek(side.fejl.length === 0, navn + ' (brug over kanten): ' + side.fejl.join(' | '));
   await ctx.close();
 }
