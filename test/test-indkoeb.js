@@ -546,9 +546,31 @@ test('ugeFraLink: ukendte retter bliver tomme dage og tæller med dem, afkod fan
   assert.deepEqual([u.ukendte, u.tom], [2, false]);
   const ingen = ugeFraLink(gemtPlan(null, SYV_TOMME), af(GOD, []), { retter: UGEPLAN, nu: NU });
   assert.deepEqual([ingen.tom, ingen.ukendte, ingen.plan.dage], [true, 3, SYV_TOMME]);
-  // En gemt dag, hvis ret ikke kan stå i ugeplanen nu, tæller som tom: den plan erstattes ikke
+  // En gemt dag, hvis ret ikke kan stå i ugeplanen nu, forsvinder med linkets plan: den plan erstattes (review CR-L1/S-L1)
   const gammel = gemtPlan('2026-10-19', [['pandekager', 'bo', 4], null, null, null, null, null, null]);
-  assert.equal(ugeFraLink(gammel, af(GOD), { retter: UGEPLAN, nu: NU }).erstatter, false);
+  assert.deepEqual(pick(ugeFraLink(gammel, af(GOD), { retter: UGEPLAN, nu: NU })), { samme: false, erstatter: true });
+});
+
+const pick = (u) => ({ samme: u.samme, erstatter: u.erstatter });
+
+// Review CR-L1/S-L1 (24-11): «samme» og «erstatter» blev regnet ud fra den gemte plan efter filteret «retter». En gemt dag
+// med en ret, der ikke kunne hentes, talte som tom: «Brug ugeplanen» tømte den uden advarslen, og en plan med den dag ud
+// over linkets dage var «allerede den samme»
+test('ugeFraLink: en gemt dag, hvis ret ikke kunne hentes, giver «erstatter» og aldrig «samme» (review CR-L1/S-L1)', () => {
+  const uden = UGEPLAN.filter((id) => id !== 'chorizo-pasta'); // chorizo-pasta kunne ikke hentes
+  // Linket har kun mandag; den gemte plan har kun torsdag, med retten, der ikke kunne hentes
+  const skjult = gemtPlan('2026-10-26', [null, null, null, ['chorizo-pasta', 'rosa', 4], null, null, null]);
+  assert.deepEqual(pick(ugeFraLink(skjult, af(GOD), { retter: uden, nu: NU })), { samme: false, erstatter: true });
+  // Linkets dage er de gemte, men planen har torsdag oveni: ikke den samme
+  const ekstra = gemtPlan('2026-10-26', [['koedsovs', 'rosa', 4], null, ['bolognese-one-pot', 'pip', 6], ['chorizo-pasta', 'rosa', 4], null,
+    ['tunfrikadeller', 'bo', 12], null]);
+  const u = ugeFraLink(ekstra, af(GOD), { retter: uden, nu: NU });
+  assert.deepEqual(pick(u), { samme: false, erstatter: true });
+  assert.equal(u.plan.dage[3], null, 'torsdag bliver tom, som linket siger');
+  assert.deepEqual(u.plan.dage.map((d) => d && d.af), ['rosa', null, 'pip', null, null, 'bo', null], 'de andre dage beholder dyret');
+  // Uden den ekstra dag er den samme plan stadig «samme»
+  const ens = gemtPlan('2026-10-26', [['koedsovs', 'rosa', 4], null, ['bolognese-one-pot', 'pip', 6], null, null, ['tunfrikadeller', 'bo', 12], null]);
+  assert.deepEqual(pick(ugeFraLink(ens, af(GOD), { retter: uden, nu: NU })), { samme: true, erstatter: false });
 });
 
 test('ugeFraLink: den samme plan (uge, ret og n hver dag, grønt-flaget) er «samme»; et andet n eller grønt-flag er ikke', () => {

@@ -139,7 +139,9 @@ export const ukendtTekst = (n) => (n === 1 ? '1 ret kunne ikke findes' : n + ' r
 // Hver dag bliver { ret, n, af }, hvor «af» beholdes, når samme ret står på samme dag i samme uge, ellers 'bo' (et «af»
 // uden for DYR får rensUge til at smide dagen væk). En ret, der ikke står i «retter», bliver en tom dag og tæller i
 // «ukendte». Planens n og prBarn bliver; rettet = nu. Svar: { plan, mereGroent, groentSkifter, ukendte, samme, erstatter,
-// tom }, hvor «samme» er samme uge, samme ret og n hver dag og samme grønt-flag, og «erstatter» er en anden, ikke-tom plan
+// tom }, hvor «samme» er samme uge, samme ret og n hver dag og samme grønt-flag, og «erstatter» er en anden, ikke-tom plan.
+// Begge regnes ud fra den gemte plan, som den står, uden filteret «retter»: en gemt dag med en ret, der ikke kunne hentes,
+// forsvinder med linkets plan, så den plan er hverken tom eller den samme (review CR-L1/S-L1, 24-11)
 export function ugeFraLink(plan, afkodet, { retter = null, mereGroent = false, nu = Date.now() } = {}) {
   if (!plan || !Array.isArray(plan.dage) || plan.dage.length !== 7) throw new TypeError('ugeFraLink: plan skal have 7 dage');
   if (!afkodet || afkodet.ok !== true || !erMandag(afkodet.uge) || !Array.isArray(afkodet.dage) || afkodet.dage.length !== 7) {
@@ -147,8 +149,7 @@ export function ugeFraLink(plan, afkodet, { retter = null, mereGroent = false, n
   }
   if (retter !== null && !Array.isArray(retter)) throw new TypeError('ugeFraLink: retter skal være en liste eller null');
   const kendt = (id) => retter === null || retter.includes(id);
-  // En gemt dag med en ret, der ikke kan stå i ugeplanen nu, tæller som tom, ligesom på skærmen
-  const gemt = plan.dage.map((d) => (d && kendt(d.ret) ? d : null));
+  const gemt = plan.dage.map((d) => d || null);
   let ukendte = afkodet.ukendte || 0;
   const dage = afkodet.dage.map((d, i) => {
     if (!d) return null;
