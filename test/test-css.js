@@ -518,6 +518,17 @@ test('beskeden under arkets knapper er lige så bred som knapperne (familie.css)
   assert.doesNotMatch(FAM, /\.voksen-dag-ark\s*>\s*\.uge-besked/, 'beskeden står ikke længere direkte i arket');
 });
 
+// «De voksnes skærm» står i et gitter med sin hjælpetekst ved siden af. Med den længere tekst fra review U-M3 (24-11) strakte
+// rækken kontakten til 97 px, mens kortene under «Mere» er 87 px (e2e-fund 25-11 på iPad og desktop). Kontakten strækkes ikke
+test('«De voksnes skærm»: kontakten strækkes ikke af hjælpeteksten ved siden af (familie.css)', () => {
+  const FAM = fs.readFileSync(path.join(ROD, 'familie.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rod = blokke(FAM);
+  for (const [b, h] of [[390, 844], [1180, 820], [1280, 800]]) {
+    const k = gaeldende(rod, '.voksen-enhed > .voksen-kontakt', b, h);
+    assert.ok(['center', 'start', 'flex-start'].includes(k['align-self']), b + ' px: ' + k['align-self']);
+  }
+});
+
 // Review U-L5 (24-11): på iPad'en stod «Hold «Voksne» …» i venstre side og «Børnenes køkken» helt ude til højre. Teksten og
 // knappen står nu sammen i forsidens bund, på alle skærme
 test('voksenforsidens bund: teksten står ved knappen, ikke i hver sin side (familie.css)', () => {

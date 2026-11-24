@@ -89,8 +89,9 @@
 .voksen-kontakt[aria-checked="true"] .voksen-kontakt-prik { transform: translateX(28px); }
 .voksen-groent > .uge-besked, .voksen-enhed > .uge-besked { grid-column: 1 / -1; }
 /* «Denne skærm» → «De voksnes skærm» (bud 2): kontakten som «Mere grønt i maden», og hvad den gør ved siden af den (under
-   den på telefonen). Teksten står midt for kortet, så den hører til det */
-.voksen-enhed > .voksen-hjaelp { align-self: center; }
+   den på telefonen). Teksten står midt for kortet, så den hører til det. Kontakten strækkes ikke af en hjælpetekst, der
+   er højere end den (review U-M3 gjorde teksten længere: 97 px mod kortenes 87 px på iPad og desktop) */
+.voksen-enhed > .voksen-hjaelp, .voksen-enhed > .voksen-kontakt { align-self: center; }
 
 /* Husstanden: voksne, børn og hvor meget et barn spiser, og summen nederst */
 .husstand { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px; border: var(--kant); border-radius: 22px; background: var(--hvid); }
