@@ -889,15 +889,17 @@ function brugSkaerm(kode) {
     el('p', { tekst: 'Bruger I Tumbi fra hjemmeskærmen? Så gemmes ugeplanen kun her i Safari. Kopiér linket, åbn Tumbi, og sæt det ind under Mere.' }),
     medFokus(K.knap('Kopiér linket', { klasse: 'lille', onclick: () => kopierBrug(l.kode) }), 'kopier'),
     besked && besked.kopi ? beskedBoks(besked) : null) : null;
+  // Knapperne lige under overskriften, noterne og Safari-boksen, og ugen under dem: under ugen var «Brug ugeplanen» under
+  // kanten på 390×844 og 1180×820 (review U-M1, 24-11). En fejl ved «Brug» står ved knapperne, over ugen
   return voksenSkaerm('voksen-brug', l.samme ? 'Ugeplanen er allerede den samme' : 'Brug som ugeplan?',
     'Uge\u00a0' + ugeNr(uge) + ' · fra mandag d.\u00a0' + dagDato(uge, 0),
-    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage i linket' }, l.plan.dage.map((d, i) => brugDag(uge, d, i))),
     ...noter.map((t) => el('p', { class: 'brug-note', tekst: t })),
     safari,
     el('div', { class: 'voksen-knapper' },
       l.samme ? null : medFokus(K.knap('Brug ugeplanen', { klasse: 'primaer', ikonNavn: 'kalender', onclick: () => brug(kode) }), 'brug'),
       medFokus(brugTilbage(), 'brug-tilbage')),
-    besked && !besked.kopi ? beskedEl(besked) : null);
+    besked && !besked.kopi ? beskedEl(besked) : null,
+    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage i linket' }, l.plan.dage.map((d, i) => brugDag(uge, d, i))));
 }
 
 // Gemmer ugeplanen og går til forsiden med beskeden. Kan den ikke gemmes, står fejlen under knapperne

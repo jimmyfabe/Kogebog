@@ -1833,6 +1833,27 @@ test('bud 3: låst viser #/voksen/brug holdet først, og bagefter ugen fra linke
   assert.equal(medKlasse(skaerm, 'brug-safari').length, 0, 'ikke i en Safari-fane (navigator.standalone findes ikke her)');
 });
 
+// Review U-M1 (24-11): knapperne stod under hele ugen og Safari-boksen, så «Brug ugeplanen» var under kanten på 390×844 og
+// 1180×820. Nu står de lige under overskriften, noterne og Safari-boksen, og ugen kommer under knapperne. e2e måler det
+const indholdsDele = (skaerm) => medKlasse(skaerm, 'voksen-indhold')[0].born.flat(Infinity).filter((e) => e && e.tag)
+  .map((e) => (e.tag === 'header' ? 'hoved' : e.tag === 'ol' ? 'dage' : harKlasse(e, 'brug-note') ? 'note' : harKlasse(e, 'brug-safari') ? 'safari'
+    : harKlasse(e, 'voksen-knapper') ? 'knapper' : harKlasse(e, 'uge-besked') ? 'besked' : e.tag));
+test('bud 3: knapperne står lige under overskriften, noterne og Safari-boksen, og ugen under knapperne (review U-M1)', async (t) => {
+  const setItem = globalThis.localStorage.setItem;
+  t.after(() => { globalThis.localStorage.setItem = setItem; V.rute('#/'); });
+  medOpskrifter();
+  const plan = { v: 1, uge: planMandag(), dage: [null, { ret: 'chorizo-pasta', af: 'pip', n: 4 }, null, null, null, null, null], n: 4, prBarn: 1, rettet: 1 };
+  assert.deepEqual(indholdsDele(visBrug(brugLinkKode(), { plan })), ['hoved', 'note', 'knapper', 'dage']);
+  // I en Safari-fane står boksen før knapperne, og en fejl ved «Brug» står under knapperne, over ugen
+  falskNavigator(t, { kopi: () => undefined });
+  globalThis.navigator.standalone = false;
+  visBrug(brugLinkKode(), { plan });
+  assert.deepEqual(indholdsDele(vist.at(-1)), ['hoved', 'note', 'safari', 'knapper', 'dage']);
+  globalThis.localStorage.setItem = () => { throw new Error('lageret er fuldt'); };
+  send(find(vist.at(-1), (e) => e.tag === 'button' && /^Brug/.test(tekstAf(e)))[0], 'click');
+  assert.deepEqual(indholdsDele(vist.at(-1)), ['hoved', 'note', 'safari', 'knapper', 'besked', 'dage']);
+});
+
 test('bud 3: «Brug ugeplanen» gemmer linkets uge med «bo», planens n og prBarn, og forsiden siger «Ugeplanen er hentet»', (t) => {
   t.after(() => V.rute('#/'));
   medOpskrifter();
