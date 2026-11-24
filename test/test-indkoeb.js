@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { saml, visMaengde, vareTekst, grupper, tekst, manglerTekst, holdSammen, MAKS_M } from '../js/indkoeb.js';
-import { kod, afkod, fnv1a, kontrolsum, ukendtTekst, kodeFraTekst, BESKED_NYERE, BESKED_UGYLDIG, BESKED_GAMMEL, MAKS_LAENGDE } from '../js/plankode.js';
+import { kod, afkod, fnv1a, kontrolsum, ukendtTekst, kodeFraTekst, ugeFraLink, BESKED_NYERE, BESKED_UGYLDIG, BESKED_GAMMEL, MAKS_LAENGDE } from '../js/plankode.js';
 import * as lager from '../js/lager.js';
 import { VARER } from '../js/katalog.js';
 import { el } from '../js/dom.js';
@@ -496,6 +496,94 @@ test('afkod kræver en liste over retter og en rigtig dato', () => {
   assert.throws(() => afkod(GOD, { retter: UGEPLAN, idag: '2026-10-22' }), TypeError);
 });
 
+// ---------- Et link bliver ugeplanen: ugeFraLink (docs/v16-to-skaerme.md, bud 3) ----------
+
+// En gemt plan som Lager.hentUge giver den. dage: syv dage, hver null eller [ret, af, n]
+const gemtPlan = (uge, dage, { n = 4, prBarn = 1 } = {}) => ({
+  v: 1, uge, dage: dage.map((d) => (d ? { ret: d[0], af: d[1], n: d[2] } : null)), n, prBarn, rettet: 1, laast: false,
+});
+const NU = 1764000000000;
+const SYV_TOMME = [null, null, null, null, null, null, null];
+
+test('ugeFraLink: «af» bliver ved samme ret på samme dag i samme uge, ellers «bo»; linkets n, planens n og prBarn', () => {
+  // Linket (PLAN): mandag kødsovs til 4, onsdag bolognese til 6, lørdag tunfrikadeller til 12
+  const plan = gemtPlan('2026-10-26', [['koedsovs', 'rosa', 2], ['chorizo-pasta', 'pip', 4], ['chorizo-pasta', 'pip', 4], null, null, null, null], { n: 6, prBarn: 2 });
+  const u = ugeFraLink(plan, af(GOD), { retter: UGEPLAN, nu: NU });
+  assert.deepEqual(u.plan, {
+    uge: '2026-10-26',
+    dage: [{ ret: 'koedsovs', n: 4, af: 'rosa' }, null, { ret: 'bolognese-one-pot', n: 6, af: 'bo' }, null, null,
+      { ret: 'tunfrikadeller', n: 12, af: 'bo' }, null],
+    n: 6, prBarn: 2, rettet: NU,
+  });
+  assert.deepEqual([u.samme, u.erstatter, u.tom, u.ukendte, u.groentSkifter, u.mereGroent], [false, true, false, 0, false, false]);
+  // Samme ret, men på en anden dag: en ny ret dén dag
+  const flyttet = gemtPlan('2026-10-26', [null, ['koedsovs', 'pip', 4], null, null, null, null, null]);
+  assert.equal(ugeFraLink(flyttet, af(GOD), { retter: UGEPLAN, nu: NU }).plan.dage[0].af, 'bo');
+  // Uden «retter» tæller alle linkets retter, og rettet er klokken nu
+  const foer = Date.now();
+  const r = ugeFraLink(plan, af(GOD));
+  assert.ok(r.plan.rettet >= foer && r.plan.rettet <= Date.now());
+  assert.deepEqual(r.plan.dage, u.plan.dage);
+});
+
+test('ugeFraLink: en anden uge giver «bo» på alle dage, også med samme ret samme dag, og erstatter planen', () => {
+  const plan = gemtPlan('2026-10-19', [['koedsovs', 'rosa', 4], null, ['bolognese-one-pot', 'pip', 6], null, null, ['tunfrikadeller', 'rosa', 12], null]);
+  const u = ugeFraLink(plan, af(GOD), { retter: UGEPLAN, nu: NU });
+  assert.equal(u.plan.uge, '2026-10-26');
+  assert.deepEqual(u.plan.dage.filter(Boolean).map((d) => d.af), ['bo', 'bo', 'bo']);
+  assert.deepEqual([u.samme, u.erstatter], [false, true]);
+  // En plan uden uge og uden dage (tomUge) er ikke en plan, der erstattes
+  const tom = ugeFraLink(gemtPlan(null, SYV_TOMME), af(GOD), { retter: UGEPLAN, nu: NU });
+  assert.deepEqual([tom.samme, tom.erstatter, tom.plan.n, tom.plan.prBarn], [false, false, 4, 1]);
+});
+
+test('ugeFraLink: ukendte retter bliver tomme dage og tæller med dem, afkod fandt; et link uden retter er «tom»', () => {
+  // afkod kender ikke tunfrikadeller (1), og ugeplanen nu har ikke bolognese (1 til)
+  const r = af(GOD, UGEPLAN.filter((id) => id !== 'tunfrikadeller'));
+  assert.equal(r.ukendte, 1);
+  const u = ugeFraLink(gemtPlan(null, SYV_TOMME), r, { retter: UGEPLAN.filter((id) => id !== 'bolognese-one-pot'), nu: NU });
+  assert.deepEqual(u.plan.dage, [{ ret: 'koedsovs', n: 4, af: 'bo' }, null, null, null, null, null, null]);
+  assert.deepEqual([u.ukendte, u.tom], [2, false]);
+  const ingen = ugeFraLink(gemtPlan(null, SYV_TOMME), af(GOD, []), { retter: UGEPLAN, nu: NU });
+  assert.deepEqual([ingen.tom, ingen.ukendte, ingen.plan.dage], [true, 3, SYV_TOMME]);
+  // En gemt dag, hvis ret ikke kan stå i ugeplanen nu, tæller som tom: den plan erstattes ikke
+  const gammel = gemtPlan('2026-10-19', [['pandekager', 'bo', 4], null, null, null, null, null, null]);
+  assert.equal(ugeFraLink(gammel, af(GOD), { retter: UGEPLAN, nu: NU }).erstatter, false);
+});
+
+test('ugeFraLink: den samme plan (uge, ret og n hver dag, grønt-flaget) er «samme»; et andet n eller grønt-flag er ikke', () => {
+  const plan = gemtPlan('2026-10-26', [['koedsovs', 'rosa', 4], null, ['bolognese-one-pot', 'pip', 6], null, null, ['tunfrikadeller', 'bo', 12], null]);
+  const u = ugeFraLink(plan, af(GOD), { retter: UGEPLAN, nu: NU });
+  assert.deepEqual([u.samme, u.erstatter, u.groentSkifter], [true, false, false]);
+  assert.deepEqual(u.plan.dage.map((d) => d && d.af), ['rosa', null, 'pip', null, null, 'bo', null], 'dyrene bliver');
+  // Et andet antal portioner én dag: ikke den samme
+  const n = gemtPlan('2026-10-26', [['koedsovs', 'rosa', 5], null, ['bolognese-one-pot', 'pip', 6], null, null, ['tunfrikadeller', 'bo', 12], null]);
+  const un = ugeFraLink(n, af(GOD), { retter: UGEPLAN, nu: NU });
+  assert.deepEqual([un.samme, un.erstatter, un.plan.dage[0]], [false, true, { ret: 'koedsovs', n: 4, af: 'rosa' }]);
+  // Linket har «Mere grønt i maden» (v2), enheden ikke: dagene er de samme, men flaget skifter
+  const v2 = af(kod('2026-10-26', PLAN, { mereGroent: true }));
+  const ug = ugeFraLink(plan, v2, { retter: UGEPLAN, mereGroent: false, nu: NU });
+  assert.deepEqual([ug.samme, ug.erstatter, ug.groentSkifter, ug.mereGroent], [false, false, true, true]);
+  // Og omvendt: enheden har det slået til, linket (v1) ikke
+  const uf = ugeFraLink(plan, af(GOD), { retter: UGEPLAN, mereGroent: true, nu: NU });
+  assert.deepEqual([uf.samme, uf.groentSkifter, uf.mereGroent], [false, true, false]);
+  assert.equal(ugeFraLink(plan, v2, { retter: UGEPLAN, mereGroent: true, nu: NU }).samme, true);
+});
+
+test('ugeFraLink kaster ved forkerte data og rører ikke planen eller linket', () => {
+  const plan = gemtPlan('2026-10-26', [['koedsovs', 'rosa', 4], null, null, null, null, null, null]);
+  const r = af(GOD);
+  const foer = JSON.stringify([plan, r]);
+  ugeFraLink(plan, r, { retter: UGEPLAN, nu: NU });
+  assert.equal(JSON.stringify([plan, r]), foer);
+  assert.throws(() => ugeFraLink(null, r), TypeError);
+  assert.throws(() => ugeFraLink({ dage: [] }, r), TypeError);
+  assert.throws(() => ugeFraLink(plan, af('v1.x')), TypeError, 'et afvist link');
+  assert.throws(() => ugeFraLink(plan, { ...r, uge: '2026-10-27' }), TypeError, 'ikke en mandag');
+  assert.throws(() => ugeFraLink(plan, { ...r, dage: r.dage.slice(1) }), TypeError);
+  assert.throws(() => ugeFraLink(plan, r, { retter: 'koedsovs' }), TypeError);
+});
+
 // ---------- Lageret (js/lager.js) med et falsk localStorage ----------
 
 // Et falsk localStorage, der kan nægte at læse eller skrive (privat browsing, fuldt lager), og som husker skrivningerne
@@ -726,6 +814,20 @@ test('indkøbslisten gemmes og renses: kendte varer, m 0-100.000, højst 200, af
 
 // Code review af trin 1-5 (22-10): samme fejl som M1 i gemUge (f314805). { varer: undefined } tømte listen, og
 // afkrydsningerne forsvandt med den, fordi de kun gælder varer på listen
+// Bud 3: planen fra ugeFraLink gemmes i kog-uge-v1's nuværende format, og «af: 'bo'» består rensningen (et «af» uden for
+// DYR havde fået rensUge til at smide dagen væk)
+test('ugeFraLink: planen gemmes med gemUge i det nuværende format og læses tilbage uden tab', () => {
+  const l = medLager({ 'kog-uge-v1': { v: 1, uge: '2026-10-19', dage: [{ ret: 'koedsovs', af: 'rosa', n: 4 }, null, null, null, null, null, null], n: 6, prBarn: 2, rettet: 1 } });
+  const u = ugeFraLink(lager.hentUge(UGEPLAN), af(GOD), { retter: UGEPLAN, nu: NU });
+  assert.ok(lager.gemUge(u.plan, UGEPLAN));
+  assert.deepEqual(gemt(l, 'kog-uge-v1'), {
+    v: 1, uge: '2026-10-26',
+    dage: [{ ret: 'koedsovs', af: 'bo', n: 4 }, null, { ret: 'bolognese-one-pot', af: 'bo', n: 6 }, null, null, { ret: 'tunfrikadeller', af: 'bo', n: 12 }, null],
+    n: 6, prBarn: 2, rettet: NU,
+  });
+  assert.equal(ugeFraLink(lager.hentUge(UGEPLAN), af(GOD), { retter: UGEPLAN, nu: NU }).samme, true, 'samme link igen');
+});
+
 test('et felt sat til undefined lader den gemte liste stå', () => {
   const l = medLager();
   lager.gemListe(LISTE_DATA);

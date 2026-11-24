@@ -133,3 +133,44 @@ export function kodeFraTekst(tekst) {
 
 // Teksten til ukendte retter: kun tallet, aldrig id'et fra adressen
 export const ukendtTekst = (n) => (n === 1 ? '1 ret kunne ikke findes' : n + ' retter kunne ikke findes');
+
+// Bud 3 (docs/v16-to-skaerme.md): et afkodet link (afkod(...) med ok) bliver ugeplanen. plan: den gemte plan
+// (Lager.hentUge); retter: id'erne, der kan stå i ugeplanen nu (null: alle i linket); mereGroent: familiens flag nu.
+// Hver dag bliver { ret, n, af }, hvor «af» beholdes, når samme ret står på samme dag i samme uge, ellers 'bo' (et «af»
+// uden for DYR får rensUge til at smide dagen væk). En ret, der ikke står i «retter», bliver en tom dag og tæller i
+// «ukendte». Planens n og prBarn bliver; rettet = nu. Svar: { plan, mereGroent, groentSkifter, ukendte, samme, erstatter,
+// tom }, hvor «samme» er samme uge, samme ret og n hver dag og samme grønt-flag, og «erstatter» er en anden, ikke-tom plan
+export function ugeFraLink(plan, afkodet, { retter = null, mereGroent = false, nu = Date.now() } = {}) {
+  if (!plan || !Array.isArray(plan.dage) || plan.dage.length !== 7) throw new TypeError('ugeFraLink: plan skal have 7 dage');
+  if (!afkodet || afkodet.ok !== true || !erMandag(afkodet.uge) || !Array.isArray(afkodet.dage) || afkodet.dage.length !== 7) {
+    throw new TypeError('ugeFraLink: afkodet skal være et godkendt link fra afkod()');
+  }
+  if (retter !== null && !Array.isArray(retter)) throw new TypeError('ugeFraLink: retter skal være en liste eller null');
+  const kendt = (id) => retter === null || retter.includes(id);
+  // En gemt dag med en ret, der ikke kan stå i ugeplanen nu, tæller som tom, ligesom på skærmen
+  const gemt = plan.dage.map((d) => (d && kendt(d.ret) ? d : null));
+  let ukendte = afkodet.ukendte || 0;
+  const dage = afkodet.dage.map((d, i) => {
+    if (!d) return null;
+    if (!kendt(d.ret)) {
+      ukendte++;
+      return null;
+    }
+    const gl = gemt[i];
+    return { ret: d.ret, n: d.n, af: plan.uge === afkodet.uge && gl && gl.ret === d.ret ? gl.af : 'bo' };
+  });
+  const sammeDage = plan.uge === afkodet.uge && dage.every((d, i) => {
+    const gl = gemt[i];
+    return d === null ? gl === null : gl !== null && gl.ret === d.ret && gl.n === d.n;
+  });
+  const groentSkifter = afkodet.mereGroent !== Boolean(mereGroent);
+  return {
+    plan: { uge: afkodet.uge, dage, n: plan.n, prBarn: plan.prBarn, rettet: nu },
+    mereGroent: afkodet.mereGroent,
+    groentSkifter,
+    ukendte,
+    samme: sammeDage && !groentSkifter,
+    erstatter: gemt.some(Boolean) && !sammeDage,
+    tom: !dage.some(Boolean),
+  };
+}

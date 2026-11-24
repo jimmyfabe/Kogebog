@@ -403,6 +403,18 @@ test('enheden: versionsvagten — et højere v læses som tomt og låst, og gemE
   }
 });
 
+// Bud 3: én regel, ét sted (låsen i js/voksen-del.js, «Send til iPad'en» i js/ugeplan.js og genindlæsningen i app.js)
+test('erVoksenSkaerm: kun de voksnes skærm, der ikke er givet til børnene, læst af lageret hver gang', () => {
+  medLager();
+  assert.equal(lager.erVoksenSkaerm(), false);
+  lager.gemEnhed({ voksen: true });
+  assert.equal(lager.erVoksenSkaerm(), true);
+  lager.gemEnhed({ hosBoern: true });
+  assert.equal(lager.erVoksenSkaerm(), false, '«Børnenes køkken»');
+  medLager({ [ENHED]: { v: 2, voksen: true, hosBoern: false } });
+  assert.equal(lager.erVoksenSkaerm(), false, 'en nøgle fra en nyere udgave er som ingen nøgle');
+});
+
 test('enheden: privat browsing og fuldt lager — læsningen er som i dag, og skrivningen giver null', () => {
   const l = medLager({ [ENHED]: { v: 1, voksen: true } });
   l.fejl = 'laes';

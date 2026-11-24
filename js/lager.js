@@ -349,3 +349,10 @@ export function gemEnhed(aendring) {
   bevar();
   return ny;
 }
+
+// De voksnes skærm, og den er ikke givet til børnene (bud 2 og 3): voksendelens lås står åben uden hold, «Send til
+// telefon» hedder «Send til iPad'en», og en ny udgave må genindlæse på voksendelens forside. Læses af lageret hver gang
+export function erVoksenSkaerm() {
+  const e = hentEnhed();
+  return e.voksen && !e.hosBoern;
+}
