@@ -2,15 +2,17 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
-## 24-11-2026 kl. 21:06: v16 «Tumbi på to skærme» er bygget på grenen `v16-voksen-og-uge` — **ikke gennemgået**
+## 25-11-2026 kl. 00:42: v16 «Tumbi på to skærme» er reviewet og klar — venter på Jimmys push
 
-- **Jimmy 24-11 kl. 18:14 UTC (siden, samlingen `svar`):** bud 2 «Ja», bud 3 «Ja», iPad'erne bruger Tumbi «Fra hjemmeskærmen», AirDrop «Ja». I chatten: «du forsætter bare og bruger uge kroten helt op».
-- **Plan:** `docs/v16-to-skaerme.md`. Fase 2 er ikke med.
-- **Bygget (to Opus-agenter, efter hinanden):** bud 2 ba3093d (`kog-enhed-v1` med versionsvagt, «De voksnes skærm» under Mere → Denne skærm, start på `#/voksen` uden hold, «Børnenes køkken», holdet gør skærmen voksen igen). Bud 3 d062473, caa4fcd, 23154e5 (`ugeFraLink`, `#/voksen/brug/<kode>`, kortet på listen, «Hent en ugeplan fra et link» under Mere, Safari-hint med «Kopiér linket», «Send til iPad'en», versionen nederst i Mere, en ny udgave genindlæses også på voksenforsiden på de voksnes skærm). v16-udgave a4c5139 (`INDHOLD` 5d1e0fb6280eee48).
-- **Tal (ureviewet):** node 16/19 før udgaven (de 3 ventede), efter udgaven test-sw 23/0 og test-version 5/0. E2E `voksen` 1.308/0 med nye trin 15 og 16; `ugeplan` 704/6 før udgaven (alle 6 i «uden net»); efter udgaven (a4c5139, kl. 21:15) `ugeplan` 729/0 og `voksen` 1.308/0 — så det var INDHOLD.
-- **Review-workflowet er udskudt** (CLAUDE.md: over 80 % i 5-timers-vinduet; 90 % kl. ~21:05, nulstilles kl. 23:00 dansk tid). Grenen går ikke i drift, før reviewet har kørt.
-- **Til reviewet (fra byggeagenterne):** «Brug ugeplanen» står under kanten på iPad 1180×820; en telefon med tom plan ser også kortet «Brug som ugeplan»; «Kopiér linket» bruger udklipsholderen, ikke delearket; `lukTid = 0` i `laas()` (Node 24 MockTimers); holdet eller «Børnenes køkken», der ikke kan gemmes, viser en fejl.
-- **Ikke afprøvet:** AirDrop til iPad, linket i Safari kontra hjemmeskærm-appen, indsætning i appen på rigtig iPad (`navigator.standalone` kun efterlignet i e2e).
+- **Næste skridt (Jimmy):** kør i PowerShell `cd D:\Claude\Kogebog; git push origin v16-voksen-og-uge:main` (fast-forward fra `origin/main` eda112e til a093ddb). Bagefter tjekker Claude, at Pages viser `v16 · 24-11-2026`. Ikke udgivet automatisk: kørslen var ubemandet, og filteret blokerer push.
+- **Jimmy 24-11 (siden, samlingen `svar`):** bud 2 «Ja», bud 3 «Ja», iPad'erne bruger Tumbi «Fra hjemmeskærmen», AirDrop «Ja»; «du forsætter bare og bruger uge kroten helt op». Plan: `docs/v16-to-skaerme.md`. Fase 2 er ikke med.
+- **Bygget:** bud 2 (ba3093d): `kog-enhed-v1` med versionsvagt, kontakten «De voksnes skærm» under Mere → Denne skærm, start på `#/voksen` uden hold, «Børnenes køkken». Bud 3 (d062473, caa4fcd, 23154e5): `ugeFraLink`, `#/voksen/brug/<kode>`, kortet på listen, «Hent en ugeplan fra et link» under Mere, Safari-hint med «Kopiér linket», «Send til iPad'en», versionen i Mere, ny udgave genindlæses også på voksenforsiden.
+- **Review (ubemandet kl. 23:07-00:40, enkelte agenter efter hinanden, intet workflow og ingen Fable, hovedsessionen som dommer):** code-reviewer, security-auditor (GODKENDT) og ui-reviewer (WebKit, 3 størrelser): ingen HØJ; 3 MELLEM (UI) og 12 LAV. Rettet med test i 93b5842..a093ddb (fundliste i commit-beskederne). Genreview af rettelserne: ingen HØJ/MELLEM.
+- **Ændring efter review (dommerens valg, afviger fra planen, let at fortryde):** på en telefon givet til børnene giver et hold kun 10 minutter; knappen «Gør skærmen til de voksnes igen» gør den voksen igen. Ellers gjorde børnenes eget hold telefonen voksen for altid. Står øverst i `docs/v16-to-skaerme.md`.
+- **Tal (00:40, gennem låsen):** node 18/19 (kendt `test-lyd`: 3 gamle gruppe-mp3), e2e `ugeplan` 729/0 og `voksen` 1.343/0.
+- **LAV, ikke rettet:** en ny udgave venter, så længe voksenforsiden viser en besked (forslag: højst 60 s, som timeren); «Gør skærmen til de voksnes igen» står på første skærm efter holdet (flyt evt. til Mere); `kog-enhed-v1` deles med de andre Pages-apps på samme origin; kontakten siger «Slået til», også når skærmen er givet til børnene.
+- **Ikke afprøvet (Jimmys testliste):** AirDrop fra telefonen til iPad'en; at linket åbner i Safari og ikke i hjemmeskærm-appen; «Kopiér linket» i Safari og indsætning under Mere i appen; telefonen som voksenskærm hele dagen (start, «Børnenes køkken», hold, knappen tilbage).
+- **Afventer Jimmy** (ført op): (24-11) pushet ovenfor · (14-11) ja til fase 2 · (18-11) kommandoen til at slette de 3 gamle gruppe-mp3 og de øvrige punkter i 18-11-listen · (21-11) de fire små billedfund.
 
 ## 24-11-2026 kl. 19:07: v15 «Vis på iPad'en» er live (Jimmy pushede; Pages viser `v15 · 22-11-2026`, tjekket 24-11)
 
