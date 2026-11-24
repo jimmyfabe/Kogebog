@@ -230,6 +230,20 @@
 .voksen-raekke-ramme { position: relative; display: block; justify-self: start; }
 .voksen-raekke-nu { font-size: 16px; font-weight: 800; }
 
+/* «Brug som ugeplan?» (#/voksen/brug/<kode>, bud 3): linkets dage som forsidens (.voksen-uge, .voksen-dag-hvornaar), men
+   kun til at se på, så rækken er ingen knap og har ingen pil. En dag uden ret er lavere og siger det med ord */
+.brug-dag-raekke { display: grid; grid-template-columns: 8.5rem 64px minmax(0, 1fr); align-items: center; gap: 0 16px; min-height: 76px; padding-right: 18px; }
+.brug-dag-tom .brug-dag-raekke { grid-template-columns: 8.5rem minmax(0, 1fr); min-height: 60px; }
+.brug-dag-ingen { font-size: 18px; font-weight: 700; color: var(--kakao-blid); }
+.brug-note { max-width: 40em; font-size: 19px; font-weight: 750; }
+/* En Safari-fane på iPhone/iPad: hvorfor ugeplanen ikke kommer til Tumbi på hjemmeskærmen, og «Kopiér linket» */
+.brug-safari { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 44em; padding: 14px 16px; border: var(--kant); border-radius: 16px; background: var(--hvid); font-size: 18px; }
+.brug-safari > .uge-besked { align-self: stretch; }
+/* Indkøbslisten (js/ugeplan.js): linket har en anden ugeplan end enhedens. Sennep som et valg, ikke ræv som en advarsel */
+.brug-kort { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: var(--kant); border-radius: 16px; background: var(--sennep-lys); font-size: 18px; font-weight: 750; }
+/* Nederst under «Mere»: versionsnummeret, som i børneforsidens fod */
+.voksen-version { font-size: 16px; font-weight: 700; color: var(--kakao-blid); }
+
 @media (prefers-reduced-motion: reduce) {
   .voksen-filtre > summary::before { transition: none; }
   .voksen-kontakt-spor, .voksen-kontakt-prik { transition: none; }
@@ -281,6 +295,10 @@
   .voksen-dag-handlinger { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
   .voksen-dag-handlinger > .voksen-dag-hel { grid-column: 1 / -1; }
   .voksen-dag-bund { align-self: stretch; }
+  .brug-dag-raekke { grid-template-columns: 5.8rem 52px minmax(0, 1fr); gap: 0 10px; min-height: 68px; padding-right: 10px; }
+  .brug-dag-tom .brug-dag-raekke { grid-template-columns: 5.8rem minmax(0, 1fr); min-height: 56px; }
+  .brug-dag-ingen { font-size: 17px; }
+  .brug-note { font-size: 18px; }
 }
 
 /* 667×375: samme kant som topbaren (24 px), som .uge i app.css */

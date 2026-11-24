@@ -30,6 +30,8 @@ const lavEl = (tag) => ({
 const alleI = (e) => (e && typeof e === 'object' ? [e, ...(e.born || []).flatMap(alleI)] : []);
 const find = (rod, f) => alleI(rod).filter((e) => e.tag && f(e));
 const tekstAf = (e) => (e == null ? '' : typeof e.tekst === 'string' ? e.tekst : (e.textContent ?? '') + (e.born || []).map(tekstAf).join(''));
+// Fejlbeskederne (role="alert") med tekst: feltet «Hent en ugeplan fra et link» under «Mere» har en tom (bud 3)
+const fejlI = (rod) => find(rod, (e) => e.attr.role === 'alert' && tekstAf(e) !== '');
 const send = (e, type) => { for (const fn of e.lyt[type] || []) fn({ preventDefault() {}, type }); };
 const vist = [];
 globalThis.document = {
@@ -1204,7 +1206,7 @@ test('«Mere grønt i maden»: valget rører ikke resten af familien, og en fejl
   annonceret.length = 0;
   send(groentKontakt(), 'click');
   assert.equal(groentKontakt().attr['aria-checked'], 'true', 'kontakten står, som den stod');
-  const fejl = find(vist.at(-1), (e) => e.attr.role === 'alert');
+  const fejl = fejlI(vist.at(-1));
   assert.equal(fejl.length, 1);
   assert.match(tekstAf(fejl[0]), /^Valget kunne ikke gemmes på denne enhed\./);
   assert.deepEqual(annonceret, [], 'intet «slået fra», når det ikke blev gemt');
@@ -1648,7 +1650,7 @@ test('de voksnes skærm: kan holdet ikke gemme det, er voksendelen åben i 10 mi
   assert.equal(fejl.length, 1);
   assert.match(tekstAf(fejl[0]), /^Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter 10 minutter uden tryk\./);
   assert.ok(medFokusNavn(skaerm, 'luk'), '«Luk» som på en anden enhed');
-  assert.match(tekstAf(find(visAdresse('#/voksen/mere'), (e) => e.attr.role === 'alert')[0]), /^Skærmen står stadig som børnenes/);
+  assert.match(tekstAf(fejlI(visAdresse('#/voksen/mere'))[0]), /^Skærmen står stadig som børnenes/);
   mock.timers.tick(V.LUK_MS);
   assert.equal(V.erLaastOp(), false, 'lukker efter 10 minutter');
   // Lykkes det næste hold, er beskeden væk
@@ -1717,7 +1719,7 @@ test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver
   annonceret.length = 0;
   send(enhedKontakt(), 'click');
   assert.equal(enhedKontakt().attr['aria-checked'], 'true', 'kontakten står, som den stod');
-  const fejl = find(vist.at(-1), (e) => e.attr.role === 'alert');
+  const fejl = fejlI(vist.at(-1));
   assert.equal(fejl.length, 1);
   assert.match(tekstAf(fejl[0]), /^Valget kunne ikke gemmes på denne enhed\./);
   assert.deepEqual(annonceret, [], 'intet «slået fra», når det ikke blev gemt');
@@ -1729,4 +1731,331 @@ test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver
   assert.equal(enhedKontakt().attr['aria-checked'], 'false');
   assert.equal(enhedStatus(), 'Lavet med en nyere udgave');
   assert.equal(lageret.get(ENHED), nyere);
+});
+
+// ---------- Hele ugen begge veje (docs/v16-to-skaerme.md, bud 3) ----------
+// #/voksen/brug/<kode> («Brug som ugeplan?»), kortet over indkøbslisten, feltet under «Mere», «Send til iPad'en» og
+// versionsnummeret under «Mere». Koden laves med appens egen kod() til ugen, appen planlægger (planMandag)
+
+const { kod } = await import('../js/plankode.js');
+const { planMandag, ugeNr, dagDato } = await import('../js/tid.js');
+const { UDGAVE } = await import('../js/version.js');
+const UGEN = [{ ret: 'koedsovs', n: 4 }, null, { ret: 'bolognese-one-pot', n: 6 }, null, null, null, null];
+const brugLinkKode = (dage = UGEN, valg = {}) => kod(planMandag(), dage, valg);
+const BRUG_ADRESSE = (kode) => 'https://jimmyfabe.github.io/Kogebog/index.html#/hent/' + kode;
+// Låst op på en ny side (beskeden og «Tilbage» fra før er glemt), og fra er skærmen før (vistHash i app.js)
+function visBrug(kode, { fra = null, plan = null, familie = null } = {}) {
+  V.rute('#/');
+  lageret.clear();
+  if (plan) lageret.set('kog-uge-v1', JSON.stringify(plan));
+  if (familie) lageret.set('kog-familie-v1', JSON.stringify(familie));
+  V.aabn();
+  S.vistHash = fra;
+  return visAdresse('#/voksen/brug/' + kode);
+}
+const brugDage = (rod) => find(rod, (e) => e.tag === 'li' && harKlasse(e, 'brug-dag'));
+const brugNoter = (rod) => medKlasse(rod, 'brug-note').map(tekstAf);
+const knapTekster = (rod) => find(rod, (e) => e.tag === 'button').map(tekstAf);
+const statusKnapper = (s) => find(s.status.handling, (e) => e.tag === 'button');
+
+test('bud 3: #/voksen/brug/<kode> er voksendelens side «brug» bag låsen, og koden står, som den står', () => {
+  const tabel = [['#/voksen/brug/v1.abc', 'brug'], ['#/voksen/brug', 'brug'], ['#/voksen/brug/', 'brug'], ['#voksen/brug/x', 'brug'], ['#/voksen/brugx', 'hub']];
+  for (const [hash, side] of tabel) assert.equal(V.voksenSide(hash), side, hash);
+  assert.equal(V.brugKode('#/voksen/brug/v1.20261026.koedsovs_4~~~~~~.a3f9'), 'v1.20261026.koedsovs_4~~~~~~.a3f9');
+  assert.equal(V.brugKode('#/voksen/brug/'), '');
+  assert.equal(V.brugKode('#/voksen/brug'), '');
+  assert.equal(V.brugKode('#/hent/v1.x'), '');
+  assert.equal(V.laasFor('#/voksen/brug/v1.x'), 'bag');
+});
+
+test('bud 3: låst viser #/voksen/brug holdet først, og bagefter ugen fra linket med «Brug ugeplanen» og «Tilbage»', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const kode = brugLinkKode();
+  V.rute('#/');
+  lageret.clear();
+  assert.equal(visAdresse('#/voksen/brug/' + kode).status.titel, 'Til de voksne', 'holdet, ikke skærmen');
+  assert.equal(lageret.get('kog-uge-v1'), undefined, 'intet gemt før holdet');
+  V.aabn('#/voksen/brug/' + kode);
+  assert.equal(location.hash, '#/voksen/brug/' + kode, 'holdet åbner adressen');
+  const skaerm = visAdresse(location.hash);
+  assert.equal(h1I(skaerm), 'Brug som ugeplan?');
+  const uge = planMandag();
+  assert.equal(tekstAf(medKlasse(skaerm, 'voksen-undertitel')[0]), 'Uge\u00a0' + ugeNr(uge) + ' · fra mandag d.\u00a0' + dagDato(uge, 0));
+  const dage = brugDage(skaerm);
+  assert.equal(dage.length, 7);
+  assert.deepEqual(dage.map((d) => tekstAf(medKlasse(d, 'voksen-dag-ret-navn')[0]) || tekstAf(medKlasse(d, 'brug-dag-ingen')[0])),
+    [KOEDSOVS_NAVN(), 'Ingen ret', S.retter.get('bolognese-one-pot').navn, 'Ingen ret', 'Ingen ret', 'Ingen ret', 'Ingen ret']);
+  assert.equal(tekstAf(medKlasse(dage[2], 'voksen-dag-under')[0]), '6\u00a0portioner');
+  assert.equal(find(dage[0], (e) => e.tag === 'button').length, 0, 'dagene er kun til at se på');
+  assert.deepEqual(brugNoter(skaerm), [], 'en tom plan her: intet at erstatte');
+  assert.deepEqual(knapTekster(skaerm), ['Brug ugeplanen', 'Tilbage']);
+  assert.ok(harKlasse(medFokusNavn(skaerm, 'brug'), 'primaer'));
+  assert.equal(medKlasse(skaerm, 'brug-safari').length, 0, 'ikke i en Safari-fane (navigator.standalone findes ikke her)');
+});
+
+test('bud 3: «Brug ugeplanen» gemmer linkets uge med «bo», planens n og prBarn, og forsiden siger «Ugeplanen er hentet»', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const kode = brugLinkKode();
+  const skaerm = visBrug(kode, { plan: { v: 1, uge: null, dage: [null, null, null, null, null, null, null], n: 6, prBarn: 2, rettet: 1 } });
+  annonceret.length = 0;
+  const foer = Date.now();
+  send(medFokusNavn(skaerm, 'brug'), 'click');
+  const p = gemtUge();
+  assert.deepEqual({ ...p, rettet: 0 }, {
+    v: 1, uge: planMandag(), n: 6, prBarn: 2, rettet: 0,
+    dage: [{ ret: 'koedsovs', af: 'bo', n: 4 }, null, { ret: 'bolognese-one-pot', af: 'bo', n: 6 }, null, null, null, null],
+  });
+  assert.ok(p.rettet >= foer);
+  assert.equal(lageret.get('kog-familie-v1'), undefined, 'grønt-flaget er det samme: familien røres ikke');
+  assert.equal(location.hash, '#/voksen');
+  assert.deepEqual(annonceret, ['Ugeplanen er hentet.']);
+  const forside = visAdresse('#/voksen');
+  assert.equal(h1I(forside), 'Ugeplan');
+  const besked = medKlasse(forside, 'uge-besked');
+  assert.deepEqual(besked.map(tekstAf), ['Ugeplanen er hentet.']);
+  assert.equal(besked[0].attr.role, undefined, 'annoncer siger den: ingen role, så den ikke siges to gange');
+  assert.equal(medKlasse(visAdresse('#/voksen/mere'), 'uge-besked').length, 0, 'beskeden hører til forsiden');
+  assert.equal(medKlasse(visAdresse('#/voksen'), 'uge-besked').length, 0, 'og vises kun én gang');
+});
+
+test('bud 3: en anden plan her erstattes, «af» bliver ved samme ret samme dag, og grønt-flaget skifter med linket', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const kode = brugLinkKode(UGEN, { mereGroent: true });
+  const plan = { v: 1, uge: planMandag(), dage: [{ ret: 'koedsovs', af: 'rosa', n: 2 }, { ret: 'chorizo-pasta', af: 'pip', n: 4 }, null, null, null, null, null], n: 4, prBarn: 1, rettet: 1 };
+  const skaerm = visBrug(kode, { plan });
+  assert.deepEqual(brugNoter(skaerm), ['«Mere grønt i maden» bliver slået til, som i linket.', 'Det erstatter ugeplanen, der er her nu.']);
+  annonceret.length = 0;
+  send(medFokusNavn(skaerm, 'brug'), 'click');
+  assert.deepEqual(gemtUge().dage, [{ ret: 'koedsovs', af: 'rosa', n: 4 }, null, { ret: 'bolognese-one-pot', af: 'bo', n: 6 }, null, null, null, null]);
+  assert.equal(gemtFamilie().mereGroent, true);
+  assert.deepEqual(annonceret, ['Ugeplanen er hentet. «Mere grønt i maden» er slået til.']);
+  assert.deepEqual(medKlasse(visAdresse('#/voksen'), 'uge-besked').map(tekstAf), ['Ugeplanen er hentet. «Mere grønt i maden» er slået til.']);
+  // Og fra igen med et v1-link
+  const fra = visBrug(brugLinkKode(UGEN), { plan: gemtUge(), familie: gemtFamilie() });
+  assert.deepEqual(brugNoter(fra), ['«Mere grønt i maden» bliver slået fra, som i linket.']);
+  send(medFokusNavn(fra, 'brug'), 'click');
+  assert.equal(gemtFamilie().mereGroent, false);
+});
+
+test('bud 3: samme plan (uge, retter, n og grønt-flag) giver «Ugeplanen er allerede den samme» og kun «Tilbage»', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const plan = { v: 1, uge: planMandag(), dage: [{ ret: 'koedsovs', af: 'rosa', n: 4 }, null, { ret: 'bolognese-one-pot', af: 'pip', n: 6 }, null, null, null, null], n: 4, prBarn: 1, rettet: 1 };
+  const skaerm = visBrug(brugLinkKode(), { plan });
+  assert.equal(h1I(skaerm), 'Ugeplanen er allerede den samme');
+  assert.deepEqual(knapTekster(skaerm), ['Tilbage']);
+  assert.deepEqual(brugNoter(skaerm), []);
+  assert.equal(brugDage(skaerm).length, 7, 'ugen står stadig');
+  // Et andet antal portioner én dag er ikke den samme
+  const n = visBrug(brugLinkKode(), { plan: { ...plan, dage: [{ ret: 'koedsovs', af: 'rosa', n: 5 }, ...plan.dage.slice(1)] } });
+  assert.equal(h1I(n), 'Brug som ugeplan?');
+  assert.deepEqual(brugNoter(n), ['Det erstatter ugeplanen, der er her nu.']);
+});
+
+test('bud 3: ukendte retter er tomme dage med ukendtTekst, og et link helt uden kendte retter kan ikke bruges', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const skaerm = visBrug(brugLinkKode([{ ret: 'koedsovs', n: 4 }, { ret: 'findes-ikke', n: 4 }, null, null, null, null, null]));
+  assert.deepEqual(brugNoter(skaerm), ['1 ret kunne ikke findes, så den dag er tom.']);
+  assert.equal(tekstAf(medKlasse(brugDage(skaerm)[1], 'brug-dag-ingen')[0]), 'Ingen ret');
+  send(medFokusNavn(skaerm, 'brug'), 'click');
+  assert.deepEqual(gemtUge().dage, [{ ret: 'koedsovs', af: 'bo', n: 4 }, null, null, null, null, null, null]);
+  const tom = visBrug(brugLinkKode([{ ret: 'findes-ikke', n: 4 }, { ret: 'heller-ikke', n: 2 }, null, null, null, null, null]));
+  assert.equal(tom.status.titel, 'Der er ingen retter i linket');
+  assert.equal(tom.status.tekst, '2 retter kunne ikke findes. Vælg retter i ugeplanen, og send linket igen.');
+  assert.deepEqual(statusKnapper(tom).map(tekstAf), ['Tilbage']);
+});
+
+test('bud 3: et link, der ikke kan læses, er for gammelt eller fra en nyere udgave, og en plan fra en nyere udgave', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const ugyldig = visBrug('v1.20261026.koedsovs_4~~~~~~.0000');
+  assert.equal(ugyldig.status.titel, 'Linket kan ikke læses');
+  assert.deepEqual(statusKnapper(ugyldig).map(tekstAf), ['Tilbage']);
+  // 12 uger før ugen, appen planlægger: et rigtigt link til en gammel plan
+  const [aa, md, dd] = planMandag().split('-').map(Number);
+  const gammelUge = new Date(Date.UTC(aa, md - 1, dd) - 12 * 7 * 86400000).toISOString().slice(0, 10);
+  const gammel = visBrug(kod(gammelUge, UGEN));
+  assert.equal(gammel.status.titel, 'Linket er for gammelt');
+  assert.match(gammel.status.tekst, /Lav en ny ugeplan, og send linket igen\.$/);
+  const nyere = visBrug('v3.20261026.x.0000');
+  assert.equal(nyere.status.titel, 'Lavet med en nyere udgave. Opdatér appen');
+  assert.deepEqual(statusKnapper(nyere).map(tekstAf), ['Prøv igen', 'Tilbage']);
+  const laast = visBrug(brugLinkKode(), { plan: { v: 99, dage: [] } });
+  assert.equal(laast.status.titel, 'Ugeplanen er lavet med en nyere udgave');
+  assert.deepEqual(statusKnapper(laast).map(tekstAf), ['Tilbage']);
+  assert.equal(lageret.get('kog-uge-v1'), JSON.stringify({ v: 99, dage: [] }), 'planen er ikke rørt');
+  // Intet fra adressen kommer på skærmen
+  const fjendtlig = visBrug('v1.<img src=x onerror=alert(1)>');
+  assert.equal(fjendtlig.status.titel, 'Linket kan ikke læses');
+  assert.doesNotMatch(JSON.stringify(fjendtlig.status.tekst), /img|onerror/);
+});
+
+test('bud 3: «Tilbage» går til indkøbslisten eller «Mere», når man kom derfra, og ellers til forsiden', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const kode = brugLinkKode();
+  for (const [fra, til, navn] of [['#/indkoeb', '#/indkoeb', 'Tilbage til indkøbslisten'], ['#/voksen/mere', '#/voksen/mere', 'Tilbage til Mere'],
+    ['#/voksen/katalog', '#/voksen', 'Tilbage til voksendelen'], [null, '#/voksen', 'Tilbage til voksendelen']]) {
+    const skaerm = visBrug(kode, { fra });
+    assert.equal(medFokusNavn(skaerm, 'brug-tilbage').attr['aria-label'], navn, String(fra));
+    // Tegnes skærmen igen (fx efter holdet), husker den stadig, hvor man kom fra
+    S.vistHash = location.hash;
+    V.rute(location.hash);
+    send(medFokusNavn(vist.at(-1), 'brug-tilbage'), 'click');
+    assert.equal(location.hash, til, String(fra));
+  }
+});
+
+test('bud 3: kan ugeplanen ikke gemmes, står fejlen under knapperne, og intet andet ændres', (t) => {
+  const setItem = globalThis.localStorage.setItem;
+  t.after(() => { globalThis.localStorage.setItem = setItem; V.rute('#/'); });
+  medOpskrifter();
+  const kode = brugLinkKode(UGEN, { mereGroent: true });
+  visBrug(kode);
+  globalThis.localStorage.setItem = () => { throw new Error('lageret er fuldt'); };
+  annonceret.length = 0;
+  send(medFokusNavn(vist.at(-1), 'brug'), 'click');
+  assert.equal(location.hash, '#/voksen/brug/' + kode, 'bliver på skærmen');
+  assert.deepEqual(fejlI(vist.at(-1)).map(tekstAf), ['Ugeplanen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.']);
+  assert.equal(fokus, medFokusNavn(vist.at(-1), 'brug'), 'fokus bliver på knappen');
+  assert.deepEqual(annonceret, []);
+  assert.equal(lageret.get('kog-uge-v1'), undefined);
+  assert.equal(lageret.get('kog-familie-v1'), undefined);
+});
+
+test('bud 3: i en Safari-fane på iOS siger skærmen, at ugeplanen kun gemmes dér, og «Kopiér linket» kopierer #/hent-linket', async (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const set = falskNavigator(t, { kopi: () => undefined });
+  globalThis.navigator.standalone = false;
+  const kode = brugLinkKode();
+  const skaerm = visBrug(kode);
+  const boks = medKlasse(skaerm, 'brug-safari')[0];
+  assert.ok(boks, 'Safari-boksen');
+  assert.equal(tekstAf(find(boks, (e) => e.tag === 'p')[0]), 'Bruger I Tumbi fra hjemmeskærmen? Så gemmes ugeplanen kun her i Safari. Kopiér linket, åbn Tumbi, og sæt det ind under Mere.');
+  assert.deepEqual(knapTekster(skaerm), ['Kopiér linket', 'Brug ugeplanen', 'Tilbage']);
+  send(medFokusNavn(skaerm, 'kopier'), 'click');
+  await vent();
+  assert.deepEqual(set.kopieret, [BRUG_ADRESSE(kode)]);
+  assert.deepEqual(medKlasse(medKlasse(vist.at(-1), 'brug-safari')[0], 'uge-besked').map(tekstAf), ['Linket er kopieret. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.']);
+  assert.equal(fokus, medFokusNavn(vist.at(-1), 'kopier'));
+  // Udklipsholderen kan ikke bruges: linket står i et felt
+  globalThis.navigator.clipboard.writeText = async () => { throw new Error('NotAllowedError'); };
+  send(medFokusNavn(vist.at(-1), 'kopier'), 'click');
+  await vent();
+  const felt = find(medKlasse(vist.at(-1), 'brug-safari')[0], (e) => e.tag === 'input')[0];
+  assert.equal(felt.value, BRUG_ADRESSE(kode));
+  assert.equal(felt.attr['aria-label'], 'Linket til ugeplanen');
+  // På hjemmeskærmen (standalone): ingen boks
+  globalThis.navigator.standalone = true;
+  assert.equal(medKlasse(visBrug(kode), 'brug-safari').length, 0);
+});
+
+test('bud 3: indkøbslisten fra et link til en anden ugeplan har kortet «Brug som ugeplan», som går til #/voksen/brug', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const kode = brugLinkKode();
+  V.rute('#/');
+  lageret.clear();
+  location.hash = '#/hent/' + kode;
+  assert.equal(V.rute(location.hash), false, 'listen tegnes af ugeplanen');
+  const liste = U.skaerm(U.rute(location.hash));
+  assert.equal(location.hash, '#/indkoeb', 'listen er gemt');
+  const kort = medKlasse(liste, 'brug-kort');
+  assert.equal(kort.length, 1);
+  assert.equal(tekstAf(find(kort[0], (e) => e.tag === 'p')[0]), 'Linket har en anden ugeplan end den her.');
+  const knap = find(kort[0], (e) => e.tag === 'button')[0];
+  assert.equal(tekstAf(knap), 'Brug som ugeplan');
+  send(knap, 'click');
+  assert.equal(location.hash, '#/voksen/brug/' + kode);
+  // Låsen er lukket: holdet først (det åbner adressen), så skærmen
+  assert.equal(visAdresse(location.hash).status.titel, 'Til de voksne');
+  // Samme plan på enheden: intet kort
+  lageret.set('kog-uge-v1', JSON.stringify({ v: 1, uge: planMandag(), dage: [{ ret: 'koedsovs', af: 'bo', n: 4 }, null, { ret: 'bolognese-one-pot', af: 'bo', n: 6 }, null, null, null, null], n: 4, rettet: 1 }));
+  V.rute('#/indkoeb');
+  assert.equal(medKlasse(U.skaerm(U.rute('#/indkoeb')), 'brug-kort').length, 0);
+  // En plan fra en nyere udgave kan ikke skrives her: intet kort
+  lageret.set('kog-uge-v1', JSON.stringify({ v: 99, dage: [] }));
+  assert.equal(medKlasse(U.skaerm(U.rute('#/indkoeb')), 'brug-kort').length, 0);
+});
+
+test('bud 3: «Mere» → «Hent en ugeplan fra et link»: et felt og «Hent», der går til #/voksen/brug, og fejlene står i feltet', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const kode = brugLinkKode();
+  const skaerm = aabnSide('mere');
+  const felt = find(skaerm, (e) => e.attr.id === 'plan-link-felt')[0];
+  assert.ok(felt, 'feltet');
+  const form = find(skaerm, (e) => e.tag === 'form' && find(e, (x) => x === felt).length > 0)[0];
+  const label = find(form, (e) => e.tag === 'label')[0];
+  assert.equal(tekstAf(label), 'Hent en ugeplan fra et link');
+  assert.equal(label.attr.for, 'plan-link-felt');
+  assert.equal(felt.attr['aria-describedby'], 'plan-link-hjaelp plan-link-fejl');
+  assert.equal(tekstAf(find(form, (e) => e.attr.type === 'submit')[0]), 'Hent');
+  assert.deepEqual(find(skaerm, (e) => e.tag === 'h2').map(tekstAf), ['Ugeplanen', 'Familien', 'Denne skærm'], 'feltet står under «Ugeplanen»');
+  const fejl = () => tekstAf(find(form, (e) => e.attr.id === 'plan-link-fejl')[0]);
+  for (const [tekst, forventet] of [
+    ['  ', 'Feltet er tomt. Sæt hele linket fra beskeden ind.'],
+    ['Hej far', 'Linket kan ikke læses. Tjek, at hele linket kom med.'],
+    ['v3.20261026.x.0000', 'Lavet med en nyere udgave. Opdatér appen.'],
+  ]) {
+    felt.value = tekst;
+    send(form, 'submit');
+    assert.equal(fejl(), forventet, JSON.stringify(tekst));
+    assert.equal(felt.attr['aria-invalid'], 'true');
+    assert.equal(location.hash, '#/voksen/mere');
+  }
+  felt.value = 'Her er ugen: ' + BRUG_ADRESSE(kode).replaceAll('~', '%7E') + ' Hilsen mor';
+  send(form, 'submit');
+  assert.equal(location.hash, '#/voksen/brug/' + kode);
+  // En plan fra en nyere udgave kan ikke skrives her: intet felt
+  lageret.set('kog-uge-v1', JSON.stringify({ v: 99, dage: [] }));
+  assert.equal(find(visAdresse('#/voksen/mere'), (e) => e.attr.id === 'plan-link-felt').length, 0);
+});
+
+test('bud 3: versionsnummeret står nederst under «Mere»', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const skaerm = aabnSide('mere');
+  const linje = medKlasse(skaerm, 'voksen-version');
+  assert.equal(linje.length, 1);
+  assert.equal(tekstAf(linje[0]), 'Version ' + UDGAVE);
+  const indhold = medKlasse(skaerm, 'voksen-indhold')[0];
+  assert.equal(indhold.born.filter((e) => e && e.tag).at(-1), linje[0], 'sidst på siden');
+});
+
+test('bud 3: «Send til iPad\'en» på de voksnes skærm deler samme #/hent-link med en ugeplan-titel; andre enheder som før', async (t) => {
+  // Nøglen væk først: på de voksnes skærm lukker V.rute('#/') ikke låsen, og dens timer holdt testen i gang
+  t.after(() => { lageret.delete(ENHED); V.rute('#/'); });
+  medOpskrifter();
+  const set = falskNavigator(t, { del: () => undefined });
+  aabnSide('mere');
+  lageret.set('kog-uge-v1', planMed([{ ret: 'koedsovs', n: 4, af: 'bo' }, null, null, null, null, null, null]));
+  saetEnhed({ voksen: true });
+  const knap = medFokusNavn(visAdresse('#/voksen/mere'), 'send');
+  assert.equal(tekstAf(knap), 'Send til iPad\'en');
+  send(knap, 'click');
+  await vent();
+  const forventetKode = kod(planMandag(), [{ ret: 'koedsovs', n: 4 }, null, null, null, null, null, null]);
+  assert.deepEqual(set.delt, [{ title: 'Ugeplan uge ' + ugeNr(planMandag()), url: BRUG_ADRESSE(forventetKode) }]);
+  assert.deepEqual(medKlasse(vist.at(-1), 'uge-besked').map(tekstAf), ['Åbn linket på iPad\'en, og tryk på «Brug som ugeplan».']);
+  // Uden delearket og udklipsholderen: feltet hedder «Linket til iPad'en»
+  globalThis.navigator.share = undefined;
+  globalThis.navigator.clipboard.writeText = async () => { throw new Error('NotAllowedError'); };
+  send(medFokusNavn(vist.at(-1), 'send'), 'click');
+  await vent();
+  const besked = medKlasse(vist.at(-1), 'uge-besked')[0];
+  assert.equal(tekstAf(find(besked, (e) => e.tag === 'p')[0]), 'Kopiér linket herunder, og send det til\u00a0iPad\'en.');
+  assert.equal(find(besked, (e) => e.tag === 'input')[0].attr['aria-label'], 'Linket til iPad\'en');
+  // Givet til børnene (med låsen åben fra et hold før), eller ingen voksenenhed: «Send til telefon» som før
+  for (const enhed of [{ voksen: true, hosBoern: true }, null]) {
+    lageret.delete(ENHED);
+    V.aabn();
+    if (enhed) saetEnhed(enhed);
+    assert.equal(tekstAf(medFokusNavn(visAdresse('#/voksen/mere'), 'send')), 'Send til telefon', JSON.stringify(enhed));
+  }
 });

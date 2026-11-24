@@ -1,9 +1,12 @@
 // ugeplan.js — skærmene til ugeplanen og indkøbslisten (docs/ugeplan-plan.md, afsnit 1-3):
 //   #/hent/<kode>  telefonen: gemmer listen fra linket og skifter adressen til #/indkoeb (history.replaceState)
-//   #/indkoeb      telefonen: listen, der krydses af i butikken. Er den tom, kan linket sættes ind i et felt
+//   #/indkoeb      telefonen: listen, der krydses af i butikken. Er den tom, kan linket sættes ind i et felt. Har listens
+//                  link en anden plan end enhedens, står kortet «Brug som ugeplan» øverst (brugKort → #/voksen/brug/<kode>,
+//                  hvor js/voksen-del.js viser ugen og gemmer den med brugLink; bud 3)
 //   #/uge          gammel adresse: js/voksen-del.js sender den videre til #/voksen (voksendelens forside er ugeplanen),
 //                  og #/uge/dag/<n> til #/voksen/dag/<n> (vælg en ret til dagen). Her står ugens dage og arket under en
-//                  dag (ugeIndhold), handlingerne under «Mere» (ugeHandlinger: Send til telefon, Del som tekst, Print,
+//                  dag (ugeIndhold), handlingerne under «Mere» (ugeHandlinger: Send til telefon, på de voksnes skærm
+//                  Send til iPad'en, Del som tekst, Print,
 //                  Ny uge) og saetDag. Det hele ligger bag voksendelens lås (laasFor), #/uge/vaelg ikke
 //   #/uge/vaelg    iPad: børnene vælger med dyrene, billederne og stemmen (hvem → ret → dag) blandt ugens udvalg fra
 //                  voksendelen (favoritterne og nye retter, højst 12, når der intet udvalg er: retterTilBoern)
@@ -12,7 +15,7 @@
 // som tekst (js/dom.js). app.js ejer ruterne og tilstanden (S) og giver sine hjælpere med init().
 import { el, ikon, ledLinje, printLink, retNavn } from './dom.js';
 import * as Lager from './lager.js';
-import { afkod, kod, kodeFraTekst, ukendtTekst, BESKED_UGYLDIG, BESKED_NYERE, BESKED_GAMMEL } from './plankode.js';
+import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESKED_NYERE, BESKED_GAMMEL } from './plankode.js';
 import { saml, grupper, tekst as listeTekst, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikIngrediens, grafikRet, grafikDyr } from './katalog.js';
 import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE } from './tid.js';
@@ -99,18 +102,19 @@ function hentFejl() {
 }
 
 // Nødudgangen: en hjemmeskærm-app deler ikke lager med Safari, så linket kan sættes ind her (afsnit 2, vej a2).
-// Det, der skrives i feltet, vises aldrig: koden går gennem afkod, og kun den genskrevne kode kommer i adressen
-function linkForm() {
+// Det, der skrives i feltet, vises aldrig: koden går gennem afkod, og kun den genskrevne kode kommer i adressen.
+// Som standard telefonens felt til listen (#/hent/<kode>); planForm er samme felt til ugeplanen under «Mere» (bud 3)
+function linkForm({ id = 'link', navn = 'Sæt linket ind', knapTekst = 'Hent listen', ikonNavn = 'kurv', til = '#/hent/' } = {}) {
   const felt = el('input', {
-    id: 'link-felt', class: 'link-felt', type: 'text', inputmode: 'url', autocomplete: 'off', autocapitalize: 'none',
-    autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: '2000', 'aria-describedby': 'link-hjaelp link-fejl',
+    id: id + '-felt', class: 'link-felt', type: 'text', inputmode: 'url', autocomplete: 'off', autocapitalize: 'none',
+    autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: '2000', 'aria-describedby': id + '-hjaelp ' + id + '-fejl',
   });
-  const fejl = el('p', { id: 'link-fejl', class: 'felt-fejl', role: 'alert' });
+  const fejl = el('p', { id: id + '-fejl', class: 'felt-fejl', role: 'alert' });
   const form = el('form', { class: 'link-form', novalidate: true },
-    el('label', { for: 'link-felt', class: 'felt-navn', tekst: 'Sæt linket ind' }),
-    el('p', { id: 'link-hjaelp', class: 'felt-hjaelp', tekst: 'Hold fingeren på linket i beskeden, vælg Kopiér, og sæt det ind her.' }),
+    el('label', { for: id + '-felt', class: 'felt-navn', tekst: navn }),
+    el('p', { id: id + '-hjaelp', class: 'felt-hjaelp', tekst: 'Hold fingeren på linket i beskeden, vælg Kopiér, og sæt det ind her.' }),
     el('div', { class: 'link-raekke' }, felt,
-      el('button', { type: 'submit', class: 'knap primaer link-knap' }, ikon('kurv'), el('span', { tekst: 'Hent listen' }))),
+      el('button', { type: 'submit', class: 'knap primaer link-knap' }, ikon(ikonNavn), el('span', { tekst: knapTekst }))),
     fejl);
   const siger = (tekst) => {
     fejl.textContent = tekst;
@@ -125,14 +129,18 @@ function linkForm() {
     const r = afkod(kode, { retter: K.S.ids, idag: new Date() });
     if (!r.ok) {
       if (r.fejl === 'nyere') siger(BESKED_NYERE);
-      else if (r.fejl === 'gammel') siger(BESKED_GAMMEL + ' Lav en ny plan på iPad\'en, og send linket igen.');
+      else if (r.fejl === 'gammel') siger(BESKED_GAMMEL + ' Lav en ny ugeplan, og send linket igen.');
       else siger(BESKED_UGYLDIG + ' Tjek, at hele linket kom med.');
       return;
     }
-    K.naviger('#/hent/' + r.kode);
+    K.naviger(til + r.kode);
   });
   return form;
 }
+
+// «Mere» → «Hent en ugeplan fra et link» (docs/v16-to-skaerme.md, bud 3): iPad'ens vej, når Tumbi ligger på
+// hjemmeskærmen. Koden går til #/voksen/brug/<kode>, der viser ugen, før den bliver ugeplanen
+export const planForm = () => linkForm({ id: 'plan-link', navn: 'Hent en ugeplan fra et link', knapTekst: 'Hent', ikonNavn: 'kalender', til: '#/voksen/brug/' });
 
 // ---------- #/hent/<kode> ----------
 
@@ -155,8 +163,8 @@ const videreKnap = () => (K.fraVoksne?.()
 function linkFejl(fejl) {
   const [besked, tekst] = {
     nyere: [BESKED_NYERE, 'Telefonen har en ældre udgave af Tumbi Køkken. Genindlæs siden, og åbn linket igen.'],
-    gammel: [BESKED_GAMMEL, 'Linket er til en uge, der ligger mere end 8 uger tilbage. Lav en ny plan på iPad\'en, og send linket igen.'],
-  }[fejl] || [BESKED_UGYLDIG, 'Måske er linket skåret over i beskeden. Send det igen fra iPad\'en, eller sæt hele linket ind herunder.'];
+    gammel: [BESKED_GAMMEL, 'Linket er til en uge, der ligger mere end 8 uger tilbage. Lav en ny ugeplan, og send linket igen.'],
+  }[fejl] || [BESKED_UGYLDIG, 'Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind herunder.'];
   return K.statusSkaerm({
     titel: besked.replace(/\.$/, ''),
     tekst,
@@ -210,7 +218,7 @@ function hentSkaerm(kode) {
   if (!valg.length) {
     return K.statusSkaerm({
       titel: 'Der er ingen retter i ugeplanen',
-      tekst: (ukendte ? ukendtTekst(ukendte) + '. ' : '') + 'Vælg retter på iPad\'en, og send linket igen.',
+      tekst: (ukendte ? ukendtTekst(ukendte) + '. ' : '') + 'Vælg retter i ugeplanen, og send linket igen.',
       handling: videreKnap(),
     });
   }
@@ -286,7 +294,7 @@ function indkoebSkaerm() {
     }
     return K.statusSkaerm({
       titel: INGEN_LISTE,
-      tekst: 'Tryk på linket fra iPad\'en, så kommer listen her. Er Tumbi Køkken lagt på hjemmeskærmen, så kopiér linket, og sæt det ind herunder.',
+      tekst: 'Tryk på linket i beskeden, så kommer listen her. Er Tumbi Køkken lagt på hjemmeskærmen, så kopiér linket, og sæt det ind herunder.',
       handling: el('div', { class: 'status-handling' }, linkForm(),
         videreKnap()),
     });
@@ -456,9 +464,23 @@ function listeSkaerm(liste) {
         el('h1', { tabindex: '-1', tekst: 'Indkøbsliste' }),
         el('p', { class: 'liste-uge', tekst: liste.uge ? 'Uge ' + ugeNr(liste.uge) : '' })),
       el('div', { class: 'liste-status' }, tal, el('span', { class: 'liste-maaler', 'aria-hidden': 'true' }, fyld)),
+      brugKort(liste),
       K.S.listeBesked ? el('p', { class: 'liste-besked', role: 'status', tekst: K.S.listeBesked }) : null,
       advarsel,
       krop));
+}
+
+// Bud 3: listen er hentet med et link til en anden ugeplan end den her. Kortet under overskriften er vejen til at bruge
+// linket som ugeplan (#/voksen/brug/<kode> ligger bag låsen, så holdet kommer selv, når den er lukket). Intet kort, når
+// planen allerede er den samme, linket ingen retter har, planen ikke kan skrives her (en nyere udgave), opskrifterne ikke
+// er hentet endnu, eller listen er åbnet fra denne enheds egen ugeplan (boblen på voksendelens forside)
+function brugKort(liste) {
+  if (!liste.kode || K.fraVoksne?.()) return null;
+  const l = laesLink(liste.kode);
+  if (!l || !l.ok || l.samme || l.tom) return null;
+  return el('div', { class: 'brug-kort' },
+    el('p', { tekst: 'Linket har en anden ugeplan end den her.' }),
+    K.knap('Brug som ugeplan', { klasse: 'lille', ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen/brug/' + l.kode) }));
 }
 
 // ---------- Ugeplanen: fælles for den voksne og barnet ----------
@@ -502,6 +524,46 @@ export function metaLinje(m, n) {
 // Planen, som skærmen viser den. Den læses med alle id'erne fra index.json, så en dag, hvis opskrift ikke kunne hentes,
 // stadig står der
 const hentPlan = () => Lager.hentUge(K.S.ids);
+
+// ---------- #/voksen/brug/<kode>: et link bliver ugeplanen (docs/v16-to-skaerme.md, bud 3) ----------
+// js/voksen-del.js tegner skærmen; her står læsningen og gemningen, så linket kun læses ét sted (afkod)
+
+// Id'erne, der kan stå i ugeplanen, i den udgave groen siger (som hentSkaerm: retten skal have «uge»)
+const ugeplanIds = (groen) => K.S.ids.filter((id) => model(id, groen)?.uge);
+
+// Svar: null, før opskrifterne er hentet; { fejl: 'nyere' | 'gammel' | 'ugyldig', besked } for et link, afkod afviser;
+// { fejl: 'hent' }, når en af linkets retter ikke kunne hentes; { fejl: 'laast' } for en plan fra en nyere udgave; ellers
+// { ok: true, kode, afkodet, plan, mereGroent, groentSkifter, ukendte, samme, erstatter, tom } (ugeFraLink i plankode.js)
+export function laesLink(kode) {
+  if (!klar()) return null;
+  // ~ som %7E er det samme link (som i hentSkaerm)
+  const r = afkod(String(kode).replace(/%7e/gi, '~'), { retter: K.S.ids, idag: new Date() });
+  if (!r.ok) return { fejl: r.fejl, besked: r.besked };
+  if (r.dage.some((d) => d && K.S.retter.get(d.ret) instanceof Error)) return { fejl: 'hent' };
+  const p = hentPlan();
+  if (p.laast) return { fejl: 'laast' };
+  return { ok: true, kode: r.kode, afkodet: r, ...ugeFraLink(p, r, { retter: ugeplanIds(r.mereGroent), mereGroent: mereGroent() }) };
+}
+
+// «Brug ugeplanen»: linkets uge bliver planen (gemPlan læser hele planen lige før), og linkets «Mere grønt i maden» gemmes
+// i familien, når det skifter. Svar: { ok: true, groent: null | true | false, groentFejl } (groent: null = uændret) eller
+// { ok: false, besked }
+export function brugLink(kode) {
+  const l = laesLink(kode);
+  if (!l) return { ok: false, besked: 'Opskrifterne er ikke hentet endnu. Vent et øjeblik, og prøv igen.' };
+  if (!l.ok) return { ok: false, besked: l.besked || 'Ugeplanen kan ikke bruges her lige nu. Gå tilbage, og prøv igen.' };
+  const valg = { retter: ugeplanIds(l.afkodet.mereGroent), mereGroent: mereGroent() };
+  let skifter = false;
+  const ny = gemPlan((q) => {
+    const u = ugeFraLink(q, l.afkodet, valg);
+    skifter = u.groentSkifter;
+    return u.plan;
+  });
+  oversigtBesked = null; // gemPlans fejltekst hører til forsiden og «Mere»; her siger svaret det
+  if (!ny) return { ok: false, besked: 'Ugeplanen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.' };
+  if (!skifter) return { ok: true, groent: null, groentFejl: false };
+  return { ok: true, groent: l.afkodet.mereGroent, groentFejl: !Lager.gemFamilie({ mereGroent: l.afkodet.mereGroent }, K.S.ids) };
+}
 
 // Ændrer planen: læser altid hele planen lige før (alle id'er fra index.json, ikke kun de hentede retter), så en dag,
 // der ikke er vist, aldrig gemmes tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
@@ -616,8 +678,9 @@ function advarselFor(p, data) {
   const uge = p.uge || planMandag();
   const hold = 'hold «Ny\u00a0uge» under «Mere» for at tømme planen';
   const nyPlan = ' og lave en plan til uge\u00a0' + ugeNr(planMandag()) + '.';
-  if (!kanSendes(p, data) && ugenErGaaet(p.uge)) return 'Uge\u00a0' + ugeNr(uge) + ' er mere end 8 uger siden, så listen kan ikke sendes til telefonen. H' + hold.slice(1) + nyPlan;
-  if (!kanSendes(p, data)) return 'Uge\u00a0' + ugeNr(uge) + ' ligger mere end 8 uger fremme, så listen kan ikke sendes til telefonen. Tjek datoen på iPad\'en, eller ' + hold + '.';
+  const send = tilIpad() ? 'ugeplanen kan ikke sendes til iPad\'en' : 'listen kan ikke sendes til telefonen';
+  if (!kanSendes(p, data) && ugenErGaaet(p.uge)) return 'Uge\u00a0' + ugeNr(uge) + ' er mere end 8 uger siden, så ' + send + '. H' + hold.slice(1) + nyPlan;
+  if (!kanSendes(p, data)) return 'Uge\u00a0' + ugeNr(uge) + ' ligger mere end 8 uger fremme, så ' + send + '. Tjek datoen på denne enhed, eller ' + hold + '.';
   if (ugenErGaaet(p.uge)) return 'Uge\u00a0' + ugeNr(p.uge) + ' er gået. H' + hold.slice(1) + nyPlan;
   return null;
 }
@@ -755,13 +818,15 @@ export function ugeHandlinger() {
   if (p.laast) return [el('p', { class: 'uge-advarsel', role: 'status', tekst: LAAST_TEKST })];
   const data = ugensData(p);
   const harRetter = p.dage.some(Boolean);
+  const ipad = tilIpad();
   const knapper = harRetter ? el('div', { class: 'voksen-knapper' },
-    kanSendes(p, data) ? medFokus(K.knap('Send til telefon', { klasse: 'lille', ikonNavn: 'telefon', onclick: () => sendLink(data) }), 'send') : null,
+    kanSendes(p, data) ? medFokus(K.knap(ipad ? 'Send til iPad\'en' : 'Send til telefon', { klasse: 'lille', ikonNavn: ipad ? 'ipad' : 'telefon', onclick: () => sendLink(data, ipad) }), 'send') : null,
     medFokus(K.knap('Del som tekst', { klasse: 'lille', ikonNavn: 'liste', onclick: () => delTekst(data) }), 'del'),
     // Samme printLink som voksendelen: tabindex til Safari (F2), navnet begynder med «Print» (L4), og fokus kommer
     // tilbage, når skærmen tegnes igen (review R5, 15-11)
     medFokus(printLink('Print', 'print.html?uge', 'Print ugeplanen og indkøbslisten', { klasse: 'lille' }), 'print'))
-    : el('p', { class: 'voksen-hjaelp', tekst: 'Vælg mindst én ret på ugeplanen, så kan listen sendes til telefonen, deles og printes.' });
+    : el('p', { class: 'voksen-hjaelp', tekst: ipad ? 'Vælg mindst én ret på ugeplanen, så kan den sendes til iPad\'en, deles og printes.'
+      : 'Vælg mindst én ret på ugeplanen, så kan listen sendes til telefonen, deles og printes.' });
 
   const indstillinger = el('div', { class: 'uge-indstillinger' },
     el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', tekst: 'Portioner til nye retter' }),
@@ -808,6 +873,11 @@ async function del(data, kopi, tekster) {
       // Delearket kan ikke bruges her (fx uden tilladelse): kopiér i stedet
     }
   }
+  return kopier(kopi, tekster);
+}
+
+// Udklipsholderen, ellers et felt, man selv kopierer fra (også «Kopiér linket» på #/voksen/brug)
+async function kopier(kopi, tekster) {
   try {
     await navigator.clipboard.writeText(kopi);
     return { tekst: tekster.kopieret };
@@ -816,14 +886,33 @@ async function del(data, kopi, tekster) {
   }
 }
 
-async function sendLink(data) {
+// Bud 3: på de voksnes skærm (telefonen, når den ikke er givet til børnene) går linket til iPad'en, som kan bruge det som
+// ugeplan («Brug som ugeplan» over listen); ellers til telefonen, der får indkøbslisten. Linket er det samme
+const tilIpad = () => Lager.erVoksenSkaerm();
+
+async function sendLink(data, ipad = false) {
   const url = new URL('#/hent/' + data.kode, location.href).href;
-  const b = await del({ title: 'Indkøbsliste uge ' + ugeNr(data.uge), url }, url, {
+  const b = await del({ title: (ipad ? 'Ugeplan uge ' : 'Indkøbsliste uge ') + ugeNr(data.uge), url }, url, ipad ? {
+    delt: 'Åbn linket på iPad\'en, og tryk på «Brug som ugeplan».',
+    kopieret: 'Linket er kopieret. Send det til\u00a0iPad\'en.',
+    felt: 'Kopiér linket herunder, og send det til\u00a0iPad\'en.',
+  } : {
     delt: 'Åbn linket på telefonen. Så ligger listen dér, også uden net.',
     kopieret: 'Linket er kopieret. Sæt det ind i en besked til telefonen.',
     felt: 'Kopiér linket herunder, og send det til telefonen.',
   });
-  if (b) { oversigtBesked = b; visBesked('send'); }
+  if (b) { oversigtBesked = ipad ? { ...b, feltNavn: 'Linket til iPad\'en' } : b; visBesked('send'); }
+}
+
+// «Kopiér linket» på #/voksen/brug i en Safari-fane: linket #/hent/<kode> (koden fra laesLink), som feltet under «Mere»
+// i Tumbi på hjemmeskærmen kan læse. Svar: beskeden til beskedBoks
+export async function kopierLink(kode) {
+  const url = new URL('#/hent/' + kode, location.href).href;
+  const b = await kopier(url, {
+    kopieret: 'Linket er kopieret. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.',
+    felt: 'Kopiér linket herunder. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.',
+  });
+  return { ...b, feltNavn: 'Linket til ugeplanen' };
 }
 
 // «Vis på iPad'en» under dag i: linket #/vis/… til retten m (den udgave, arket viser) og dagens n (js/vis.js). Beskeden
@@ -852,9 +941,11 @@ async function delTekst(data) {
   if (b) { oversigtBesked = b; visBesked('del'); }
 }
 
-function oversigtBeskedEl() {
-  const b = oversigtBesked;
-  if (!b) return null;
+const oversigtBeskedEl = () => (oversigtBesked ? beskedBoks(oversigtBesked) : null);
+
+// Beskeden { tekst, fejl?, felt?, feltNavn? } som boks, med feltet at kopiere fra, når udklipsholderen ikke kunne bruges
+// (også voksendelens #/voksen/brug)
+export function beskedBoks(b) {
   const flere = Boolean(b.felt) && b.felt.includes('\n');
   const felt = b.felt ? el(flere ? 'textarea' : 'input', { class: 'kopi-felt', readonly: true, rows: flere ? '8' : null,
     'aria-label': b.feltNavn || (flere ? 'Listen som tekst' : 'Linket til telefonen') }) : null;

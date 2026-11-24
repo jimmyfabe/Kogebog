@@ -5,8 +5,11 @@
 //   #/voksen/dag/<1-7>   vælg en ret til dagen: kataloget i vælg-tilstand, kun retter fra ugeplanen. Andet end 1-7 giver
 //                        en fast fejltekst. #/uge og #/uge/dag/<n> sendes hertil med history.replaceState (nyAdresse)
 //   #/voksen/mere        ugens handlinger (Send til telefon, Del som tekst, Print, Ny uge, portioner, retter pr. barn,
-//                        børnene vælger: ugeHandlinger i js/ugeplan.js) og familien: husstand, ugens udvalg, favoritter
-//                        og kontakten «Mere grønt i maden» (js/groent.js)
+//                        børnene vælger: ugeHandlinger i js/ugeplan.js), feltet «Hent en ugeplan fra et link», familien:
+//                        husstand, ugens udvalg, favoritter og kontakten «Mere grønt i maden» (js/groent.js), «Denne
+//                        skærm» og versionsnummeret
+//   #/voksen/brug/<kode> «Brug som ugeplan?» (docs/v16-to-skaerme.md, bud 3): ugen fra et link (plankode) bliver ugeplanen
+//                        her. Linket læses og gemmes af laesLink/brugLink i js/ugeplan.js; intet fra adressen kommer i DOM'en
 //   #/voksen/husstand    antal voksne og børn → portioner til nye retter i ugeplanen (eller til hele ugen)
 //   #/voksen/udvalg      ugens udvalg: de retter, børnene vælger imellem i ugeplanen (højst 24; intet udvalg =
 //                        favoritterne og nye retter, højst 12: retterTilBoern i js/ugeplan.js)
@@ -38,7 +41,9 @@ import { soeg, soegeord } from './soeg.js';
 import { valgt } from './groent.js';
 import { blandet } from './grupper.js';
 import { rute as ugeRute, retterTilBoern, BOERN_KORT, glemVisning, ugeIndhold, ugeHandlinger, antalVarer, saetDag, metaLinje, sorterValg,
-  laastPlanSkaerm } from './ugeplan.js';
+  laastPlanSkaerm, laesLink, brugLink, kopierLink, beskedBoks, planForm } from './ugeplan.js';
+import { ukendtTekst } from './plankode.js';
+import { UDGAVE } from './version.js';
 
 export const LUK_MS = 10 * 60 * 1000;   // voksendelen lukker efter 10 minutter uden tryk
 export { MAKS_PERSONER, UDVALG_MAKS };   // voksne og børn hver, og retter i udvalget: grænserne fra js/lager.js
@@ -63,15 +68,23 @@ export function init(k) {
 
 // ---------- Ren logik (test/test-voksen-del.js) ----------
 
-// Siden i voksendelen, som adressen peger på ('hub' = forsiden med ugeplanen, 'dag', 'mere', 'husstand', 'udvalg',
-// 'favoritter' eller 'katalog'), eller null, når adressen ikke er voksendelens. En ukendt side herinde er forsiden. 'dag'
-// er alt under #/voksen/dag: om dagen findes, siger voksenDag
+// Siden i voksendelen, som adressen peger på ('hub' = forsiden med ugeplanen, 'dag', 'brug', 'mere', 'husstand',
+// 'udvalg', 'favoritter' eller 'katalog'), eller null, når adressen ikke er voksendelens. En ukendt side herinde er
+// forsiden. 'dag' er alt under #/voksen/dag (om dagen findes, siger voksenDag), 'brug' alt under #/voksen/brug (koden
+// står i brugKode og læses af afkod)
 export function voksenSide(hash) {
   const raa = String(hash).replace(/^#\/?/, '');
   if (raa !== 'voksen' && !raa.startsWith('voksen/')) return null;
   const side = raa.slice('voksen/'.length);
   if (side === 'dag' || side.startsWith('dag/')) return 'dag';
+  if (side === 'brug' || side.startsWith('brug/')) return 'brug';
   return SIDER.includes(side) ? side : 'hub';
+}
+
+// Koden i #/voksen/brug/<kode>, som den står (som #/hent/<kode> i js/ugeplan.js: afkod afviser alt, der ikke passer)
+export function brugKode(hash) {
+  const raa = String(hash).replace(/^#\/?/, '');
+  return raa.startsWith('voksen/brug/') ? raa.slice('voksen/brug/'.length) : '';
 }
 
 // Dagen i vælg-tilstanden: #/voksen/dag/1 (mandag) til #/voksen/dag/7 (søndag) giver 0-6. Alt andet (0, 8, 01, 3x, en
@@ -196,10 +209,7 @@ const udloebet = () => Date.now() - sidstTryk >= LUK_MS;
 
 // De voksnes skærm, og den er ikke givet til børnene: låsen står åben uden hold. Læses af lageret hver gang, så kontakten,
 // «Børnenes køkken» og holdet gælder med det samme
-const voksenEnhed = () => {
-  const e = Lager.hentEnhed();
-  return e.voksen && !e.hosBoern;
-};
+const voksenEnhed = () => Lager.erVoksenSkaerm();
 
 export function erLaastOp() {
   return voksenEnhed() || (aaben && !udloebet());
@@ -289,6 +299,8 @@ function tilBoernene() {
 
 let sidsteSide = null;
 let besked = null;  // { tekst, fejl?, ret? } under knapperne (ret: i rækken med den ret)
+let naesteBesked = null; // beskeden til forsiden efter «Brug ugeplanen» (bud 3): den første forside, der vises, tager den
+let brugFra = '#/voksen'; // hvor «Tilbage» på #/voksen/brug fører hen: indkøbslisten, «Mere» eller forsiden
 let kladde = null;  // husstanden, til den gemmes: { voksne, boern, barnAndel } (kun i hukommelsen)
 const filtre = new Set(); // udvalgets filterchips (nøgler fra MAERKER): huskes, til siden lukkes
 // Søgefeltets tekst pr. side ('udvalg', 'favoritter', 'katalog') og katalogets valg (gruppen, null = alle, og mærkerne).
@@ -339,14 +351,24 @@ export function rute(hash) {
 function skaerm(side, hash) {
   const dag = side === 'dag' ? voksenDag(hash) : null;
   // Beskeden, husstandens kladde, filtrenes foldning og ugeplanens besked og ark hører til den side (og dag), de kom på
-  const noegle = side === 'dag' ? 'dag-' + dag : side;
-  if (noegle !== sidsteSide) { besked = null; kladde = null; filterAaben.clear(); glemVisning(); }
+  const noegle = side === 'dag' ? 'dag-' + dag : side === 'brug' ? 'brug/' + brugKode(hash) : side;
+  if (noegle !== sidsteSide) {
+    besked = side === 'hub' ? naesteBesked : null;
+    kladde = null;
+    filterAaben.clear();
+    glemVisning();
+    // «Tilbage» fra «Brug som ugeplan?» går til skærmen før (kortet over indkøbslisten eller feltet under «Mere»)
+    if (side === 'brug') brugFra = ['#/indkoeb', '#/voksen/mere'].includes(K.S.vistHash) ? K.S.vistHash : '#/voksen';
+  }
+  naesteBesked = null;
   sidsteSide = noegle;
   if (!erLaastOp() || !klar()) return vagtFoerst();
   const f = Lager.hentFamilie(K.S.ids);
   if (side === 'hub') return forsideSkaerm();
   if (side === 'dag') return dag === null ? ukendtDag() : vaelgSkaerm(f, dag);
   if (side === 'mere') return mereSkaerm(f);
+  // Skriver ugeplanen og familiens «Mere grønt i maden» gennem js/lager.js, der selv afviser en nøgle fra en nyere udgave
+  if (side === 'brug') return brugSkaerm(brugKode(hash));
   // En nyere udgave har gemt familien: ugeplanen (forsiden, vælg-tilstanden og «Mere») står stadig, siderne med familien ikke
   if (f.laast) return laastSkaerm();
   if (side === 'husstand') return husstandSkaerm(f);
@@ -724,6 +746,7 @@ function forsideSkaerm() {
   const uge = (!p.laast && p.uge) || planMandag();
   return voksenSkaerm('voksen-forside', 'Ugeplan', 'Uge\u00a0' + ugeNr(uge) + ' · ' + dagDato(uge, 0) + '–' + dagDato(uge, 6),
     ...bobler(),
+    besked && besked.hentet ? hentetEl(besked) : null,
     ...ugeIndhold(),
     fejlLinje(),
     ...forsideBund());
@@ -768,14 +791,121 @@ function mereSkaerm(f) {
     el('div', { class: 'voksen-knapper' }, tilbage()),
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-uge' },
       el('h2', { class: 'voksen-afsnit', id: 'mere-uge', tekst: 'Ugeplanen' }),
-      ugeHandlinger()),
+      ugeHandlinger(),
+      // En plan fra en nyere udgave kan ikke skrives her (ugeHandlinger siger det): så heller intet felt til et link
+      p.laast ? null : planForm()),
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-familie' },
       el('h2', { class: 'voksen-afsnit', id: 'mere-familie', tekst: 'Familien' }),
       el('ul', { class: 'voksen-menu voksen-mere', 'aria-labelledby': 'mere-familie' }, familie.map(punkt)),
       groentKontakt(f)),
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-enhed' },
       el('h2', { class: 'voksen-afsnit', id: 'mere-enhed', tekst: 'Denne skærm' }),
-      enhedKontakt()));
+      enhedKontakt()),
+    // Som nederst på børnenes forside (js/version.js): de voksnes skærm viser aldrig den, så nummeret står også her
+    el('p', { class: 'voksen-version', tekst: 'Version ' + UDGAVE }));
+}
+
+// ---------- #/voksen/brug/<kode>: «Brug som ugeplan?» (docs/v16-to-skaerme.md, bud 3) ----------
+
+// Beskeden øverst på forsiden efter «Brug ugeplanen». Skærmlæseren får den gennem annoncer (brug), så boksen har ingen
+// role; kunne «Mere grønt i maden» ikke gemmes, er den en fejl med role="alert"
+const hentetEl = (b) => (b.fejl ? beskedEl(b) : el('div', { class: 'uge-besked' }, el('p', { tekst: b.tekst })));
+
+const brugTilbage = () => K.knap('Tilbage', {
+  ikonNavn: 'tilbage',
+  label: brugFra === '#/indkoeb' ? 'Tilbage til indkøbslisten' : brugFra === '#/voksen/mere' ? 'Tilbage til Mere' : 'Tilbage til voksendelen',
+  onclick: () => K.naviger(brugFra),
+});
+const brugStatus = (titel, tekst, ...knapper) => K.statusSkaerm({ titel, tekst, handling: el('div', { class: 'status-knapper' }, ...knapper, brugTilbage()) });
+
+// Linket kan ikke bruges: faste tekster (BESKED_* fra js/plankode.js), aldrig noget fra adressen
+function brugFejl(l) {
+  if (l.fejl === 'laast') return laastPlanSkaerm(el('div', { class: 'status-knapper' }, brugTilbage()));
+  if (l.fejl === 'hent') {
+    return brugStatus('Opskrifterne kunne ikke hentes', 'Ugeplanen fra linket kan først vises, når alle dens retter er hentet. Tjek internetforbindelsen, og prøv igen.',
+      K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => K.indlaes() }));
+  }
+  if (l.fejl === 'nyere') {
+    return brugStatus(l.besked.replace(/\.$/, ''), 'Denne enhed har en ældre udgave af Tumbi Køkken. Tryk på «Prøv igen», så hentes den nye udgave.',
+      K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => location.reload() }));
+  }
+  if (l.fejl === 'gammel') return brugStatus(l.besked.replace(/\.$/, ''), 'Linket er til en uge, der ligger mere end 8 uger tilbage. Lav en ny ugeplan, og send linket igen.');
+  return brugStatus(l.besked.replace(/\.$/, ''), 'Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind under «Mere».');
+}
+
+// En dag i linket, som forsidens dage, men kun til at se på: ugedagen og datoen, billedet, navnet og portionerne
+function brugDag(uge, d, i) {
+  const hvornaar = el('span', { class: 'voksen-dag-hvornaar' },
+    el('span', { class: 'voksen-dag-ugedag', tekst: DAGE[i] }),
+    el('span', { class: 'voksen-dag-dato', tekst: dagDato(uge, i) }));
+  const m = d && model(d.ret);
+  if (!m) {
+    return el('li', { class: 'voksen-dag brug-dag brug-dag-tom', 'data-dag': String(i) },
+      el('div', { class: 'brug-dag-raekke' }, hvornaar, el('span', { class: 'brug-dag-ingen', tekst: 'Ingen ret' })));
+  }
+  return el('li', { class: 'voksen-dag brug-dag', 'data-dag': String(i), 'data-ret': m.id },
+    el('div', { class: 'brug-dag-raekke' }, hvornaar,
+      K.billede(grafikRet(m.id), '', 'voksen-dag-billede'),
+      el('span', { class: 'voksen-dag-ret' },
+        el('span', { class: 'voksen-dag-ret-navn', tekst: m.navn }),
+        el('span', { class: 'voksen-dag-under', tekst: d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner') }))));
+}
+
+// iOS i en Safari-fane (navigator.standalone er false; undefined uden for iOS, true på hjemmeskærmen): Tumbi på
+// hjemmeskærmen har sit eget lager, så det, der gemmes her, kommer ikke dertil
+const iSafariFane = () => globalThis.navigator?.standalone === false;
+
+function brugSkaerm(kode) {
+  const l = laesLink(kode);
+  if (!l || !l.ok) return brugFejl(l || { fejl: 'hent' });
+  if (l.tom) {
+    return brugStatus('Der er ingen retter i linket', (l.ukendte ? ukendtTekst(l.ukendte) + '. ' : '') + 'Vælg retter i ugeplanen, og send linket igen.');
+  }
+  const uge = l.plan.uge;
+  const noter = [
+    l.ukendte ? ukendtTekst(l.ukendte) + (l.ukendte === 1 ? ', så den dag er tom.' : ', så de dage er tomme.') : null,
+    l.groentSkifter ? '«Mere grønt i maden» bliver slået ' + (l.mereGroent ? 'til' : 'fra') + ', som i linket.' : null,
+    l.samme ? null : l.erstatter ? 'Det erstatter ugeplanen, der er her nu.' : null,
+  ].filter(Boolean);
+  const safari = iSafariFane() ? el('div', { class: 'brug-safari' },
+    el('p', { tekst: 'Bruger I Tumbi fra hjemmeskærmen? Så gemmes ugeplanen kun her i Safari. Kopiér linket, åbn Tumbi, og sæt det ind under Mere.' }),
+    medFokus(K.knap('Kopiér linket', { klasse: 'lille', onclick: () => kopierBrug(l.kode) }), 'kopier'),
+    besked && besked.kopi ? beskedBoks(besked) : null) : null;
+  return voksenSkaerm('voksen-brug', l.samme ? 'Ugeplanen er allerede den samme' : 'Brug som ugeplan?',
+    'Uge\u00a0' + ugeNr(uge) + ' · fra mandag d.\u00a0' + dagDato(uge, 0),
+    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage i linket' }, l.plan.dage.map((d, i) => brugDag(uge, d, i))),
+    ...noter.map((t) => el('p', { class: 'brug-note', tekst: t })),
+    safari,
+    el('div', { class: 'voksen-knapper' },
+      l.samme ? null : medFokus(K.knap('Brug ugeplanen', { klasse: 'primaer', ikonNavn: 'kalender', onclick: () => brug(kode) }), 'brug'),
+      medFokus(brugTilbage(), 'brug-tilbage')),
+    besked && !besked.kopi ? beskedEl(besked) : null);
+}
+
+// Gemmer ugeplanen og går til forsiden med beskeden. Kan den ikke gemmes, står fejlen under knapperne
+function brug(kode) {
+  const svar = brugLink(kode);
+  if (!svar.ok) {
+    besked = { fejl: true, tekst: svar.besked };
+    tegnIgen('brug');
+    return;
+  }
+  const groent = svar.groent === null ? ''
+    : svar.groentFejl ? ' Men «Mere grønt i maden» kunne ikke gemmes på denne enhed. ' + LAGER_FEJL
+      : ' «Mere grønt i maden» er slået ' + (svar.groent ? 'til.' : 'fra.');
+  const b = { hentet: true, fejl: svar.groentFejl, tekst: 'Ugeplanen er hentet.' + groent };
+  naesteBesked = b;
+  K.naviger('#/voksen');
+  if (!b.fejl) K.annoncer(b.tekst);
+}
+
+// «Kopiér linket» i en Safari-fane: beskeden (og feltet, når udklipsholderen ikke kunne bruges) står under knappen. Er
+// man gået videre, før udklipsholderen svarede, glemmes den
+async function kopierBrug(kode) {
+  const b = await kopierLink(kode);
+  if (voksenSide(location.hash) !== 'brug') return;
+  besked = { ...b, kopi: true };
+  tegnIgen('kopier');
 }
 
 // «De voksnes skærm» (docs/v16-to-skaerme.md, bud 2): kontakten under «Denne skærm», som «Mere grønt i maden». Gemmes kun

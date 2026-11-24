@@ -13,14 +13,16 @@
 // 14. «Mere grønt i maden» på iPad'en og telefonen: kontakten, retten, trinnet og printet (strengt groen=1), ugeplanens
 // pris, linket (plankode v2) og listen på telefonen, og at kontakten ikke rører den gemte plan
 // 15. De voksnes skærm (kog-enhed-v1) på telefonen: start på voksendelens forside, «Børnenes køkken», holdet tilbage og
-// kontakten under «Mere»
+// kontakten under «Mere». 16. Hele ugen begge veje (bud 3): «Send til iPad'en» på de voksnes skærm, linket på iPad'en →
+// kortet på indkøbslisten → holdet → «Brug ugeplanen» → planen på forsiden, Safari-boksen og feltet under «Mere»
 import fs from 'node:fs';
 import path from 'node:path';
 import { portionerFraHusstand, faktorFor, skaleretIngrediens, voksenNoter } from '../js/skaler.js';
 import { lavModel } from '../js/model.js';
 import { kod } from '../js/plankode.js';
 import { saml, grupper, holdSammen } from '../js/indkoeb.js';
-import { planMandag, varighedTale } from '../js/tid.js';
+import { planMandag, ugeNr, varighedTale } from '../js/tid.js';
+import { UDGAVE } from '../js/version.js';
 import { tilTale, minutterTekst } from '../js/tekst.js';
 import { soeg } from '../js/soeg.js';
 import { blandet } from '../js/grupper.js';
@@ -52,6 +54,7 @@ export async function voksen(browser, H) {
   await henterFoerHoldet(browser, H);
   for (const skaerm of H.VALGTE.filter((s) => s.navn !== 'desktop')) await mereGroent(browser, H, skaerm);
   await voksenEnhed(browser, H);
+  await brugUgeplan(browser, H);
 }
 
 const ugeplanRetter = (RETTER) => Object.keys(RETTER).filter((id) => RETTER[id].tumbi.ugeplan === true);
@@ -1436,5 +1439,120 @@ async function voksenEnhed(browser, H) {
   await side.waitForSelector('.gruppe-knap');
   tjek(await hash(side) === '', n + ': slået fra starter appen på børnenes forside som før (' + await hash(side) + ')');
   tjek(side.fejl.length === 0, n + ' (de voksnes skærm): ' + side.fejl.join(' | '));
+  await ctx.close();
+}
+
+// 16. Hele ugen begge veje (docs/v16-to-skaerme.md, bud 3). Telefonen er de voksnes skærm og sender ugeplanen med «Send
+// til iPad'en». iPad'en (en almindelig enhed i en Safari-fane, navigator.standalone === false) har en anden plan: linket
+// giver indkøbslisten med kortet «Brug som ugeplan», holdet, skærmen med ugen og Safari-boksen, og «Brug ugeplanen»
+// gør linkets uge til planen (samme ret samme dag beholder sit dyr, planens n og prBarn bliver). Bagefter feltet under
+// «Mere»: noget, der ikke er et link, giver en fejl i feltet, og det samme link igen er «allerede den samme»
+const synligeKnapper = (side) => side.evaluate(() => [...document.querySelectorAll('#app > main .knap')]
+  .filter((b) => b.offsetParent !== null)
+  .map((b) => ({ tekst: (b.getAttribute('aria-label') || b.textContent).replace(/\s+/g, ' ').trim(), h: Math.round(b.getBoundingClientRect().height) })));
+async function brugUgeplan(browser, H) {
+  const { BASE, RETTER, SKAERME, nySide, tjek, tjekLayout, tryk, venterPaa } = H;
+  console.log('[iphone → ipad] voksendelen: «Send til iPad\'en» og «Brug ugeplanen»');
+  const [a, b, c] = ugeplanRetter(RETTER);
+  const uge = planMandag(new Date());
+  const linkDage = [{ ret: a, af: 'bo', n: 6 }, null, { ret: b, af: 'pip', n: 3 }, null, null, null, null];
+  const kode = kod(uge, linkDage.map((d) => (d ? { ret: d.ret, n: d.n } : null)));
+  const url = BASE + '/index.html#/hent/' + kode;
+
+  // Telefonen: de voksnes skærm, «Send til iPad'en» under «Mere» og versionen nederst
+  const tlf = await nySide(browser, SKAERME.find((s) => s.navn === 'iphone'), { serviceWorkers: 'block' });
+  await tlf.ctx.addInitScript(fakeDeling);
+  await tlf.side.goto(BASE + '/index.html');
+  await tlf.side.waitForSelector('.gruppe-knap');
+  await tlf.side.evaluate(() => localStorage.clear());
+  await saetLager(tlf.side, ENHED, { v: 1, voksen: true, hosBoern: false });
+  await saetLager(tlf.side, UGE, { v: 1, uge, dage: linkDage, n: 6, prBarn: 1, rettet: null });
+  await tlf.side.goto(BASE + '/index.html#/voksen/mere');
+  await venterPaa(tlf.side, () => document.querySelector('main.voksen-mere-side [data-fokus="send"]'), null, 'iphone: «Mere» med send-knappen uden hold');
+  const knapperTlf = await synligeKnapper(tlf.side);
+  const send = knapperTlf.find((k) => k.tekst === 'Send til iPad\'en');
+  tjek(send && send.h >= 48 && !knapperTlf.some((k) => k.tekst === 'Send til telefon'),
+    'iphone: de voksnes skærm har «Send til iPad\'en» (mindst 48 px) og ikke «Send til telefon» (' + JSON.stringify(send) + ')');
+  tjek(await tekstAf(tlf.side, '.voksen-version') === 'Version ' + UDGAVE, 'iphone: versionen nederst under «Mere» (' + await tekstAf(tlf.side, '.voksen-version') + ')');
+  await tryk(tlf.side, '[data-fokus="send"]');
+  await venterPaa(tlf.side, () => window.__delt.length === 1, null, 'iphone: «Send til iPad\'en» skal åbne delearket');
+  const delt = await tlf.side.evaluate(() => window.__delt[0] || {});
+  tjek(delt.url === url && delt.title === 'Ugeplan uge ' + ugeNr(uge), 'iphone: delearket får ugeplanens link og titel (' + JSON.stringify(delt) + ')');
+  tjek(tlf.side.fejl.length === 0, 'iphone (send til iPad\'en): ' + tlf.side.fejl.join(' | '));
+  await tlf.ctx.close();
+
+  // iPad'en i en Safari-fane med sin egen plan: mandag samme ret (Rosa), tirsdag en anden ret
+  const skaerm = SKAERME.find((s) => s.navn === 'ipad');
+  const n = skaerm.navn;
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block' });
+  await ctx.addInitScript(() => {
+    window.__kopieret = [];
+    Object.defineProperty(navigator, 'standalone', { configurable: true, value: false });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => (window.__kopieret.push(t), Promise.resolve()) } });
+  });
+  await side.goto(BASE + '/index.html');
+  await side.waitForSelector('.gruppe-knap');
+  await side.evaluate(() => localStorage.clear());
+  await saetLager(side, UGE, { v: 1, uge, dage: [{ ret: a, af: 'rosa', n: 4 }, { ret: c, af: 'bo', n: 4 }, null, null, null, null, null], n: 4, prBarn: 2, rettet: 1 });
+  await side.goto(delt.url || url);
+  await venterPaa(side, () => location.hash === '#/indkoeb' && document.querySelector('.brug-kort'), null, n + ': linket giver listen med kortet');
+  const kort = await side.evaluate(() => {
+    const k = document.querySelector('.brug-kort');
+    const knap = k.querySelector('.knap');
+    return { tekst: k.querySelector('p').textContent, knap: knap.textContent.replace(/\s+/g, ' ').trim(), h: Math.round(knap.getBoundingClientRect().height) };
+  });
+  tjek(kort.tekst === 'Linket har en anden ugeplan end den her.' && kort.knap === 'Brug som ugeplan' && kort.h >= 48,
+    n + ': kortet øverst på listen (' + JSON.stringify(kort) + ')');
+  await tjekLayout(side, n + ' listen med kortet');
+  await tryk(side, '.brug-kort .knap');
+  await venterPaa(side, (h) => location.hash === h && document.querySelector('.voksen-vagt'), '#/voksen/brug/' + kode, n + ': kortet går til holdet');
+  await holdHer(H, side, '.voksen-vagt');
+  await venterPaa(side, () => document.querySelector('main.voksen-brug'), null, n + ': holdet åbner «Brug som ugeplan?»');
+  const vist = await side.evaluate(() => ({
+    h1: document.querySelector('h1').textContent,
+    dage: [...document.querySelectorAll('.brug-dag')].map((li) => li.dataset.ret || null),
+    noter: [...document.querySelectorAll('.brug-note')].map((p) => p.textContent),
+    safari: document.querySelector('.brug-safari p')?.textContent || '',
+  }));
+  tjek(vist.h1 === 'Brug som ugeplan?' && JSON.stringify(vist.dage) === JSON.stringify([a, null, b, null, null, null, null]),
+    n + ': skærmen viser linkets uge (' + JSON.stringify(vist.dage) + ')');
+  tjek(JSON.stringify(vist.noter) === JSON.stringify(['Det erstatter ugeplanen, der er her nu.']), n + ': den siger, at planen erstattes (' + JSON.stringify(vist.noter) + ')');
+  tjek(vist.safari.startsWith('Bruger I Tumbi fra hjemmeskærmen?'), n + ': Safari-boksen i en Safari-fane (' + vist.safari + ')');
+  const knapperBrug = await synligeKnapper(side);
+  tjek(knapperBrug.length >= 3 && knapperBrug.every((k) => k.h >= 48), n + ': knapperne er mindst 48 px (' + JSON.stringify(knapperBrug) + ')');
+  await tjekLayout(side, n + ' «Brug som ugeplan?»');
+  await H.foto(side, 'ipad-brug-ugeplan');
+  await tryk(side, '[data-fokus="kopier"]');
+  await venterPaa(side, () => window.__kopieret.length === 1, null, n + ': «Kopiér linket» skal kopiere');
+  tjek(await side.evaluate(() => window.__kopieret[0]) === url, n + ': linket i udklipsholderen er #/hent/<kode>');
+  tjek((await tekstAf(side, '.brug-safari .uge-besked')).startsWith('Linket er kopieret.'), n + ': beskeden står i Safari-boksen');
+  await tryk(side, '[data-fokus="brug"]');
+  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .uge-besked'), null, n + ': «Brug ugeplanen» går til forsiden med beskeden');
+  tjek(await tekstAf(side, 'main.voksen-forside .uge-besked') === 'Ugeplanen er hentet.', n + ': «Ugeplanen er hentet.»');
+  const gemt = await laesLager(side, UGE);
+  tjek(gemt && typeof gemt.rettet === 'number' && gemt.rettet > 1 && ens({ ...gemt, rettet: 0 },
+    { v: 1, uge, dage: [{ ret: a, af: 'rosa', n: 6 }, null, { ret: b, af: 'bo', n: 3 }, null, null, null, null], n: 4, prBarn: 2, rettet: 0 }),
+  n + ': planen er linkets uge med Rosa på mandag og iPad\'ens n og prBarn (' + JSON.stringify(gemt) + ')');
+  const forside = await side.evaluate(() => [...document.querySelectorAll('main.voksen-forside .voksen-uge > li')].map((li) => li.dataset.ret || null));
+  tjek(ens(forside, [a, null, b, null, null, null, null]), n + ': forsiden viser den nye plan (' + JSON.stringify(forside) + ')');
+  await tjekLayout(side, n + ' forsiden efter «Brug ugeplanen»');
+
+  // Feltet under «Mere»
+  await tryk(side, '[data-fokus="mere"]');
+  await venterPaa(side, () => document.querySelector('main.voksen-mere-side #plan-link-felt'), null, n + ': «Mere» med feltet');
+  await side.fill('#plan-link-felt', 'hej med dig');
+  await tryk(side, '#plan-link-felt ~ .link-knap');
+  await venterPaa(side, () => document.getElementById('plan-link-fejl').textContent !== '', null, n + ': noget, der ikke er et link, giver en fejl');
+  const feltFejl = await side.evaluate(() => ({ tekst: document.getElementById('plan-link-fejl').textContent,
+    ugyldig: document.getElementById('plan-link-felt').getAttribute('aria-invalid'), hash: location.hash }));
+  tjek(feltFejl.ugyldig === 'true' && feltFejl.hash === '#/voksen/mere' && feltFejl.tekst.length > 10, n + ': fejlen står ved feltet (' + JSON.stringify(feltFejl) + ')');
+  await side.fill('#plan-link-felt', 'Her er ugeplanen: ' + url);
+  await tryk(side, '#plan-link-felt ~ .link-knap');
+  await venterPaa(side, (h) => location.hash === h && document.querySelector('main.voksen-brug'), '#/voksen/brug/' + kode, n + ': «Hent» åbner skærmen med ugen');
+  const samme = await side.evaluate(() => ({ h1: document.querySelector('h1').textContent, brug: document.querySelectorAll('[data-fokus="brug"]').length }));
+  tjek(samme.h1 === 'Ugeplanen er allerede den samme' && samme.brug === 0, n + ': det samme link igen er «allerede den samme» uden «Brug ugeplanen» (' + JSON.stringify(samme) + ')');
+  await tryk(side, '[data-fokus="brug-tilbage"]');
+  await venterPaa(side, () => location.hash === '#/voksen/mere' && document.querySelector('main.voksen-mere-side'), null, n + ': «Tilbage» går til «Mere»');
+  tjek(side.fejl.length === 0, n + ' (brug ugeplanen): ' + side.fejl.join(' | '));
   await ctx.close();
 }

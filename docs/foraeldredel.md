@@ -163,6 +163,11 @@ Målt på de 69 ugeplan-retter:
   - v1-linket `#/hent/v1.<mandag>.<7 × id_n>.<fnv1a>` (plankode.js) bærer hver dags ret og `n`;
   - telefonen viser derfor **samme portioner og mængder** som iPad'en, uden at kende husstanden;
   - `afkod` er streng, og et nyere format giver «Lavet med en nyere udgave».
+- **Hele ugen begge veje (v16, `docs/v16-to-skaerme.md`, bud 3).** Samme link kan også blive ugeplanen på en anden enhed:
+  - `#/voksen/brug/<kode>` (bag låsen) viser linkets uge og spørger «Brug som ugeplan?». Den siger, når den erstatter enhedens plan, når en ret er ukendt, og når «Mere grønt i maden» skifter. Er planen allerede den samme, er der kun «Tilbage». I en Safari-fane på iPhone/iPad (`navigator.standalone === false`) forklarer en boks, at planen kun gemmes i Safari, og «Kopiér linket» giver linket til Tumbi på hjemmeskærmen.
+  - «Brug ugeplanen» gemmer gennem `gemPlan` med den rene `ugeFraLink` (`js/plankode.js`): linkets ret og `n` hver dag, `af` bliver ved samme ret samme dag i samme uge (ellers `'bo'`), og planens `n` og `prBarn` bliver. `kog-uge-v1` skrives i sit nuværende format. Linkets grønt-flag gemmes med `gemFamilie`. Bagefter forsiden med «Ugeplanen er hentet».
+  - Vejene dertil: kortet «Brug som ugeplan» øverst på indkøbslisten, når listens link har en anden plan end enhedens (ikke når listen er åbnet fra voksendelen), og feltet «Hent en ugeplan fra et link» under «Mere».
+  - På de voksnes skærm hedder «Send til telefon» «Send til iPad'en», og afsenderteksterne nævner ikke længere en bestemt enhed. Versionen står nederst under «Mere», og en ny udgave genindlæses også på voksendelens forside dér (ikke andre steder i voksendelen).
 - **Anbefaling: v1 bevares uændret.** Husstand og udvalg skal ikke i indkøbslinket. Ellers bryder gamle telefoner, og det giver intet ekstra, fordi `n` allerede er regnet ud.
 - **Udvalg og favoritter fra telefon til iPad (efter MVP):**
   - Id'erne er for lange: gennemsnit 21,2 tegn og maks. 40, så de 12 længste fylder 463 tegn, over `MAKS_LAENGDE` 400.

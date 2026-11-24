@@ -185,7 +185,7 @@ async function telefon(browser, H) {
   await side.fill('#link-felt', BASE + '/index.html#/hent/' + kod(plusDage(uge, -70), dage));
   await tryk(side, '.link-knap');
   const gammelFejl = await side.locator('#link-fejl').textContent();
-  tjek(gammelFejl === 'Linket er for gammelt. Lav en ny plan på iPad\'en, og send linket igen.',
+  tjek(gammelFejl === 'Linket er for gammelt. Lav en ny ugeplan, og send linket igen.',
     n + ': et for gammelt link i feltet skal bede om en ny plan (' + gammelFejl + ')');
   tjek(await lager(side) === null, n + ': et for gammelt link må ikke gemme noget');
   await side.fill('#link-felt', 'Her er listen: ' + BASE + '/index.html#/hent/' + kode + '.');
