@@ -2,11 +2,15 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
-## 24-11-2026 kl. 19:25: v16 «Tumbi på to skærme» (bud 2 og 3) bygges på grenen `v16-voksen-og-uge`
+## 24-11-2026 kl. 21:06: v16 «Tumbi på to skærme» er bygget på grenen `v16-voksen-og-uge` — **ikke gennemgået**
 
-- **Jimmy 24-11 kl. 18:14 UTC (siden, samlingen `svar`):** bud 2 «Ja», bud 3 «Ja», iPad'erne bruger Tumbi «Fra hjemmeskærmen», AirDrop «Ja». Og i chatten: «du forsætter bare og bruger uge kroten helt op» (= byg, stop ved ca. 94 % af ugen).
-- **Plan:** `docs/v16-to-skaerme.md` (ny nøgle `kog-enhed-v1`, voksenskærm uden hold, «Børnenes køkken», `#/voksen/brug/<kode>`, indsæt-felt i «Mere», Safari-hint). Fase 2 er ikke med.
-- **Næste:** bud 2 → bud 3 → v16-udgave → review-workflowet → push-kommando til Jimmy.
+- **Jimmy 24-11 kl. 18:14 UTC (siden, samlingen `svar`):** bud 2 «Ja», bud 3 «Ja», iPad'erne bruger Tumbi «Fra hjemmeskærmen», AirDrop «Ja». I chatten: «du forsætter bare og bruger uge kroten helt op».
+- **Plan:** `docs/v16-to-skaerme.md`. Fase 2 er ikke med.
+- **Bygget (to Opus-agenter, efter hinanden):** bud 2 ba3093d (`kog-enhed-v1` med versionsvagt, «De voksnes skærm» under Mere → Denne skærm, start på `#/voksen` uden hold, «Børnenes køkken», holdet gør skærmen voksen igen). Bud 3 d062473, caa4fcd, 23154e5 (`ugeFraLink`, `#/voksen/brug/<kode>`, kortet på listen, «Hent en ugeplan fra et link» under Mere, Safari-hint med «Kopiér linket», «Send til iPad'en», versionen nederst i Mere, en ny udgave genindlæses også på voksenforsiden på de voksnes skærm). v16-udgave a4c5139 (`INDHOLD` 5d1e0fb6280eee48).
+- **Tal (ureviewet):** node 16/19 før udgaven (de 3 ventede), efter udgaven test-sw 23/0 og test-version 5/0. E2E `voksen` 1.308/0 med nye trin 15 og 16; `ugeplan` 704/6 før udgaven (alle 6 i «uden net», formodet pga. ikke-hævet INDHOLD — genkøres).
+- **Review-workflowet er udskudt** (CLAUDE.md: over 80 % i 5-timers-vinduet; 90 % kl. ~21:05, nulstilles kl. 23:00 dansk tid). Grenen går ikke i drift, før reviewet har kørt.
+- **Til reviewet (fra byggeagenterne):** «Brug ugeplanen» står under kanten på iPad 1180×820; en telefon med tom plan ser også kortet «Brug som ugeplan»; «Kopiér linket» bruger udklipsholderen, ikke delearket; `lukTid = 0` i `laas()` (Node 24 MockTimers); holdet eller «Børnenes køkken», der ikke kan gemmes, viser en fejl.
+- **Ikke afprøvet:** AirDrop til iPad, linket i Safari kontra hjemmeskærm-appen, indsætning i appen på rigtig iPad (`navigator.standalone` kun efterlignet i e2e).
 
 ## 24-11-2026 kl. 19:07: v15 «Vis på iPad'en» er live (Jimmy pushede; Pages viser `v15 · 22-11-2026`, tjekket 24-11)
 
