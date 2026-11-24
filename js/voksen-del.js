@@ -886,6 +886,7 @@ function brugSkaerm(kode) {
   const noter = [
     l.ukendte ? ukendtTekst(l.ukendte) + (l.ukendte === 1 ? ', så den dag er tom.' : ', så de dage er tomme.') : null,
     l.groentSkifter ? '«Mere grønt i maden» bliver slået ' + (l.mereGroent ? 'til' : 'fra') + ', som i linket.' : null,
+    l.groentLaast ? '«Mere grønt i maden» kan ikke slås til her, som i linket: ' + GROENT_LAAST + ' Genindlæs siden, så hentes den nye udgave.' : null,
     l.samme ? null : l.erstatter ? 'Det erstatter ugeplanen, der er her nu.' : null,
   ].filter(Boolean);
   // I en Safari-fane er det næsten altid rigtigt at kopiere linket til Tumbi på hjemmeskærmen, så «Kopiér linket» er den
@@ -909,6 +910,9 @@ function brugSkaerm(kode) {
     el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage i linket' }, l.plan.dage.map((d, i) => brugDag(uge, d, i))));
 }
 
+// Familien er gemt med en nyere udgave (review CR-L3): som NYERE under «Mere grønt i maden» i «Mere»
+const GROENT_LAAST = 'indstillingen er lavet med en nyere udgave af Tumbi Køkken.';
+
 // Gemmer ugeplanen og går til forsiden med beskeden. Kan den ikke gemmes, står fejlen under knapperne
 function brug(kode) {
   const svar = brugLink(kode);
@@ -917,7 +921,8 @@ function brug(kode) {
     tegnIgen('brug');
     return;
   }
-  const groent = svar.groent === null ? ''
+  const groent = svar.groentLaast ? ' «Mere grønt i maden» er ikke slået til: ' + GROENT_LAAST
+    : svar.groent === null ? ''
     : svar.groentFejl ? ' Men «Mere grønt i maden» kunne ikke gemmes på denne enhed. ' + LAGER_FEJL
       : ' «Mere grønt i maden» er slået ' + (svar.groent ? 'til.' : 'fra.');
   const b = { hentet: true, fejl: svar.groentFejl, tekst: 'Ugeplanen er hentet.' + groent };

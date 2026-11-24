@@ -533,7 +533,8 @@ const ugeplanIds = (groen) => K.S.ids.filter((id) => model(id, groen)?.uge);
 
 // Svar: null, før opskrifterne er hentet; { fejl: 'nyere' | 'gammel' | 'ugyldig', besked } for et link, afkod afviser;
 // { fejl: 'hent' }, når en af linkets retter ikke kunne hentes; { fejl: 'laast' } for en plan fra en nyere udgave; ellers
-// { ok: true, kode, afkodet, plan, mereGroent, groentSkifter, ukendte, samme, erstatter, tom } (ugeFraLink i plankode.js)
+// { ok: true, kode, afkodet, plan, mereGroent, groentSkifter, groentLaast, ukendte, samme, erstatter, tom } (ugeFraLink i
+// plankode.js; groentLaast: linket har «Mere grønt i maden», men familien er gemt med en nyere udgave)
 export function laesLink(kode) {
   if (!klar()) return null;
   // ~ som %7E er det samme link (som i hentSkaerm)
@@ -542,17 +543,23 @@ export function laesLink(kode) {
   if (r.dage.some((d) => d && K.S.retter.get(d.ret) instanceof Error)) return { fejl: 'hent' };
   const p = hentPlan();
   if (p.laast) return { fejl: 'laast' };
-  return { ok: true, kode: r.kode, afkodet: r, ...ugeFraLink(p, r, { retter: ugeplanIds(r.mereGroent), mereGroent: mereGroent() }) };
+  return { ok: true, kode: r.kode, afkodet: r, groentLaast: familieLaast() && r.mereGroent, ...ugeFraLink(p, r, linkValg(r)) };
 }
 
+// Familien (kog-familie-v1) er gemt med en nyere udgave: «Mere grønt i maden» kan hverken læses eller gemmes her (appen
+// viser grundretterne). Så sammenlignes linkets flag ikke med noget: det skifter ikke, «samme» afhænger kun af dagene,
+// og intet skrives i familien (review CR-L3, 24-11)
+const familieLaast = () => Lager.hentFamilie(K.S.ids).laast;
+const linkValg = (r) => ({ retter: ugeplanIds(r.mereGroent), mereGroent: familieLaast() ? r.mereGroent : mereGroent() });
+
 // «Brug ugeplanen»: linkets uge bliver planen (gemPlan læser hele planen lige før), og linkets «Mere grønt i maden» gemmes
-// i familien, når det skifter. Svar: { ok: true, groent: null | true | false, groentFejl } (groent: null = uændret) eller
-// { ok: false, besked }
+// i familien, når det skifter. Svar: { ok: true, groent: null | true | false, groentFejl, groentLaast } (groent: null =
+// uændret; groentLaast som i laesLink) eller { ok: false, besked }
 export function brugLink(kode) {
   const l = laesLink(kode);
   if (!l) return { ok: false, besked: 'Opskrifterne er ikke hentet endnu. Vent et øjeblik, og prøv igen.' };
   if (!l.ok) return { ok: false, besked: l.besked || 'Ugeplanen kan ikke bruges her lige nu. Gå tilbage, og prøv igen.' };
-  const valg = { retter: ugeplanIds(l.afkodet.mereGroent), mereGroent: mereGroent() };
+  const valg = linkValg(l.afkodet);
   let skifter = false;
   const ny = gemPlan((q) => {
     const u = ugeFraLink(q, l.afkodet, valg);
@@ -561,7 +568,7 @@ export function brugLink(kode) {
   });
   oversigtBesked = null; // gemPlans fejltekst hører til forsiden og «Mere»; her siger svaret det
   if (!ny) return { ok: false, besked: 'Ugeplanen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.' };
-  if (!skifter) return { ok: true, groent: null, groentFejl: false };
+  if (!skifter) return { ok: true, groent: null, groentFejl: false, groentLaast: l.groentLaast };
   return { ok: true, groent: l.afkodet.mereGroent, groentFejl: !Lager.gemFamilie({ mereGroent: l.afkodet.mereGroent }, K.S.ids) };
 }
 

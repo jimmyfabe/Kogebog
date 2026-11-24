@@ -1915,6 +1915,34 @@ test('bud 3: samme plan (uge, retter, n og grønt-flag) giver «Ugeplanen er all
   assert.deepEqual(brugNoter(n), ['Det erstatter ugeplanen, der er her nu.']);
 });
 
+// Review CR-L3 (24-11): er familien (kog-familie-v1) gemt med en nyere udgave, kan «Mere grønt i maden» hverken læses
+// eller gemmes her. Skærmen lovede «bliver slået til», beskeden efter «Brug» sagde, at lageret fejlede, og planen var
+// aldrig «den samme», når linket havde «Mere grønt»
+test('bud 3: en familie fra en nyere udgave: «Mere grønt i maden» kan ikke slås til her, og planen kan stadig være den samme (review CR-L3)', (t) => {
+  t.after(() => V.rute('#/'));
+  medOpskrifter();
+  const familie = { v: 99, mereGroent: false };
+  const kode = brugLinkKode(UGEN, { mereGroent: true });
+  const skaerm = visBrug(kode, { familie });
+  assert.equal(h1I(skaerm), 'Brug som ugeplan?');
+  assert.deepEqual(brugNoter(skaerm), ['«Mere grønt i maden» kan ikke slås til her, som i linket: indstillingen er lavet med en nyere udgave af Tumbi Køkken. Genindlæs siden, så hentes den nye udgave.']);
+  annonceret.length = 0;
+  send(medFokusNavn(skaerm, 'brug'), 'click');
+  assert.deepEqual(gemtUge().dage.map((d) => d && d.ret), ['koedsovs', null, 'bolognese-one-pot', null, null, null, null], 'ugeplanen er gemt');
+  assert.equal(lageret.get('kog-familie-v1'), JSON.stringify(familie), 'familien er ikke rørt');
+  const hentet = 'Ugeplanen er hentet. «Mere grønt i maden» er ikke slået til: indstillingen er lavet med en nyere udgave af Tumbi Køkken.';
+  assert.deepEqual(annonceret, [hentet]);
+  const besked = medKlasse(visAdresse('#/voksen'), 'uge-besked');
+  assert.deepEqual(besked.map(tekstAf), [hentet]);
+  assert.ok(!harKlasse(besked[0], 'fejl'), 'ikke en fejl: ugeplanen er hentet');
+  // Det samme link igen er den samme plan, selvom grønt-flaget her ikke kan læses
+  const igen = visBrug(kode, { plan: gemtUge(), familie });
+  assert.equal(h1I(igen), 'Ugeplanen er allerede den samme');
+  assert.deepEqual(knapTekster(igen), ['Tilbage']);
+  // Et link uden «Mere grønt» passer til det, appen viser her (grundretterne): ingen note
+  assert.deepEqual(brugNoter(visBrug(brugLinkKode(), { familie })), []);
+});
+
 test('bud 3: ukendte retter er tomme dage med ukendtTekst, og et link helt uden kendte retter kan ikke bruges', (t) => {
   t.after(() => V.rute('#/'));
   medOpskrifter();
