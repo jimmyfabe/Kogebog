@@ -122,13 +122,17 @@ export function afkod(kode, { retter, idag = new Date() } = {}) {
   return { ok: true, uge, dage, ukendte, mereGroent, kode: kod(uge, dage, { mereGroent }) };
 }
 
-// Linket i feltet «Sæt linket ind» (eller kun koden): det, der står efter «#/hent/», til første mellemrum («… Hilsen
-// far»), med «%7E» tilbage til «~» (nogle apps koder tilden). Et punktum eller komma efter linket fjernes; koden slutter
-// altid med kontrolsummens hex-tegn. Svaret skal altid gennem afkod() (code review U9, 23-10)
+// Linket i feltet «Sæt linket ind» (eller kun koden): det, der står efter «#/hent/» eller «#/voksen/brug/» (review CR-L4,
+// 24-11), til første mellemrum («… Hilsen far»), med «%7E» tilbage til «~» (nogle apps koder tilden). Et punktum eller
+// komma efter linket fjernes; koden slutter altid med kontrolsummens hex-tegn. Teksten skæres først til MAKS_TEKST tegn:
+// rensningen til sidst er kvadratisk i længden (200.000 tegn tog 29,5 s, review S-L4). Svaret skal altid gennem afkod()
+// (code review U9, 23-10)
+export const MAKS_TEKST = 4000; // feltet har maxlength 2000
+const LINK_RE = /#\/(?:hent|voksen\/brug)\//;
 export function kodeFraTekst(tekst) {
-  const t = String(tekst || '').trim();
-  const i = t.indexOf('#/hent/');
-  return (i >= 0 ? t.slice(i + 7) : t).split(/\s/)[0].replace(/%7e/gi, '~').replace(/[^a-z0-9]+$/, '');
+  const t = String(tekst || '').slice(0, MAKS_TEKST).trim();
+  const m = LINK_RE.exec(t);
+  return (m ? t.slice(m.index + m[0].length) : t).split(/\s/)[0].replace(/%7e/gi, '~').replace(/[^a-z0-9]+$/, '');
 }
 
 // Teksten til ukendte retter: kun tallet, aldrig id'et fra adressen

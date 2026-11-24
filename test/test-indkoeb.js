@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { saml, visMaengde, vareTekst, grupper, tekst, manglerTekst, holdSammen, MAKS_M } from '../js/indkoeb.js';
-import { kod, afkod, fnv1a, kontrolsum, ukendtTekst, kodeFraTekst, ugeFraLink, BESKED_NYERE, BESKED_UGYLDIG, BESKED_GAMMEL, MAKS_LAENGDE } from '../js/plankode.js';
+import { kod, afkod, fnv1a, kontrolsum, ukendtTekst, kodeFraTekst, ugeFraLink, BESKED_NYERE, BESKED_UGYLDIG, BESKED_GAMMEL, MAKS_LAENGDE, MAKS_TEKST } from '../js/plankode.js';
 import * as lager from '../js/lager.js';
 import { VARER } from '../js/katalog.js';
 import { el } from '../js/dom.js';
@@ -486,6 +486,24 @@ test('linket i feltet: koden efter #/hent/ til første mellemrum, og %7E bliver 
   // Andet end koden går stadig gennem afkod og afvises der
   assert.deepEqual(af(kodeFraTekst('Hej! MARK-felt-123')), UGYLDIG);
   assert.deepEqual(af(kodeFraTekst(url.replaceAll('.', '%2e'))), UGYLDIG);
+});
+
+// Review CR-L4 (24-11): et link til «Brug som ugeplan?» (#/voksen/brug/<kode>, fx kopieret fra adresselinjen) gav «Linket
+// kan ikke læses». Review S-L4: rensningen af tegn efter koden var kvadratisk (200.000 tegn = 29,5 s), så teksten skæres
+// til MAKS_TEKST tegn, før noget andet sker (feltet har maxlength 2000)
+test('linket i feltet: #/voksen/brug/<kode> giver også koden, og en meget lang tekst skæres til (review CR-L4, S-L4)', () => {
+  const brugUrl = 'https://jimmyfabe.github.io/Kogebog/index.html#/voksen/brug/' + GOD;
+  for (const t of [brugUrl, brugUrl + '. Hilsen far', 'Se her: ' + brugUrl.replaceAll('~', '%7E') + ',']) {
+    assert.equal(kodeFraTekst(t), GOD, JSON.stringify(t));
+  }
+  assert.ok(MAKS_TEKST >= 2000, 'mindst feltets maxlength');
+  // Et link efter MAKS_TEKST tegn læses ikke
+  assert.deepEqual(af(kodeFraTekst('x'.repeat(MAKS_TEKST) + ' #/hent/' + GOD)), UGYLDIG);
+  assert.equal(kodeFraTekst(' '.repeat(10) + GOD + 'x'.repeat(MAKS_TEKST)).length, MAKS_TEKST - 10);
+  const t0 = performance.now();
+  for (const t of ['a' + '!'.repeat(100000) + 'a', '#/hent/' + '!'.repeat(100000) + 'a']) assert.deepEqual(af(kodeFraTekst(t)), UGYLDIG);
+  const ms = performance.now() - t0;
+  assert.ok(ms < 1000, 'to tekster på 100.000 tegn tog ' + Math.round(ms) + ' ms');
 });
 
 test('afkod kræver en liste over retter og en rigtig dato', () => {
