@@ -1997,7 +1997,11 @@ test('bud 3: i en Safari-fane på iOS siger skærmen, at ugeplanen kun gemmes d�
   const boks = medKlasse(skaerm, 'brug-safari')[0];
   assert.ok(boks, 'Safari-boksen');
   assert.equal(tekstAf(find(boks, (e) => e.tag === 'p')[0]), 'Bruger I Tumbi fra hjemmeskærmen? Så gemmes ugeplanen kun her i Safari. Kopiér linket, åbn Tumbi, og sæt det ind under Mere.');
-  assert.deepEqual(knapTekster(skaerm), ['Kopiér linket', 'Brug ugeplanen', 'Tilbage']);
+  // Review U-M2 (24-11): i Safari er det rigtige næsten altid at kopiere linket til hjemmeskærmen, så «Kopiér linket» er
+  // den primære knap, og «Brug» siger, at ugeplanen kun kommer her i Safari
+  assert.deepEqual(knapTekster(skaerm), ['Kopiér linket', 'Brug her i Safari', 'Tilbage']);
+  assert.ok(harKlasse(medFokusNavn(skaerm, 'kopier'), 'primaer'), '«Kopiér linket» er primær i Safari');
+  assert.ok(!harKlasse(medFokusNavn(skaerm, 'brug'), 'primaer'), '«Brug her i Safari» er ikke primær');
   send(medFokusNavn(skaerm, 'kopier'), 'click');
   await vent();
   assert.deepEqual(set.kopieret, [BRUG_ADRESSE(kode)]);
@@ -2010,9 +2014,12 @@ test('bud 3: i en Safari-fane på iOS siger skærmen, at ugeplanen kun gemmes d�
   const felt = find(medKlasse(vist.at(-1), 'brug-safari')[0], (e) => e.tag === 'input')[0];
   assert.equal(felt.value, BRUG_ADRESSE(kode));
   assert.equal(felt.attr['aria-label'], 'Linket til ugeplanen');
-  // På hjemmeskærmen (standalone): ingen boks
+  // På hjemmeskærmen (standalone): ingen boks, og «Brug ugeplanen» er primær igen
   globalThis.navigator.standalone = true;
-  assert.equal(medKlasse(visBrug(kode), 'brug-safari').length, 0);
+  const hjem = visBrug(kode);
+  assert.equal(medKlasse(hjem, 'brug-safari').length, 0);
+  assert.deepEqual(knapTekster(hjem), ['Brug ugeplanen', 'Tilbage']);
+  assert.ok(harKlasse(medFokusNavn(hjem, 'brug'), 'primaer'));
 });
 
 test('bud 3: indkøbslisten fra et link til en anden ugeplan har kortet «Brug som ugeplan», som går til #/voksen/brug', (t) => {
