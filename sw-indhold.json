@@ -1,12 +1,12 @@
 {
- "indhold": "6870c79342edfdfe",
+ "indhold": "46e155f5992fce21",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
   "print.html": "fb87c246772bd390",
   "app.js": "d5f2c044dee4efbc",
   "app.css": "0d158eb371c8e5fb",
-  "familie.css": "d840c4ffe868d07a",
+  "familie.css": "619357dddfc72ee3",
   "print.css": "ade7f72d081f45bd",
   "manifest.webmanifest": "b83a39235c7a118e",
   "js/katalog.js": "c4852fb76a4813bf",
@@ -34,7 +34,7 @@
   "js/grupper.js": "a9cd77db336e6b7b",
   "js/vis.js": "9e64bddd4c133987",
   "js/voksen-del.js": "ab9aaea5fa6004a1",
-  "js/version.js": "a94290ed67579a91",
+  "js/version.js": "076f9197c2785f6b",
   "opskrifter/index.json": "81fb0548acbce3d9",
   "opskrifter/pandekager.json": "8a29ab36ec2c4727",
   "opskrifter/frikadeller.json": "ff11168ece9c9766",
