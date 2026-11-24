@@ -2,6 +2,12 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 24-11-2026 kl. 19:25: v16 «Tumbi på to skærme» (bud 2 og 3) bygges på grenen `v16-voksen-og-uge`
+
+- **Jimmy 24-11 kl. 18:14 UTC (siden, samlingen `svar`):** bud 2 «Ja», bud 3 «Ja», iPad'erne bruger Tumbi «Fra hjemmeskærmen», AirDrop «Ja». Og i chatten: «du forsætter bare og bruger uge kroten helt op» (= byg, stop ved ca. 94 % af ugen).
+- **Plan:** `docs/v16-to-skaerme.md` (ny nøgle `kog-enhed-v1`, voksenskærm uden hold, «Børnenes køkken», `#/voksen/brug/<kode>`, indsæt-felt i «Mere», Safari-hint). Fase 2 er ikke med.
+- **Næste:** bud 2 → bud 3 → v16-udgave → review-workflowet → push-kommando til Jimmy.
+
 ## 24-11-2026 kl. 19:07: v15 «Vis på iPad'en» er live (Jimmy pushede; Pages viser `v15 · 22-11-2026`, tjekket 24-11)
 
 - **Udgivet (24-11):** `origin/main` = eda112e. Tidligere næste skridt (Jimmy, 22-11) er gjort: kør i PowerShell `cd D:\Claude\Kogebog; git push origin v15-vis-paa-ipad:main`. Det er en fast-forward fra `main` (716da6e). Bagefter tjekkes det, at Pages viser `v15 · 22-11-2026`. Udgives ikke af den planlagte kørsel, fordi den er ubemandet.
