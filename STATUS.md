@@ -2,9 +2,11 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
-## 25-11-2026 kl. 00:42: v16 «Tumbi på to skærme» er reviewet og klar — venter på Jimmys push
+## 26-11-2026 kl. 13:33: v16 «Tumbi på to skærme» er live
 
-- **Næste skridt (Jimmy):** kør i PowerShell `cd D:\Claude\Kogebog; git push origin v16-voksen-og-uge:main` (fast-forward fra `origin/main` eda112e til a093ddb). Bagefter tjekker Claude, at Pages viser `v16 · 24-11-2026`. Ikke udgivet automatisk: kørslen var ubemandet, og filteret blokerer push.
+- **Udgivet:** Jimmy pushede `v16-voksen-og-uge` til `main` (`origin/main` = 6e6a307). Claude målte kl. 13:33, at Pages serverer `UDGAVE = 'v16 · 24-11-2026'` og `INDHOLD = '46e155f5992fce21'`, det samme som `node vaerktoej/sw-indhold.js` lokalt (720 filer). Næste skridt er Jimmys testliste herunder på rigtig iPad og telefon.
+
+## 25-11-2026 kl. 00:42: v16 «Tumbi på to skærme» er reviewet og klar
 - **Jimmy 24-11 (siden, samlingen `svar`):** bud 2 «Ja», bud 3 «Ja», iPad'erne bruger Tumbi «Fra hjemmeskærmen», AirDrop «Ja»; «du forsætter bare og bruger uge kroten helt op». Plan: `docs/v16-to-skaerme.md`. Fase 2 er ikke med.
 - **Bygget:** bud 2 (ba3093d): `kog-enhed-v1` med versionsvagt, kontakten «De voksnes skærm» under Mere → Denne skærm, start på `#/voksen` uden hold, «Børnenes køkken». Bud 3 (d062473, caa4fcd, 23154e5): `ugeFraLink`, `#/voksen/brug/<kode>`, kortet på listen, «Hent en ugeplan fra et link» under Mere, Safari-hint med «Kopiér linket», «Send til iPad'en», versionen i Mere, ny udgave genindlæses også på voksenforsiden.
 - **Review (ubemandet kl. 23:07-00:40, enkelte agenter efter hinanden, intet workflow og ingen Fable, hovedsessionen som dommer):** code-reviewer, security-auditor (GODKENDT) og ui-reviewer (WebKit, 3 størrelser): ingen HØJ; 3 MELLEM (UI) og 12 LAV. Rettet med test i 93b5842..a093ddb (fundliste i commit-beskederne). Genreview af rettelserne: ingen HØJ/MELLEM.
