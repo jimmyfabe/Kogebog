@@ -2,6 +2,26 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 26-11-2026 kl. 19:02: v17 er reviewet og godkendt, og Jimmy skal pushe
+
+- **Jimmy kører i PowerShell** (filteret blokerer `git push`):
+  ```powershell
+  cd D:\Claude\Kogebog; git push origin v17-smaa:main
+  ```
+  Bagefter tjekker Claude, at Pages viser `v17 · 26-11-2026`.
+- **Review:** code-reviewer og ui-reviewer (WebKit 360, 390 og 1180) har begge godkendt med 0 HØJ og 0 MELLEM, så intet er ændret efter reviewet. Grenen står stadig på `4592389`.
+  - code-reviewer: test-sw 24/24, test-version 5/5 og regel 3-tallene passer. Seks forløb er kørt mod den rigtige `app.js`, fx at retten ikke genindlæses efter 120 s, og at en ny besked flytter fristen.
+  - ui-reviewer: kontakten har `role="switch"`, `aria-checked` er rigtig i alle tre tilstande, og knappen er 87 px. Med en Pages-lignende server og rigtig service worker blev siden genindlæst 60,0 s efter beskeden og 3,2 s efter `visibilitychange` uden besked.
+- **LAV til v18** (fund med indhold, ikke rettet):
+  1. Ved 390 px står «nu» alene på linje 2 i «Slået til · givet til børnene lige nu». Ret til `lige\u00a0nu` i `ENHED_HOS_BOERN` (`js/voksen-del.js` ca. linje 961).
+  2. Hjælpeteksten `ENHED_HJAELP` (ca. linje 959) siger «Giv den til børnene med «Børnenes køkken»», også når skærmen allerede er givet til børnene.
+  3. Den voksne åbnede et dagsark 41 s efter, at en ny udgave var klar. Ved 60 s blev siden genindlæst midt i arket: arket lukkede, listen hoppede 68 px, og fokus røg til H1. Forslag: sæt timeren i `genindlaesEfterBesked` (`app.js` ca. linje 987) igen, mens `aabenDag` er sat eller ved et tryk inden for ca. 20 s.
+  4. Ugeplanens egen besked på voksenforsiden (`oversigtBesked`, `js/ugeplan.js` ca. linje 940, fx «Kopiér linket herunder» fra «Vis på iPad'en») holder intet tilbage. Fejlen fandtes allerede i v16. Forslag: eksportér en getter, og lad `beskedVenterTil` bruge `besked ?? oversigtBesked`.
+  5. Fristen regnes med `Date.now()`. Går uret mere end 24,8 døgn tilbage, løber `setTimeout` over. Forslag: brug `performance.now()`, og sæt loftet til `Math.min(vent, 60000)`.
+  6. Testen dækker ikke et ur, der genindlæser på en forkert side. Tilføj forløb S1 og S2 fra reviewet som rigtige tests i `test-forside.js`.
+- **Bemærk:** `test-version` sammenligner med den lokale `main`, som står på v14, ikke med `origin/main` (v16). Det gør ikke noget, men den lokale `main` er bagud.
+- **Fejl fra ui-reviewer:** den slettede to gamle WebKit-profiler fra 23-10 i `%TEMP%\swm` (`umvky8mby`, `umvkysl3q`). Repoet er ikke rørt.
+
 ## 26-11-2026 kl. 14:40: v17 «små rettelser» er bygget på `v17-smaa` og **ikke reviewet**
 
 - **Bygget** (frontend-dev, `488fbb3`..`f0a7eeb`, hver test kørt rød mod den gamle kode):
