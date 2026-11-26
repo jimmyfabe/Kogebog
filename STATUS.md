@@ -2,6 +2,17 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 26-11-2026 kl. 14:40: v17 «små rettelser» er bygget på `v17-smaa` og **ikke reviewet**
+
+- **Bygget** (frontend-dev, `488fbb3`..`f0a7eeb`, hver test kørt rød mod den gamle kode):
+  1. en besked på voksenforsiden holder en ny udgave tilbage i højst 60 s (regnet fra det seneste af udgave klar og besked vist);
+  2. kontakten siger «Slået til · givet til børnene lige nu»;
+  3. `h !== null` er sat ind igen i vagten i `sw.js`, som `0936806` havde fjernet.
+  Udgaven er `v17 · 26-11-2026`.
+- **Tal:** node 18/19 (den kendte `test-lyd`), e2e voksen 1.343/0, opdatering 32/32 og ugeplan 729 med 1 fejl («iphone: et forkert link i feltet» på `#/indkoeb`, som ikke kom igen ved genkørsel; agenten tror, den er tilfældig, men det er ikke bevist).
+- **Næste:** code-reviewer og ui-reviewer (Mere → Denne skærm ved 360 og 390 px, fordi teksten kan brydes på to linjer). De kører efter nulstillingen kl. 18:19, fordi 5-timers-vinduet var på 84 %. Bagefter kommer push-kommandoen til Jimmy: `cd D:\Claude\Kogebog; git push origin v17-smaa:main`.
+- **Lært:** auto-mode-filteret afviser at søge i tidligere sessioners transskripter. Skriv derfor reviewfund med selve fundet i STATUS, ikke kun en linjehenvisning.
+
 ## 26-11-2026 kl. 13:33: v16 «Tumbi på to skærme» er live
 
 - **Udgivet:** Jimmy pushede `v16-voksen-og-uge` til `main` (`origin/main` = 6e6a307). Claude målte kl. 13:33, at Pages serverer `UDGAVE = 'v16 · 24-11-2026'` og `INDHOLD = '46e155f5992fce21'`, det samme som `node vaerktoej/sw-indhold.js` lokalt (720 filer). Næste skridt er Jimmys testliste herunder på rigtig iPad og telefon.
