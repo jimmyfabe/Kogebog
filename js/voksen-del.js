@@ -311,8 +311,17 @@ let besked = null;  // { tekst, fejl?, ret? } under knapperne (ret: i rækken me
 let naesteBesked = null; // beskeden til forsiden efter «Brug ugeplanen» (bud 3): den første forside, der vises, tager den
 let brugFra = '#/voksen'; // hvor «Tilbage» på #/voksen/brug fører hen: indkøbslisten, «Mere» eller forsiden
 // Voksendelens forside har en besked, eller en venter på den: app.js genindlæser ikke til en ny udgave imens, så beskeden
-// ikke forsvinder (review CR-L2, 24-11)
-export const harBesked = () => naesteBesked !== null || (sidsteSide === 'hub' && besked !== null);
+// ikke forsvinder (review CR-L2, 24-11). Men kun til både den nye udgave (klarKl) og beskeden har stået i 60 s: ellers holdt
+// en besked, som ingen gik væk fra, de voksnes skærm på den gamle udgave for altid (v17, som en færdig timer i
+// Timer.holderOpdateringTilbage). Svar: tidspunktet (Date.now()), hvor beskeden holder op med at holde tilbage, 0 uden
+// besked, og Infinity, når beskeden ikke er vist endnu (forsiden tegnes lige efter og sætter vist)
+const VENT_PAA_BESKED_MS = 60000;
+let vist = { besked: null, kl: 0 }; // beskeden, voksendelens forside sidst viste, og hvornår den kom frem
+export function beskedVenterTil(klarKl) {
+  if (naesteBesked === null && (sidsteSide !== 'hub' || besked === null)) return 0;
+  if (naesteBesked !== null || besked !== vist.besked) return Infinity;
+  return Math.max(klarKl, vist.kl) + VENT_PAA_BESKED_MS;
+}
 let kladde = null;  // husstanden, til den gemmes: { voksne, boern, barnAndel } (kun i hukommelsen)
 const filtre = new Set(); // udvalgets filterchips (nøgler fra MAERKER): huskes, til siden lukkes
 // Søgefeltets tekst pr. side ('udvalg', 'favoritter', 'katalog') og katalogets valg (gruppen, null = alle, og mærkerne).
@@ -754,6 +763,7 @@ function bobler() {
 }
 
 function forsideSkaerm() {
+  if (besked !== vist.besked) vist = { besked, kl: Date.now() };
   const p = Lager.hentUge(K.S.ids);
   const uge = (!p.laast && p.uge) || planMandag();
   return voksenSkaerm('voksen-forside', 'Ugeplan', 'Uge\u00a0' + ugeNr(uge) + ' · ' + dagDato(uge, 0) + '–' + dagDato(uge, 6),

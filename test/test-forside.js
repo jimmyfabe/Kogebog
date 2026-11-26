@@ -1178,6 +1178,53 @@ test('en ny udgave: på de voksnes skærm venter genindlæsningen, mens forsiden
   });
 });
 
+// v17: en besked på voksendelens forside holdt de voksnes skærm på den gamle udgave for altid, når ingen gik væk fra
+// forsiden. Nu venter genindlæsningen kun, til både den nye udgave og beskeden har stået i 60 s (som en færdig timer), og
+// sker så af sig selv. Date.now er falsk og følger testens ur (gaa), så kun tiden i testen tæller
+test('en ny udgave: en besked på de voksnes forside holder kun genindlæsningen tilbage i 60 s, og så genindlæses den af sig selv (v17)', async () => {
+  const rigtigNu = Date.now;
+  let nu = rigtigNu();
+  Date.now = () => nu;
+  const kode = kod(planMandag(), [{ ret: 'koedsovs', n: 4 }, null, null, null, null, null, null]);
+  try {
+    // Beskeden står først, og den nye udgave kommer 5 s efter: 60 s efter den nye udgave
+    await medSW(true, async ({ sw, gaa, genindlaest, indlaest }) => {
+      const gaaFrem = (ms) => { nu += ms; gaa(ms); };
+      await start('#/voksen/brug/' + kode, { foer: enhed({ voksen: true }) });
+      await indlaest();
+      tryk(knapMedTekst('Brug ugeplanen'));
+      assert.match(rod.querySelector('.uge-besked').textContent, /^Ugeplanen er hentet\./);
+      gaaFrem(5000);
+      sw.skift();
+      assert.equal(genindlaest(), 0, 'beskeden står');
+      gaaFrem(59999);
+      assert.equal(genindlaest(), 0, '59,999 s efter den nye udgave venter genindlæsningen stadig');
+      assert.ok(rod.querySelector('.uge-besked'), 'beskeden står stadig');
+      gaaFrem(1);
+      assert.equal(genindlaest(), 1, '60 s efter den nye udgave genindlæses forsiden, selvom ingen har trykket');
+    });
+    // Den nye udgave er klar, mens «Brug som ugeplan?» står, og «Brug ugeplanen» trykkes 50 s efter: beskeden må ikke
+    // forsvinde efter 10 s, men står sine 60 s
+    await medSW(true, async ({ sw, gaa, genindlaest, indlaest }) => {
+      const gaaFrem = (ms) => { nu += ms; gaa(ms); };
+      await start('#/voksen/brug/' + kode, { foer: enhed({ voksen: true }) });
+      await indlaest();
+      sw.skift();
+      gaaFrem(50000);
+      tryk(knapMedTekst('Brug ugeplanen'));
+      assert.match(rod.querySelector('.uge-besked').textContent, /^Ugeplanen er hentet\./);
+      gaaFrem(10000);
+      assert.equal(genindlaest(), 0, '60 s efter den nye udgave har beskeden kun stået i 10 s');
+      gaaFrem(49999);
+      assert.equal(genindlaest(), 0, 'efter 59,999 s står beskeden stadig');
+      gaaFrem(1);
+      assert.equal(genindlaest(), 1, 'efter 60 s genindlæses forsiden af sig selv');
+    });
+  } finally {
+    Date.now = rigtigNu;
+  }
+});
+
 test('en ny udgave: «Gør skærmen til de voksnes igen» genindlæser ikke midt i trykket, kun når forsiden vises igen (review CR-L2)', async () => {
   await medSW(true, async ({ sw, genindlaest }) => {
     await start('#/', { foer: enhed({ voksen: true, hosBoern: true }) });

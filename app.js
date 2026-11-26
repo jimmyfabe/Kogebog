@@ -875,6 +875,7 @@ function vis() {
   if (VoksenDel.rute(location.hash)) {
     S.valgtKort = null;
     if (VoksenDel.erLaastOp()) gendanPlads();
+    genindlaesEfterBesked();
     return;
   }
   const r = rute();
@@ -960,6 +961,7 @@ window.addEventListener('hashchange', () => {
 // barnet eller den voksne, så dér venter genindlæsningen, til forsiden vises næste gang (vis()).
 const MED_SW = 'serviceWorker' in navigator && location.protocol !== 'file:';
 let nyUdgaveKlar = false;   // en ny service worker har taget over en side, der allerede var styret af en gammel
+let nyUdgaveKl = 0;         // hvornår (Date.now()) den første nye udgave tog over: en besked venter højst 60 s fra da
 let genindlaeser = false;   // højst én genindlæsning pr. ny udgave (location.reload() er ikke øjeblikkelig)
 let genindlaesOpgivet = false; // genindlæsningen skete ikke inden for GENINDLAES_MS: næste forsøg, når appen kommer frem
 const GENINDLAES_MS = 10000;
@@ -970,10 +972,28 @@ let udgaveFejl = null;      // klokkeslættet («18:41»), da en ny udgave sidst
 // voksendelens forside #/voksen, som appen starter på dér (bud 3: telefonen kom aldrig forbi børnenes forside og blev på
 // den gamle udgave). Ikke andre steder i voksendelen, og ikke på en anden enhed: dér ligger låsen kun i hukommelsen, så en
 // genindlæsning ville lukke den. Og ikke, mens forsiden har en besked, eller en venter på den (fx «Ugeplanen er hentet»
-// efter «Brug ugeplanen»): den forsvandt i genindlæsningen (review CR-L2, 24-11)
+// efter «Brug ugeplanen»): den forsvandt i genindlæsningen (review CR-L2, 24-11). Men kun til både den nye udgave og
+// beskeden har stået i 60 s (v17, VoksenDel.beskedVenterTil)
 function erStartskaerm() {
-  if (VoksenDel.voksenSide(location.hash)) return /^#\/voksen\/?$/.test(location.hash) && Lager.erVoksenSkaerm() && !VoksenDel.harBesked();
+  if (VoksenDel.voksenSide(location.hash)) return /^#\/voksen\/?$/.test(location.hash) && Lager.erVoksenSkaerm() && !(Date.now() < VoksenDel.beskedVenterTil(nyUdgaveKl));
   return rute().side === 'forside';
+}
+
+// En besked på voksendelens forside holder genindlæsningen tilbage (erStartskaerm). Står forsiden stadig, når de 60 s er
+// gået, genindlæses den af sig selv, også når ingen trykker eller går væk fra den (v17: før ventede de voksnes skærm for
+// altid). Kaldes, når en ny udgave tager over, og hver gang voksendelen har tegnet en skærm: en ny besked flytter
+// tidspunktet, og en anden side end forsiden stopper uret (næste forsøg er, når forsiden vises igen, i vis())
+let beskedUr = null;
+function genindlaesEfterBesked() {
+  clearTimeout(beskedUr);
+  beskedUr = null;
+  if (!nyUdgaveKlar) return;
+  const vent = VoksenDel.beskedVenterTil(nyUdgaveKl) - Date.now();
+  if (!(vent > 0 && vent < Infinity)) return;
+  beskedUr = setTimeout(() => {
+    beskedUr = null;
+    if (!genindlaesTilNyUdgave()) genindlaesEfterBesked();
+  }, vent);
 }
 
 // Svar: true, når siden genindlæses
@@ -1082,9 +1102,10 @@ function startOpdatering() {
     const varStyret = styret;
     styret = Boolean(navigator.serviceWorker.controller);
     if (!varStyret) return;
+    if (!nyUdgaveKlar) nyUdgaveKl = Date.now();
     nyUdgaveKlar = true;
     genindlaesOpgivet = false; // endnu en ny udgave: prøv igen
-    genindlaesTilNyUdgave();
+    if (!genindlaesTilNyUdgave()) genindlaesEfterBesked();
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
