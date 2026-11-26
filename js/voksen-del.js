@@ -957,6 +957,8 @@ async function kopierBrug(kode) {
 // skærmen gives til børnene med «Børnenes køkken» på forsiden
 const ENHED_NAVN = 'De voksnes skærm';
 const ENHED_HJAELP = 'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Voksne». Giv den til børnene med «Børnenes køkken».';
+// Givet til børnene med «Børnenes køkken»: kontakten står stadig til, men skærmen er børnenes, til en voksen holder «Voksne»
+const ENHED_HOS_BOERN = 'Slået til\u00a0· givet til børnene lige nu';
 function enhedKontakt() {
   const e = Lager.hentEnhed();
   const til = e.voksen === true;
@@ -974,7 +976,7 @@ function enhedKontakt() {
     }, el('span', { class: 'voksen-kontakt-spor', 'aria-hidden': 'true' }, el('span', { class: 'voksen-kontakt-prik' })),
     el('span', { class: 'voksen-punkt-tekst' },
       el('span', { id: 'enhed-navn', class: 'voksen-punkt-navn', tekst: ENHED_NAVN }),
-      el('span', { id: 'enhed-status', class: 'voksen-punkt-status', tekst: e.laast ? NYERE : til ? 'Slået til' : 'Slået fra' }))), 'enhed'),
+      el('span', { id: 'enhed-status', class: 'voksen-punkt-status', tekst: e.laast ? NYERE : !til ? 'Slået fra' : e.hosBoern ? ENHED_HOS_BOERN : 'Slået til' }))), 'enhed'),
     el('p', { id: 'enhed-hjaelp', class: 'voksen-hjaelp', tekst: ENHED_HJAELP }),
     fejl ? beskedEl(fejl) : null);
 }

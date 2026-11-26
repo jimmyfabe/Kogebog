@@ -1779,6 +1779,26 @@ test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver
   assert.equal(lageret.get(ENHED), nyere);
 });
 
+// v17: givet til børnene ({ voksen: true, hosBoern: true }) sagde kontakten bare «Slået til», selvom skærmen lige nu
+// opfører sig som børnenes (holdet, og låsen lukker efter 10 minutter). Den står stadig til (aria-checked), men siger det
+test('«De voksnes skærm»: givet til børnene står kontakten til og siger, at skærmen er givet til børnene lige nu (v17)', (t) => {
+  t.after(udenEnhed);
+  medOpskrifter();
+  udenEnhed();
+  aabnSide('mere');
+  saetEnhed({ voksen: true, hosBoern: true });
+  V.rute(location.hash);
+  assert.equal(enhedKontakt().attr['aria-checked'], 'true');
+  assert.equal(enhedStatus(), 'Slået til\u00a0· givet til børnene lige nu');
+  saetEnhed({ voksen: true, hosBoern: false });
+  V.rute(location.hash);
+  assert.equal(enhedStatus(), 'Slået til', 'de voksnes egen: som før');
+  saetEnhed({ voksen: false, hosBoern: true });
+  V.rute(location.hash);
+  assert.equal(enhedKontakt().attr['aria-checked'], 'false');
+  assert.equal(enhedStatus(), 'Slået fra', 'hosBoern uden de voksnes skærm betyder intet');
+});
+
 // ---------- Hele ugen begge veje (docs/v16-to-skaerme.md, bud 3) ----------
 // #/voksen/brug/<kode> («Brug som ugeplan?»), kortet over indkøbslisten, feltet under «Mere», «Send til iPad'en» og
 // versionsnummeret under «Mere». Koden laves med appens egen kod() til ugen, appen planlægger (planMandag)
