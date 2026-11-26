@@ -73,7 +73,8 @@ function lavSw({ caches, fetch, ur = { setTimeout, clearTimeout }, naa, kilde = 
     ...(naa ? { Date: class extends Date { static now() { return naa(); } } } : {}) });
   vm.runInContext(kilde + '\n;globalThis.__FILER = FILER; globalThis.__VERSION = VERSION; globalThis.__INDHOLD = typeof INDHOLD === \'undefined\' ? undefined : INDHOLD;'
     + ' globalThis.__LYD = typeof LYD === \'undefined\' ? undefined : LYD; globalThis.__LYD_CACHE = typeof LYD_CACHE === \'undefined\' ? undefined : LYD_CACHE;', ctx);
-  return { haendelser, FILER: ctx.__FILER, VERSION: ctx.__VERSION, INDHOLD: ctx.__INDHOLD, LYD: ctx.__LYD, LYD_CACHE: ctx.__LYD_CACHE, hashAf: ctx.hashAf };
+  return { haendelser, FILER: ctx.__FILER, VERSION: ctx.__VERSION, INDHOLD: ctx.__INDHOLD, LYD: ctx.__LYD, LYD_CACHE: ctx.__LYD_CACHE, hashAf: ctx.hashAf,
+    filTilUdgave: ctx.filTilUdgave };
 }
 
 function haendelse(req) {
@@ -375,6 +376,30 @@ test('en genbrugt opskrift, som netværk først har skrevet om, tjekkes mod sin 
   // En opskrift, der passer til sin hash, genbruges stadig
   const tredje = udgivelse(FILER, '3333333333333333', { 'js/version.js': 'v tredje' });
   assert.deepEqual((await installer(caches, tredje)).map((x) => x.sti), ['js/version.js']);
+});
+
+// v17 (code review af v14, LAV: «vagten hashFor(forrige.m, f) === h»). Forenklingen i 0936806 fjernede «h !== null», så
+// en fil uden hash i både den nye og den forrige sw-indhold.json gav null === null: filen blev genbrugt fra den forrige cache
+// uden tjek (ikke en opskrift). nytIndhold godtager kun en komplet sw-indhold.json (komplet, LAV 1), så det kan ikke ske i en
+// installation i dag, men filTilUdgave må ikke selv stole på det: ved tvivl hentes filen, og uden en hash kan den ikke
+// tjekkes, så den er forkert, og installationen fejler
+test('filTilUdgave genbruger aldrig en fil uden hash, heller ikke når den mangler i begge sw-indhold.json', async () => {
+  const caches = falskeCaches({ ['kog-' + FORRIGE]: { 'app.css': 'app.css gammel' } });
+  const hentet = [];
+  const sw = lavSw({ caches, fetch: async (req) => { hentet.push(absolut(req)); return ok('app.css ny'); } });
+  assert.equal(typeof sw.filTilUdgave, 'function', 'sw.js skal have filTilUdgave(f, nyt, forrige)');
+  const forrige = { cache: await caches.open('kog-' + FORRIGE), m: { indhold: FORRIGE, filer: {} } };
+  const r = await sw.filTilUdgave('app.css', { indhold: NY, filer: {} }, forrige);
+  assert.deepEqual(hentet, [SCOPE + 'app.css'], 'filen hentes fra nettet, ikke fra den forrige cache');
+  assert.equal(await r.svar.text(), 'app.css ny');
+  assert.equal(r.forkert, true, 'uden en hash kan filen ikke tjekkes');
+  // Samme hash i begge: genbrugt som før, uden fetch
+  hentet.length = 0;
+  const h = filHash('app.css', 'app.css gammel');
+  const genbrugt = await sw.filTilUdgave('app.css', { indhold: NY, filer: { 'app.css': h } }, { ...forrige, m: { indhold: FORRIGE, filer: { 'app.css': h } } });
+  assert.deepEqual(hentet, []);
+  assert.equal(await genbrugt.svar.text(), 'app.css gammel');
+  assert.equal(genbrugt.forkert, false);
 });
 
 // Code review L4 (v13b, 20-11): dækning af det, der allerede virker (reviewets scenarie 3-6). Kun en hel installation

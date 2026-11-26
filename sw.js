@@ -490,10 +490,11 @@ async function hashAf(f, svar) {
 // (netværk først gemmer nettets svar, også fra en udgave, der aldrig blev installeret), så en genbrugt opskrift (små
 // JSON-filer) tjekkes mod hashen, og afviger den, hentes den (code review L1, v13b). forkert: filen fra nettet har ikke den
 // hash, den nye sw-indhold.json siger (en CDN-kant eller et mellemled med den gamle udgave; code review M1, v13b). Den nye
-// har en hash for hver fil (komplet i nytIndhold), så hver fil tjekkes
+// har en hash for hver fil (komplet i nytIndhold), så hver fil tjekkes. Den stoler ikke selv på det (h !== null): uden
+// en hash i begge sw-indhold.json gav null === null genbrug uden tjek (code review af v14, LAV; test i test/test-sw.js)
 async function filTilUdgave(f, nyt, forrige) {
   const h = hashFor(nyt, f);
-  if (forrige && hashFor(forrige.m, f) === h) {
+  if (h !== null && forrige && hashFor(forrige.m, f) === h) {
     const gemt = await forrige.cache.match(f);
     const tjekkes = erOpskrift(new URL(f, self.registration.scope));
     if (gemt && gemt.ok && (!tjekkes || (await hashAf(f, gemt)) === h)) return { svar: gemt, forkert: false };
