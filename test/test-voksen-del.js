@@ -713,10 +713,11 @@ test('forsiden: boblerne Indkøbsliste, Retter og Mere øverst, og ugens 7 dage 
   assert.deepEqual(dage.map((d) => d.attr['data-dag']), ['0', '1', '2', '3', '4', '5', '6']);
   assert.ok(dage.every((d) => harKlasse(d, 'voksen-dag-tom')), 'alle dage er tomme');
   assert.match(tekstAf(medFokusNavn(skaerm, 'dag-1')), /^Tirsdag\d{1,2}\/\d{1,2}Vælg ret$/);
-  // Hele ugen er tom: en linje hjælp og «Lad børnene vælge» (børnenes valg, uden for låsen)
-  // Kort: knappen lige under siger resten (review U11)
-  assert.equal(tekstAf(medKlasse(skaerm, 'voksen-uge-tom')[0]).replace(/Lad børnene vælge$/, ''), 'Ugen er tom. Tryk på en dag, eller lad børnene vælge.');
+  // Hele ugen er tom: en linje hjælp, «Lad børnene vælge» (børnenes valg, uden for låsen) og «Hent fra telefonen» (v18)
+  // Kort: knapperne lige under siger resten (review U11)
+  assert.equal(tekstAf(medKlasse(skaerm, 'voksen-uge-tom')[0]).replace(/Lad børnene vælgeHent fra telefonen$/, ''), 'Ugen er tom. Tryk på en dag, eller lad børnene vælge.');
   assert.equal(tekstAf(medFokusNavn(skaerm, 'boern')), 'Lad børnene vælge');
+  assert.equal(tekstAf(medFokusNavn(skaerm, 'hent-telefon')), 'Hent fra telefonen');
   send(medFokusNavn(skaerm, 'boern'), 'click');
   assert.equal(location.hash, '#/uge/vaelg');
   // Et tryk på en tom dag åbner vælg-tilstanden til den dag
@@ -1582,7 +1583,7 @@ test('de voksnes skærm: forsiden har «Børnenes køkken» i stedet for «Luk»
   assert.equal(b.attr['aria-label'], undefined, 'navnet er den synlige tekst');
   const tekst = medKlasse(medKlasse(skaerm, 'voksen-bund')[0], 'voksen-luk-tekst')[0];
   // Review U-L5 (24-11): hvad man gør, og hvor man kommer hen
-  assert.equal(tekstAf(tekst), 'Hold «Voksne» i 2 sekunder for at komme tilbage hertil.');
+  assert.equal(tekstAf(tekst), 'Hold «Ugeplan» i 2 sekunder for at komme tilbage hertil.', 'v18: holdet hedder «Ugeplan: hold»');
   // Review U-L4 (24-11): personerne, ikke huset, som er topbarens «Til forsiden»
   const tegning = find(b, (e) => e.tag === 'path').map((p) => p.attr.d);
   assert.equal(b.born[0].tag, 'svg', 'ikonet står før teksten');
@@ -1619,12 +1620,12 @@ test('de voksnes skærm: kan «Børnenes køkken» ikke gemmes, bliver man på f
 // Review S-L3 (24-11, dommerens valg): før gjorde ethvert hold skærmen til de voksnes for altid, også børnenes eget hold
 // på «Ugeplan». Nu giver holdet de 10 minutter som på enhver anden enhed, og den voksne gør skærmen til de voksnes igen
 // med en knap på forsiden
-test('de voksnes skærm hos børnene: holdet (forsidens «Voksne» og vagten) giver 10 minutter og rører ikke hosBoern (review S-L3)', (t) => {
+test('de voksnes skærm hos børnene: holdet (forsidens «Ugeplan» og vagten) giver 10 minutter og rører ikke hosBoern (review S-L3)', (t) => {
   t.after(() => { mock.timers.reset(); udenEnhed(); });
   medOpskrifter();
   udenEnhed();
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
-  // Forsidens «Voksne: hold» (og børnenes «Ugeplan: hold») kalder aabn
+  // Forsidens «Ugeplan: hold» (og børnenes) kalder aabn
   saetEnhed({ voksen: true, hosBoern: true });
   assert.equal(V.erLaastOp(), false);
   V.aabn();
@@ -1725,7 +1726,7 @@ test('«De voksnes skærm»: kontakten under «Denne skærm» slår til og fra, 
   assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === k.attr['aria-labelledby'])[0]), 'De voksnes skærm');
   assert.deepEqual(k.attr['aria-describedby'].split(' '), ['enhed-status', 'enhed-hjaelp']);
   assert.equal(tekstAf(find(skaerm, (e) => e.attr.id === 'enhed-hjaelp')[0]),
-    'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Voksne». Giv den til børnene med «Børnenes køkken».', 'review U-M3');
+    'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Ugeplan». Giv den til børnene med «Børnenes køkken».', 'review U-M3, v18');
   assert.equal(enhedStatus(), 'Slået fra');
   assert.equal(lageret.has(ENHED), false, 'at vise «Mere» gemmer intet');
   annonceret.length = 0;

@@ -262,7 +262,7 @@ function tryk() {
   else sidstTryk = Date.now();
 }
 
-// Et hold (forsidens «Voksne», børnenes «Ugeplan»): lås op i 10 minutter, og gå til forsiden eller til hash, når den
+// Et hold (forsidens og børnenes «Ugeplan: hold»): lås op i 10 minutter, og gå til forsiden eller til hash, når den
 // ligger bag låsen (en gammel adresse som dens nye). Holdet gemmer intet: på de voksnes skærm, der er givet til
 // børnene, er det kun 10 minutter, for børnenes eget hold på «Ugeplan» må ikke gøre skærmen til de voksnes for altid
 // (review S-L3, 24-11). Det gør knappen «Gør skærmen til de voksnes igen» på forsiden (tilVoksne)
@@ -276,7 +276,7 @@ function luk() {
   K.naviger('#/');
 }
 
-// «Børnenes køkken» på de voksnes skærm: skærmen er børnenes, til en voksen holder «Voksne». Kan det ikke gemmes, står
+// «Børnenes køkken» på de voksnes skærm: skærmen er børnenes, til en voksen holder «Ugeplan». Kan det ikke gemmes, står
 // låsen stadig åben, så den voksne får det at vide, før skærmen gives videre, og bliver på forsiden
 const KOEKKEN_FEJL = 'Skærmen kunne ikke gives til børnene: valget kunne ikke gemmes på denne enhed, så voksendelen er stadig åben. ';
 function tilBoernene() {
@@ -290,7 +290,7 @@ function tilBoernene() {
 }
 
 // «Gør skærmen til de voksnes igen» på forsiden, når de voksnes skærm er givet til børnene, og en voksen har holdt
-// «Voksne» (review S-L3): skærmen åbner igen på ugeplanen uden hold. Fokus går til «Børnenes køkken», der står i knappens
+// «Ugeplan» (review S-L3): skærmen åbner igen på ugeplanen uden hold. Fokus går til «Børnenes køkken», der står i knappens
 // sted. Kan det ikke gemmes, siger en besked det, og voksendelen lukker efter 10 minutter som før
 const VOKSNE_IGEN = 'Skærmen er de voksnes igen. Den åbner her uden hold.';
 function tilVoksne() {
@@ -621,8 +621,8 @@ function vagtSkaerm() {
     handling: el('div', { class: 'status-knapper' },
       holdKnap({
         klasse: 'voksen-hold voksen-vagt',
-        label: 'Voksne: hold knappen inde i 2 sekunder for at åbne voksendelen.',
-        indhold: [el('span', { tekst: 'Voksne: hold' })],
+        label: 'Ugeplan: hold knappen inde i 2 sekunder for at åbne voksendelen.',
+        indhold: [el('span', { tekst: 'Ugeplan: hold' })],
         naarFaerdig: () => {
           laasOp();
           K.vis();
@@ -777,7 +777,7 @@ function forsideSkaerm() {
 // Nederst: hvornår voksendelen lukker, og «Luk». På de voksnes skærm lukker den ikke af sig selv, så knappen giver i
 // stedet skærmen til børnene («Børnenes køkken»), og teksten siger vejen tilbage. Er de voksnes skærm givet til børnene,
 // står «Gør skærmen til de voksnes igen» ved «Luk» (review S-L3)
-const BOERN_TEKST = 'Hold «Voksne» i 2 sekunder for at komme tilbage hertil.';
+const BOERN_TEKST = 'Hold «Ugeplan» i 2 sekunder for at komme tilbage hertil.';
 const LUK_MIN = LUK_MS / 60000;
 const HJEM_FEJL = 'Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter ' +
   LUK_MIN + ' minutter uden tryk. ' + LAGER_FEJL;
@@ -956,8 +956,8 @@ async function kopierBrug(kode) {
 // på denne enhed (kog-enhed-v1), aldrig i et link. Slået til: appen starter her uden hold, og låsen står åben, til
 // skærmen gives til børnene med «Børnenes køkken» på forsiden
 const ENHED_NAVN = 'De voksnes skærm';
-const ENHED_HJAELP = 'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Voksne». Giv den til børnene med «Børnenes køkken».';
-// Givet til børnene med «Børnenes køkken»: kontakten står stadig til, men skærmen er børnenes, til en voksen holder «Voksne»
+const ENHED_HJAELP = 'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Ugeplan». Giv den til børnene med «Børnenes køkken».';
+// Givet til børnene med «Børnenes køkken»: kontakten står stadig til, men skærmen er børnenes, til en voksen holder «Ugeplan»
 const ENHED_HOS_BOERN = 'Slået til\u00a0· givet til børnene lige nu';
 function enhedKontakt() {
   const e = Lager.hentEnhed();

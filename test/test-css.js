@@ -262,13 +262,14 @@ test('forsidens gitter: rækkerne er høje nok uden at rulle på iPad, med 9, 10
 
 // Review F3 (15-11): med «I dag»-kortet og en timer rullede forsiden på desktop (1280×800: 824 px med et kort navn, 842 med
 // et langt), for tallerkenen stod på sit mindste (72 px). Kun i det tilfælde må den gå ned til 64 px (billedet 48 px, regel
-// 9), pillen og kortet rykker tættere på dugen, og navnet står på én linje på skærme på langs. e2e måler det (heleVejen)
-test('forsiden med «I dag» og en timer: tallerkenen må gå ned til 64 px, og alle tallerkenregler bruger --plade-min', () => {
+// 9), og pillen og kortet rykker tættere på dugen. Ugebåndet (v18) har afløst kortet: samme regler, og på langs står dagens
+// ret uden dyret ved siden af pillen. e2e måler det (heleVejen)
+test('forsiden med ugebåndet og en timer: tallerkenen må gå ned til 64 px, og alle tallerkenregler bruger --plade-min', () => {
   const rod = blokke(CSS);
-  const BEGGE = '.forside:has(.forside-idag):has(.forside-timer .pille:not([hidden]))';
+  const BEGGE = '.forside:has(.forside-uge):has(.forside-timer .pille:not([hidden]))';
   const gitterRegel = rod.regler.filter((r) => r.hoved === BEGGE + ' .gruppe-knapper').map((r) => r.deklarationer).join(';');
   assert.match(gitterRegel, /--plade-min\s*:\s*64px/);
-  assert.doesNotMatch(CSS.replace(gitterRegel, ''), /--plade-min\s*:/, '--plade-min sættes kun med «I dag» og en timer');
+  assert.doesNotMatch(CSS.replace(gitterRegel, ''), /--plade-min\s*:/, '--plade-min sættes kun med ugebåndet og en timer');
   // Alle steder, tallerkenen regnes af rækken, er mindstemålet --plade-min (72 px, når den ikke er sat)
   const clamps = CSS.match(/--plade\s*:\s*clamp\([^;]+/g);
   assert.ok(clamps.length >= 6, 'fandt ' + clamps.length);
@@ -276,34 +277,62 @@ test('forsiden med «I dag» og en timer: tallerkenen må gå ned til 64 px, og 
   // Over hinanden (på højkant; på langs står de i én række, testen nedenfor)
   for (const [b, h] of [[820, 1180], [744, 1133]]) {
     assert.equal(gaeldende(rod, BEGGE + ' .forside-timer .pille', b, h)['margin-top'], '8px', b + '×' + h);
-    assert.equal(gaeldende(rod, BEGGE + ' .forside-idag', b, h)['padding-top'], '8px', b + '×' + h);
+    assert.equal(gaeldende(rod, BEGGE + ' .forside-uge', b, h)['padding-top'], '8px', b + '×' + h);
   }
-  for (const [b, h] of [[1280, 800], [1180, 820]]) {
-    const navn = gaeldende(rod, BEGGE + ' .idag-navn', b, h);
-    assert.deepEqual([navn['white-space'], navn.overflow, navn['text-overflow']], ['nowrap', 'hidden', 'ellipsis'], b + '×' + h);
-  }
-  assert.equal(gaeldende(rod, BEGGE + ' .idag-navn', 390, 844)['white-space'], undefined, 'på telefonen må navnet stå på to linjer (siden ruller)');
+  for (const [b, h] of [[1280, 800], [1180, 820]]) assert.equal(gaeldende(rod, BEGGE + ' .uge-dyr', b, h).display, 'none', b + '×' + h + ': ved siden af pillen uden dyret');
+  assert.equal(gaeldende(rod, BEGGE + ' .uge-dyr', 390, 844).display, undefined, 'på telefonen har dagens ret sit dyr');
 });
 
-// Review U6 og U8 (15-11): med pillen over kortet rullede 1280×720 76 px («Voksne: hold» skåret af), og 1280×800 havde
-// ingen luft (tallerkenen på 64 px). På skærme på langs står pillen nu til venstre for kortet i én række (.forside-nu i
-// app.js), og knapperne regnes som med kortet alene. På højkant og telefonen står de over hinanden. e2e måler det
-test('forsiden med «I dag» og en timer på langs: pillen står ved siden af kortet, og knapperne får kortets --rest', () => {
+// Review U6 og U8 (15-11): med pillen over «I dag»-kortet rullede 1280×720 76 px (holdet skåret af), og 1280×800 havde
+// ingen luft (tallerkenen på 64 px). På skærme på langs står pillen til venstre for ugebåndet i én række (.forside-nu i
+// app.js), ud for brikkerne (bunden af rækken, 14 px oppe: (84 - 56) / 2), og knapperne regnes som med båndet alene. På
+// højkant og telefonen står de over hinanden. e2e måler det
+test('forsiden med ugebåndet og en timer på langs: pillen står ved siden af båndet, og knapperne får båndets --rest', () => {
   const rod = blokke(CSS);
-  const BEGGE = '.forside:has(.forside-idag):has(.forside-timer .pille:not([hidden]))';
+  const BEGGE = '.forside:has(.forside-uge):has(.forside-timer .pille:not([hidden]))';
   for (const [b, h] of [[1280, 720], [1280, 800], [1180, 820], [1180, 746], [1000, 700], [1440, 900]]) {
     const nu = gaeldende(rod, BEGGE + ' .forside-nu', b, h);
     assert.equal(nu.display, 'flex', b + '×' + h);
     assert.equal(nu['flex-direction'], undefined, b + '×' + h + ': i én række');
-    assert.equal(nu['align-items'], 'center', b + '×' + h);
-    assert.equal(gaeldende(rod, BEGGE + ' .forside-timer .pille', b, h)['margin-top'], '0', b + '×' + h);
-    assert.equal(gaeldende(rod, BEGGE + ' .forside-idag', b, h).padding, '0', b + '×' + h);
-    assert.equal(gaeldende(rod, BEGGE + ' .gruppe-knapper', b, h)['--rest'], gaeldende(rod, '.forside:has(.forside-idag) .gruppe-knapper', b, h)['--rest'],
-      b + '×' + h + ': samme --rest som med kortet alene');
+    assert.equal(nu['align-items'], 'flex-end', b + '×' + h);
+    assert.equal(gaeldende(rod, BEGGE + ' .forside-timer .pille', b, h).margin, '0 0 14px', b + '×' + h);
+    assert.equal(gaeldende(rod, BEGGE + ' .forside-uge', b, h).padding, '10px 0 0', b + '×' + h);
+    assert.equal(gaeldende(rod, BEGGE + ' .gruppe-knapper', b, h)['--rest'], gaeldende(rod, '.forside:has(.forside-uge) .gruppe-knapper', b, h)['--rest'],
+      b + '×' + h + ': samme --rest som med båndet alene');
   }
   for (const [b, h] of [[820, 1180], [744, 1133], [390, 844], [360, 740], [844, 390], [960, 600]]) {
     assert.equal(gaeldende(rod, BEGGE + ' .forside-nu', b, h).display, undefined, b + '×' + h + ': over hinanden');
   }
+});
+
+// v18: ugebåndet har fire opstillinger. På langs (fra 701 px og over 520 px høj) én række med dagens ret tre gange så
+// bred. iPad på højkant: dagens ret på sin egen række og de seks andre i én række under den. Telefonen: dagens ret øverst
+// og de andre tre og tre (uden en ret i dag fire og tre). Lave skærme på langs: kun dagens ret, som «I dag»-kortet før,
+// for hele ugen skubbede den første række knapper under kanten (designforslaget)
+test('ugebåndet: én række på langs, dagens ret for sig på højkant og telefonen, og kun dagens ret på lave skærme', () => {
+  const rod = blokke(CSS);
+  for (const [b, h] of [[1180, 820], [1280, 800], [1024, 800], [901, 800]]) {
+    assert.equal(gaeldende(rod, '.uge-dage', b, h).display, 'flex', b + '×' + h);
+    assert.equal(gaeldende(rod, '.uge-dag.idag:not(.fri)', b, h)['flex-grow'], '3', b + '×' + h);
+    assert.equal(gaeldende(rod, '.forside-uge.med-idag .uge-dage', b, h).display, undefined, b + '×' + h + ': i én række');
+    assert.equal(gaeldende(rod, '.uge-dag:not(.idag)', b, h).display, undefined, b + '×' + h);
+  }
+  assert.equal(gaeldende(rod, '.uge-dyr', 901, 800).display, 'none', '901×800: dagens ret uden dyret');
+  assert.equal(gaeldende(rod, '.uge-dyr', 1180, 820).display, undefined, '1180×820: med dyret');
+  for (const [b, h] of [[820, 1180], [768, 1024], [744, 1133]]) {
+    assert.equal(gaeldende(rod, '.forside-uge.med-idag .uge-dage', b, h)['grid-template-columns'], 'repeat(6, minmax(0, 1fr))', b + '×' + h);
+    assert.equal(gaeldende(rod, '.forside-uge.med-idag .uge-dag.idag', b, h)['grid-column'], '1 / -1', b + '×' + h);
+  }
+  for (const [b, h] of [[390, 844], [360, 780]]) {
+    assert.equal(gaeldende(rod, '.uge-dage', b, h)['grid-template-columns'], 'repeat(3, minmax(0, 1fr))', b + '×' + h);
+    assert.equal(gaeldende(rod, '.forside-uge.med-idag .uge-dag.idag', b, h)['grid-column'], '1 / -1', b + '×' + h);
+    assert.equal(gaeldende(rod, '.forside-uge:not(.med-idag) .uge-dage', b, h)['flex-wrap'], 'wrap', b + '×' + h + ': næste uge fire og tre');
+  }
+  for (const [b, h] of [[844, 390], [667, 375], [736, 414], [812, 375], [932, 430]]) {
+    for (const v of ['.forside-uge:not(.med-idag)', '.uge-titel', '.uge-dag:not(.idag)']) assert.equal(gaeldende(rod, v, b, h).display, 'none', b + '×' + h + ': ' + v);
+    assert.equal(gaeldende(rod, '.uge-dage', b, h).display, 'flex', b + '×' + h);
+  }
+  for (const [b, h] of [[1180, 820], [390, 844], [820, 1180]]) assert.equal(gaeldende(rod, '.uge-titel', b, h).display, undefined, b + '×' + h + ': titlen står');
 });
 
 test('knapperne er store nok til små fingre på iPhone, og navnene kan ikke knække midt i et ord', () => {

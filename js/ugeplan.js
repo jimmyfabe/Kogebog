@@ -794,6 +794,17 @@ function forsideDag(p, d, i) {
   return li;
 }
 
+// v18: en tom uge på en delt iPad har en vej til ugeplanen fra telefonen: «Mere» med fokus i feltet til linket. focus()
+// med preventScroll, og feltet rulles selv frem (WebKit ruller ikke ved focus() fra et script). På de voksnes skærm (den
+// er telefonen) står knappen ikke
+function hentFraTelefonKnap() {
+  return medFokus(K.knap('Hent fra telefonen', { klasse: 'lille', ikonNavn: 'telefon', onclick: () => K.naviger('#/voksen/mere', () => {
+    const felt = document.getElementById('plan-link-felt');
+    felt?.focus({ preventScroll: true });
+    felt?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }) }), 'hent-telefon');
+}
+
 // Forsidens indhold under boblerne: advarslen, hjælpen til en tom uge, de syv dage, summen og en besked. En plan fra en
 // nyere udgave vises ikke (den kan ikke læses her): kun en fast tekst
 export function ugeIndhold() {
@@ -814,7 +825,9 @@ export function ugeIndhold() {
   }
   const tom = harRetter ? null : el('div', { class: 'voksen-uge-tom' },
     el('p', { tekst: 'Ugen er tom. Tryk på en dag, eller lad børnene vælge.' }),
-    medFokus(boernKnap('Lad børnene vælge', 'voksen-boern'), 'boern'));
+    el('div', { class: 'voksen-uge-tom-knapper' },
+      medFokus(boernKnap('Lad børnene vælge', 'voksen-boern'), 'boern'),
+      tilIpad() ? null : hentFraTelefonKnap()));
   return [
     advarsel ? el('p', { class: 'uge-advarsel', role: 'status', tekst: advarsel }) : null,
     tom,

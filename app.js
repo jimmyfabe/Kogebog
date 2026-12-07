@@ -18,12 +18,12 @@ import { trekant, voksenNaeste } from './js/voksen.js';
 import { voksenFarer, erLynhurtig, harTid, LYN_MIN } from './js/model.js';
 import { valgt, GROENT_TEKST } from './js/groent.js';
 import { VERBER, INGREDIENSER, GRUPPER, DYR, grafikVerbum, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
-import { formaterTid, varighed, varighedTale, idag, dagIUgen } from './js/tid.js';
-import { minutterTekst, utenBloede, medBloede } from './js/tekst.js';
+import { formaterTid, varighed, varighedTale, idag, DAGE } from './js/tid.js';
+import { minutterTekst, utenBloede, medBloede, kortNavn } from './js/tekst.js';
 import { holdSammen } from './js/indkoeb.js';
 import { UDGAVE } from './js/version.js';
 import { soeg, soegeord } from './js/soeg.js';
-import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads } from './js/grupper.js';
+import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads, ugeBaandData } from './js/grupper.js';
 import { visRute, laesVisLink, portionerTil, udgaveDel, nDel, retDele, linkUdgave, printDel } from './js/vis.js';
 
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
@@ -48,6 +48,7 @@ const S = {
   oprydning: [],
   listeBesked: null,  // indkøbslisten: en besked efter hentningen (fx at en ret ikke kunne findes)
   lavetNu: null,      // retten, hvis sidste trin lige er gjort: færdig-skærmen gemmer, at den er lavet
+  forsideDato: null,  // datoen (ÅÅÅÅ-MM-DD), forsidens ugebånd blev tegnet med: en ny dag tegner forsiden igen (nyDag)
 };
 
 // ---------- Hjælpere ----------
@@ -341,31 +342,54 @@ function favoritKnap() {
   return b;
 }
 
-// «I dag»-kortet (docs/fable-foraeldrekogebog-2026-11-10.md, fase 1 a): dagens ret i ugeplanen (kog-uge-v1 gennem
-// js/lager.js) med billedet og navnet, så barnet selv kan starte den. Ét tryk åbner retten, som andet tryk på et kort, og
-// dens pil fører tilbage til forsiden. Dyret, der valgte retten, står i højre side. Uden en ret i dag (ingen plan, en
-// anden uge, en fri aften, en plan fra en nyere udgave, eller retten kunne ikke hentes) er der intet kort
-function idagKort() {
-  const p = Lager.hentUge(S.ids);
-  const i = p.laast ? -1 : dagIUgen(p.uge, idag());
-  const d = i >= 0 ? p.dage[i] : null;
-  const m = d ? S.retter.get(d.ret) : null;
-  if (!m || m instanceof Error) return null;
-  const b = el('button', { type: 'button', class: 'knap idag-kort', 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper), 'aria-label': 'I dag laver vi ' + m.navn },
-    el('span', { class: 'idag-plade' }, billede(grafikRet(m.id), '')),
-    el('span', { class: 'idag-tekst' }, el('span', { class: 'idag-naar', tekst: 'I dag laver vi' }), el('span', { class: 'idag-navn', tekst: m.navn })),
-    Object.hasOwn(DYR, d.af) ? billede(grafikDyr(d.af), '', 'idag-dyr') : null);
-  b.addEventListener('click', klik(() => {
-    const u = udgave(m);
-    huskFra(m.id);
-    naviger(hashFor.ret(m.id), () => Tale.sig(R.retAaben(u), { derefter: R.voksenStart(u) }));
-  }));
-  return el('div', { class: 'forside-idag' }, b);
+// Ugebåndet (v18, designforslag 1 fra 06-12-2026; afløser «I dag»-kortet fra v10): ugens dage under dugen. Ugeplanen
+// (kog-uge-v1) og ✓ (kog-familie-v1.lavet) læses kun, og ugeBaandData i js/grupper.js afgør, om der er et bånd. I dag er
+// fremhævet og valgt på forhånd, så ét tryk åbner dagens ret som kortet før. En anden dag: første tryk siger retten
+// («Tryk igen for at starte»), andet åbner den, som kortene i grupperne. Valget ligger kun her og ikke i S.valgtKort, for
+// samme ret kan stå på to dage. En fri dag og en ret, der ikke kunne hentes, har intet tryk, men skærmlæseren får dagen.
+// Knapperne er ikke .kort: e2e tæller forsidens kort (0) og rulningens kort. Pilen fra retten fører tilbage til forsiden
+function ugeBaand(data) {
+  let valgt = null;
+  const tryk = (b, id) => {
+    if (valgt === b) { aabnRet(id); return; }
+    if (valgt) valgt.classList.remove('valgt');
+    valgt = b;
+    b.classList.add('valgt');
+    sigValgt(id);
+  };
+  const dage = data.dage.map((d) => {
+    const m = d.ret ? S.retter.get(d.ret) : null;
+    const iDag = d.naar === 'idag';
+    const dagNavn = iDag ? 'I dag' : DAGE[d.i].slice(0, 3);
+    if (!m || m instanceof Error) {
+      return el('li', { class: 'uge-dag ' + d.naar + ' fri' },
+        el('span', { class: 'uge-dagnavn', 'aria-hidden': 'true', tekst: dagNavn }),
+        el('span', { class: 'uge-plade tom', 'aria-hidden': 'true' }),
+        el('span', { class: 'sr-kun', tekst: DAGE[d.i] + ': ' + (d.ret ? 'retten kunne ikke hentes.' : 'ingen ret.') }));
+    }
+    const b = el('button', {
+      type: 'button', class: 'knap uge-ret' + (iDag ? ' valgt' : ''), 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper),
+      'aria-label': iDag ? 'I dag laver vi ' + m.navn : DAGE[d.i] + ': ' + m.navn + '.' + (d.lavet ? ' Lavet.' : ''),
+    },
+      iDag ? null : el('span', { class: 'uge-dagnavn', tekst: dagNavn }),
+      el('span', { class: 'uge-plade' }, billede(grafikRet(m.id), ''),
+        d.lavet ? el('span', { class: 'uge-lavet', 'aria-hidden': 'true' }, ikon('tjek')) : null),
+      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', tekst: 'I dag' }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
+      iDag && Object.hasOwn(DYR, d.af) ? billede(grafikDyr(d.af), '', 'uge-dyr') : null);
+    if (iDag) valgt = b;
+    b.addEventListener('click', klik(() => tryk(b, m.id)));
+    return el('li', { class: 'uge-dag ' + d.naar + (d.lavet ? ' lavet' : '') }, b);
+  });
+  return el('section', { class: 'forside-uge ' + (data.naeste ? 'naeste' : 'denne') + (valgt ? ' med-idag' : ''), 'aria-labelledby': 'uge-titel' },
+    el('h2', { class: 'uge-titel', id: 'uge-titel', tekst: (data.naeste ? 'Næste uge' : 'Denne uge') + ' · uge ' + data.nr }),
+    el('ol', { class: 'uge-dage', role: 'list' }, dage));
 }
 
 function forside() {
   S.fra = null;
   S.soegTekst = '';
+  S.forsideDato = idag();
+  planlaegNyDag();
   let indhold;
   if (S.indexFejl) {
     indhold = el('div', { class: 'status-boks' },
@@ -407,15 +431,23 @@ function forside() {
     billede(grafikDyr('bo'), '', 'forside-dyr'));
   // Voksendelen (js/voksen-del.js: husstand, ugens udvalg, favoritter, ugeplan og indkøbsliste): bag et hold på 2 s som
   // print, så et barn ikke kommer derind ved et tilfælde
+  // v18: «Ugeplan: hold» (før «Voksne: hold»), som børnenes vej tilbage til ugeplanen: voksendelens forside er ugeplanen
   const voksne = holdKnap({
     klasse: 'lille voksen-hold voksen-knap',
-    label: 'Voksne: hold knappen inde i 2 sekunder for at åbne voksendelen.',
-    indhold: [ikon('kalender'), el('span', { tekst: 'Voksne: hold' })],
+    label: 'Ugeplan: hold knappen inde i 2 sekunder for at åbne voksendelen.',
+    indhold: [ikon('kalender'), el('span', { tekst: 'Ugeplan: hold' })],
     naarFaerdig: () => VoksenDel.aabn(),
   });
-  const bund = harRetter ? el('div', { class: 'forside-voksen' }, Lager.hentFamilie(S.ids).favoritter.length ? favoritKnap() : null, voksne) : null;
-  // Timeren og «I dag»-kortet i én beholder: over hinanden, på skærme på langs ved siden af hinanden (app.css, review U6)
-  const nu = el('div', { class: 'forside-nu' }, el('div', { class: 'forside-timer' }, timerPille()), harRetter ? idagKort() : null);
+  const familie = harRetter ? Lager.hentFamilie(S.ids) : null;
+  const plan = harRetter ? Lager.hentUge(S.ids) : null;
+  const uge = plan ? ugeBaandData(plan, S.forsideDato, familie.lavet) : null;
+  // Ingen ret i denne eller næste uge: grupperne som før og en stille linje til den voksne ved holdet. Ikke ved en plan fra
+  // en nyere udgave: den findes, men kan ikke læses her
+  const ingenPlan = plan && !plan.laast && !uge ? el('p', { class: 'forside-uge-tom', id: 'forside-uge-tom', tekst: 'Ingen ugeplan endnu' }) : null;
+  if (ingenPlan) voksne.setAttribute('aria-describedby', 'forside-uge-tom');
+  const bund = harRetter ? el('div', { class: 'forside-voksen' }, familie.favoritter.length ? favoritKnap() : null, voksne, ingenPlan) : null;
+  // Timeren og ugebåndet i én beholder: over hinanden, på skærme på langs ved siden af hinanden (app.css, review U6)
+  const nu = el('div', { class: 'forside-nu' }, el('div', { class: 'forside-timer' }, timerPille()), uge ? ugeBaand(uge) : null);
   // Røsts licens kræver, at man får at vide, at stemmen er en computerstemme, før den taler (sikkerhedsreview 20-10).
   // Før stod det kun på printet. Versionsnummeret står under, så den voksne kan se, om iPad'en har den nye udgave (js/version.js),
   // og om en ny udgave ikke kunne hentes (udgaveFejlTekst)
@@ -959,6 +991,37 @@ function visSkaerm(skaerm) {
 
 window.addEventListener('hashchange', () => {
   if (location.hash !== S.vistHash) { Tale.stop(); vis(); }
+});
+
+// ---------- En ny dag ----------
+// Forsidens ugebånd viser dagen, forsiden blev tegnet (S.forsideDato). Er datoen skiftet, mens forsiden står, tegnes den
+// igen: ved midnat (en iPad, der står fremme natten over) og når appen kommer frem igen (visibilitychange, og pageshow fra
+// browserens bfcache). Før viste den gårsdagens ret, til der blev trykket. Kun på forsiden og kun en ny dag, så forsiden
+// ikke tegnes om under barnets finger. vis() spørger først efter en ny udgave (genindlaesTilNyUdgave), som når forsiden
+// vises efter et adresseskift, så kommerFrem og genindlaesEfterBesked nedenfor er urørte. Svar: true, når den blev tegnet
+function nyDag() {
+  if (!S.forsideDato || S.forsideDato === idag()) return false;
+  if (location.hash !== S.vistHash || rute().side !== 'forside') return false;
+  vis();
+  return true;
+}
+
+// Et ur til lige efter næste midnat. vis() rydder det (S.oprydning), når en anden skærm vises. Kommer det for tidligt
+// (uret er stillet, eller enheden har sovet), stilles det igen
+function planlaegNyDag() {
+  const nu = new Date();
+  const midnat = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + 1, 0, 0, 1);
+  const ur = setTimeout(() => {
+    if (S.forsideDato === idag()) planlaegNyDag();
+    else nyDag();
+  }, Math.max(1000, midnat - nu));
+  S.oprydning.push(() => clearTimeout(ur));
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') nyDag();
+});
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) nyDag();
 });
 
 // ---------- En ny udgave ----------

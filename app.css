@@ -117,6 +117,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .ingr:hover:not(:active) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--kakao); }
   .kort:not(.tomt):hover:not(:active) { transform: translateY(-2px); box-shadow: 0 8px 0 var(--kakao); }
   .kort.valgt:hover:not(:active) { box-shadow: 0 8px 0 var(--kakao), 0 0 0 6px var(--sennep); }
+  .knap.uge-ret.valgt:hover:not(:active) { box-shadow: 0 7px 0 var(--kakao), 0 0 0 6px var(--sennep); }
   .knap.hold.mind:hover:not(:active) { box-shadow: 0 7px 0 var(--kakao), 0 0 0 6px var(--raev); }
 }
 
@@ -271,23 +272,44 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .forside-timer { display: flex; justify-content: center; padding: 0 16px; }
 .forside-timer .pille { margin-top: 16px; }
 
-/* «I dag»-kortet (idagKort i app.js): dagens ret fra ugeplanen lige under dugen, som svar på «Hvad skal vi lave i dag?».
-   Kun når der er en ret i dag; ellers står forsiden som før. Hvid som dugens skilt, med rettens gruppefarve på
-   tallerkenen og dyret, der valgte den, i højre side. 82 px højt: tallerken 64 + luft 12 + kant 6 */
-.forside-idag { display: flex; justify-content: center; padding: 12px 24px 0; }
-.knap.idag-kort { width: min(100%, 620px); min-height: 82px; justify-content: flex-start; gap: 16px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--hvid); text-align: left; }
-.idag-plade { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border: var(--kant); border-radius: 50%; background: var(--ret-farve, var(--creme)); }
-.idag-plade img { width: 84%; }
-.idag-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.idag-naar { font-size: 17px; font-weight: 750; color: var(--kakao-blid); }
-.idag-navn { font-size: clamp(22px, 2.4vw, 28px); font-weight: 800; line-height: 1.1; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
-.idag-dyr { flex: none; width: 56px; }
+/* Ugebåndet (ugeBaand i app.js, v18): ugens retter lige under dugen, som svar på «Hvad skal vi lave i dag?». Kun med en
+   plan til denne eller næste uge; ellers står forsiden som før. Dagens ret er størst og gul og valgt på forhånd, så ét tryk
+   åbner den som «I dag»-kortet før. De andre dage er små brikker: første tryk siger retten, det andet åbner den. Dage før
+   i dag er cremefarvede, med ✓ på tallerkenen, når retten er lavet. En dag uden ret er en stiplet tallerken uden knap.
+   Brikkerne er mindst 84 px høje (dagens navn 18 + tallerken 52 + luft og kant), dagens ret også (tallerken 64 + 12 + 6) */
+.forside-uge { width: min(100%, 1180px); margin: 0 auto; padding: 10px 24px 0; }
+.uge-titel { margin-bottom: 6px; font-size: 17px; font-weight: 750; line-height: 1.2; color: var(--kakao-blid); }
+/* ol: browserens margin og indrykning væk (role="list" i app.js holder listen for VoiceOver) */
+.uge-dage { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.uge-dag { flex: 1 1 0; min-width: 0; display: flex; }
+.uge-dag.idag:not(.fri) { flex-grow: 3; }
+.knap.uge-ret { flex: 1; min-width: 0; min-height: 84px; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 22px; font-size: 16px; }
+.uge-dagnavn { line-height: 1.1; }
+.uge-plade { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; border: var(--kant); border-radius: 50%; background: var(--ret-farve, var(--creme)); }
+.uge-plade img { width: 84%; }
+.uge-dag.foer .knap.uge-ret { background: var(--creme); }
+.uge-dag.idag .knap.uge-ret { background: var(--sennep-lys); }
+.knap.uge-ret.valgt { box-shadow: var(--loeft), 0 0 0 6px var(--sennep); }
+/* ✓ (lavet, fra kog-familie-v1): et mærkat på tallerkenens øverste hjørne. Kakao på urt 4,8:1 */
+.uge-lavet { position: absolute; top: -8px; right: -10px; display: grid; place-items: center; width: 26px; height: 26px; border: var(--kant); border-radius: 50%; background: var(--urt); }
+.uge-lavet .ikon { width: 16px; height: 16px; stroke: var(--kakao); stroke-width: 3.2; }
+/* En dag uden ret (eller med en ret, der ikke kunne hentes): ingen knap, kun dagens navn over en stiplet tallerken */
+.uge-dag.fri { min-height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 16px; font-weight: 750; color: var(--kakao-blid); }
+.uge-plade.tom { border-style: dashed; border-color: var(--kakao-blid); background: transparent; }
+/* Dagens ret: tallerkenen til venstre, «I dag» og navnet (højst to linjer; aria-label har hele navnet), og dyret, der
+   valgte den, til højre */
+.uge-dag.idag .knap.uge-ret { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 12px 6px 6px; border-radius: 999px; text-align: left; }
+.uge-dag.idag .uge-plade { width: 64px; height: 64px; }
+.uge-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.uge-naar { font-size: 16px; color: var(--kakao-blid); }
+.uge-navn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: clamp(19px, 1.8vw, 22px); font-weight: 800; line-height: 1.1; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.uge-dyr { flex: none; width: 52px; }
 
 .forside-indhold { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
 /* Forsidens billedknapper. Gitteret får antallet af kolonner og rækker som variabler, og tallerkenen regnes ud af skærmens
    højde og rækkerne, så alle knapper kan ses uden at rulle på iPad. --rest er det, der ikke er rækker: dugen (ca. 152 px),
-   gitterets luft (24), bunden med «Voksne: hold» (86) og de to linjer om stemmen og versionen (52). Regnet, ikke målt:
+   gitterets luft (24), bunden med «Ugeplan: hold» (86) og de to linjer om stemmen og versionen (52). Regnet, ikke målt:
    e2e måler det på 1180×820. Fejllinjens plads under versionen (18 px, v14) tages af luften i .forside-indhold: målt
    21-11-2026 i WebKit står der mindst 18 px luft tilbage på de skærme, der ikke ruller (1280×800, også med «I dag» og en timer).
    9 knapper: 3 × 3. 10 knapper (:has nedenfor): 5 × 2 på langs, 2 × 5 på højkant, uden at koden skal ændres.
@@ -309,24 +331,43 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 /* Pillen skubber knapperne ned: tallerkenerne bliver mindre, så den nederste række stadig kan ses (56 + 16 px) */
 .forside:has(.forside-timer .pille:not([hidden])) .gruppe-knapper { --rest: 386px; }
-/* … og det gør «I dag»-kortet også (82 + 12 px), alene og sammen med pillen */
-.forside:has(.forside-idag) .gruppe-knapper { --rest: 408px; }
-.forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .gruppe-knapper { --rest: 480px; --plade-min: 64px; }
-/* Med begge to stod tallerkenen på sit mindste (72 px), og desktop (1280×800) rullede 24-42 px (review F3). Kun her må
-   den gå ned til 64 px (billedet 48 px, regel 9: knappen er stadig over 64 px), og over hinanden rykker pillen og kortet
-   tættere på dugen. På langs står rettens navn på én linje (aria-label har hele navnet) */
-.forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .forside-timer .pille { margin-top: 8px; }
-.forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .forside-idag { padding-top: 8px; }
-/* På langs står pillen til venstre for kortet i én række (.forside-nu i app.js), og knapperne regnes som med kortet alene.
-   Over hinanden rullede 1280×720 76 px med «Voksne: hold» skåret af, og 1280×800 havde ingen luft (review U6 og U8) */
+/* … og det gør ugebåndet også (titlen 26 + brikkerne 84 + luft 10 px). Dugen er ca. 45 px lavere med båndet (uden
+   undertitlen, mindre titel og dyr), så --rest er 314 + 120 - 45 ≈ 390, alene og sammen med pillen */
+.forside:has(.forside-uge) .gruppe-knapper { --rest: 390px; }
+.forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .gruppe-knapper { --rest: 454px; --plade-min: 64px; }
+/* Med begge to stod tallerkenen på sit mindste (72 px), og desktop (1280×800) rullede 24-42 px (review F3, med «I dag»-
+   kortet). Kun her må den gå ned til 64 px (billedet 48 px, regel 9: knappen er stadig over 64 px), og over hinanden
+   rykker pillen og båndet tættere på dugen */
+.forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .forside-timer .pille { margin-top: 8px; }
+.forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .forside-uge { padding-top: 8px; }
+/* Dugen er lavere med båndet: båndet svarer på undertitlens spørgsmål, og titlen og dyrene er mindre */
+.forside:has(.forside-uge) .forside-top { padding-top: 12px; }
+.forside:has(.forside-uge) .forside-titel { margin-bottom: 12px; }
+.forside:has(.forside-uge) .forside-titel h1 { font-size: clamp(30px, 3.6vw, 44px); }
+.forside:has(.forside-uge) .forside-titel p { display: none; }
+.forside:has(.forside-uge) .forside-dyr { width: clamp(64px, 7vw, 84px); }
+/* På langs står pillen til venstre for båndet i én række (.forside-nu i app.js), ud for brikkerne, og knapperne regnes
+   som med båndet alene. Over hinanden rullede 1280×720 76 px med holdet skåret af, og 1280×800 havde ingen luft (review
+   U6 og U8, med «I dag»-kortet). Ved siden af pillen er dagens ret for smal til dyret */
 @media (min-width: 1000px) and (min-height: 521px) and (orientation: landscape) {
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .forside-nu { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 12px 24px 0; }
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .forside-timer { flex: none; padding: 0; }
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .forside-timer .pille { margin-top: 0; }
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .forside-idag { flex: 0 1 860px; min-width: 0; padding: 0; }
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .knap.idag-kort { width: 100%; }
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .idag-navn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .forside:has(.forside-idag):has(.forside-timer .pille:not([hidden])) .gruppe-knapper { --rest: 408px; }
+  .forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .forside-nu { display: flex; justify-content: center; align-items: flex-end; gap: 16px; width: min(100%, 1180px); margin: 0 auto; padding: 0 24px; }
+  .forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .forside-timer { flex: none; padding: 0; }
+  .forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .forside-timer .pille { margin: 0 0 14px; }
+  .forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .forside-uge { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; padding: 10px 0 0; }
+  .forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .uge-dyr { display: none; }
+  .forside:has(.forside-uge):has(.forside-timer .pille:not([hidden])) .gruppe-knapper { --rest: 390px; }
+}
+/* Smalle vinduer på langs (fx 901×800): dagens ret har ikke plads til både navnet og dyret i rækken */
+@media (min-width: 701px) and (max-width: 999px) and (min-height: 521px) and (orientation: landscape) {
+  .uge-dyr { display: none; }
+}
+/* iPad på højkant: dagens ret har sin egen række øverst, og de seks andre dage står i én række under den (i én række
+   ville navnet kun få ca. 100 px på 768 px). Tallerkenerne står allerede på deres mindste på højkant, så siden ruller */
+@media (min-width: 701px) and (orientation: portrait) {
+  .forside-uge.med-idag .uge-dage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .forside-uge.med-idag .uge-dag.idag { grid-column: 1 / -1; order: -1; }
+  .forside:has(.forside-uge.med-idag) .gruppe-knapper { --rest: 484px; }
+  .forside:has(.forside-uge.med-idag):has(.forside-timer .pille:not([hidden])) .gruppe-knapper { --rest: 548px; }
 }
 .gruppe-knapper > li { display: flex; min-width: 0; }
 .knap.gruppe-knap {
@@ -401,9 +442,14 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 @media (max-width: 700px) {
   .gruppe-knapper { --kolonner: 2; --raekker: 5; --raek-gab: 14px; --plade: 112px; gap: var(--raek-gab) 12px; padding: 12px 12px 8px; }
   .knap.gruppe-knap { font-size: 22px; padding: 10px 8px 12px; border-radius: 24px; }
-  .forside-idag { padding: 12px 12px 0; }
-  .knap.idag-kort { gap: 12px; }
-  .idag-dyr { width: 48px; }
+  /* Ugebåndet: dagens ret fylder rækken øverst, og de andre dage står tre og tre. Uden en ret i dag (fx næste uge) fire
+     og tre i midten. order: -1 flytter kun dagens ret for øjet; Tab følger ugedagene */
+  .forside-uge { padding: 10px 12px 0; }
+  .uge-dage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .forside-uge.med-idag .uge-dag.idag { grid-column: 1 / -1; order: -1; }
+  .forside-uge:not(.med-idag) .uge-dage { display: flex; flex-wrap: wrap; justify-content: center; }
+  .forside-uge:not(.med-idag) .uge-dag { flex: 0 0 calc((100% - 3 * 8px) / 4); }
+  .uge-dyr { width: 48px; }
 }
 /* Lave skærme på langs (iPhone på tværs): tallerkenen ved siden af navnet, så flere knapper kan ses ad gangen.
    Knappen er 88 px høj, mindstemålet for små fingre: tallerken 64 + padding 18 + kant 6 (e2e måler det; med 6 px padding 82) */
@@ -416,10 +462,22 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .gruppe-knapper:has(> li:nth-child(12):last-child) { --plade: 64px; }
   .gruppe-knapper:has(> li:nth-child(11):last-child) .gruppe-knap,
   .gruppe-knapper:has(> li:nth-child(12):last-child) .gruppe-knap { gap: 10px; padding: 9px 12px; }
+  /* Ugebåndet er kun dagens ret, som «I dag»-kortet før: hele ugen skubbede den første række knapper under kanten.
+     Uden en ret i dag intet bånd, og undertitlen står igen */
+  .forside-uge:not(.med-idag), .uge-titel, .uge-dag:not(.idag) { display: none; }
+  .uge-dage { display: flex; justify-content: center; }
+  .uge-dag.idag:not(.fri) { flex: 0 1 620px; }
+  .forside:has(.forside-uge:not(.med-idag)) .forside-titel p { display: block; }
 }
 
-/* «Voksne: hold» og hjertet under knapperne. Rækken er lige høj med og uden hjertet, så knapperne ikke flytter sig */
+/* «Ugeplan: hold» og hjertet under knapperne. Rækken er lige høj med og uden hjertet, så knapperne ikke flytter sig */
 .forside-voksen { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: calc(var(--tryk) + 18px); padding: 6px 24px 12px; }
+/* «Ingen ugeplan endnu» (v18): til den voksne, lille og blid ved holdet. Under 560 px på sin egen linje under knapperne */
+.forside-uge-tom { max-width: 10em; font-size: 15px; line-height: 1.25; color: var(--kakao-blid); }
+@media (max-width: 559px) {
+  .forside-voksen:has(.forside-uge-tom) { flex-wrap: wrap; row-gap: 4px; }
+  .forside-uge-tom { flex-basis: 100%; max-width: none; text-align: center; }
+}
 .knap.forside-favoritter { background: var(--tomat-lys); }
 .knap.forside-favoritter .ikon { width: 34px; height: 34px; fill: var(--tomat); }
 /* Til den voksne: lille og blid nederst på forsiden */

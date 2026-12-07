@@ -3,7 +3,7 @@
 // rigtige opskrifter fra disken, så rute, lyd og fejlskærme testes uden en browser. Mål og layout prøves i test-css.js og
 // i WebKit (test-e2e.js).
 // Kør:  node test/test-forside.js
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import { GRUPPER, AFTENSMAD, AFTENSMAD_GRUPPER, VARER, gruppeSoegeord, grafikGru
 import { kod } from '../js/plankode.js';
 import { planMandag, idag } from '../js/tid.js';
 import { soeg, soegeTekst } from '../js/soeg.js';
-import { FAVORITTER, gruppeRute, forsideGrupper, gruppeAf, gruppeRetter, tilbageFraRet, rulleplads, blandet } from '../js/grupper.js';
+import { FAVORITTER, gruppeRute, forsideGrupper, gruppeAf, gruppeRetter, tilbageFraRet, rulleplads, blandet, ugeBaandData } from '../js/grupper.js';
 import { lavModel, erLynhurtig, harTid } from '../js/model.js';
 import { utenBloede, kortNavn } from '../js/tekst.js';
 import { UDGAVE } from '../js/version.js';
@@ -253,6 +253,7 @@ let rod;
 let meddelelse;
 let fokus = null;
 let vinduesLyttere = {};
+let dokLyttere = {};
 let ur = 10000;
 let sagt = [];
 let rullet = [];
@@ -294,9 +295,9 @@ function lavEl(tag) {
     remove() { if (this.mor) this.mor.born = this.mor.born.filter((x) => x !== this); },
     addEventListener(type, fn) { (this.lyt[type] ??= []).push(fn); },
     removeEventListener(type, fn) { this.lyt[type] = (this.lyt[type] || []).filter((x) => x !== fn); },
-    focus() { fokus = this; },
+    focus(o) { fokus = this; this.fokusMed = o; },
     blur() { if (fokus === this) fokus = null; },
-    scrollIntoView() {},
+    scrollIntoView(o) { this.rulletInd = o ?? true; },
     select() {},
     setSelectionRange() {},
     getBoundingClientRect: () => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }),
@@ -339,12 +340,12 @@ function passer(e, sel, inden) {
 globalThis.document = {
   title: '',
   visibilityState: 'visible',
-  addEventListener() {},
-  removeEventListener() {},
+  addEventListener: (type, fn) => { (dokLyttere[type] ??= []).push(fn); },
+  removeEventListener: (type, fn) => { dokLyttere[type] = (dokLyttere[type] || []).filter((x) => x !== fn); },
   createElement: lavEl,
   createElementNS: (ns, tag) => lavEl(tag),
   createTextNode: (tekst) => ({ textContent: String(tekst) }),
-  getElementById: (id) => (id === 'app' ? rod : id === 'meddelelse' ? meddelelse : null),
+  getElementById: (id) => (id === 'app' ? rod : id === 'meddelelse' ? meddelelse : rod.querySelector('[id="' + id + '"]')),
   querySelector: (sel) => rod.querySelector(sel),
   querySelectorAll: (sel) => rod.querySelectorAll(sel),
   get activeElement() { return fokus; },
@@ -365,6 +366,14 @@ Object.defineProperty(globalThis, 'navigator', { value: { onLine: true }, config
 Object.defineProperty(globalThis, 'performance', { value: { now: () => ur }, configurable: true });
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 globalThis.requestAnimationFrame = () => 0;
+// En lang timer i appen (låsen efter 10 min, forsidens midnat) må ikke holde testen i gang, til den løber ud: hver start()
+// er en ny app.js, og den gamle rydder aldrig op. Timere på et minut eller mere slipper derfor processen (unref)
+const ekteSetTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (fn, ms, ...a) => {
+  const t = ekteSetTimeout(fn, ms, ...a);
+  if (ms >= 60000) t.unref();
+  return t;
+};
 globalThis.cancelAnimationFrame = () => {};
 const lageret = new Map();
 globalThis.localStorage = {
@@ -404,6 +413,7 @@ async function start(hash = '#/', { hent = null, foer = null } = {}) {
   meddelelse = lavEl('div');
   fokus = null;
   vinduesLyttere = {};
+  dokLyttere = {};
   sagt = [];
   rullet = [];
   skrivninger = [];
@@ -429,6 +439,11 @@ const gaaTil = (hash) => {
   lokation.hash = hash;
   for (const fn of vinduesLyttere.hashchange || []) fn();
   ur += 1000;
+};
+// Appen kommer frem igen (visibilitychange): kun lytterne fra den app.js, der kører nu (start() rydder dem)
+const synlig = () => {
+  document.visibilityState = 'visible';
+  for (const fn of dokLyttere.visibilitychange || []) fn({ type: 'visibilitychange' });
 };
 const skriv = (felt, tekst) => {
   felt.value = tekst;
@@ -844,7 +859,9 @@ test('#/gruppe/favoritter uden favoritter forklarer det og fører til forsiden',
   assert.equal(location.hash, '#/');
 });
 
-test('«Voksne: hold» står under knapperne', async () => {
+// v18: «Ugeplan: hold» (før «Voksne: hold»), som børnenes vej tilbage til ugeplanen: holdet åbner voksendelens forside,
+// og den er ugeplanen
+test('«Ugeplan: hold» står under knapperne', async () => {
   await start();
   const main = rod.querySelector('main');
   const dele = main.born.map((b) => b.className);
@@ -853,7 +870,8 @@ test('«Voksne: hold» står under knapperne', async () => {
   assert.ok(dele.indexOf('forside-indhold') < dele.indexOf('forside-voksen'));
   assert.ok(dele.indexOf('forside-voksen') < dele.indexOf('forside-fod'));
   // Review R2 (15-11): navnet begynder med den tekst, man ser, så stemmestyring finder knappen (som L4)
-  assert.match(hold.getAttribute('aria-label'), /^Voksne: hold\b/);
+  assert.match(hold.getAttribute('aria-label'), /^Ugeplan: hold\b/);
+  assert.equal(hold.textContent, 'Ugeplan: hold');
 });
 
 // En app på hjemmeskærmen har ingen genindlæs-knap (Jimmy 19-11: v9 på iPhonen, selvom v12 var live), så med en service
@@ -1824,43 +1842,325 @@ const planMed = (uge, i, ret, af = 'rosa') => () => {
   if (ret) dage[i] = { ret, af, n: 4 };
   assert.ok(Lager.gemUge({ uge, dage }, FILER), 'planen blev gemt');
 };
-const idagKort = () => rod.querySelector('.idag-kort');
+// ---------- Ugebåndet på forsiden (v18, designforslag 1 fra 06-12-2026) ----------
+// Ugens dage under dugen: i dag fremhævet og valgt på forhånd, ✓ på dagene før, der er lavet, og «Næste uge», når planen
+// er til ugen efter. Kun læsning af kog-uge-v1 og kog-familie-v1. Datoerne står fast (mock.timers), så testen ikke
+// afhænger af ugedagen, den køres på
+const UGE50 = '2026-12-07'; // mandag i uge 50
+const ONSDAG = new Date(2026, 11, 9, 12, 0).getTime(); // onsdag i uge 50 kl. 12, lokal tid
+const planFra = (uge, dage, ekstra = {}) => ({ v: 1, uge, dage, n: 4, prBarn: 1, rettet: null, laast: false, ...ekstra });
+const dagMed = (ret, af = 'bo') => ({ ret, af, n: 4 });
+const tomme = () => [null, null, null, null, null, null, null];
+const medDato = (t, ms, apis = ['Date']) => {
+  t.after(() => mock.timers.reset());
+  mock.timers.enable({ apis, now: ms });
+};
+// Planen (og «lavet»: { id: dato }) gemmes gennem js/lager.js, før appen starter
+const gemPlan = (uge, dage, lavet = {}) => () => {
+  assert.ok(Lager.gemUge({ uge, dage }, FILER), 'planen blev gemt');
+  for (const [id, dato] of Object.entries(lavet)) assert.ok(Lager.markerLavet(id, dato, FILER), id + ' blev markeret som lavet');
+};
+const baand = () => rod.querySelector('.forside-uge');
+const baandDage = () => rod.querySelectorAll('.uge-dag');
+const baandKnap = (i) => baandDage()[i].querySelector('button');
+const navnPaa = (id) => lavModel(JSONER.get(id)).navn.replace(/\u00AD/g, '');
+const idagI = () => baandDage().findIndex((li) => li.classList.contains('idag'));
 
-test('«I dag» på forsiden: dagens ret fra ugeplanen som en knap, der åbner retten, og grupperne står der stadig', async () => {
-  const id = UGE[3];
-  await start('#/', { foer: planMed(denneMandag(), dagNr(), id) });
-  const k = idagKort();
-  assert.ok(k, 'kortet står på forsiden');
-  assert.equal(k.tag, 'button');
-  assert.equal(k.getAttribute('aria-label'), 'I dag laver vi ' + lavModel(JSONER.get(id)).navn.replace(/\u00AD/g, ''));
-  assert.equal(k.dataset.ret, id);
-  assert.equal(k.dataset.gruppe, gruppeAf(id, INDEX.grupper));
-  assert.ok(k.querySelector('.idag-dyr'), 'dyret, der valgte retten');
-  assert.match(k.textContent, /^I dag laver vi/);
-  // Review U6 og U8 (15-11): timeren og kortet har en fælles forælder, så de kan stå i én række på langs (app.css).
-  // Timeren først, så Tab og skærmlæseren tager dem i den rækkefølge, de står
-  const nu = k.closest('.forside-nu');
-  assert.ok(nu, 'kortet står i .forside-nu');
-  assert.deepEqual(nu.born.map((x) => x.className), ['forside-timer', 'forside-idag']);
-  assert.deepEqual(knapper().map((x) => x.dataset.gruppe), KNAPPER, 'de 11 grupper står der stadig');
-  assert.deepEqual(skrivninger, [], 'forsiden gemmer intet');
-  tryk(k);
-  assert.equal(location.hash, '#/ret/' + id);
+test('ugeBaandData: ugen med i dag, ✓ på dagene før, der er lavet den dag, og frie dage', () => {
+  const [a, b, c, d] = UGE;
+  const p = planFra(UGE50, [dagMed(a), dagMed(b, 'rosa'), dagMed(c, 'pip'), null, dagMed(d), null, null]);
+  // a lavet mandag (✓). b lavet i dag, ikke tirsdag (ingen ✓). c er dagens ret: ingen ✓, den er dagens knap
+  const lavet = { [a]: { gange: 2, sidst: '2026-12-07' }, [b]: { gange: 1, sidst: '2026-12-09' }, [c]: { gange: 1, sidst: '2026-12-09' } };
+  const senere = (i) => ({ i, ret: null, af: null, naar: 'senere', lavet: false });
+  assert.deepEqual(ugeBaandData(p, '2026-12-09', lavet), {
+    naeste: false, uge: UGE50, nr: 50, idag: 2, dage: [
+      { i: 0, ret: a, af: 'bo', naar: 'foer', lavet: true },
+      { i: 1, ret: b, af: 'rosa', naar: 'foer', lavet: false },
+      { i: 2, ret: c, af: 'pip', naar: 'idag', lavet: false },
+      senere(3),
+      { i: 4, ret: d, af: 'bo', naar: 'senere', lavet: false },
+      senere(5),
+      senere(6),
+    ],
+  });
+  // Søndag i samme uge: alle dage før i dag er «foer», og onsdagens ret (lavet onsdag) har nu sit ✓
+  const s = ugeBaandData(p, '2026-12-13', lavet);
+  assert.equal(s.idag, 6);
+  assert.deepEqual(s.dage.map((x) => x.naar), ['foer', 'foer', 'foer', 'foer', 'foer', 'foer', 'idag']);
+  assert.deepEqual(s.dage.map((x) => x.lavet), [true, false, true, false, false, false, false]);
 });
 
-test('«I dag» står der ikke uden en plan, på en tom dag, med en plan til en anden uge, eller med en plan fra en nyere udgave', async () => {
-  const id = UGE[3];
-  const naesteMandag = planMandag() === denneMandag() ? idag(new Date(Date.now() + 7 * 864e5)) : planMandag();
+test('ugeBaandData: en plan til næste uge er «Næste uge» uden i dag og uden ✓, fra mandag til søndag i ugen før', () => {
+  const [a] = UGE;
+  const p = planFra('2026-12-14', [dagMed(a), null, null, null, null, null, null]);
+  for (const dato of ['2026-12-07', '2026-12-09', '2026-12-13']) {
+    const u = ugeBaandData(p, dato, { [a]: { gange: 1, sidst: '2026-12-14' } });
+    assert.ok(u, dato);
+    assert.equal(u.naeste, true, dato);
+    assert.equal(u.idag, -1, dato);
+    assert.equal(u.nr, 51, dato);
+    assert.ok(u.dage.every((x) => x.naar === 'senere' && !x.lavet), dato);
+  }
+});
+
+test('ugeBaandData: intet bånd uden plan, med en låst eller tom plan, en uge, der er gået, eller en uge længere ude', () => {
+  const [a, b] = UGE;
+  const fuld = [dagMed(a), dagMed(b), null, null, null, null, null];
   const tilfaelde = [
-    ['ingen plan', null],
-    ['dagen er tom', planMed(denneMandag(), (dagNr() + 1) % 7, id)],
-    ['næste uge', planMed(naesteMandag, dagNr(), id)],
-    ['nyere udgave', () => { lageret.set('kog-uge-v1', JSON.stringify({ v: 99, uge: denneMandag(), dage: [0, 1, 2, 3, 4, 5, 6].map(() => ({ ret: id, af: 'bo', n: 4 })) })); }],
+    ['ingen plan', null, '2026-12-09'],
+    ['låst (en nyere udgave)', planFra(UGE50, fuld, { laast: true }), '2026-12-09'],
+    ['tom', planFra(UGE50, tomme()), '2026-12-09'],
+    ['ingen uge', planFra(null, fuld), '2026-12-09'],
+    ['ugen er gået', planFra('2026-11-30', fuld), '2026-12-07'],
+    ['om to uger', planFra('2026-12-21', fuld), '2026-12-07'],
+    ['8 dage før planens mandag', planFra('2026-12-14', fuld), '2026-12-06'],
+    ['datoen passer ikke', planFra(UGE50, fuld), '09-12-2026'],
+    ['dagene mangler', planFra(UGE50, null), '2026-12-09'],
+    ['for få dage', planFra(UGE50, fuld.slice(0, 6)), '2026-12-09'],
   ];
-  for (const [navn, foer] of tilfaelde) {
+  for (const [navn, p, dato] of tilfaelde) assert.equal(ugeBaandData(p, dato, {}), null, navn);
+});
+
+test('ugeBaandData: «lavet» læses kun som egne felter, og et forkert «lavet» giver hverken ✓ eller en fejl', () => {
+  const [a, b] = UGE;
+  const p = planFra(UGE50, [dagMed(a), dagMed(b), null, null, null, null, null]);
+  const arvet = Object.create({ [a]: { gange: 1, sidst: UGE50 } });
+  for (const lavet of [arvet, null, undefined, {}, { [a]: null }, { [a]: { sidst: 20261207 } }, { [a]: 'mandag' }, []]) {
+    const u = ugeBaandData(p, '2026-12-09', lavet);
+    assert.ok(u && u.dage.every((x) => x.lavet === false), String(lavet && JSON.stringify(lavet)));
+  }
+});
+
+test('ugebåndet: ugens dage under dugen, i dag fremhævet og valgt, ✓ på dagene før, og grupperne står der stadig', async (t) => {
+  medDato(t, ONSDAG);
+  const [a, b, c, d] = UGE;
+  await start('#/', { foer: gemPlan(UGE50, [dagMed(a), dagMed(b, 'rosa'), dagMed(c, 'pip'), null, dagMed(d), null, null], { [a]: UGE50 }) });
+  const u = baand();
+  assert.ok(u, 'båndet står på forsiden');
+  assert.equal(u.tag, 'section');
+  assert.equal(u.className, 'forside-uge denne med-idag');
+  const titel = u.querySelector('h2');
+  assert.equal(titel.textContent, 'Denne uge · uge 50');
+  assert.equal(u.getAttribute('aria-labelledby'), titel.getAttribute('id'));
+  // Safari fjerner listesemantikken, når list-style er none
+  assert.equal(u.querySelector('ol').getAttribute('role'), 'list');
+  assert.deepEqual(baandDage().map((li) => li.className),
+    ['uge-dag foer lavet', 'uge-dag foer', 'uge-dag idag', 'uge-dag senere fri', 'uge-dag senere', 'uge-dag senere fri', 'uge-dag senere fri']);
+  assert.deepEqual(baandDage().map((li) => li.querySelector('button')?.dataset.ret ?? null), [a, b, c, null, d, null, null]);
+  // Båndets knapper er ikke kort: e2e tæller forsidens kort (0) og kortene i rulningen
+  assert.equal(rod.querySelectorAll('.kort').length, 0);
+  for (const i of [0, 1, 2, 4]) {
+    assert.ok(baandKnap(i).classList.contains('uge-ret') && baandKnap(i).classList.contains('knap'), 'dag ' + i);
+    assert.equal(baandKnap(i).getAttribute('type'), 'button');
+    assert.equal(baandKnap(i).dataset.gruppe, gruppeAf(baandKnap(i).dataset.ret, INDEX.grupper), 'gruppens farve på dag ' + i);
+  }
+  // I dag: valgt på forhånd, «I dag» og navnet, og dyret, der valgte retten
+  assert.equal(baandKnap(2).getAttribute('aria-label'), 'I dag laver vi ' + navnPaa(c));
+  assert.ok(baandKnap(2).classList.contains('valgt'), 'dagens ret er valgt på forhånd');
+  assert.ok(baandKnap(2).querySelector('.uge-dyr'), 'dyret, der valgte retten');
+  assert.match(baandKnap(2).textContent, /^I dag/);
+  // Dagene før: ✓ kun på den, der er lavet den dag
+  assert.equal(baandKnap(0).getAttribute('aria-label'), 'Mandag: ' + navnPaa(a) + '. Lavet.');
+  assert.ok(baandKnap(0).querySelector('.uge-lavet'), '✓ på mandagen');
+  assert.equal(baandKnap(1).getAttribute('aria-label'), 'Tirsdag: ' + navnPaa(b) + '.');
+  assert.equal(baandKnap(1).querySelector('.uge-lavet'), null);
+  assert.equal(baandKnap(4).getAttribute('aria-label'), 'Fredag: ' + navnPaa(d) + '.');
+  assert.ok(!baandKnap(0).classList.contains('valgt') && !baandKnap(4).classList.contains('valgt'), 'kun dagens ret er valgt');
+  // En fri dag har intet tryk, men skærmlæseren får dagen
+  assert.equal(baandDage()[3].querySelector('button'), null);
+  assert.equal(baandDage()[3].querySelector('.sr-kun').textContent, 'Torsdag: ingen ret.');
+  // Timeren først, så båndet (review U6 og U8: de har en fælles forælder og kan stå i én række på langs)
+  assert.deepEqual(u.closest('.forside-nu').born.map((x) => x.className), ['forside-timer', 'forside-uge denne med-idag']);
+  assert.deepEqual(knapper().map((x) => x.dataset.gruppe), KNAPPER, 'grupperne står der stadig');
+  assert.equal(rod.querySelector('.forside-uge-tom'), null, 'ingen «Ingen ugeplan endnu» med en plan');
+  assert.deepEqual(skrivninger, [], 'forsiden gemmer intet');
+  // Ét tryk åbner dagens ret, som «I dag»-kortet før
+  tryk(baandKnap(2));
+  assert.equal(location.hash, '#/ret/' + c);
+  assert.equal(sagt.at(-1).hash, '#/ret/' + c);
+  assert.deepEqual(skrivninger, [], 'trykket gemmer intet');
+});
+
+test('ugebåndet: første tryk på en anden dag siger retten og vælger den, andet tryk åbner den, og pilen fører tilbage', async (t) => {
+  medDato(t, ONSDAG);
+  const [a, b, c, d] = UGE;
+  await start('#/', { foer: gemPlan(UGE50, [dagMed(a), dagMed(b), dagMed(c), null, dagMed(d), null, null]) });
+  sagt = [];
+  tryk(baandKnap(4));
+  assert.equal(location.hash, '#/', 'første tryk bliver på forsiden');
+  assert.equal(sagt.length, 1);
+  assert.match(sagt[0].tekst, /\. Tryk igen for at starte\.$/);
+  assert.ok(baandKnap(4).classList.contains('valgt'));
+  assert.ok(!baandKnap(2).classList.contains('valgt'), 'dagens ret er ikke valgt længere');
+  // Første tryk på dagens ret, når en anden er valgt, vælger den igen og siger den
+  tryk(baandKnap(2));
+  assert.equal(location.hash, '#/');
+  assert.equal(sagt.length, 2);
+  tryk(baandKnap(4));
+  tryk(baandKnap(4));
+  assert.equal(location.hash, '#/ret/' + d, 'andet tryk åbner retten');
+  assert.equal(rod.querySelector('.topbar .knap').getAttribute('aria-label'), 'Tilbage');
+  tryk(rod.querySelector('.topbar .knap'));
+  assert.equal(location.hash, '#/', 'pilen fører tilbage til forsiden');
+  assert.ok(baand(), 'båndet står der igen');
+  assert.ok(baandKnap(2).classList.contains('valgt'), 'tilbage på forsiden er dagens ret valgt igen');
+  assert.deepEqual(skrivninger, []);
+});
+
+test('ugebåndet: en plan til næste uge viser «Næste uge» uden «I dag», og intet er valgt', async (t) => {
+  medDato(t, new Date(2026, 11, 13, 19, 0).getTime()); // søndag aften
+  const [a, b] = UGE;
+  await start('#/', { foer: gemPlan('2026-12-14', [dagMed(a), null, dagMed(b), null, null, null, null]) });
+  const u = baand();
+  assert.ok(u, 'båndet står på forsiden');
+  assert.equal(u.className, 'forside-uge naeste');
+  assert.equal(u.querySelector('h2').textContent, 'Næste uge · uge 51');
+  assert.equal(idagI(), -1, 'ingen dag er i dag');
+  assert.ok(baandDage().every((li) => li.classList.contains('senere')));
+  assert.equal(rod.querySelectorAll('.uge-ret.valgt').length, 0);
+  assert.equal(baandKnap(0).getAttribute('aria-label'), 'Mandag: ' + navnPaa(a) + '.');
+  tryk(baandKnap(0));
+  assert.equal(location.hash, '#/', 'første tryk siger kun retten');
+  tryk(baandKnap(0));
+  assert.equal(location.hash, '#/ret/' + a);
+});
+
+test('ugebåndet: intet bånd med en låst eller tom plan, en uge, der er gået, eller en uge længere ude, og «Ingen ugeplan endnu» ved holdet', async (t) => {
+  medDato(t, ONSDAG);
+  const id = UGE[3];
+  const fuld = [dagMed(id), null, dagMed(id), null, null, null, null];
+  const tilfaelde = [
+    ['ingen plan', null, true],
+    ['tom plan', gemPlan(UGE50, tomme()), true],
+    ['ugen er gået', gemPlan('2026-11-30', fuld), true],
+    ['om to uger', gemPlan('2026-12-21', fuld), true],
+    // En plan fra en nyere udgave findes, men kan ikke læses her: intet bånd og ingen «Ingen ugeplan endnu»
+    ['nyere udgave', () => { lageret.set('kog-uge-v1', JSON.stringify({ v: 99, uge: UGE50, dage: fuld })); }, false],
+  ];
+  for (const [navn, foer, tomLinje] of tilfaelde) {
     await start('#/', { foer });
-    assert.equal(idagKort(), null, navn);
+    assert.equal(baand(), null, navn);
     assert.deepEqual(knapper().map((x) => x.dataset.gruppe), KNAPPER, navn);
+    const linje = rod.querySelector('.forside-uge-tom');
+    if (!tomLinje) {
+      assert.equal(linje, null, navn);
+      continue;
+    }
+    assert.ok(linje, navn + ': linjen til den voksne');
+    assert.equal(linje.tag, 'p', navn);
+    assert.equal(linje.textContent, 'Ingen ugeplan endnu', navn);
+    assert.ok(linje.closest('.forside-voksen'), navn + ': ved holdet');
+    const hold = rod.querySelector('.forside-voksen .voksen-hold');
+    assert.equal(hold.getAttribute('aria-describedby'), linje.getAttribute('id'), navn + ': holdet siger linjen til skærmlæseren');
+    assert.deepEqual(skrivninger, [], navn);
+  }
+});
+
+test('ugebåndet: en ret, der ikke kunne hentes, har intet tryk, og de andre dage står der stadig', async (t) => {
+  medDato(t, ONSDAG);
+  const [a, b, c] = UGE;
+  await start('#/', {
+    foer: gemPlan(UGE50, [dagMed(a), null, dagMed(b), null, dagMed(c), null, null]),
+    hent: (sti) => (sti === 'opskrifter/' + c + '.json' ? HENT_FEJL_TEST : undefined),
+  });
+  assert.ok(baand());
+  assert.equal(baandDage()[4].querySelector('button'), null, 'fredagens ret kunne ikke hentes');
+  assert.equal(baandDage()[4].className, 'uge-dag senere fri');
+  assert.equal(baandDage()[4].querySelector('.sr-kun').textContent, 'Fredag: retten kunne ikke hentes.');
+  assert.ok(baandKnap(0) && baandKnap(2), 'mandag og i dag har deres knap');
+  // Dagens ret kunne ikke hentes: båndet står, men uden en valgt ret og uden «med-idag»
+  await start('#/', {
+    foer: gemPlan(UGE50, [dagMed(a), null, dagMed(c), null, null, null, null]),
+    hent: (sti) => (sti === 'opskrifter/' + c + '.json' ? HENT_FEJL_TEST : undefined),
+  });
+  assert.equal(baand().className, 'forside-uge denne');
+  assert.equal(baandDage()[2].className, 'uge-dag idag fri');
+  assert.equal(rod.querySelectorAll('.uge-ret.valgt').length, 0);
+});
+
+// Forsiden tegnes igen, når datoen skifter: når appen kommer frem igen (visibilitychange), og ved midnat, mens forsiden står
+// åben (iPad'en står fremme natten over). Før viste den gårsdagens ret, til der blev trykket
+test('ugebåndet: forsiden tegnes igen ved midnat, mens den står åben, men ikke på en anden skærm', async (t) => {
+  medDato(t, new Date(2026, 11, 9, 23, 59, 30).getTime(), ['Date', 'setTimeout']);
+  const [a, b, c, d] = UGE;
+  await start('#/', { foer: gemPlan(UGE50, [dagMed(a), dagMed(b), dagMed(c), dagMed(d), null, null, null]) });
+  const foer = rod.querySelector('main');
+  assert.equal(idagI(), 2, 'onsdag');
+  mock.timers.tick(31000);
+  assert.notEqual(rod.querySelector('main'), foer, 'forsiden er tegnet igen');
+  assert.equal(idagI(), 3, 'torsdag efter midnat');
+  assert.ok(baandKnap(3).classList.contains('valgt'), 'torsdagens ret er valgt');
+  // Næste midnat på en anden skærm: intet tegnes om
+  gaaTil('#/gruppe/' + KNAPPER[0]);
+  const gruppe = rod.querySelector('main');
+  mock.timers.tick(24 * 3600 * 1000);
+  assert.equal(rod.querySelector('main'), gruppe, 'gruppeskærmen står uændret');
+  assert.equal(location.hash, '#/gruppe/' + KNAPPER[0]);
+  assert.deepEqual(skrivninger, []);
+});
+
+test('ugebåndet: forsiden tegnes igen, når appen kommer frem en ny dag, men ikke samme dag', async (t) => {
+  medDato(t, ONSDAG, ['Date', 'setTimeout']);
+  const [a, b, c, d] = UGE;
+  await start('#/', { foer: gemPlan(UGE50, [dagMed(a), dagMed(b), dagMed(c), dagMed(d), null, null, null]) });
+  const foer = rod.querySelector('main');
+  synlig();
+  assert.equal(rod.querySelector('main'), foer, 'samme dag: forsiden tegnes ikke om under barnets finger');
+  mock.timers.setTime(new Date(2026, 11, 10, 7, 30).getTime());
+  synlig();
+  assert.notEqual(rod.querySelector('main'), foer, 'en ny dag: forsiden er tegnet igen');
+  assert.equal(idagI(), 3, 'torsdag');
+  // Også når siden kommer tilbage fra browserens bfcache (pageshow)
+  const torsdag = rod.querySelector('main');
+  mock.timers.setTime(new Date(2026, 11, 11, 7, 30).getTime());
+  for (const fn of vinduesLyttere.pageshow || []) fn({ persisted: true });
+  assert.notEqual(rod.querySelector('main'), torsdag);
+  assert.equal(idagI(), 4, 'fredag');
+  // Ikke på en anden skærm
+  gaaTil('#/gruppe/' + KNAPPER[0]);
+  const gruppe = rod.querySelector('main');
+  mock.timers.setTime(new Date(2026, 11, 12, 7, 30).getTime());
+  synlig();
+  assert.equal(rod.querySelector('main'), gruppe);
+});
+
+// v18: en tom uge på voksendelens forside har én vej ind fra telefonen. «Hent fra telefonen» åbner «Mere» med fokus i
+// feltet til linket: focus() med preventScroll (appens regel), og feltet rulles selv frem til midten, for WebKit ruller
+// ikke ved focus() fra et script. På de voksnes skærm (telefonen selv) og med en ret i ugen står knappen ikke
+test('en tom uge: «Hent fra telefonen» åbner «Mere» med fokus i feltet til linket, men ikke på telefonen selv', async () => {
+  await start('#/voksen');
+  try {
+    holdInde(rod.querySelector('.voksen-vagt'));
+    const b = rod.querySelector('[data-fokus="hent-telefon"]');
+    assert.ok(b, 'knappen står i den tomme uge');
+    assert.ok(b.closest('.voksen-uge-tom'));
+    assert.equal(b.tag, 'button');
+    assert.equal(b.textContent, 'Hent fra telefonen');
+    tryk(b);
+    assert.equal(location.hash, '#/voksen/mere');
+    assert.ok(fokus, 'noget har fokus');
+    assert.equal(fokus.getAttribute('id'), 'plan-link-felt');
+    assert.deepEqual(fokus.fokusMed, { preventScroll: true });
+    assert.equal(fokus.rulletInd && fokus.rulletInd.block, 'center', 'feltet er rullet frem');
+    assert.deepEqual(skrivninger, []);
+  } finally {
+    gaaTil('#/');
+  }
+  await start('#/', { foer: enhed({ voksen: true }) });
+  try {
+    assert.equal(location.hash, '#/voksen');
+    assert.ok(rod.querySelector('.voksen-uge-tom'), 'ugen er tom');
+    assert.equal(rod.querySelector('[data-fokus="hent-telefon"]'), null, 'de voksnes skærm er telefonen');
+  } finally {
+    gaaTil('#/');
+  }
+  await start('#/voksen', { foer: planMed(denneMandag(), dagNr(), UGE[3]) });
+  try {
+    holdInde(rod.querySelector('.voksen-vagt'));
+    assert.equal(rod.querySelector('.voksen-uge-tom'), null);
+    assert.equal(rod.querySelector('[data-fokus="hent-telefon"]'), null, 'ugen har en ret');
+  } finally {
+    gaaTil('#/');
   }
 });
 
@@ -1872,7 +2172,8 @@ test('ugeplanen ligger bag låsen: #/uge viser holdet, holdet åbner voksendelen
     assert.equal(overskrift(), 'Til de voksne');
     assert.equal(location.hash, '#/voksen', 'den gamle adresse er skiftet til den nye');
     // Review R2 (15-11): også vagtens hold hedder det, man ser
-    assert.match(rod.querySelector('.voksen-vagt').getAttribute('aria-label'), /^Voksne: hold\b/);
+    assert.match(rod.querySelector('.voksen-vagt').getAttribute('aria-label'), /^Ugeplan: hold\b/);
+    assert.equal(rod.querySelector('.voksen-vagt').textContent, 'Ugeplan: hold');
     holdInde(rod.querySelector('.voksen-vagt'));
     assert.equal(location.hash, '#/voksen');
     assert.ok(rod.querySelector('main.voksen-forside'), 'voksendelens forside efter holdet');

@@ -215,6 +215,8 @@
 /* Hele ugen er tom: en linje hjælp og «Lad børnene vælge» (Rosa i knappen) */
 .voksen-uge-tom { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 18px; }
 .voksen-uge-tom p { max-width: 36em; }
+/* «Lad børnene vælge» og «Hent fra telefonen» (v18) side om side, under hinanden, når der ikke er plads */
+.voksen-uge-tom-knapper { display: flex; flex-wrap: wrap; gap: 12px; }
 .knap.voksen-boern { padding-left: 18px; }
 
 /* Nederst: hvornår voksendelen lukker, og «Luk» */
