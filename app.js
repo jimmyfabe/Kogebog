@@ -248,20 +248,30 @@ function huskFra(ret, y = window.scrollY) {
   S.fra = { hash: location.hash, ret, y };
 }
 
-function kortTryk(id, b) {
+// Andet tryk på en ret: den åbnes, og dens pil fører tilbage hertil. Navnet, og har retten voksen-trin, bagefter én gang,
+// at den laves sammen med en voksen (null: kun navnet)
+function aabnRet(id) {
   const m = udgave(S.retter.get(id));
+  huskFra(id);
+  naviger(hashFor.ret(id), () => Tale.sig(R.retAaben(m), { derefter: R.voksenStart(m) }));
+}
+
+// Første tryk på en ret: navnet og «Tryk igen for at starte». Spærren, så et dobbelttryk ikke også åbner den
+function sigValgt(id) {
+  S.spaerTil = performance.now() + SPAERRE_MS;
+  Tale.sig(R.retValgt(udgave(S.retter.get(id))));
+}
+
+function kortTryk(id, b) {
   if (S.valgtKort === id) {
     S.valgtKort = null;
-    huskFra(id);
-    // Navnet, og har retten voksen-trin, bagefter én gang, at den laves sammen med en voksen (null: kun navnet)
-    naviger(hashFor.ret(id), () => Tale.sig(R.retAaben(m), { derefter: R.voksenStart(m) }));
+    aabnRet(id);
     return;
   }
   S.valgtKort = id;
   for (const k of rod.querySelectorAll('.kort.valgt')) k.classList.remove('valgt');
   b.classList.add('valgt');
-  S.spaerTil = performance.now() + SPAERRE_MS;
-  Tale.sig(R.retValgt(m));
+  sigValgt(id);
 }
 
 // «Én opskrift kunne ikke læses (…)»: til den voksne, så en ret ikke forsvinder i stilhed. Ingen fejl: null
