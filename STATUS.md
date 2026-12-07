@@ -2,6 +2,28 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 07-12-2026 kl. 23:42: v18 «ugebånd på forsiden» er udgivet (pushet af Claude efter regel 7)
+
+- **Hvad:** ugens dage står øverst på børnenes forside og afløser «I dag»-kortet (spec: `D:\Claude\Info\research-0612\tumbi-forside-ugeplan.md`). Dagens ret er stor; tidligere dage har ✓, når retten blev lavet. Næste uges plan vises som «Næste uge». Uden plan: «Ingen ugeplan endnu» og «Hent fra telefonen». Lave skærme (den eksisterende `max-height: 520px` i landskab) viser kun «I dag». Forsiden tegnes igen ved midnat og når appen kommer frem en ny dag. «Voksne: hold» hedder nu «Ugeplan: hold». Ingen ændring i gemte data.
+- **Pushet** `3226824` til `main` (fast sha, uden `--force`). Den lokale `main` er spolet frem til samme sha.
+- **Review** (workflow `wf_cb1ef54e-189`): code-reviewer fandt M1 (en ny dag tegnede voksendelens skærm forfra, så tekst og fokus forsvandt). Rettet i `20f1cab` med test; hovedsessionen har kørt testen mod den gamle `app.js` (fejler) og den nye (består). ui-reviewer i WebKit på 8 skærme: godkendt, 0 HØJ/MELLEM, 255 navne uden afskæring.
+- **Tests:** node 18/19 (kendt fejl: test-lyd, de 3 gamle gruppe-mp3). E2E 0 fejl: former, titler, lyn, ugeplan, voksen, skærmfund 10-11 og «hele» på `b4f94f1`; voksen, ugeplan og opdatering igen efter M1. **Ikke kørt:** tastatur, timer (ca. 50 min). Ikke afprøvet på en rigtig iPad over midnat.
+- **Regelbrud:** rettelsesagenten kørte den fulde node-suite uden `tung-koersel.sh` (resultatet er målt, låsen blev ikke holdt).
+- **LAV til senere** (ikke rettet):
+  1. Midnatsuret: ingen test opdager, hvis det ikke ryddes, eller hvis et for tidligt ur ikke stilles igen (`app.js` `planlaegNyDag`).
+  2. En opgivet genindlæsning plus en ny dag: forsiden tegnes lige før genindlæsningen. Forslag: `setTimeout(nyDag, 0)` i visibilitychange-lytteren.
+  3. «Ingen ugeplan endnu» skubber «Ugeplan: hold» ca. 79 px ud af midten på brede skærme. Forslag: teksten på egen linje.
+  4. En dag, der er gået uden at retten blev lavet, ligner næsten en kommende dag (`.uge-dag.foer`). Forslag: dæmp tallerkenen.
+  5. «Hent fra telefonen» er mindre end «Lad børnene vælge» på telefon.
+  6. På 768×1024 skubber båndet hold-knappen halvt under folden.
+  7. Næste uges bånd viser ikke, at ugen ikke er begyndt.
+  8. Efter «Hent fra telefonen» er overskriften «Mere» halvt rullet væk på 1180×820 (`block: 'center'`).
+  9. Kommentarer: `js/tid.js:92` siger stadig «I dag»-kortet, `js/lager.js:318` «Voksne» (filer i `FILER`, så de rettes med næste udgave).
+  - v17-LAV 1-6 i afsnittet 26-11 nedenfor står stadig åbne.
+- **Spørgsmål til Jimmy** (byggerens valg, står som de er): «Ingen ugeplan endnu» vises også, når planens uge er gået. Desktop 1280×720 ruller 28 px (v17: 68 px). Ved 1024×800 er 5 af 255 navne skåret af ved dyret (målt af byggeren, ikke af ui-reviewer).
+- **Port 8091** er optaget af en fremmed `py http.server` (PID 34728, startet 17-11-2026, serverer Kogebog). Ikke stoppet.
+- **Næste:** engelsk udgave (venter på Jimmys ja til forslaget 07-12) og retten «Bønneklappere» (PDF på Drev `Claude/Boenneklappere.pdf`) ind i appen.
+
 ## 26-11-2026 kl. 19:02: v17 er reviewet og godkendt, og Jimmy skal pushe
 
 - **Jimmy kører i PowerShell** (filteret blokerer `git push`):
