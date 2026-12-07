@@ -3,5 +3,5 @@
 // Hæves ved hver udgivelse, der ændrer en fil i FILER, sw.js eller lyden: løbenummeret +1 og dagens dato.
 // UDGAVE_INDHOLD er filernes fingeraftryk for nummeret. test/test-version.js fejler, når en fil ændres uden et nyt
 // nummer, og skriver de to nye linjer i fejlbeskeden.
-export const UDGAVE = 'v17 · 26-11-2026';
-export const UDGAVE_INDHOLD = 'v17:75e528ae8e7b32f4';
+export const UDGAVE = 'v18 · 07-12-2026';
+export const UDGAVE_INDHOLD = 'v18:de519ba6de94d18a';
