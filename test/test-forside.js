@@ -2124,6 +2124,73 @@ test('ugebåndet: forsiden tegnes igen, når appen kommer frem en ny dag, men ik
   assert.equal(rod.querySelector('main'), gruppe);
 });
 
+// Review M1 (v18): rute() giver 'forside' for #/voksen…, og kun forside() satte S.forsideDato, så den stod forældet, når
+// voksendelen blev vist. En ny dag tegnede derfor voksendelens skærm forfra (ved hver visibilitychange, også samme dag), og
+// teksten i et felt og fokus forsvandt. En ny dag tegner kun børnenes forside om
+test('ugebåndet: en ny dag tegner ikke voksendelen om (review M1)', async (t) => {
+  const LINK = 'https://eksempel/#/hent/halvt';
+  const medTekst = () => {
+    const felt = document.getElementById('plan-link-felt');
+    assert.ok(felt, 'feltet til linket under «Mere»');
+    felt.value = LINK;
+    felt.focus();
+    return felt;
+  };
+  const urort = (felt, main, navn) => {
+    assert.equal(rod.querySelector('main'), main, navn + ': skærmen står uændret');
+    assert.equal(document.getElementById('plan-link-felt'), felt, navn + ': samme felt');
+    assert.equal(felt.value, LINK, navn + ': teksten står');
+    assert.equal(fokus, felt, navn + ': fokus bliver i feltet');
+  };
+  // (a) Låst op fra børnenes forside onsdag kl. 23:58, «Mere» med tekst i feltet, og appen kommer frem torsdag kl. 00:01
+  medDato(t, new Date(2026, 11, 9, 23, 58).getTime());
+  await start('#/');
+  let felt;
+  let main;
+  try {
+    holdInde(rod.querySelector('.forside-voksen .voksen-hold'));
+    gaaTil('#/voksen/mere');
+    felt = medTekst();
+    main = rod.querySelector('main');
+    mock.timers.setTime(new Date(2026, 11, 10, 0, 1).getTime());
+    synlig();
+    urort(felt, main, 'låst op, en ny dag');
+    assert.equal(location.hash, '#/voksen/mere');
+  } finally {
+    // Låsen ligger i js/voksen-del.js, som start() ikke indlæser igen: luk den, så de næste tests begynder ved holdet
+    gaaTil('#/');
+  }
+  // (b) De voksnes skærm efter ét besøg på børnenes forside: voksendelens forside tegnes ikke om, hverken en ny dag eller
+  // igen samme dag
+  mock.timers.setTime(ONSDAG);
+  await start('#/', { foer: enhed({ voksen: true }) });
+  gaaTil('#/');
+  gaaTil('#/voksen');
+  main = rod.querySelector('main');
+  for (const dag of [10, 11, 12]) {
+    mock.timers.setTime(new Date(2026, 11, dag, 8, 0).getTime());
+    synlig();
+    synlig();
+    assert.equal(rod.querySelector('main'), main, 'de voksnes skærm: voksendelens forside står uændret den ' + dag + '.');
+  }
+  // (c) «Mere» på de voksnes skærm, og appen kommer frem to dage senere
+  mock.timers.setTime(ONSDAG);
+  await start('#/', { foer: enhed({ voksen: true }) });
+  gaaTil('#/');
+  gaaTil('#/voksen/mere');
+  felt = medTekst();
+  main = rod.querySelector('main');
+  mock.timers.setTime(new Date(2026, 11, 11, 9, 0).getTime());
+  synlig();
+  urort(felt, main, 'de voksnes skærm, to dage senere');
+  // Børnenes forside tegnes stadig om en ny dag
+  gaaTil('#/');
+  const forsiden = rod.querySelector('main');
+  mock.timers.setTime(new Date(2026, 11, 12, 7, 0).getTime());
+  synlig();
+  assert.notEqual(rod.querySelector('main'), forsiden, 'børnenes forside er tegnet igen');
+});
+
 // v18: en tom uge på voksendelens forside har én vej ind fra telefonen. «Hent fra telefonen» åbner «Mere» med fokus i
 // feltet til linket: focus() med preventScroll (appens regel), og feltet rulles selv frem til midten, for WebKit ruller
 // ikke ved focus() fra et script. På de voksnes skærm (telefonen selv) og med en ret i ugen står knappen ikke

@@ -908,6 +908,9 @@ function faerdigSkaerm(m) {
 
 function vis() {
   for (const fn of S.oprydning.splice(0)) fn();
+  // Kun forside() sætter datoen igen, så nyDag aldrig tegner en anden skærm om. rute() giver 'forside' for #/voksen…, og
+  // før stod datoen forældet, når voksendelen blev vist: tekst i et felt og fokus forsvandt (review M1, v18)
+  S.forsideDato = null;
   // På de voksnes skærm er voksendelens forside startskærmen: en ny udgave hentes dér, som på børnenes forside nedenfor.
   // Kun når den vises efter et adresseskift, ikke når voksendelen tegner samme skærm igen (tegnIgen, fx efter «Gør skærmen
   // til de voksnes igen»): så forsvandt det, knappen lige havde gjort, i en genindlæsning (review CR-L2, 24-11)
