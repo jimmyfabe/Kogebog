@@ -4,7 +4,9 @@
 //   #/gruppe/<id>         gruppens retter
 //   #/gruppe/favoritter   hjertets retter (kun i hukommelsen: favoritterne står i familien, js/lager.js)
 //   #/soeg                den voksnes søgning bag lupen
+// Desuden forsidens ugebånd (ugeBaandData): ugeplanen og «lavet», som js/lager.js har læst, gjort til båndets dage.
 import { GRUPPER } from './katalog.js';
+import { dagIUgen, dageMellem, ugeNr } from './tid.js';
 
 export const FAVORITTER = 'favoritter';
 export const HASH_FORSIDE = '#/';
@@ -72,4 +74,26 @@ export function blandet(liste, grupper, idAf) {
     for (const bunke of bunker) if (runde < bunke.length) ud.push(bunke[runde]);
   }
   return ud;
+}
+
+// Forsidens ugebånd (v18): planen (kog-uge-v1, som Lager.hentUge giver den, med «laast») og datoen (ÅÅÅÅ-MM-DD, i dag) gjort
+// til båndets dage, eller null, når der intet bånd er: ingen plan, en plan fra en nyere udgave (laast), ingen ret i ugen,
+// eller en uge, der hverken er denne eller den næste (gået, eller længere ude). En plan til næste uge (dens mandag 1-7
+// dage efter i dag) er «naeste»: ingen dag er i dag. lavet: kog-familie-v1.lavet ({ id: { gange, sidst } }). En dag før i
+// dag er lavet, når dens ret sidst blev lavet netop den dag (Object.hasOwn: et arvet felt tæller ikke). Svar:
+// { naeste, uge, nr, idag (0-6 eller -1), dage: [{ i, ret, af, naar: 'foer' | 'idag' | 'senere', lavet }] }
+export function ugeBaandData(plan, dato, lavet) {
+  if (!plan || plan.laast || !Array.isArray(plan.dage) || plan.dage.length !== 7 || !plan.dage.some(Boolean)) return null;
+  const idag = dagIUgen(plan.uge, dato);
+  const foran = dageMellem(dato, plan.uge);
+  const naeste = idag < 0 && foran >= 1 && foran <= 7;
+  if (idag < 0 && !naeste) return null;
+  const erLavet = (ret, i) => Boolean(lavet && typeof lavet === 'object' && Object.hasOwn(lavet, ret) && lavet[ret] &&
+    dagIUgen(plan.uge, lavet[ret].sidst) === i);
+  const dage = plan.dage.map((d, i) => {
+    const naar = naeste || i > idag ? 'senere' : i === idag ? 'idag' : 'foer';
+    const ret = d ? d.ret : null;
+    return { i, ret, af: d ? d.af : null, naar, lavet: Boolean(ret) && naar === 'foer' && erLavet(ret, i) };
+  });
+  return { naeste, uge: plan.uge, nr: ugeNr(plan.uge), idag, dage };
 }

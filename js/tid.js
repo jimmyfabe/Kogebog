@@ -97,6 +97,13 @@ export function dagIUgen(uge, dato) {
   return Number.isInteger(i) && i >= 0 && i <= 6 ? i : -1;
 }
 
+// Hele dage fra datoen fra til datoen til (ÅÅÅÅ-MM-DD), negativ baglæns, og NaN, når en af dem ikke er ÅÅÅÅ-MM-DD.
+// Forsidens ugebånd (ugeBaandData i js/grupper.js): planen er til næste uge, når dens mandag ligger 1-7 dage efter i dag
+export function dageMellem(fra, til) {
+  if (typeof fra !== 'string' || typeof til !== 'string' || !DATO_RE.test(fra) || !DATO_RE.test(til)) return NaN;
+  return Math.round((fraDato(til) - fraDato(fra)) / DAG_MS);
+}
+
 // Ugen, der starter mandag uge, er gået, når dens søndag er forbi: datoen (i dag, ÅÅÅÅ-MM-DD) er mandagen efter eller
 // senere. Ikke planMandag(): den er den næste mandag allerede om søndagen, så ugeplanen sagde «gået», mens «I dag»-kortet
 // viste søndagens ret (review F1, 15-11). En uge, der ikke er ÅÅÅÅ-MM-DD, er aldrig gået

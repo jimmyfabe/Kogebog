@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nyTimer, timerStatus, formaterTid, varighed, varighedKort, varighedTale, HURTIG_SEK, planMandag, ugeNr, dagDato, dagIUgen, ugenErGaaet } from '../js/tid.js';
+import { nyTimer, timerStatus, formaterTid, varighed, varighedKort, varighedTale, HURTIG_SEK, planMandag, ugeNr, dagDato, dagIUgen, ugenErGaaet, dageMellem } from '../js/tid.js';
 import { isoTilMinutter, minutterTekst, tilTale, talOrd, ukendtKoen, KOEN, antalOrd, delIngrediens, medBloede, utenBloede, ORD_MAKS, kortNavn, SAMLET_MAKS } from '../js/tekst.js';
 import { medMereGroent } from '../js/groent.js';
 import { faktorFor, skaleretIngrediens } from '../js/skaler.js';
@@ -419,6 +419,20 @@ test('dagIUgen: dagen i ugen eller -1', () => {
   assert.equal(dagIUgen('2026-10-26', '2026-11-02'), -1, 'ugen efter');
   for (const [uge, dato] of [[null, '2026-10-26'], ['2026-10-26', undefined], ['26-10-2026', '2026-10-26'], ['2026-10-26', '2026-10-26T00:00'], ['', ''], [20261026, '2026-10-26']]) {
     assert.equal(dagIUgen(uge, dato), -1, JSON.stringify([uge, dato]));
+  }
+});
+
+// Forsidens ugebånd (v18): «Næste uge» er en plan, hvis mandag ligger 1-7 dage efter i dag. Hele dage mellem to datoer,
+// også over sommertiden og nytår, og NaN ved en dato, der ikke er ÅÅÅÅ-MM-DD
+test('dageMellem: hele dage fra den ene dato til den anden, og NaN ved en dato, der ikke passer', () => {
+  assert.equal(dageMellem('2026-12-07', '2026-12-14'), 7, 'mandag til mandag');
+  assert.equal(dageMellem('2026-12-13', '2026-12-14'), 1, 'søndag til mandag');
+  assert.equal(dageMellem('2026-12-14', '2026-12-07'), -7, 'baglæns');
+  assert.equal(dageMellem('2026-12-09', '2026-12-09'), 0);
+  assert.equal(dageMellem('2026-10-24', '2026-10-26'), 2, 'over sommertiden');
+  assert.equal(dageMellem('2026-12-30', '2027-01-04'), 5, 'over nytår');
+  for (const [a, b] of [[null, '2026-12-07'], ['2026-12-07', undefined], ['07-12-2026', '2026-12-14'], ['2026-12-07', '2026-12-14T00:00'], ['', ''], [20261207, '2026-12-14']]) {
+    assert.ok(Number.isNaN(dageMellem(a, b)), JSON.stringify([a, b]));
   }
 });
 
