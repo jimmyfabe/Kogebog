@@ -606,14 +606,14 @@ async function oversigtIpad(browser, H) {
   const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block' });
   await ctx.addInitScript(fakeDeling);
 
-  // 1. Forsiden: ugeplanen er voksendelens forside bag et hold («Voksne: hold»). Et kort tryk bliver på forsiden
+  // 1. Forsiden: ugeplanen er voksendelens forside bag et hold («Ugeplan: hold»). Et kort tryk bliver på forsiden
   await side.goto(BASE + '/index.html');
   await side.waitForSelector('.voksen-knap');
   await tryk(side, '.voksen-knap');
-  tjek(!(await hash(side)).startsWith('#/voksen'), n + ': et kort tryk på «Voksne» må ikke åbne voksendelen');
-  tjek(await side.locator('.voksen-knap.mind').count() === 1, n + ': et kort tryk på «Voksne» skal vise, at knappen skal holdes');
+  tjek(!(await hash(side)).startsWith('#/voksen'), n + ': et kort tryk på «Ugeplan» må ikke åbne voksendelen');
+  tjek(await side.locator('.voksen-knap.mind').count() === 1, n + ': et kort tryk på «Ugeplan» skal vise, at knappen skal holdes');
   await hold(side, '.voksen-knap');
-  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .voksen-uge'), null, n + ': holdet på «Voksne» skal åbne ugeplanen');
+  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .voksen-uge'), null, n + ': holdet på «Ugeplan» skal åbne ugeplanen');
 
   // 2. En tom plan: syv tomme dage med «+ Vælg ret», hjælpen med «Lad børnene vælge», ingen sum og intet tal på listen
   tjek(await h1(side) === 'Ugeplan', n + ': forsidens overskrift (' + await h1(side) + ')');
@@ -621,16 +621,26 @@ async function oversigtIpad(browser, H) {
   const tom = await side.evaluate(() => ({
     hjaelp: document.querySelector('.voksen-uge-tom p')?.textContent || '',
     boern: (document.querySelector('.voksen-uge-tom [data-fokus="boern"]')?.textContent || '').trim(),
+    hent: (document.querySelector('.voksen-uge-tom [data-fokus="hent-telefon"]')?.textContent || '').trim(),
     sum: document.querySelectorAll('.uge-sum').length,
     tal: document.querySelectorAll('.voksen-boble-tal').length,
     vaelg: [...document.querySelectorAll('.voksen-dag-vaelg')].map((e) => e.textContent.trim()),
   }));
-  tjek(tom.hjaelp.startsWith('Ugen er tom.') && tom.boern === 'Lad børnene vælge' && !tom.sum && !tom.tal && tom.vaelg.length === 7 && tom.vaelg.every((t) => t === 'Vælg ret'),
-    n + ': den tomme uge har hjælpen, «Lad børnene vælge», «Vælg ret» på alle dage, ingen sum og intet tal ved listen (' + JSON.stringify(tom) + ')');
+  tjek(tom.hjaelp.startsWith('Ugen er tom.') && tom.boern === 'Lad børnene vælge' && tom.hent === 'Hent fra telefonen' && !tom.sum && !tom.tal && tom.vaelg.length === 7 && tom.vaelg.every((t) => t === 'Vælg ret'),
+    n + ': den tomme uge har hjælpen, «Lad børnene vælge», «Hent fra telefonen», «Vælg ret» på alle dage, ingen sum og intet tal ved listen (' + JSON.stringify(tom) + ')');
   tjek((await tekstAf(side, '.voksen-undertitel')).startsWith('Uge ' + ugeNr(planMandag(new Date())) + ' · '), n + ': ugenummeret (' + await tekstAf(side, '.voksen-undertitel') + ')');
   await tjekLayout(side, n + ' tom ugeplan');
   await tjekKnapOrd(side, '.voksen-bobler .knap, .voksen-dag-vaelg, .voksen-boern', n + ' tom ugeplan');
   await foto(side, n + '-ugeplan-tom');
+  // v18: «Hent fra telefonen» åbner «Mere» med fokus i feltet til linket, og feltet er rullet frem, så det kan ses
+  await tryk(side, '.voksen-uge-tom [data-fokus="hent-telefon"]');
+  await venterPaa(side, () => location.hash === '#/voksen/mere' && document.activeElement?.id === 'plan-link-felt', null, n + ': «Hent fra telefonen» åbner «Mere» med fokus i feltet til linket');
+  await vent(800);
+  const felt = await side.evaluate(() => { const r = document.getElementById('plan-link-felt').getBoundingClientRect(); return { top: Math.round(r.top), bund: Math.round(r.bottom), H: innerHeight }; });
+  tjek(felt.top >= 0 && felt.bund <= felt.H, n + ': feltet til linket kan ses efter «Hent fra telefonen» (' + JSON.stringify(felt) + ')');
+  await side.evaluate(() => { location.hash = '#/voksen'; });
+  await venterPaa(side, () => document.querySelector('main.voksen-forside .voksen-uge'), null, n + ': tilbage på ugeplanen efter «Mere»');
+  await vent(400);
 
   // 3. Mandag: den tomme dag åbner vælg-tilstanden med alle retter i ugeplanen, filtrene, rækkefølgen og «Vælg»
   await tryk(side, '[data-fokus="dag-0"]');

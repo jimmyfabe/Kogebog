@@ -211,11 +211,11 @@ async function forloeb(browser, H, skaerm) {
   // … og forsiden: et kort tryk bliver der, et hold åbner voksendelens forside (ugeplanen), og «Luk» lukker igen
   await gaaTil(side, '#/');
   await side.waitForSelector('.voksen-knap');
-  tjek(await tekstAf(side, '.voksen-knap') === 'Voksne: hold', n + ': forsidens knap hedder «Voksne: hold» (' + await tekstAf(side, '.voksen-knap') + ')');
+  tjek(await tekstAf(side, '.voksen-knap') === 'Ugeplan: hold', n + ': forsidens knap hedder «Ugeplan: hold» (' + await tekstAf(side, '.voksen-knap') + ')');
   await tryk(side, '.voksen-knap');
-  tjek(await hash(side) === '#/' && await side.locator('.voksen-knap.mind').count() === 1, n + ': et kort tryk på «Voksne» bliver på forsiden og viser, at knappen skal holdes');
+  tjek(await hash(side) === '#/' && await side.locator('.voksen-knap.mind').count() === 1, n + ': et kort tryk på «Ugeplan» bliver på forsiden og viser, at knappen skal holdes');
   await hold(side, '.voksen-knap');
-  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .voksen-uge'), null, n + ': holdet på «Voksne» skal åbne voksendelens forside med ugeplanen');
+  await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside .voksen-uge'), null, n + ': holdet på «Ugeplan» skal åbne voksendelens forside med ugeplanen');
   tjek(await h1(side) === 'Ugeplan', n + ': voksendelens overskrift (' + await h1(side) + ')');
   const dagNu = await side.evaluate(() => [...document.querySelectorAll('.voksen-uge > .voksen-dag')].map((d) => (d.classList.contains('voksen-dag-tom')
     ? (d.querySelector('.voksen-dag-vaelg')?.textContent || '').trim() : d.dataset.ret + ': ' + (d.querySelector('.voksen-dag-under')?.textContent || '').replace(/\s+/g, ' '))));
@@ -1373,7 +1373,7 @@ async function mereGroent(browser, H, skaerm) {
 // genindlæsning bliver hos dem), holdet giver kun de 10 minutter, og «Gør skærmen til de voksnes igen» gør den til de
 // voksnes (review S-L3, 24-11), børnenes adresser lukker ikke låsen, og kontakten under «Mere» slår den fra
 const ENHED = 'kog-enhed-v1';
-const BOERN_TEKST = 'Hold «Voksne» i 2 sekunder for at komme tilbage hertil.';
+const BOERN_TEKST = 'Hold «Ugeplan» i 2 sekunder for at komme tilbage hertil.';
 const enhedKontakt = (side) => side.evaluate(() => {
   const b = document.querySelector('[data-fokus="enhed"]');
   return b ? { rolle: b.getAttribute('role'), til: b.getAttribute('aria-checked'), laast: b.disabled,

@@ -201,7 +201,7 @@ async function foto(side, navn, ekstra = {}) {
 }
 
 // Børnenes egne knapper skal være mindst 64 px (de voksnes, fx print og stop, mindst 48 px)
-const BOERNEKNAPPER = '.kort, .ingr, .start, .naeste, .tilbage, .laes-op, .timer-start, .stor-rund, .knap.primaer, .gruppe-knap, .forside-favoritter, .dag-brik, .idag-kort';
+const BOERNEKNAPPER = '.kort, .ingr, .start, .naeste, .tilbage, .laes-op, .timer-start, .stor-rund, .knap.primaer, .gruppe-knap, .forside-favoritter, .dag-brik, .uge-ret';
 const SKAERMKNAPPER = '.handlinger .knap'; // skal kunne ses uden at rulle på iPad og desktop
 
 // Ingen vandret rulning (heller ikke indhold, som body's overflow-x skjuler), knapper mindst 48/64 px, alle billeder indlæst
@@ -452,7 +452,7 @@ async function overAlleGrupper(side, fn) {
 }
 
 // Forsidens knapper: rigtige knapper med navn og billede, store nok, og navnet inde i knappen uden at knække midt i et ord.
-// Hele gitteret og «Voksne: hold» skal kunne ses uden at rulle på iPad og desktop. Lupen må ikke ramme titlen
+// Hele gitteret og «Ugeplan: hold» skal kunne ses uden at rulle på iPad og desktop. Lupen må ikke ramme titlen
 const FORSIDE_MIN_BRED = 140;
 const FORSIDE_MIN_HOEJ = 88;
 async function tjekForsideKnapper(side, hvor, { udenRul = false } = {}) {
@@ -493,8 +493,8 @@ async function tjekForsideKnapper(side, hvor, { udenRul = false } = {}) {
   tjek(new Set(farver).size === farver.length, hvor + ': hver knap skal have sin egen farve (' + farver.join(', ') + ')');
   tjek(f.lup && f.lup.B >= 48 && f.lup.H >= 48, hvor + ': lupen skal være mindst 48 px ' + JSON.stringify(f.lup));
   tjek(f.lup && (f.lup.l >= f.titel.r || f.lup.r <= f.titel.l || f.lup.b <= f.titel.t || f.lup.t >= f.titel.b), hvor + ': lupen må ikke ramme titlen ' + JSON.stringify([f.lup, f.titel]));
-  tjek(f.hold && f.sidste && f.hold.t >= f.sidste.b - 1, hvor + ': «Voksne: hold» skal stå under knapperne ' + JSON.stringify([f.hold, f.sidste]));
-  if (udenRul) tjek(f.hold && f.hold.b <= f.H && f.sidste.b <= f.H, hvor + ': knapperne og «Voksne: hold» skal kunne ses uden at rulle (bund ' + (f.hold && Math.round(f.hold.b)) + ' på ' + f.H + ' px)');
+  tjek(f.hold && f.sidste && f.hold.t >= f.sidste.b - 1, hvor + ': «Ugeplan: hold» skal stå under knapperne ' + JSON.stringify([f.hold, f.sidste]));
+  if (udenRul) tjek(f.hold && f.hold.b <= f.H && f.sidste.b <= f.H, hvor + ': knapperne og «Ugeplan: hold» skal kunne ses uden at rulle (bund ' + (f.hold && Math.round(f.hold.b)) + ' på ' + f.H + ' px)');
   maal.push(hvor + ': knapperne er ' + f.knapper[0].B + '×' + f.knapper[0].H + ' px med tallerken på ' + f.plade + ' px, siden er ' + f.hoejde + ' px høj på ' + f.H + ' px');
 }
 
@@ -651,12 +651,13 @@ async function gaaTil(side, h, hvor, { gammel = false } = {}) {
   }, { h, gammel });
   tjek(ok, hvor + ': WebKit afviste adresseskiftet til ' + h + ' (for mange skift i samme dokument)');
 }
-// «I dag»-kortet sammen med en timer, med det længste navn (review L3, 15-11: e2e så aldrig kortet). Kortet er børnenes
-// knap (mindst 64 px, BOERNEKNAPPER), knapperne og «Voksne: hold» kan ses uden at rulle, og på iPad og desktop ruller siden
-// slet ikke (review F3: 1280×800 rullede 24-42 px). Et tryk åbner dagens ret. Lageret ryddes bagefter
+// Ugebåndets dagens ret sammen med en timer, med det længste navn (review L3, 15-11: e2e så aldrig «I dag»-kortet, som
+// båndet har afløst i v18). Dagens ret er børnenes knap (mindst 64 px, BOERNEKNAPPER), knapperne og «Ugeplan: hold» kan ses
+// uden at rulle, og på iPad og desktop ruller siden slet ikke (review F3: 1280×800 rullede 24-42 px). Dagens ret er valgt
+// på forhånd, så ét tryk åbner den. Lageret ryddes bagefter
 const IDAG_RET = 'floedekartofler-med-skinke-og-broccoli';
 async function tjekIdagMedTimer(side, n) {
-  const hvor = n + ' forside med «I dag» og en timer';
+  const hvor = n + ' forside med ugebåndet og en timer';
   await side.evaluate((ret) => {
     const d = new Date();
     const dag = (d.getDay() + 6) % 7;
@@ -671,28 +672,28 @@ async function tjekIdagMedTimer(side, n) {
   try {
     await side.goto('about:blank');
     await side.goto(BASE + '/index.html?hurtig=1');
-    if (!await venterPaa(side, () => document.querySelector('.idag-kort') && document.querySelector('.forside-timer .pille:not([hidden])'), null, hvor)) return;
+    if (!await venterPaa(side, () => document.querySelector('.uge-dag.idag .uge-ret') && document.querySelector('.forside-timer .pille:not([hidden])'), null, hvor)) return;
     await side.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {});
     await tjekLayout(side, hvor);
     await tjekForsideKnapper(side, hvor, { udenRul: n !== 'iphone' });
     const k = await side.evaluate(() => {
-      const b = document.querySelector('.idag-kort');
-      return { label: b.getAttribute('aria-label'), H: Math.round(b.getBoundingClientRect().height), side: document.documentElement.scrollHeight, vindue: innerHeight };
+      const b = document.querySelector('.uge-dag.idag .uge-ret');
+      return { label: b.getAttribute('aria-label'), valgt: b.classList.contains('valgt'), H: Math.round(b.getBoundingClientRect().height), side: document.documentElement.scrollHeight, vindue: innerHeight };
     });
-    tjek(k.label === 'I dag laver vi ' + utenBloede(RETTER[IDAG_RET].name) && k.H >= 64, hvor + ': kortet siger dagens ret og er mindst 64 px høj (' + JSON.stringify(k) + ')');
+    tjek(k.label === 'I dag laver vi ' + utenBloede(RETTER[IDAG_RET].name) && k.valgt && k.H >= 64, hvor + ': dagens ret siger retten, er valgt og er mindst 64 px høj (' + JSON.stringify(k) + ')');
     if (n !== 'iphone') tjek(k.side <= k.vindue, hvor + ': siden ruller ikke (' + k.side + ' px på ' + k.vindue + ')');
-    // Review U6 og U8 (15-11): på langs står pillen til venstre for kortet i én række (over hinanden rullede 1280×720 76 px,
-    // og «Voksne: hold» var skåret af). På desktop måles også 1280×720: holdet kan ses uden at rulle
+    // Review U6 og U8 (15-11): på langs står pillen til venstre for båndet i én række, ud for dagens ret (over hinanden
+    // rullede 1280×720 76 px, og holdet var skåret af). På desktop måles også 1280×720: holdet kan ses uden at rulle
     if (n !== 'iphone') {
       const raekke = () => side.evaluate(() => {
         const b = (s) => document.querySelector(s).getBoundingClientRect();
         const p = b('.forside-timer .pille');
-        const c = b('.idag-kort');
-        return { pilleMidt: Math.round((p.top + p.bottom) / 2), kort: [Math.round(c.top), Math.round(c.bottom)], pilleHoejre: Math.round(p.right), kortVenstre: Math.round(c.left),
+        const c = b('.uge-dag.idag .uge-ret');
+        return { pilleMidt: Math.round((p.top + p.bottom) / 2), kort: [Math.round(c.top), Math.round(c.bottom)], pilleHoejre: Math.round(p.right), kortVenstre: Math.round(b('.uge-dage').left),
           hold: Math.round(b('.forside-voksen .voksen-hold').bottom), H: innerHeight };
       });
       const r = await raekke();
-      tjek(r.pilleMidt > r.kort[0] && r.pilleMidt < r.kort[1] && r.pilleHoejre <= r.kortVenstre, hvor + ': pillen står til venstre for kortet i én række (' + JSON.stringify(r) + ')');
+      tjek(r.pilleMidt > r.kort[0] && r.pilleMidt < r.kort[1] && r.pilleHoejre <= r.kortVenstre, hvor + ': pillen står til venstre for båndet i én række, ud for dagens ret (' + JSON.stringify(r) + ')');
       if (n === 'desktop') {
         const fuld = side.viewportSize();
         await side.setViewportSize({ width: 1280, height: 720 });
@@ -700,12 +701,12 @@ async function tjekIdagMedTimer(side, n) {
         const lav = await raekke();
         await side.setViewportSize(fuld);
         await vent(150);
-        tjek(lav.hold <= lav.H, hvor + ' på 1280×720: «Voksne: hold» kan ses uden at rulle (' + JSON.stringify(lav) + ')');
+        tjek(lav.hold <= lav.H, hvor + ' på 1280×720: «Ugeplan: hold» kan ses uden at rulle (' + JSON.stringify(lav) + ')');
       }
     }
-    await foto(side, n + '-1b-forside-idag-timer');
-    await tryk(side, '.idag-kort');
-    await venterPaa(side, (ret) => location.hash === '#/ret/' + ret, IDAG_RET, hvor + ': et tryk på kortet åbner dagens ret');
+    await foto(side, n + '-1b-forside-uge-timer');
+    await tryk(side, '.uge-dag.idag .uge-ret');
+    await venterPaa(side, (ret) => location.hash === '#/ret/' + ret, IDAG_RET, hvor + ': ét tryk på dagens ret åbner den');
   } finally {
     await side.evaluate(() => { localStorage.removeItem('kog-uge-v1'); localStorage.removeItem('kog-v1'); });
     await side.goto('about:blank');
@@ -1891,6 +1892,98 @@ async function forsideTop(browser) {
   await ctx.close();
 }
 
+// v18: ugebåndet øverst på forsiden. Uret står fast på en onsdag (09-12-2026), så mandag og tirsdag er før, mandag er
+// lavet (✓), fredag er fri, og dagens ret har et langt navn. På alle former: ingen brik under 64 px og intet uden for
+// skærmen, og den første række knapper kan ses. På iPad på langs og desktop fra 1000 px ruller siden slet ikke, og på
+// 901×800 kan holdet ses. Lave skærme på langs viser kun dagens ret og ingen titel. Næste uge: «Næste uge» uden «I dag»,
+// og intet bånd på lave skærme. En tom plan: intet bånd, og «Ingen ugeplan endnu» står ved holdet
+const UGE_RETTER = ['floedekartofler-med-skinke-og-broccoli', 'stegte-ris-med-aeg-aerter-og-majs', 'tomatris-fra-riskogeren',
+  'tortellini-i-cremet-tomatsovs', null, 'medister-i-ovn', 'marcipankonfekt-med-dadler-og-valnoedder'];
+async function gemUgeplan(side, mandag, retter) {
+  await side.evaluate(async ({ mandag, retter }) => {
+    const dage = retter.map((ret, i) => (ret ? { ret, af: ['bo', 'rosa', 'pip'][i % 3], n: 4 } : null));
+    localStorage.setItem('kog-uge-v1', JSON.stringify({ v: 1, uge: mandag, dage, n: 4, prBarn: 1, rettet: null }));
+    localStorage.removeItem('kog-familie-v1');
+    if (retter[0]) {
+      const ids = (await fetch('opskrifter/index.json').then((r) => r.json())).grupper.flatMap((g) => g.retter);
+      (await import('/js/lager.js')).markerLavet(retter[0], mandag, ids);
+    }
+  }, { mandag, retter });
+  await side.reload();
+  await side.waitForSelector('.gruppe-knap');
+}
+const maalUge = (side) => side.evaluate(() => {
+  const synlig = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const knapper = [...document.querySelectorAll('.uge-ret')].filter(synlig).map((b) => b.getBoundingClientRect());
+  const g = [...document.querySelectorAll('.gruppe-knap')].map((x) => x.getBoundingClientRect());
+  const top0 = Math.min(...g.map((k) => k.top));
+  const W = innerWidth;
+  const ude = [...document.querySelectorAll('.forside-uge, .forside-uge *, .forside-voksen *')].filter((e) => !e.closest('.sr-kun, svg'))
+    .map((e) => e.getBoundingClientRect()).filter((r) => r.width && (r.right > W + 1 || r.left < -1)).length;
+  const idag = document.querySelector('.uge-dag.idag .uge-ret');
+  const titel = document.querySelector('.uge-titel');
+  const baand = document.querySelector('.forside-uge');
+  const tom = document.querySelector('.forside-voksen .forside-uge-tom');
+  return { baand: baand && synlig(baand) ? Math.round(baand.getBoundingClientRect().height) : 0,
+    dage: [...document.querySelectorAll('.uge-dag')].filter(synlig).length, idag: Boolean(idag && synlig(idag)),
+    lavet: [...document.querySelectorAll('.uge-dag.lavet .uge-lavet')].filter(synlig).length,
+    titel: titel && synlig(titel) ? titel.textContent : null, tom: tom && synlig(tom) ? tom.textContent : null,
+    mindst: knapper.length ? [Math.round(Math.min(...knapper.map((k) => k.width))), Math.round(Math.min(...knapper.map((k) => k.height)))] : null,
+    foersteRaekke: Math.round(Math.max(...g.filter((k) => Math.abs(k.top - top0) < 2).map((k) => k.bottom))),
+    hold: Math.round(document.querySelector('.forside-voksen .voksen-hold').getBoundingClientRect().bottom),
+    side: document.documentElement.scrollHeight, H: innerHeight, ude };
+});
+async function forsideUge(browser) {
+  console.log('[forside] ugebåndet på alle former');
+  const { ctx, side } = await nySide(browser, { viewport: { width: 1180, height: 820 }, hasTouch: true });
+  await ctx.clock.setFixedTime(new Date(2026, 11, 9, 10, 0, 0));
+  try {
+    await side.goto(BASE + '/index.html');
+    await side.waitForSelector('.gruppe-knap');
+    await gemUgeplan(side, '2026-12-07', UGE_RETTER);
+    for (const [b, h] of [[1180, 820], [1280, 800], [1024, 800], [960, 800], [901, 800], [820, 1180], [768, 1024], [744, 1133],
+      [390, 844], [360, 780], [844, 390], [667, 375], [736, 414], [812, 375], [932, 430]]) {
+      await side.setViewportSize({ width: b, height: h });
+      await vent(150);
+      const t = await maalUge(side);
+      const hvor = 'ugebåndet på ' + b + '×' + h;
+      const lav = h <= 520;
+      if (lav) tjek(t.dage === 1 && t.idag && t.titel === null, hvor + ': kun dagens ret, uden titel (' + JSON.stringify(t) + ')');
+      else tjek(t.dage === 7 && t.idag && t.lavet === 1 && /^Denne uge · uge \d+$/.test(t.titel), hvor + ': syv dage, dagens ret, ✓ på mandag og titlen (' + JSON.stringify(t) + ')');
+      tjek(t.mindst && t.mindst[0] >= 64 && t.mindst[1] >= 64, hvor + ': brikkerne er mindst 64 px (' + JSON.stringify(t.mindst) + ')');
+      tjek(t.ude === 0, hvor + ': ' + t.ude + ' elementer uden for skærmen');
+      tjek(t.foersteRaekke <= t.H, hvor + ': den første række knapper kan ses (bund ' + t.foersteRaekke + ' på ' + t.H + ' px)');
+      if (b >= 1000 && b > h) tjek(t.side <= t.H, hvor + ': siden ruller ikke (' + t.side + ' px på ' + t.H + ')');
+      if (b === 901) tjek(t.hold <= t.H, hvor + ': holdet kan ses uden at rulle (bund ' + t.hold + ' på ' + t.H + ')');
+      maal.push(hvor + ': båndet ' + t.baand + ' px, første række til ' + t.foersteRaekke + ', siden ' + t.side + ' px på ' + t.H);
+    }
+    await gemUgeplan(side, '2026-12-14', UGE_RETTER);
+    for (const [b, h] of [[1180, 820], [390, 844], [360, 780], [844, 390]]) {
+      await side.setViewportSize({ width: b, height: h });
+      await vent(150);
+      const t = await maalUge(side);
+      const hvor = 'næste uge på ' + b + '×' + h;
+      if (h <= 520) tjek(t.baand === 0, hvor + ': intet bånd på en lav skærm (' + JSON.stringify(t) + ')');
+      else {
+        tjek(t.dage === 7 && !t.idag && /^Næste uge · uge \d+$/.test(t.titel), hvor + ': syv dage uden «I dag» (' + JSON.stringify(t) + ')');
+        tjek(t.mindst && t.mindst[0] >= 64 && t.mindst[1] >= 64, hvor + ': brikkerne er mindst 64 px (' + JSON.stringify(t.mindst) + ')');
+      }
+      tjek(t.ude === 0, hvor + ': ' + t.ude + ' elementer uden for skærmen');
+    }
+    await gemUgeplan(side, '2026-12-07', [null, null, null, null, null, null, null]);
+    for (const [b, h] of [[1180, 820], [360, 780]]) {
+      await side.setViewportSize({ width: b, height: h });
+      await vent(150);
+      const t = await maalUge(side);
+      tjek(t.baand === 0 && t.tom === 'Ingen ugeplan endnu' && t.ude === 0, 'tom plan på ' + b + '×' + h + ': intet bånd og «Ingen ugeplan endnu» ved holdet (' + JSON.stringify(t) + ')');
+    }
+    await foto(side, 'forside-uge-tom-360');
+    tjek(side.fejl.length === 0, 'forsidens ugebånd: ' + side.fejl.join(' | '));
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function former(browser) {
   // E2E_FORMER=se-land,land begrænser skærmformerne (standard: alle)
   const valgte = FORMER.filter((s) => !process.env.E2E_FORMER || process.env.E2E_FORMER.split(',').includes(s.navn));
@@ -2762,6 +2855,7 @@ if (DELE.includes('fejl')) KOERSEL.push(['fejltilstande', (b) => fejltilstande(b
 if (DELE.includes('beroering')) KOERSEL.push(['berøring', (b) => beroering(b, SKAERME[0])]);
 if (DELE.includes('former')) KOERSEL.push(['skærmformer', (b) => former(b)]);
 if (DELE.includes('former')) KOERSEL.push(['forsidens top', (b) => forsideTop(b)]);
+if (DELE.includes('former')) KOERSEL.push(['forsidens ugebånd', (b) => forsideUge(b)]);
 if (DELE.includes('trinbund')) KOERSEL.push(['trinene over den faste bund', (b) => trinOverBund(b)]);
 if (DELE.includes('titler')) KOERSEL.push(['rettens navn på højkant', (b) => titlerHoejkant(b)], ['trinets tekst uden ensomme ord', (b) => trinUdenEnsommeOrd(b)],
   ['ingrediensernes og kortenes navne', (b) => navneUdenBrud(b)]);

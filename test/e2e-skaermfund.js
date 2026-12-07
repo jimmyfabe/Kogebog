@@ -2,7 +2,7 @@
 // 1 ugeplanens række uden billede, 2 børnenes sideprikker, 3 «Start timer» over den faste bund, 4 statusskærme på lave
 // skærme, 5 rettens højttaler, 6 venstrekanten på 667×375, 7 adskilleren « · » ved linjens kant (også efter en drejning
 // fra 667×375 til 932×430), 8 gruppens kolonner og
-// 9 «Vælg ret» på lave skærme, 10 fejllinjen i forsidens fod og 11 «Voksne: hold» med musen (UI-review v13b, LAV: v14).
+// 9 «Vælg ret» på lave skærme, 10 fejllinjen i forsidens fod og 11 «Ugeplan: hold» med musen (UI-review v13b, LAV: v14).
 // Del af test-e2e.js: E2E_DELE=skaermfund. E2E_FUND=1,3 begrænser til nogle af fundene, E2E_FUND_SKAERME=se-land,iphone til nogle af skærmene.
 import { planMandag } from '../js/tid.js';
 import { kod } from '../js/plankode.js';
@@ -594,7 +594,7 @@ async function vaelgRet(browser, H) {
 
 // ---------- 10. Fejllinjen i forsidens fod ----------
 // «Ny udgave kunne ikke hentes kl. …» (saetUdgaveFejl i app.js) kommer i sin egen linje under versionsnummeret. På iPad
-// rykkede «Voksne: hold» 17 px op og knapperne 9 px, når linjen kom (UI-review v13b, LAV; målt 21-11-2026 i WebKit
+// rykkede «Ugeplan: hold» 17 px op og knapperne 9 px, når linjen kom (UI-review v13b, LAV; målt 21-11-2026 i WebKit
 // 1180×820: hold 696 → 679, første knap 188 → 179). Pladsen er nu sat af: intet over linjen flytter sig, og siden bliver
 // ikke længere. Teksten sættes, som appen sætter den (kun linjens textContent)
 async function fejlIFoden(browser, H) {
@@ -620,13 +620,13 @@ async function fejlIFoden(browser, H) {
     const flyttet = ['dug', 'knap', 'hold', 'stemme', 'version', 'side'].filter((k) => Math.abs(efter[k] - foer[k]) > 0.5);
     tjek(flyttet.length === 0, n + ' fejl i foden: intet må flytte sig, når fejllinjen kommer (flyttet: ' + flyttet.join(', ') + '; før ' + JSON.stringify(foer) + ', efter ' + JSON.stringify(efter) + ')');
     tjek(efter.fejl.h > 0 && efter.fejl.inde, n + ' fejl i foden: linjen ses inden for foden ' + JSON.stringify(efter.fejl));
-    maal.push(n + ' fejl i foden: «Voksne: hold» ved y=' + foer.hold + ' før og ' + efter.hold + ' efter, siden ' + foer.side + ' → ' + efter.side + ' px');
+    maal.push(n + ' fejl i foden: «Ugeplan: hold» ved y=' + foer.hold + ' før og ' + efter.hold + ' efter, siden ' + foer.side + ' → ' + efter.side + ' px');
     await foto(side, n + '-fund10-fejl-i-foden');
     await ctx.close();
   }
 }
 
-// ---------- 11. «Voksne: hold» med musen ----------
+// ---------- 11. «Ugeplan: hold» med musen ----------
 // Med musen løfter knappen sig 2 px (:hover), og mens den holdes, trykkes den 4 px ned (.holder). Står musen ved knappens
 // øverste kant, er den så uden for knappen, og den mindste bevægelse gav pointerleave, der stoppede holdet (UI-review
 // v13b, LAV). Fingeren har sin egen, indbyggede capture og blev aldrig ramt. Her: musen 2 px under knappens kant, holdet
@@ -634,7 +634,7 @@ async function fejlIFoden(browser, H) {
 async function holdMedMus(browser, H) {
   const { tjek, foto, vent, maal } = H;
   for (const n of paa(['desktop', 'ipad'])) {
-    console.log('[' + n + '] fund 11: «Voksne: hold» med musen');
+    console.log('[' + n + '] fund 11: «Ugeplan: hold» med musen');
     const { ctx, side } = await aabn(browser, H, n);
     await side.waitForSelector('.forside-voksen .voksen-hold');
     await side.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
@@ -655,9 +655,9 @@ async function holdMedMus(browser, H) {
     await side.mouse.up();
     const aaben = await side.waitForFunction(() => location.hash.startsWith('#/voksen'), null, { timeout: 3000 }).then(() => true, () => false);
     const adresse = await side.evaluate(() => location.hash);
-    tjek(aaben, n + ' «Voksne: hold» med musen ved knappens kant: voksendelen skal åbne efter 2,4 s hold med et ryk på 1 px (adresse ' +
+    tjek(aaben, n + ' «Ugeplan: hold» med musen ved knappens kant: voksendelen skal åbne efter 2,4 s hold med et ryk på 1 px (adresse ' +
       JSON.stringify(adresse) + ', efter 2,4 s: ' + JSON.stringify(under) + ')');
-    maal.push(n + ' «Voksne: hold» med musen: ' + (aaben ? 'åbnede ' + adresse : 'åbnede ikke'));
+    maal.push(n + ' «Ugeplan: hold» med musen: ' + (aaben ? 'åbnede ' + adresse : 'åbnede ikke'));
     await foto(side, n + '-fund11-hold-med-mus');
     await ctx.close();
 
@@ -677,7 +677,7 @@ async function holdMedMus(browser, H) {
     await s2.side.mouse.up();
     await vent(2500);
     const slip = await s2.side.evaluate(() => ({ adresse: location.hash, holder: Boolean(document.querySelector('.voksen-hold.holder')) }));
-    tjek(!slip.adresse.startsWith('#/voksen') && !slip.holder, n + ' «Voksne: hold» med musen, sluppet uden for knappen efter 0,5 s: holdet skal stoppe ' + JSON.stringify(slip));
+    tjek(!slip.adresse.startsWith('#/voksen') && !slip.holder, n + ' «Ugeplan: hold» med musen, sluppet uden for knappen efter 0,5 s: holdet skal stoppe ' + JSON.stringify(slip));
     await s2.ctx.close();
   }
 }
