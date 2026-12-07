@@ -282,7 +282,9 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 /* ol: browserens margin og indrykning væk (role="list" i app.js holder listen for VoiceOver) */
 .uge-dage { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .uge-dag { flex: 1 1 0; min-width: 0; display: flex; }
-.uge-dag.idag:not(.fri) { flex-grow: 3; }
+/* Dagens ret er fire gange så bred som de andre dage: med tre blev 35 af 255 navne skåret af med «…» på 1180×820, 63 på
+   1080×810, og «kæmpesmåkage|r» blev delt på 1024×800 (e2e titler, målt 07-12-2026). De andre dage er stadig mindst 76 px */
+.uge-dag.idag:not(.fri) { flex-grow: 4; }
 .knap.uge-ret { flex: 1; min-width: 0; min-height: 84px; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 22px; font-size: 16px; }
 .uge-dagnavn { line-height: 1.1; }
 .uge-plade { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; border: var(--kant); border-radius: 50%; background: var(--ret-farve, var(--creme)); }
@@ -296,8 +298,8 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 /* En dag uden ret (eller med en ret, der ikke kunne hentes): ingen knap, kun dagens navn over en stiplet tallerken */
 .uge-dag.fri { min-height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 16px; font-weight: 750; color: var(--kakao-blid); }
 .uge-plade.tom { border-style: dashed; border-color: var(--kakao-blid); background: transparent; }
-/* Dagens ret: tallerkenen til venstre, «I dag» og navnet (højst to linjer; aria-label har hele navnet), og dyret, der
-   valgte den, til højre */
+/* Dagens ret: tallerkenen til venstre, «I dag» og navnet (højst to linjer, tre på telefonen; aria-label har hele navnet),
+   og dyret, der valgte den, til højre */
 .uge-dag.idag .knap.uge-ret { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 12px 6px 6px; border-radius: 999px; text-align: left; }
 .uge-dag.idag .uge-plade { width: 64px; height: 64px; }
 .uge-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -450,6 +452,8 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .forside-uge:not(.med-idag) .uge-dage { display: flex; flex-wrap: wrap; justify-content: center; }
   .forside-uge:not(.med-idag) .uge-dag { flex: 0 0 calc((100% - 3 * 8px) / 4); }
   .uge-dyr { width: 48px; }
+  /* Dyret står ved navnet i en smal række: med to linjer blev 31 af 255 navne skåret af på 360×780 (målt 07-12-2026) */
+  .uge-navn { -webkit-line-clamp: 3; }
 }
 /* Lave skærme på langs (iPhone på tværs): tallerkenen ved siden af navnet, så flere knapper kan ses ad gangen.
    Knappen er 88 px høj, mindstemålet for små fingre: tallerken 64 + padding 18 + kant 6 (e2e måler det; med 6 px padding 82) */

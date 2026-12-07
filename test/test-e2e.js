@@ -1984,6 +1984,70 @@ async function forsideUge(browser) {
   }
 }
 
+// v18: dagens ret på ugebåndet har kun en del af rækken på langs og står med dyret ved siden af navnet på telefonen. Intet
+// navn må deles midt i et ord, og på de skærme, der står i UGE_NAVNE_PAA med hele: true, må intet navn skæres af med «…»
+// (-webkit-line-clamp). Hver rets navn sættes på dagens knap, som appen sætter det (kortNavn). Målt 07-12-2026 med dagens
+// ret 3 af 9 dele af rækken og højst to linjer overalt: 35 af 255 navne skåret af på 1180×820, 63 på 1080×810, 31 på
+// 360×780, og «kæmpesmåkage|r» delt på 1024×800. 1024×800 (dyret står ved navnet) skriver de afskårne som måling
+const UGE_NAVNE_PAA = [[360, 780, true], [390, 844, true], [901, 800, true], [960, 800, true], [1024, 800, false], [1080, 810, true],
+  [1133, 744, true], [1180, 820, true], [1280, 800, true]];
+async function navneIBaandet(navne) {
+  const { kortNavn } = await import('/js/tekst.js');
+  const e = document.querySelector('.uge-dag.idag .uge-navn');
+  if (!e || !e.getBoundingClientRect().width) return null;
+  const delte = [];
+  const skaaret = [];
+  for (const [id, navn] of navne) {
+    e.textContent = kortNavn(navn);
+    const node = e.firstChild;
+    const re = /\S+/g;
+    let m;
+    while ((m = re.exec(node.data))) {
+      let forrige = null;
+      for (let i = 0; i < m[0].length; i++) {
+        const r = document.createRange();
+        r.setStart(node, m.index + i);
+        r.setEnd(node, m.index + i + 1);
+        const q = [...r.getClientRects()].find((x) => x.width > 0);
+        if (!q) continue;
+        if (forrige && Math.abs(q.top - forrige.top) > 2 && !/[­-]/.test(m[0].slice(forrige.i, i))) {
+          delte.push(id + ' «' + m[0].slice(0, i).replace(/­/g, '') + '|' + m[0].slice(i).replace(/­/g, '') + '»');
+        }
+        forrige = { top: q.top, i };
+      }
+    }
+    if (e.scrollHeight > e.clientHeight + 1) skaaret.push(id);
+  }
+  return { bredde: Math.round(e.getBoundingClientRect().width), delte, skaaret };
+}
+async function ugeNavne(browser) {
+  console.log('[forside] dagens navn på ugebåndet');
+  const { ctx, side } = await nySide(browser, { viewport: { width: 1180, height: 820 }, hasTouch: true });
+  await ctx.clock.setFixedTime(new Date(2026, 11, 9, 10, 0, 0));
+  try {
+    await side.goto(BASE + '/index.html');
+    await side.waitForSelector('.gruppe-knap');
+    await gemUgeplan(side, '2026-12-07', UGE_RETTER);
+    const navne = index.map((id) => [id, RETTER[id].name]);
+    for (const [b, h, hele] of UGE_NAVNE_PAA) {
+      await side.setViewportSize({ width: b, height: h });
+      await vent(150);
+      await side.evaluate(() => document.fonts.ready);
+      const hvor = 'ugebåndet på ' + b + '×' + h;
+      const r = await side.evaluate(navneIBaandet, navne);
+      tjek(r, hvor + ': dagens ret har intet synligt navn');
+      if (!r) continue;
+      tjek(!r.delte.length, hvor + ': dagens navn er delt midt i ordet uden bindestreg: ' + r.delte.join(', '));
+      if (hele) tjek(!r.skaaret.length, hvor + ': dagens navn er skåret af med «…»: ' + r.skaaret.join(', '));
+      maalNu(hvor + ': navnet ' + r.bredde + ' px, ' + r.delte.length + ' af ' + navne.length + ' delt midt i et ord, ' + r.skaaret.length + ' skåret af' +
+        (r.skaaret.length ? ' (' + r.skaaret.slice(0, 5).join(', ') + ')' : ''));
+    }
+    tjek(side.fejl.length === 0, 'dagens navn på ugebåndet: ' + side.fejl.join(' | '));
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function former(browser) {
   // E2E_FORMER=se-land,land begrænser skærmformerne (standard: alle)
   const valgte = FORMER.filter((s) => !process.env.E2E_FORMER || process.env.E2E_FORMER.split(',').includes(s.navn));
@@ -2858,7 +2922,7 @@ if (DELE.includes('former')) KOERSEL.push(['forsidens top', (b) => forsideTop(b)
 if (DELE.includes('former')) KOERSEL.push(['forsidens ugebånd', (b) => forsideUge(b)]);
 if (DELE.includes('trinbund')) KOERSEL.push(['trinene over den faste bund', (b) => trinOverBund(b)]);
 if (DELE.includes('titler')) KOERSEL.push(['rettens navn på højkant', (b) => titlerHoejkant(b)], ['trinets tekst uden ensomme ord', (b) => trinUdenEnsommeOrd(b)],
-  ['ingrediensernes og kortenes navne', (b) => navneUdenBrud(b)]);
+  ['ingrediensernes og kortenes navne', (b) => navneUdenBrud(b)], ['dagens navn på ugebåndet', (b) => ugeNavne(b)]);
 if (DELE.includes('lyn')) KOERSEL.push(['⚡ og navnene', (b) => lynOgNavne(b)]);
 // Ugeplanen står i sin egen fil (test/e2e-ugeplan.js) og får hjælperne herfra
 if (DELE.includes('ugeplan')) {

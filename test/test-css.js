@@ -305,15 +305,18 @@ test('forsiden med ugebåndet og en timer på langs: pillen står ved siden af b
   }
 });
 
-// v18: ugebåndet har fire opstillinger. På langs (fra 701 px og over 520 px høj) én række med dagens ret tre gange så
-// bred. iPad på højkant: dagens ret på sin egen række og de seks andre i én række under den. Telefonen: dagens ret øverst
-// og de andre tre og tre (uden en ret i dag fire og tre). Lave skærme på langs: kun dagens ret, som «I dag»-kortet før,
-// for hele ugen skubbede den første række knapper under kanten (designforslaget)
+// v18: ugebåndet har fire opstillinger. På langs (fra 701 px og over 520 px høj) én række med dagens ret fire gange så
+// bred som de andre dage. iPad på højkant: dagens ret på sin egen række og de seks andre i én række under den. Telefonen:
+// dagens ret øverst og de andre tre og tre (uden en ret i dag fire og tre). Lave skærme på langs: kun dagens ret, som «I
+// dag»-kortet før, for hele ugen skubbede den første række knapper under kanten (designforslaget).
+// Dagens navn: højst to linjer på langs og tre på telefonen, hvor dyret står ved siden af. Med tre gange så bred og to
+// linjer overalt blev 35 af 255 navne skåret af med «…» på 1180×820 og 31 på 360×780 (e2e titler, målt 07-12-2026)
 test('ugebåndet: én række på langs, dagens ret for sig på højkant og telefonen, og kun dagens ret på lave skærme', () => {
   const rod = blokke(CSS);
   for (const [b, h] of [[1180, 820], [1280, 800], [1024, 800], [901, 800]]) {
     assert.equal(gaeldende(rod, '.uge-dage', b, h).display, 'flex', b + '×' + h);
-    assert.equal(gaeldende(rod, '.uge-dag.idag:not(.fri)', b, h)['flex-grow'], '3', b + '×' + h);
+    assert.equal(gaeldende(rod, '.uge-dag.idag:not(.fri)', b, h)['flex-grow'], '4', b + '×' + h);
+    assert.equal(gaeldende(rod, '.uge-navn', b, h)['-webkit-line-clamp'], '2', b + '×' + h + ': to linjer');
     assert.equal(gaeldende(rod, '.forside-uge.med-idag .uge-dage', b, h).display, undefined, b + '×' + h + ': i én række');
     assert.equal(gaeldende(rod, '.uge-dag:not(.idag)', b, h).display, undefined, b + '×' + h);
   }
@@ -327,6 +330,7 @@ test('ugebåndet: én række på langs, dagens ret for sig på højkant og telef
     assert.equal(gaeldende(rod, '.uge-dage', b, h)['grid-template-columns'], 'repeat(3, minmax(0, 1fr))', b + '×' + h);
     assert.equal(gaeldende(rod, '.forside-uge.med-idag .uge-dag.idag', b, h)['grid-column'], '1 / -1', b + '×' + h);
     assert.equal(gaeldende(rod, '.forside-uge:not(.med-idag) .uge-dage', b, h)['flex-wrap'], 'wrap', b + '×' + h + ': næste uge fire og tre');
+    assert.equal(gaeldende(rod, '.uge-navn', b, h)['-webkit-line-clamp'], '3', b + '×' + h + ': tre linjer på telefonen');
   }
   for (const [b, h] of [[844, 390], [667, 375], [736, 414], [812, 375], [932, 430]]) {
     for (const v of ['.forside-uge:not(.med-idag)', '.uge-titel', '.uge-dag:not(.idag)']) assert.equal(gaeldende(rod, v, b, h).display, 'none', b + '×' + h + ': ' + v);
