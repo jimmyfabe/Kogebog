@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '9dbf4b28e887e731'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '4585c61de591aa61'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '7b503e0be6847e32'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -49,8 +49,21 @@ const FILER = [
   'js/grupper.js',
   'js/vis.js',
   'js/voksen-del.js',
+  'js/sprog.js',
+  'js/en.js',
   'js/version.js',
   'opskrifter/index.json',
+  'opskrifter/en/index.json',
+  'opskrifter/en/jordbaer-banan-smoothie.json',
+  'opskrifter/en/havregrynskugler.json',
+  'opskrifter/en/rugbroedsmadpakke.json',
+  'opskrifter/en/one-pot-makaroni.json',
+  'opskrifter/en/poelse-boennegryde.json',
+  'opskrifter/en/ovnpandekage.json',
+  'opskrifter/en/pladepizza.json',
+  'opskrifter/en/bradepandekylling.json',
+  'opskrifter/en/tunfrikadeller.json',
+  'opskrifter/en/pebernoedder.json',
   'opskrifter/pandekager.json',
   'opskrifter/frikadeller.json',
   'opskrifter/koedsovs.json',

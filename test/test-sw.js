@@ -95,8 +95,9 @@ test('FILER er komplet, uden dubletter, og hver fil findes', () => {
     assert.ok(fs.existsSync(path.join(ROD, fil)), 'FILER nævner en fil, der ikke findes: ' + f);
   }
   const forventet = ['index.html', 'print.html', 'app.js', 'app.css', 'print.css', 'manifest.webmanifest', 'lyd/liste.json'];
-  for (const mappe of ['js', 'grafik', 'opskrifter', 'ikoner']) {
-    for (const n of fs.readdirSync(path.join(ROD, mappe))) forventet.push(mappe + '/' + n);
+  // opskrifter/en: de engelske oversættelser (v20) er en undermappe; selve mappen er ingen fil
+  for (const mappe of ['js', 'grafik', 'opskrifter', 'opskrifter/en', 'ikoner']) {
+    for (const n of fs.readdirSync(path.join(ROD, mappe))) if (!fs.statSync(path.join(ROD, mappe, n)).isDirectory()) forventet.push(mappe + '/' + n);
   }
   const mangler = forventet.filter((f) => !FILER.includes(f));
   assert.deepEqual(mangler, [], 'disse filer mangler i sw.js FILER (så virker de ikke offline)');
