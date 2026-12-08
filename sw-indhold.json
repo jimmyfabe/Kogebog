@@ -1,5 +1,5 @@
 {
- "indhold": "9dbf4b28e887e731",
+ "indhold": "f3c83d3c36b8c448",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -34,8 +34,8 @@
   "js/grupper.js": "aa356e293cefbf2c",
   "js/vis.js": "9e64bddd4c133987",
   "js/voksen-del.js": "bc1d1c6eef6f587e",
-  "js/version.js": "2c22e3be992f461b",
-  "opskrifter/index.json": "81fb0548acbce3d9",
+  "js/version.js": "c7fb45cc7330c92d",
+  "opskrifter/index.json": "0be62e3ed7ab2581",
   "opskrifter/pandekager.json": "8a29ab36ec2c4727",
   "opskrifter/frikadeller.json": "ff11168ece9c9766",
   "opskrifter/koedsovs.json": "df2512df4d5e9760",
@@ -187,7 +187,7 @@
   "opskrifter/nytaarstorsk-med-sennepssovs.json": "15156e9bd2f3fcfc",
   "opskrifter/raket-frugtspyd.json": "5ff22ea1f2b28807",
   "opskrifter/fyrvaerkeri-muffins.json": "42e72ccdb6811463",
-  "lyd/liste.json": "4238ba53e22484a9",
+  "lyd/liste.json": "f2b8e1e5c48a37ac",
   "ikoner/ikon.svg": "65e938ab9eb4c1e7",
   "ikoner/ikon-180.png": "2fb370ffcc14c2b8",
   "ikoner/ikon-192.png": "fa98312170aea338",
@@ -720,6 +720,8 @@
   "grafik/ret-boller-i-karry.webp": "032884fc8647f384",
   "grafik/verbum-si-daase.svg": "c08a6c3a2675377a",
   "grafik/verbum-skylle.svg": "c86cb4bd50ac18d6",
-  "grafik/verbum-plukke.svg": "aca7648b5057f3c2"
+  "grafik/verbum-plukke.svg": "aca7648b5057f3c2",
+  "opskrifter/sunde-boenneboller.json": "c7c8a4a7c109fbe5",
+  "grafik/ret-sunde-boenneboller.webp": "8644e2704066636f"
  }
 }
