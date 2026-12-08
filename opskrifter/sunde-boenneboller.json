@@ -1,0 +1,63 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Recipe",
+  "name": "Sunde bønneboller",
+  "description": "Grove, firkantede boller med bønner, havregryn og grahamsmel. Uden sukker, mættende og gode i madpakken. De kan fryses.",
+  "image": "grafik/ret-sunde-boenneboller.webp",
+  "inLanguage": "da",
+  "recipeYield": "16 boller",
+  "prepTime": "PT30M",
+  "cookTime": "PT15M",
+  "totalTime": "PT2H45M",
+  "recipeIngredient": [
+    "2 dåser butterbeans eller kikærter (à 400 g)",
+    "4½ dl lunkent vand",
+    "25 g gær",
+    "3 dl havregryn",
+    "1 dl græskar- eller solsikkekerner (kan udelades)",
+    "300 g grahamsmel",
+    "1½ tsk salt",
+    "ca. 200 g hvedemel"
+  ],
+  "tool": ["dåseåbner", "si", "dl-mål", "blender", "stor skål", "køkkenvægt", "måleskeer", "grydeske", "viskestykke", "kagerulle", "kniv", "bageplade", "bagepapir", "pensel", "gaffel", "grydelapper", "rist", "paletkniv"],
+  "recipeInstructions": [
+    { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Find blender, si og en stor skål frem. Det meste af tiden hæver dejen, mens I laver andet." } },
+    { "@type": "HowToStep", "text": "Hæld bønnerne i en si.", "tumbi": { "verbum": "si-daase", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["boenner"], "note": "Den voksne åbner dåserne: kanten er skarp. Lad vandet løbe fra. Har butikken ikke butterbeans, så brug kikærter." } },
+    { "@type": "HowToStep", "text": "Skyl bønnerne under koldt vand.", "tumbi": { "verbum": "skylle", "ikoner": ["boenner"], "note": "Så forsvinder noget af saltet fra dåsen. Lad dem dryppe af. Barnet kan selv." } },
+    { "@type": "HowToStep", "text": "Mål 4½ dl lunkent vand.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "Lunkent er som en finger i badevand: hverken koldt eller varmt." } },
+    { "@type": "HowToStep", "text": "Kom bønner og vand i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["boenner", "vand"], "note": "Kanden står på bordet, og blenderens stik er ude. Knivene sidder i bunden: ingen fingre i kanden." } },
+    { "@type": "HowToStep", "text": "Blend, til det er helt glat.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["boenner", "vand"], "note": "Sæt låget på, og hold hånden på det. Blend ca. 1 minut. Barnet står et skridt tilbage. Vandet er kun lunkent, aldrig varmt. Tag stikket ud, før nogen rører kanden." } },
+    { "@type": "HowToStep", "text": "Hæld bønnemosen i en stor skål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
+    { "@type": "HowToStep", "text": "Smuldr gæren i skålen, og rør.", "tumbi": { "verbum": "smuldre", "ikoner": ["gaer"], "note": "25 g gær er en halv pakke. Rør, til gæren er opløst." } },
+    { "@type": "HowToStep", "text": "Rør havregryn, kerner og grahamsmel i.", "tumbi": { "verbum": "roere", "ikoner": ["havregryn", "kerner", "mel"], "note": "3 dl havregryn, 300 g grahamsmel og det meste af kernerne. Gem 2 spsk kerner til toppen. Kernerne kan udelades." } },
+    { "@type": "HowToStep", "text": "Lad skålen stå i 10 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 600, "note": "Så kan det grove mel suge vand. Læg et viskestykke over skålen." } },
+    { "@type": "HowToStep", "text": "Rør salt og hvedemel i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["salt", "mel"], "note": "1½ tsk salt og ca. 200 g hvedemel. Stop, når dejen kan samles. Den skal være blød og lidt klistret." } },
+    { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "note": "På bordet med lidt mel. Tryk, fold og drej. Grov dej skal være blødere end hvid dej, ellers bliver bollerne tunge." } },
+    { "@type": "HowToStep", "text": "Lad dejen hæve i 1 time.", "tumbi": { "verbum": "vente", "timer_sek": 3600, "note": "I skålen med et viskestykke over, et lunt sted. Den skal blive dobbelt så stor. Uden sukker hæver den langsomt, så giv den op til en halv time mere." } },
+    { "@type": "HowToStep", "text": "Rul dejen ud til en tyk plade.", "tumbi": { "verbum": "kagerulle", "ikoner": ["mel"], "note": "Ca. 2 cm tyk, på bordet med lidt mel. Barnet kan også trykke den ud med hænderne." } },
+    { "@type": "HowToStep", "text": "Skær dejen i 16 firkanter.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "note": "4 rækker på langs og 4 på tværs. Læg firkanterne på en bageplade med bagepapir, lidt fra hinanden." } },
+    { "@type": "HowToStep", "text": "Pensl bollerne med vand.", "tumbi": { "verbum": "pensle", "ikoner": ["vand"], "note": "Så hænger kernerne fast." } },
+    { "@type": "HowToStep", "text": "Drys resten af kernerne på bollerne.", "tumbi": { "verbum": "drysse", "ikoner": ["kerner"], "note": "Uden kerner kan I drysse lidt havregryn på i stedet." } },
+    { "@type": "HowToStep", "text": "Lad bollerne hæve i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Under viskestykket. Den voksne tænder ovnen på 220 °C varmluft imens." } },
+    { "@type": "HowToStep", "text": "Bag bollerne i ovnen.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 840, "note": "Barnet prikker først et par huller i hver bolle med en gaffel. Bag dem i 12-15 min, til de er gyldne og lyder hule, når man banker under dem." } },
+    { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
+    { "@type": "HowToStep", "text": "Lad bollerne køle af på en rist.", "tumbi": { "verbum": "vente", "timer_sek": 900, "note": "Den voksne flytter dem med en paletkniv: pladen er meget varm. Spis dem med hummus, ost eller pålæg. Kolde boller kan fryses." } },
+    { "@type": "HowToStep", "text": "Smag en bolle.", "tumbi": { "verbum": "smage" } }
+  ],
+  "tumbi": {
+    "id": "sunde-boenneboller",
+    "version": 1,
+    "afproevet": false,
+    "kilde": "Egen tekst. Idé fra en reel af Kikaertekaos (bønneklappere), gjort grovere af Claude. Kikærter i stedet for butterbeans er vores eget valg. Ikke afprøvet.",
+    "ingredienser": [
+      { "ikon": "boenner", "maengde": "2 dåser" },
+      { "ikon": "vand", "maengde": "4½ dl" },
+      { "ikon": "gaer", "maengde": "25 g" },
+      { "ikon": "havregryn", "maengde": "3 dl" },
+      { "ikon": "kerner", "maengde": "1 dl" },
+      { "ikon": "mel", "maengde": "300 g" },
+      { "ikon": "salt", "maengde": "1½ tsk" },
+      { "ikon": "mel", "maengde": "ca. 200 g" }
+    ]
+  }
+}

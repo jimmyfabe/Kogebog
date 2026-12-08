@@ -429,6 +429,7 @@ const FILER = [
   'opskrifter/pizzapasta-i-fad.json', 'grafik/ret-pizzapasta-i-fad.webp',
   'opskrifter/boller-i-karry.json', 'grafik/ret-boller-i-karry.webp',
   'grafik/verbum-si-daase.svg', 'grafik/verbum-skylle.svg', 'grafik/verbum-plukke.svg',
+  'opskrifter/sunde-boenneboller.json', 'grafik/ret-sunde-boenneboller.webp',
 ];
 
 const iScope = (url) => url.href.startsWith(self.registration.scope);
