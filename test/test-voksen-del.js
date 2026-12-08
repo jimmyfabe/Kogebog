@@ -1526,8 +1526,8 @@ test('uden kog-enhed-v1 er alt som før: låst, «Luk» på forsiden, starten er
   assert.equal(V.erLaastOp(), false);
   assert.equal(lageret.has(ENHED), false, '«Luk» skriver ikke nøglen');
   // En nøgle fra en nyere udgave er som ingen nøgle
-  lageret.set(ENHED, JSON.stringify({ v: 2, voksen: true, hosBoern: false }));
-  assert.equal(V.erLaastOp(), false, 'v: 2 er låst som uden nøgle');
+  lageret.set(ENHED, JSON.stringify({ v: 3, voksen: true, hosBoern: false }));
+  assert.equal(V.erLaastOp(), false, 'v: 3 er låst som uden nøgle');
   assert.equal(V.startAdresse('', lager.hentEnhed()), null);
 });
 
@@ -1592,7 +1592,7 @@ test('de voksnes skærm: forsiden har «Børnenes køkken» i stedet for «Luk»
   assert.equal(b.attr['aria-describedby'], tekst.attr.id);
   assert.doesNotMatch(tekstAf(skaerm), /Lukker efter/);
   send(b, 'click');
-  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: true });
+  assert.deepEqual(gemtEnhed(), { v: 2, voksen: true, hosBoern: true, sprog: 'da' });
   assert.equal(location.hash, '#/');
   assert.equal(V.erLaastOp(), false, 'låsen er lukket');
   assert.equal(visAdresse('#/voksen').status?.titel, 'Til de voksne', 'hos børnene kræver voksendelen holdet');
@@ -1667,7 +1667,7 @@ test('de voksnes skærm hos børnene: «Gør skærmen til de voksnes igen» på 
   assert.equal(tekstAf(tekst), 'Givet til børnene: lukker efter 10 minutter uden tryk');
   annonceret.length = 0;
   send(b, 'click');
-  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(gemtEnhed(), { v: 2, voksen: true, hosBoern: false, sprog: 'da' });
   assert.deepEqual(annonceret, ['Skærmen er de voksnes igen. Den åbner her uden hold.']);
   assert.equal(location.hash, '#/voksen');
   assert.equal(fokus, medFokusNavn(vist.at(-1), 'boernenes-koekken'), 'fokus på «Børnenes køkken», der står i knappens sted');
@@ -1702,7 +1702,7 @@ test('de voksnes skærm hos børnene: kan «Gør skærmen til de voksnes igen» 
   globalThis.localStorage.setItem = setItem;
   V.aabn();
   send(medFokusNavn(visAdresse('#/voksen'), 'voksne-igen'), 'click');
-  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(gemtEnhed(), { v: 2, voksen: true, hosBoern: false, sprog: 'da' });
   assert.equal(fejlI(vist.at(-1)).length, 0);
 });
 
@@ -1731,7 +1731,7 @@ test('«De voksnes skærm»: kontakten under «Denne skærm» slår til og fra, 
   assert.equal(lageret.has(ENHED), false, 'at vise «Mere» gemmer intet');
   annonceret.length = 0;
   send(k, 'click');
-  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(gemtEnhed(), { v: 2, voksen: true, hosBoern: false, sprog: 'da' });
   assert.equal(enhedKontakt().attr['aria-checked'], 'true');
   assert.equal(enhedStatus(), 'Slået til');
   assert.equal(fokus, enhedKontakt(), 'fokus bliver på kontakten');
@@ -1740,7 +1740,7 @@ test('«De voksnes skærm»: kontakten under «Denne skærm» slår til og fra, 
   assert.equal(V.erLaastOp(), true, 'slået til: låsen lukker ikke');
   V.rute(location.hash);
   send(enhedKontakt(), 'click');
-  assert.deepEqual(gemtEnhed(), { v: 1, voksen: false, hosBoern: false });
+  assert.deepEqual(gemtEnhed(), { v: 2, voksen: false, hosBoern: false, sprog: 'da' });
   assert.equal(enhedKontakt().attr['aria-checked'], 'false');
   assert.equal(enhedStatus(), 'Slået fra');
   assert.deepEqual(annonceret, ['De voksnes skærm er slået til.', 'De voksnes skærm er slået fra.']);
@@ -1761,7 +1761,7 @@ test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver
   saetEnhed({ voksen: false, hosBoern: true, ekstra: 1 });
   V.rute(location.hash);
   send(enhedKontakt(), 'click');
-  assert.deepEqual(gemtEnhed(), { v: 1, voksen: true, hosBoern: false });
+  assert.deepEqual(gemtEnhed(), { v: 2, voksen: true, hosBoern: false, sprog: 'da' });
   globalThis.localStorage.setItem = () => { throw new Error('lageret er fuldt'); };
   annonceret.length = 0;
   send(enhedKontakt(), 'click');
@@ -1771,7 +1771,7 @@ test('«De voksnes skærm»: tændt nulstiller hosBoern, en fejl i lageret giver
   assert.match(tekstAf(fejl[0]), /^Valget kunne ikke gemmes på denne enhed\./);
   assert.deepEqual(annonceret, [], 'intet «slået fra», når det ikke blev gemt');
   globalThis.localStorage.setItem = setItem;
-  const nyere = JSON.stringify({ v: 2, voksen: true, hosBoern: false });
+  const nyere = JSON.stringify({ v: 3, voksen: true, hosBoern: false });
   lageret.set(ENHED, nyere);
   V.rute(location.hash);
   assert.equal(enhedKontakt().attr.disabled, '');

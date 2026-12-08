@@ -1,5 +1,6 @@
 // tid.js — timerens rene tidslogik. Ingen DOM, så den kan testes i node (test/test-tid.js).
 // Timeren regner altid fra sluttidspunktet, så den ikke går bagud, når iPad'en sover eller fanen er i baggrunden.
+import { sprog, t } from './sprog.js';
 
 export const HURTIG_SEK = 2; // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 
@@ -34,27 +35,31 @@ export function formaterTid(sek) {
 
 // Til skærm og print: 600 → «10 min», 45 → «45 sek», 90 → «1 min 30 sek», 5400 → «1 t 30 min»
 export function varighedKort(sek) {
+  const en = sprog() === 'en';
   const t = Math.floor(sek / 3600);
   const m = Math.floor((sek % 3600) / 60);
   const s = sek % 60;
   const dele = [];
-  if (t) dele.push(t + ' t');
+  if (t) dele.push(t + (en ? ' h' : ' t'));
   if (m) dele.push(m + ' min');
-  if (s) dele.push(s + ' sek');
-  return dele.join(' ') || '0 sek';
+  if (s) dele.push(s + (en ? ' sec' : ' sek'));
+  return dele.join(' ') || (en ? '0 sec' : '0 sek');
 }
 
 // Til oplæsning: 60 → «1 minut», 90 → «1 minut og 30 sekunder»
 export function varighedTale(sek) {
+  const [time, timer, minut, minutter, sekund, sekunder, og] = sprog() === 'en'
+    ? [' hour', ' hours', ' minute', ' minutes', ' second', ' seconds', ' and ']
+    : [' time', ' timer', ' minut', ' minutter', ' sekund', ' sekunder', ' og '];
   const t = Math.floor(sek / 3600);
   const m = Math.floor((sek % 3600) / 60);
   const s = sek % 60;
   const dele = [];
-  if (t) dele.push(t + (t === 1 ? ' time' : ' timer'));
-  if (m) dele.push(m + (m === 1 ? ' minut' : ' minutter'));
-  if (s) dele.push(s + (s === 1 ? ' sekund' : ' sekunder'));
-  if (!dele.length) return '0 sekunder';
-  return dele.length === 1 ? dele[0] : dele.slice(0, -1).join(', ') + ' og ' + dele[dele.length - 1];
+  if (t) dele.push(t + (t === 1 ? time : timer));
+  if (m) dele.push(m + (m === 1 ? minut : minutter));
+  if (s) dele.push(s + (s === 1 ? sekund : sekunder));
+  if (!dele.length) return '0' + sekunder;
+  return dele.length === 1 ? dele[0] : dele.slice(0, -1).join(', ') + og + dele[dele.length - 1];
 }
 
 // ---------- Ugeplanens uger (docs/ugeplan-plan.md) ----------
@@ -72,6 +77,9 @@ export function idag(d = new Date()) {
 
 // Ugens dage, mandag først (dage[0] i kog-uge-v1)
 export const DAGE = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
+// Dagens navn på appens sprog: «Mandag»/«Monday». dagLille inde i en sætning: «mandag», men «Monday» (stort på engelsk)
+export const dagNavn = (i) => t(DAGE[i]);
+export const dagLille = (i) => (sprog() === 'en' ? dagNavn(i) : DAGE[i].toLowerCase());
 
 // Den mandag, en ny ugeplan gælder fra: i dag, hvis det er mandag, ellers den næste. idag er en lokal Date
 export function planMandag(idag = new Date()) {

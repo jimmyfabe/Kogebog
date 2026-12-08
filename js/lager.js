@@ -313,24 +313,28 @@ export function markerLavet(id, dato, retter) {
 }
 
 // ---------- Denne skærm (docs/v16-to-skaerme.md, bud 2) ----------
-//   kog-enhed-v1 (hver enhed for sig): { v: 1, voksen, hosBoern }
+//   kog-enhed-v1 (hver enhed for sig): { v: 2, voksen, hosBoern, sprog }
 // voksen: «De voksnes skærm» (kontakten under «Mere»): appen starter på voksendelens forside, og låsen står åben.
 // hosBoern: skærmen er givet til børnene med «Børnenes køkken», til en voksen holder «Voksne» og trykker «Gør skærmen til
 // de voksnes igen» på voksendelens forside (et hold alene giver kun 10 minutter, review S-L3). Kun true tæller i
 // begge; ukendte felter falder fra. En manglende nøgle er { voksen: false, hosBoern: false }: appen opfører sig som før.
+// sprog (v2, 08-12-2026, docs/engelsk-plan-08-12-2026.md): 'da' (standard) eller 'en', alt andet er dansk. Sproget hører
+// til skærmen, ikke familien: en iPad kan være dansk og en anden engelsk.
 // Samme versionsvagt som de andre nøgler (et højere v læses som tomt og skrives aldrig over), og nøglen følger aldrig med
-// et link
+// et link. v1 (v18 og før) løftes til v2 som dansk; det skrives først som v2, når noget gemmes
 const ENHED = 'kog-enhed-v1';
-const ENHED_V = 1;
-const MIGRER_ENHED = {};
+const ENHED_V = 2;
+const MIGRER_ENHED = { 1: (j) => ({ ...j, v: 2, sprog: 'da' }) };
+const SPROG = ['da', 'en'];
 
-export const tomEnhed = () => ({ v: ENHED_V, voksen: false, hosBoern: false });
+export const tomEnhed = () => ({ v: ENHED_V, voksen: false, hosBoern: false, sprog: 'da' });
 
 function rensEnhed(j) {
   const ud = tomEnhed();
   if (!j) return ud;
   ud.voksen = j.voksen === true;
   ud.hosBoern = j.hosBoern === true;
+  if (SPROG.includes(j.sprog)) ud.sprog = j.sprog;
   return ud;
 }
 

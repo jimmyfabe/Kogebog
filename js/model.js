@@ -2,6 +2,61 @@
 import { isoTilMinutter, delIngrediens } from './tekst.js';
 import { medMereGroent } from './groent.js';
 
+// ---------- Engelsk (v20, docs/engelsk-plan-08-12-2026.md) ----------
+// En oversættelse (opskrifter/en/<id>.json) har kun tekstfelterne, på samme pladser som i den danske ret:
+//   { id, name, description, recipeYield, tool: [], recipeIngredient: [], maengde: [], recipeInstructions: [{ text, note? }], kilde }
+// maengde[i] er mængden i starten af recipeIngredient[i] («2 tins»), '' hvor den danske ret ingen mængde har. Tal, verber,
+// ikoner, timere, varer og ugeplanens felter kommer fra den danske ret. oversaet() giver den danske ret med de engelske
+// tekster og inLanguage 'en'; passer oversættelsen ikke til retten (andet antal, en tom tekst, en note for meget), kastes
+// en fejl, så retten aldrig vises halvt oversat. «Mere grønt» (tumbi.mere_groent) har ingen oversættelse endnu
+const erTekst = (x) => typeof x === 'string' && x.trim() !== '';
+function tjek(ok, hvad) {
+  if (!ok) throw new Error('oversættelsen passer ikke: ' + hvad);
+}
+function tekster(en, dansk, felt) {
+  const liste = en[felt];
+  tjek(Array.isArray(liste) && liste.length === (dansk[felt] || []).length && liste.every(erTekst), felt);
+  return liste;
+}
+export function oversaet(json, en) {
+  const t = json.tumbi || {};
+  tjek(en && typeof en === 'object' && en.id === t.id, 'id');
+  tjek(!t.mere_groent, 'retten har «mere grønt»');
+  tjek(erTekst(en.name), 'name');
+  for (const felt of ['description', 'recipeYield']) tjek(!json[felt] || erTekst(en[felt]), felt);
+  const ingredienser = tekster(en, json, 'recipeIngredient');
+  const ekstra = t.ingredienser || [];
+  tjek(Array.isArray(en.maengde) && en.maengde.length === ingredienser.length, 'maengde');
+  ingredienser.forEach((x, i) => {
+    const m = en.maengde[i];
+    const dansk = (ekstra[i] || {}).maengde || '';
+    tjek(typeof m === 'string' && (m === '' ? dansk === '' : dansk !== '' && x.startsWith(m)), 'maengde ' + (i + 1));
+  });
+  const trin = en.recipeInstructions;
+  tjek(Array.isArray(trin) && trin.length === (json.recipeInstructions || []).length, 'recipeInstructions');
+  const nyeTrin = (json.recipeInstructions || []).map((s, i) => {
+    const e = trin[i] || {};
+    const st = s.tumbi || {};
+    tjek(erTekst(e.text) && (st.note ? erTekst(e.note) : e.note === undefined), 'trin ' + (i + 1));
+    return { ...s, text: e.text, tumbi: { ...st, ...(st.note ? { note: e.note } : {}) } };
+  });
+  return {
+    ...json,
+    inLanguage: 'en',
+    name: en.name,
+    ...(json.description ? { description: en.description } : {}),
+    ...(json.recipeYield ? { recipeYield: en.recipeYield } : {}),
+    tool: json.tool ? tekster(en, json, 'tool') : json.tool,
+    recipeIngredient: ingredienser,
+    recipeInstructions: nyeTrin,
+    tumbi: {
+      ...t,
+      kilde: t.kilde ? (tjek(erTekst(en.kilde), 'kilde'), en.kilde) : t.kilde,
+      ...(t.ingredienser ? { ingredienser: ekstra.map((x, i) => ({ ...x, maengde: en.maengde[i] })) } : {}),
+    },
+  };
+}
+
 export function lavModel(json) {
   const t = json.tumbi || {};
   const ingredienser = (json.recipeIngredient || []).map((tekst, i) => {
@@ -27,6 +82,8 @@ export function lavModel(json) {
   const groen = medMereGroent(json);
   return {
     id: t.id,
+    // Rettens sprog: 'en' for en oversat ret (oversaet), ellers dansk. Replikkerne og skaleringen følger det
+    sprog: json.inLanguage === 'en' ? 'en' : 'da',
     navn: json.name,
     beskrivelse: json.description || '',
     portioner: json.recipeYield || '',

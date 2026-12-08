@@ -7,7 +7,9 @@
 // load() eller play() kaldes i et tryk), og speechSynthesis skal også tale første gang i et tryk. Derfor ét fælles
 // lydelement, der låses op ved første tryk og genbruges (ny src pr. replik), og en tavs ytring i samme tryk.
 // Ikke afprøvet på iPad.
-import { tilTale } from './tekst.js';
+// Engelsk (v20): en replik med sprog 'en' har ingen fil og siges af en engelsk stemme (lang 'en-GB', tilTaleEn). En
+// lydfil spilles kun til en dansk replik (uden sprog eller med sprog 'da'), så en dansk Røst-fil aldrig siger en engelsk tekst
+import { tilTale, tilTaleEn } from './tekst.js';
 
 const LYD_CACHE = 'kog-lyd-'; // sw.js gemmer lydfilerne i «kog-lyd-<LYD>»
 const TRYK = ['pointerup', 'touchend', 'click', 'keydown']; // brugeraktivering (som i timer.js)
@@ -49,11 +51,15 @@ async function hentGemte() {
   } catch (e) { /* ingen cache: uden net tager iPad-stemmen over */ }
 }
 
-function danskStemme() {
+// Stemmen til sproget: dansk (da-DK først) eller engelsk (en-GB først, ellers en anden engelsk). null: browserens egen
+const STEMME = { da: { lang: 'da-DK', foer: /^da[-_]DK$/i, alle: /^da(?:[-_]|$)/i }, en: { lang: 'en-GB', foer: /^en[-_]GB$/i, alle: /^en(?:[-_]|$)/i } };
+const stemmeSprog = (sp) => (sp === 'en' ? 'en' : 'da');
+function stemme(sp) {
+  const s = STEMME[stemmeSprog(sp)];
   const ss = window.speechSynthesis;
   const alle = (ss && typeof ss.getVoices === 'function' && ss.getVoices()) || [];
-  const da = alle.filter((v) => /^da(?:[-_]|$)/i.test(v.lang || ''));
-  return da.find((v) => /^da[-_]DK$/i.test(v.lang)) || da[0] || null;
+  const egne = alle.filter((v) => s.alle.test(v.lang || ''));
+  return egne.find((v) => s.foer.test(v.lang)) || egne[0] || null;
 }
 
 function markerKnap(b) {
@@ -62,14 +68,15 @@ function markerKnap(b) {
   if (knap) knap.classList.add('taler');
 }
 
-function syntese(tekst) {
+function syntese(tekst, sp = 'da') {
   const ss = window.speechSynthesis;
   const Ytring = window.SpeechSynthesisUtterance;
   if (!ss || !Ytring) { markerKnap(null); derefter = null; return false; }
   try {
-    const u = new Ytring(tilTale(tekst));
-    u.lang = 'da-DK';
-    const v = danskStemme();
+    const en = stemmeSprog(sp) === 'en';
+    const u = new Ytring(en ? tilTaleEn(tekst) : tilTale(tekst));
+    u.lang = STEMME[stemmeSprog(sp)].lang;
+    const v = stemme(sp);
     if (v) u.voice = v;
     u.rate = 0.92;
     u.onend = () => { if (aktuel === u) { aktuel = null; markerKnap(null); fortsaet(); } };
@@ -99,7 +106,7 @@ function reserve(mit) {
   const { tekst, knap: b } = spiller;
   spiller = null;
   markerKnap(b);
-  syntese(tekst);
+  syntese(tekst, 'da');
 }
 
 function lydElement() {
@@ -157,14 +164,14 @@ for (const type of TRYK) document.addEventListener(type, laasOp, true);
 // i stedet for at vente på fejlen bagefter
 const kanSpilles = (fil) => filer.has(fil) && (navigator.onLine !== false || gemte.has(fil));
 
-// sig(R.trin(m, t), { knap }) — replikken er { tekst, fil } fra js/replikker.js. derefter: en replik (eller null), der
-// siges bagefter, fx når retten åbnes: navnet og så, at den laves sammen med en voksen
-export function sig({ tekst, fil }, { knap: b, derefter: d = null } = {}) {
+// sig(R.trin(m, t), { knap }) — replikken er { tekst, fil } fra js/replikker.js (på engelsk { tekst, fil: null, sprog }).
+// derefter: en replik (eller null), der siges bagefter, fx når retten åbnes: navnet og så, at den laves sammen med en voksen
+export function sig({ tekst, fil, sprog: sp = 'da' }, { knap: b, derefter: d = null } = {}) {
   stop();
   derefter = d ? { replik: d, knap: b || null } : null;
   markerKnap(b);
-  const a = fil && kanSpilles(fil) ? lydElement() : null;
-  if (!a) { syntese(tekst); return; }
+  const a = sp === 'da' && fil && kanSpilles(fil) ? lydElement() : null;
+  if (!a) { syntese(tekst, sp); return; }
   const mit = ++nr;
   spiller = { nr: mit, tekst, fil, knap: b || null };
   try {

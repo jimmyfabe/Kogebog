@@ -1410,7 +1410,7 @@ async function voksenEnhed(browser, H) {
 
   await tryk(side, '[data-fokus="boernenes-koekken"]');
   await venterPaa(side, () => location.hash === '#/' && document.querySelector('.gruppe-knap'), null, n + ': «Børnenes køkken» går til børnenes forside');
-  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: true }), n + ': skærmen er gemt som børnenes');
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 2, voksen: true, hosBoern: true, sprog: 'da' }), n + ': skærmen er gemt som børnenes');
   await gaaTil(side, '#/voksen');
   await venterPaa(side, () => document.querySelector('.voksen-vagt'), null, n + ': hos børnene kræver voksendelen et hold');
   await gaaTil(side, '#/');
@@ -1420,7 +1420,7 @@ async function voksenEnhed(browser, H) {
 
   await holdHer(H, side, '.forside-voksen .voksen-hold');
   await venterPaa(side, () => location.hash === '#/voksen' && document.querySelector('main.voksen-forside'), null, n + ': holdet åbner voksendelen');
-  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: true }),
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 2, voksen: true, hosBoern: true, sprog: 'da' }),
     n + ': holdet giver kun de 10 minutter, skærmen er stadig børnenes (review S-L3)');
   const igen = await side.evaluate(() => {
     const b = document.querySelector('[data-fokus="voksne-igen"]');
@@ -1435,7 +1435,7 @@ async function voksenEnhed(browser, H) {
   await tjekLayout(side, n + ' givet til børnene, efter holdet');
   await tryk(side, '[data-fokus="voksne-igen"]');
   await venterPaa(side, () => document.querySelector('[data-fokus="boernenes-koekken"]'), null, n + ': «Børnenes køkken» står i knappens sted');
-  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: true, hosBoern: false }),
+  tjek(JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 2, voksen: true, hosBoern: false, sprog: 'da' }),
     n + ': «Gør skærmen til de voksnes igen» gør skærmen til de voksnes');
   tjek(await side.evaluate(() => document.activeElement?.dataset?.fokus) === 'boernenes-koekken', n + ': fokus på «Børnenes køkken»');
   // Børnenes adresser lukker ikke låsen på de voksnes skærm
@@ -1451,7 +1451,7 @@ async function voksenEnhed(browser, H) {
   await tryk(side, '[data-fokus="enhed"]');
   await venterPaa(side, () => document.querySelector('[data-fokus="enhed"]')?.getAttribute('aria-checked') === 'false', null, n + ': kontakten slås fra');
   const fra = await enhedKontakt(side);
-  tjek(fra?.status === 'Slået fra' && JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 1, voksen: false, hosBoern: false }),
+  tjek(fra?.status === 'Slået fra' && JSON.stringify(await laesLager(side, ENHED)) === JSON.stringify({ v: 2, voksen: false, hosBoern: false, sprog: 'da' }),
     n + ': slået fra og gemt (' + JSON.stringify(fra) + ')');
   await side.goto(BASE + '/index.html');
   await side.waitForSelector('.gruppe-knap');

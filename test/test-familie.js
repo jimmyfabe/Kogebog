@@ -335,9 +335,11 @@ test('kog-v1, kog-uge-v1 og kog-liste-v1 er byte-uændrede efter gemFamilie, ski
 });
 
 // ---------- Denne skærm: kog-enhed-v1 (docs/v16-to-skaerme.md, bud 2) ----------
-// { v: 1, voksen, hosBoern }: «De voksnes skærm» og «Børnenes køkken». Samme versionsvagt som familien, ingen rens() fra kog-v1
+// { v: 2, voksen, hosBoern, sprog }: «De voksnes skærm», «Børnenes køkken» og sproget (v2, 08-12-2026). Samme versionsvagt som
+// familien, ingen rens() fra kog-v1. v1 (v18 og før) løftes til v2 som dansk
 const ENHED = 'kog-enhed-v1';
-const TOM_ENHED = { v: 1, voksen: false, hosBoern: false };
+const TOM_ENHED = { v: 2, voksen: false, hosBoern: false, sprog: 'da' };
+const enh = (voksen, hosBoern, sprog = 'da') => ({ v: 2, voksen, hosBoern, sprog });
 const gemtEnhed = (l) => JSON.parse(l.data.get(ENHED));
 
 test('enheden: en manglende nøgle er som i dag (ikke de voksnes skærm), og at læse skriver intet', () => {
@@ -352,22 +354,27 @@ test('enheden: en manglende nøgle er som i dag (ikke de voksnes skærm), og at 
 
 test('enheden: gemEnhed gemmer oven på det gemte, et felt sat til undefined er ingen ændring, og kun nøglen skrives', () => {
   const l = medLager();
-  assert.deepEqual(lager.gemEnhed({ voksen: true }), { v: 1, voksen: true, hosBoern: false });
-  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: true, hosBoern: false });
-  assert.deepEqual(lager.gemEnhed({ hosBoern: true }), { v: 1, voksen: true, hosBoern: true }, '«Børnenes køkken» beholder voksen');
-  assert.deepEqual(lager.gemEnhed({ voksen: undefined, hosBoern: false }), { v: 1, voksen: true, hosBoern: false });
-  assert.deepEqual(lager.hentEnhed(), { v: 1, voksen: true, hosBoern: false, laast: false });
+  assert.deepEqual(lager.gemEnhed({ voksen: true }), enh(true, false));
+  assert.deepEqual(gemtEnhed(l), enh(true, false));
+  assert.deepEqual(lager.gemEnhed({ hosBoern: true }), enh(true, true), '«Børnenes køkken» beholder voksen');
+  assert.deepEqual(lager.gemEnhed({ voksen: undefined, hosBoern: false }), enh(true, false));
+  assert.deepEqual(lager.hentEnhed(), { ...enh(true, false), laast: false });
   assert.deepEqual(lager.gemEnhed({ voksen: false, hosBoern: false }), TOM_ENHED);
   assert.deepEqual(l.skrevet, [ENHED, ENHED, ENHED, ENHED]);
 });
 
 test('enheden: rensningen — kun true tæller, ukendte felter og et ukendt format falder fra', () => {
   const tabel = [
-    [{ v: 1, voksen: true, hosBoern: false }, { v: 1, voksen: true, hosBoern: false }],
-    [{ v: 1, voksen: true, hosBoern: true }, { v: 1, voksen: true, hosBoern: true }],
+    [{ v: 1, voksen: true, hosBoern: false }, enh(true, false)],
+    [{ v: 1, voksen: true, hosBoern: true }, enh(true, true)],
+    [{ v: 2, voksen: true, hosBoern: false, sprog: 'en' }, enh(true, false, 'en')],
+    [{ v: 1, voksen: true, sprog: 'en' }, enh(true, false)],  // v1 kendte ikke sproget: altid dansk
+    [{ v: 2, sprog: 'EN' }, TOM_ENHED],
+    [{ v: 2, sprog: 'de' }, TOM_ENHED],
+    [{ v: 2, sprog: ['en'] }, TOM_ENHED],
     [{ v: 1, voksen: 'true', hosBoern: 1 }, TOM_ENHED],
     [{ v: 1, voksen: 1, hosBoern: 'ja' }, TOM_ENHED],
-    [{ v: 1, voksen: true, hosBoern: null, navn: 'x', laast: true, uge: '2026-11-23' }, { v: 1, voksen: true, hosBoern: false }],
+    [{ v: 1, voksen: true, hosBoern: null, navn: 'x', laast: true, uge: '2026-11-23' }, enh(true, false)],
     [{ v: 1 }, TOM_ENHED],
     [{ voksen: true }, TOM_ENHED],                 // uden v: ikke et kendt format
     [{ v: '1', voksen: true }, TOM_ENHED],
@@ -384,20 +391,21 @@ test('enheden: rensningen — kun true tæller, ukendte felter og et ukendt form
   }
   // Ved en skrivning falder de også fra: ændringen renses som det gemte
   const l = medLager({ [ENHED]: { v: 1, voksen: true, ekstra: 'x' } });
-  assert.deepEqual(lager.gemEnhed({ hosBoern: true, ekstra: 'y' }), { v: 1, voksen: true, hosBoern: true });
-  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: true, hosBoern: true });
-  assert.deepEqual(lager.gemEnhed({ voksen: 'false', v: 7 }), { v: 1, voksen: false, hosBoern: true });
-  assert.deepEqual(gemtEnhed(l), { v: 1, voksen: false, hosBoern: true });
+  assert.deepEqual(lager.gemEnhed({ hosBoern: true, ekstra: 'y' }), enh(true, true));
+  assert.deepEqual(gemtEnhed(l), enh(true, true));
+  assert.deepEqual(lager.gemEnhed({ voksen: 'false', v: 7, sprog: 'fr' }), enh(false, true));
+  assert.deepEqual(gemtEnhed(l), enh(false, true));
 });
 
 test('enheden: versionsvagten — et højere v læses som tomt og låst, og gemEnhed skriver intet', () => {
-  for (const v of [2, 99, 1.5]) {
-    const raa = JSON.stringify({ v, voksen: true, hosBoern: false });
+  for (const v of [3, 99, 2.5]) {
+    const raa = JSON.stringify({ v, voksen: true, hosBoern: false, sprog: 'en' });
     const l = medLager({ [ENHED]: raa });
     assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: true }, 'v: ' + v);
     assert.equal(lager.gemEnhed({ voksen: true }), null, 'v: ' + v);
     assert.equal(lager.gemEnhed({ hosBoern: true }), null, 'v: ' + v);
     assert.equal(lager.gemEnhed({ voksen: false, hosBoern: false }), null, 'v: ' + v);
+    assert.equal(lager.gemEnhed({ sprog: 'da' }), null, 'v: ' + v + ': heller ikke sproget');
     assert.deepEqual(l.skrevet, [], 'v: ' + v);
     assert.equal(l.data.get(ENHED), raa, 'v: ' + v + ': byte-uændret');
   }
@@ -411,7 +419,7 @@ test('erVoksenSkaerm: kun de voksnes skærm, der ikke er givet til børnene, læ
   assert.equal(lager.erVoksenSkaerm(), true);
   lager.gemEnhed({ hosBoern: true });
   assert.equal(lager.erVoksenSkaerm(), false, '«Børnenes køkken»');
-  medLager({ [ENHED]: { v: 2, voksen: true, hosBoern: false } });
+  medLager({ [ENHED]: { v: 3, voksen: true, hosBoern: false } });
   assert.equal(lager.erVoksenSkaerm(), false, 'en nøgle fra en nyere udgave er som ingen nøgle');
 });
 
@@ -420,7 +428,7 @@ test('enheden: privat browsing og fuldt lager — læsningen er som i dag, og sk
   l.fejl = 'laes';
   assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: false });
   l.fejl = 'skriv';
-  assert.deepEqual(lager.hentEnhed(), { v: 1, voksen: true, hosBoern: false, laast: false });
+  assert.deepEqual(lager.hentEnhed(), { ...enh(true, false), laast: false });
   assert.equal(lager.gemEnhed({ hosBoern: true }), null);
   assert.deepEqual(gemtEnhed(l), { v: 1, voksen: true });
   Object.defineProperty(globalThis, 'localStorage', { value: undefined, configurable: true, writable: true });
@@ -443,4 +451,39 @@ test('enheden: de andre nøgler er byte-uændrede efter gemEnhed, og de skriver 
   lager.gemUge({ n: 5 }, RETTER);
   lager.gem({ timer: null });
   assert.equal(l.data.get(ENHED), foer);
+});
+
+// ---------- Sproget i kog-enhed-v1 (v2, docs/engelsk-plan-08-12-2026.md, regel 5) ----------
+
+test('sproget: v18-data (v1) overlever, bliver dansk og skrives først som v2 ved næste gemning', () => {
+  for (const v18 of [{ v: 1, voksen: false, hosBoern: false }, { v: 1, voksen: true, hosBoern: true }]) {
+    const raa = JSON.stringify(v18);
+    const l = medLager({ [ENHED]: raa });
+    assert.deepEqual(lager.hentEnhed(), { ...enh(v18.voksen, v18.hosBoern), laast: false }, raa);
+    assert.equal(lager.erVoksenSkaerm(), v18.voksen && !v18.hosBoern, raa + ': «De voksnes skærm» følger med');
+    assert.deepEqual(l.skrevet, [], raa + ': at læse skriver intet');
+    assert.equal(l.data.get(ENHED), raa, raa + ': byte-uændret indtil en gemning');
+    assert.deepEqual(lager.gemEnhed({ sprog: 'en' }), enh(v18.voksen, v18.hosBoern, 'en'), raa);
+    assert.deepEqual(gemtEnhed(l), enh(v18.voksen, v18.hosBoern, 'en'), raa + ': nu v2 med de gamle felter');
+  }
+});
+
+test('sproget: gemEnhed skifter sproget uden at røre de andre felter, og de andre felter rører ikke sproget', () => {
+  const l = medLager();
+  assert.deepEqual(lager.gemEnhed({ sprog: 'en' }), enh(false, false, 'en'));
+  assert.deepEqual(lager.gemEnhed({ voksen: true }), enh(true, false, 'en'), 'voksen beholder sproget');
+  assert.deepEqual(lager.gemEnhed({ voksen: false, hosBoern: false }), enh(false, false, 'en'));
+  assert.deepEqual(lager.gemEnhed({ sprog: undefined }), enh(false, false, 'en'), 'undefined er ingen ændring');
+  assert.deepEqual(lager.gemEnhed({ sprog: 'xx' }), TOM_ENHED, 'et ukendt sprog er dansk');
+  assert.deepEqual(gemtEnhed(l), TOM_ENHED);
+});
+
+test('sproget: et højere v læses som dansk og låst og skrives aldrig over', () => {
+  const raa = JSON.stringify({ v: 3, voksen: true, hosBoern: false, sprog: 'en', ny: { x: 1 } });
+  const l = medLager({ [ENHED]: raa });
+  assert.deepEqual(lager.hentEnhed(), { ...TOM_ENHED, laast: true });
+  assert.equal(lager.gemEnhed({ sprog: 'da' }), null);
+  assert.equal(lager.gemEnhed({ sprog: 'en' }), null);
+  assert.deepEqual(l.skrevet, []);
+  assert.equal(l.data.get(ENHED), raa);
 });

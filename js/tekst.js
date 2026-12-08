@@ -1,4 +1,5 @@
 // tekst.js — rene tekstfunktioner (ingen DOM), testes i node.
+import { sprog } from './sprog.js';
 
 // ISO 8601-varighed (PT1H45M) → minutter. Ugyldig → null.
 export function isoTilMinutter(iso) {
@@ -8,14 +9,15 @@ export function isoTilMinutter(iso) {
   return d * 1440 + t * 60 + min + Math.round(s / 60);
 }
 
-// 105 → «1 t 45 min», 30 → «30 min». Hårde mellemrum (U+00A0), så tiden aldrig brydes over to linjer
+// 105 → «1 t 45 min», 30 → «30 min». Hårde mellemrum (U+00A0), så tiden aldrig brydes over to linjer. Engelsk: «1 h 45 min»
 const H = '\u00a0';
 export function minutterTekst(min) {
   if (min == null) return '';
   const t = Math.floor(min / 60);
   const r = min % 60;
+  const time = sprog() === 'en' ? 'h' : 't';
   if (!t) return r + H + 'min';
-  return r ? t + H + 't' + H + r + H + 'min' : t + H + 't';
+  return r ? t + H + time + H + r + H + 'min' : t + H + time;
 }
 
 // Teksten uden bløde bindestreger (U+00AD). De står i retternes og varernes navne (Grøntsags|blanding), så et langt ord
@@ -361,6 +363,39 @@ function talegrund(tekst, ukendte) {
 // Teksten, som stemmen siger den: «Mål 1,5 dl mælk.» → «Mål halvanden deciliter mælk.»
 export function tilTale(tekst) {
   return talegrund(tekst, null);
+}
+
+// ---------- Teksten til den engelske stemme (iPad-stemmen, en-GB; docs/engelsk-plan-08-12-2026.md) ----------
+// Der er ingen Røst-lyd på engelsk. iPad-stemmen læser cifre selv, men ikke forkortelserne og brøkerne: «2 tbsp» er
+// «2 tablespoons», «½ tsp» «half a teaspoon», «10-12» «10 to 12» og «200°C» «200 degrees»
+const ENHED_EN = {
+  g: ['gram', 'grams'], kg: ['kilo', 'kilos'], ml: ['millilitre', 'millilitres'], l: ['litre', 'litres'],
+  tsp: ['teaspoon', 'teaspoons'], tbsp: ['tablespoon', 'tablespoons'], min: ['minute', 'minutes'],
+};
+const BROEK_EN = { '½': 'half a', '¼': 'a quarter of a', '¾': 'three quarters of a' };
+const HEL_BROEK_EN = { '½': ' and a half', '¼': ' and a quarter', '¾': ' and three quarters' };
+// «1½ tsp», «0.5 l», «½ tsp», «2 tbsp». Enheden må ikke fortsætte i et ord («2 large»)
+const MAENGDE_EN = /(?:(\d+(?:\.\d+)?)\s*)?([½¼¾])?\s*(kg|g|ml|l|tsp|tbsp|min)(?![\p{L}\p{N}])/gu;
+function maengdeEn(hel, tal, broek, enhed) {
+  if (!tal && !broek) return hel;
+  const [en, flere] = ENHED_EN[enhed];
+  if (!tal) return BROEK_EN[broek] + ' ' + en;
+  if (broek) return tal + HEL_BROEK_EN[broek] + ' ' + flere;
+  return tal + ' ' + (tal === '1' ? en : flere);
+}
+export function tilTaleEn(tekst) {
+  return utenBloede(tekst)
+    .replace(/(\d)\s*[-–—]\s*(?=\d)/g, '$1 to ')
+    .replace(MAENGDE_EN, maengdeEn)
+    .replace(/(\d)\s*([½¼¾])/g, (_, d, b) => d + HEL_BROEK_EN[b])
+    .replace(/½/g, 'half').replace(/¼/g, 'a quarter').replace(/¾/g, 'three quarters')
+    .replace(/(?<!\p{L})([Aa])pprox\.(?!\p{L})/gu, (_, a) => (a === 'A' ? 'About' : 'about'))
+    .replace(/(?<!\p{L})([Ee])\.g\.(?!\p{L})/gu, (_, e) => (e === 'E' ? 'For example' : 'for example'))
+    .replace(/(?<!\p{L})tbsp(?!\p{L})/gu, 'tablespoons')
+    .replace(/(?<!\p{L})tsp(?!\p{L})/gu, 'teaspoons')
+    .replace(/\s*°C?/g, ' degrees')
+    .replace(/\s*&\s*/g, ' and ')
+    .replace(/\s+/g, ' ').trim();
 }
 
 // Til test-tid.js: tal (1, ½, x,5), hvor kønnet ikke kunne ses (ordet efter står ikke i KOEN), så stemmen gætter «en»
