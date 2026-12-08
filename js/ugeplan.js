@@ -18,7 +18,8 @@ import * as Lager from './lager.js';
 import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESKED_NYERE, BESKED_GAMMEL, GAMMEL_TEKST } from './plankode.js';
 import { saml, grupper, tekst as listeTekst, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikIngrediens, grafikRet, grafikDyr } from './katalog.js';
-import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE } from './tid.js';
+import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE, dagNavn, dagLille } from './tid.js';
+import { tx, dansk } from './sprog.js';
 import { minutterTekst, utenBloede } from './tekst.js';
 import { holdKnap } from './hold.js';
 import { maerkerFor, MAERKER } from './maerker.js';
@@ -90,10 +91,10 @@ const henter = (titel) => K.statusSkaerm({ titel, laeser: true });
 
 function hentFejl() {
   return K.statusSkaerm({
-    titel: 'Opskrifterne kunne ikke hentes',
-    tekst: 'Listen regnes ud fra ugens opskrifter. Tjek internetforbindelsen, og prøv igen.',
+    titel: tx('Opskrifterne kunne ikke hentes'),
+    tekst: tx('Listen regnes ud fra ugens opskrifter. Tjek internetforbindelsen, og prøv igen.'),
     handling: el('div', { class: 'status-knapper' },
-      K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => {
+      K.knap(tx('Prøv igen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => {
         for (const [id, m] of K.S.retter) if (m instanceof Error) K.S.retter.delete(id);
         K.vis(); // «Henter …», mens de hentes igen
         K.indlaes();
@@ -105,8 +106,8 @@ function hentFejl() {
 // Det, der skrives i feltet, vises aldrig: koden går gennem afkod, og kun den genskrevne kode kommer i adressen.
 // Som standard telefonens felt til listen (#/hent/<kode>); planForm er samme felt til ugeplanen under «Mere» (bud 3),
 // med sin egen hjælpetekst og en almindelig knap (review U-L6 og U-L7, 24-11: den gule knap fyldte 456 px på iPad'en)
-const LINK_HJAELP = 'Hold fingeren på linket i beskeden, vælg Kopiér, og sæt det ind her.';
-function linkForm({ id = 'link', navn = 'Sæt linket ind', hjaelp = LINK_HJAELP, knapTekst = 'Hent listen', ikonNavn = 'kurv', primaer = true,
+const LINK_HJAELP = dansk('Hold fingeren på linket i beskeden, vælg Kopiér, og sæt det ind her.');
+function linkForm({ id = 'link', navn = tx('Sæt linket ind'), hjaelp = tx(LINK_HJAELP), knapTekst = tx('Hent listen'), ikonNavn = 'kurv', primaer = true,
   til = '#/hent/' } = {}) {
   const felt = el('input', {
     id: id + '-felt', class: 'link-felt', type: 'text', inputmode: 'url', autocomplete: 'off', autocapitalize: 'none',
@@ -127,13 +128,13 @@ function linkForm({ id = 'link', navn = 'Sæt linket ind', hjaelp = LINK_HJAELP,
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const kode = kodeFraTekst(felt.value);
-    if (!kode) { siger('Feltet er tomt. Sæt hele linket fra beskeden ind.'); return; }
-    if (!K.S.ids) { siger('Opskrifterne er ikke hentet endnu. Vent et øjeblik, og prøv igen.'); return; }
+    if (!kode) { siger(tx('Feltet er tomt. Sæt hele linket fra beskeden ind.')); return; }
+    if (!K.S.ids) { siger(tx('Opskrifterne er ikke hentet endnu. Vent et øjeblik, og prøv igen.')); return; }
     const r = afkod(kode, { retter: K.S.ids, idag: new Date() });
     if (!r.ok) {
-      if (r.fejl === 'nyere') siger(BESKED_NYERE);
-      else if (r.fejl === 'gammel') siger(BESKED_GAMMEL + ' Lav en ny ugeplan, og send linket igen.');
-      else siger(BESKED_UGYLDIG + ' Tjek, at hele linket kom med.');
+      if (r.fejl === 'nyere') siger(tx(BESKED_NYERE));
+      else if (r.fejl === 'gammel') siger(tx(BESKED_GAMMEL) + ' ' + tx('Lav en ny ugeplan, og send linket igen.'));
+      else siger(tx(BESKED_UGYLDIG) + ' ' + tx('Tjek, at hele linket kom med.'));
       return;
     }
     K.naviger(til + r.kode);
@@ -143,8 +144,8 @@ function linkForm({ id = 'link', navn = 'Sæt linket ind', hjaelp = LINK_HJAELP,
 
 // «Mere» → «Hent en ugeplan fra et link» (docs/v16-to-skaerme.md, bud 3): iPad'ens vej, når Tumbi ligger på
 // hjemmeskærmen. Koden går til #/voksen/brug/<kode>, der viser ugen, før den bliver ugeplanen
-export const planForm = () => linkForm({ id: 'plan-link', navn: 'Hent en ugeplan fra et link',
-  hjaelp: 'Sæt linket ind, som du kopierede i Safari eller fra en besked.', knapTekst: 'Hent', ikonNavn: 'kalender', primaer: false,
+export const planForm = () => linkForm({ id: 'plan-link', navn: tx('Hent en ugeplan fra et link'),
+  hjaelp: tx('Sæt linket ind, som du kopierede i Safari eller fra en besked.'), knapTekst: tx('Hent'), ikonNavn: 'kalender', primaer: false,
   til: '#/voksen/brug/' });
 
 // ---------- #/hent/<kode> ----------
@@ -154,22 +155,22 @@ let gemFejlet = null; // koden, hvis liste ikke kunne gemmes efter «Erstat list
 
 function tilListe(ukendte) {
   vent = null;
-  K.S.listeBesked = ukendte ? ukendtTekst(ukendte) + '. Den er måske fjernet fra kogebogen.' : null;
+  K.S.listeBesked = ukendte ? ukendtTekst(ukendte) + '. ' + tx('Den er måske fjernet fra kogebogen.') : null;
   history.replaceState(null, '', '#/indkoeb');
 }
 
 // Knappen væk fra listens statusskærme: «Til ugeplanen», når listen er åbnet med boblen på voksendelens forside (som
 // listeTopbar), ellers huset til børnenes forside, der lukker låsen (tillæg til review U2, 17-11)
 const videreKnap = () => (K.fraVoksne?.()
-  ? K.knap('Til ugeplanen', { ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen') })
-  : K.knap('Til forsiden', { ikonNavn: 'hjem', onclick: () => K.naviger('#/') }));
+  ? K.knap(tx('Til ugeplanen'), { ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen') })
+  : K.knap(tx('Til forsiden'), { ikonNavn: 'hjem', onclick: () => K.naviger('#/') }));
 
 // Et link til en uge mere end 8 uger tilbage er ikke skåret over: den voksne laver en ny plan (code review U4, 23-10)
 function linkFejl(fejl) {
   const [besked, tekst] = {
-    nyere: [BESKED_NYERE, 'Telefonen har en ældre udgave af Tumbi Køkken. Genindlæs siden, og åbn linket igen.'],
-    gammel: [BESKED_GAMMEL, GAMMEL_TEKST],
-  }[fejl] || [BESKED_UGYLDIG, 'Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind herunder.'];
+    nyere: [tx(BESKED_NYERE), tx('Telefonen har en ældre udgave af Tumbi Køkken. Genindlæs siden, og åbn linket igen.')],
+    gammel: [tx(BESKED_GAMMEL), tx(GAMMEL_TEKST)],
+  }[fejl] || [tx(BESKED_UGYLDIG), tx('Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind herunder.')];
   return K.statusSkaerm({
     titel: besked.replace(/\.$/, ''),
     tekst,
@@ -180,30 +181,30 @@ function linkFejl(fejl) {
 
 // «Prøv igen» genindlæser siden: en app på hjemmeskærmen har ingen genindlæs-knap, så «Genindlæs siden» kunne ikke
 // gøres (review K11, 17-11; samme knap som favoritterne i app.js)
-const proevIgen = (foer = null) => K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => {
+const proevIgen = (foer = null) => K.knap(tx('Prøv igen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => {
   if (foer) foer();
   location.reload();
 } });
 
 const nyereListe = () => K.statusSkaerm({
-  titel: 'Listen er lavet med en nyere udgave',
-  tekst: 'Telefonen har en ældre udgave af Tumbi Køkken, som ikke må skrive i listen. Tryk på «Prøv igen», så henter telefonen den nye udgave.',
+  titel: tx('Listen er lavet med en nyere udgave'),
+  tekst: tx('Telefonen har en ældre udgave af Tumbi Køkken, som ikke må skrive i listen. Tryk på «Prøv igen», så henter telefonen den nye udgave.'),
   handling: el('div', { class: 'status-knapper' }, proevIgen(), videreKnap()),
 });
 
 // Overskriften på listen uden varer. «endnu» hænger på ordet før, så det ikke står alene på tredje linje på 360 px
 // (review V14, 17-11)
-const INGEN_LISTE = 'Der er ingen indkøbsliste\u00a0endnu';
+const INGEN_LISTE = dansk('Der er ingen indkøbsliste\u00a0endnu');
 
 const gemFejl = () => K.statusSkaerm({
-  titel: 'Listen kunne ikke gemmes på telefonen',
-  tekst: 'Måske er privat browsing slået til, eller telefonen er fuld. Slå privat browsing fra, og åbn linket igen.',
+  titel: tx('Listen kunne ikke gemmes på telefonen'),
+  tekst: tx('Måske er privat browsing slået til, eller telefonen er fuld. Slå privat browsing fra, og åbn linket igen.'),
   handling: videreKnap(),
 });
 
 function hentSkaerm(kode) {
   if (K.S.indexFejl) return hentFejl();
-  if (!klar()) return henter('Henter indkøbslisten …');
+  if (!klar()) return henter(tx('Henter indkøbslisten …'));
   // En app, der pakker linket ind (mail, beskeder), kan kode ~ som %7E. Det er det samme link (~ er et ureserveret tegn,
   // RFC 3986), så det laves om som i feltet (kodeFraTekst). afkod tjekker stadig resten (code review F6, 23-10)
   const r = afkod(kode.replace(/%7e/gi, '~'), { retter: K.S.ids, idag: new Date() });
@@ -222,8 +223,8 @@ function hentSkaerm(kode) {
   }
   if (!valg.length) {
     return K.statusSkaerm({
-      titel: 'Der er ingen retter i ugeplanen',
-      tekst: (ukendte ? ukendtTekst(ukendte) + '. ' : '') + 'Vælg retter i ugeplanen, og send linket igen.',
+      titel: tx('Der er ingen retter i ugeplanen'),
+      tekst: (ukendte ? ukendtTekst(ukendte) + '. ' : '') + tx('Vælg retter i ugeplanen, og send linket igen.'),
       handling: videreKnap(),
     });
   }
@@ -241,18 +242,18 @@ function hentSkaerm(kode) {
 // Telefonen har allerede en liste: den erstattes kun, når man siger det (man kan stå midt i butikken).
 // «uge 44» har et hårdt mellemrum: på 360 px stod «44» alene på knappens anden linje (UI-review 2, 23-10)
 function erstatSkaerm(gl, ny) {
-  const glUge = gl.uge ? 'uge\u00a0' + ugeNr(gl.uge) : 'den gamle uge';
+  const glUge = gl.uge ? tx('uge\u00a0{nr}', { nr: ugeNr(gl.uge) }) : tx('den gamle uge');
   const tal = optaelling(grupper(gl.varer), new Set(gl.koebt), new Set(gl.harVi));
   // Hver uges nummer står én gang: før stod den gamle uge både i overskriften og på «Behold», og med et nyt link til samme
   // uge stod «uge 45» tre steder (UI-review 27-10)
-  const nyUge = gl.uge && gl.uge === ny.uge ? 'Det nye link er en ny liste til samme uge.' : 'Det nye link er til uge\u00a0' + ugeNr(ny.uge) + '.';
+  const nyUge = gl.uge && gl.uge === ny.uge ? tx('Det nye link er en ny liste til samme uge.') : tx('Det nye link er til uge\u00a0{nr}.', { nr: ugeNr(ny.uge) });
   return K.statusSkaerm({
-    titel: 'Erstat listen for ' + glUge + '?',
-    tekst: nyUge + ' På listen, der er på telefonen nu, er ' + tal.koebt + ' af ' + tal.ialt + ' købt.',
+    titel: tx('Erstat listen for {uge}?', { uge: glUge }),
+    tekst: nyUge + ' ' + tx('På listen, der er på telefonen nu, er {koebt} af {ialt} købt.', { koebt: tal.koebt, ialt: tal.ialt }),
     handling: el('div', { class: 'status-knapper' },
       // Pilen rundt, ikke kurven: kurven betyder «hent», og Erstat sletter fluebenene på den gamle liste. Erstat er stadig
       // den gule knap, fordi et nyt link næsten altid sendes for at få den nye uges liste (UI-review V9, 23-10)
-      K.knap('Erstat listen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => {
+      K.knap(tx('Erstat listen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => {
         const v = vent;
         if (!v) return;
         if (!Lager.gemListe(v.ny)) {
@@ -264,7 +265,7 @@ function erstatSkaerm(gl, ny) {
         tilListe(v.ukendte);
         K.vis();
       } }),
-      K.knap('Behold den gamle liste', { onclick: () => { tilListe(0); K.vis(); } })),
+      K.knap(tx('Behold den gamle liste'), { onclick: () => { tilListe(0); K.vis(); } })),
   });
 }
 
@@ -273,7 +274,7 @@ function erstatSkaerm(gl, ny) {
 // Listens top: huset til børnenes forside, eller «Til ugeplanen», når listen er åbnet med boblen på voksendelens forside,
 // og låsen stadig er åben (fraVoksne i js/voksen-del.js, review U2, 16-11)
 const listeTopbar = () => (K.fraVoksne?.()
-  ? K.topbar(null, '#/voksen', { tekst: 'Til ugeplanen', label: 'Til ugeplanen' })
+  ? K.topbar(null, '#/voksen', { tekst: tx('Til ugeplanen'), label: tx('Til ugeplanen') })
   : K.topbar());
 
 // Varerne, der skal købes (ikke basisvarerne og ikke «Har vi»), og hvor mange af dem, der er købt
@@ -292,14 +293,14 @@ function indkoebSkaerm() {
     // genindlæsning på #/indkoeb ville vise telefonens skærm med feltet. Holdet åbner så ugeplanen igen
     if (K.fraVoksne?.()) {
       return K.statusSkaerm({
-        titel: INGEN_LISTE,
-        tekst: 'Listen laves af ugeplanen, men den kunne ikke læses her. Tryk på «Prøv igen», så hentes den nyeste udgave. Er ugen mere end 8 uger væk, så hold «Ny uge» under «Mere» for at tømme planen.',
+        titel: tx(INGEN_LISTE),
+        tekst: tx('Listen laves af ugeplanen, men den kunne ikke læses her. Tryk på «Prøv igen», så hentes den nyeste udgave. Er ugen mere end 8 uger væk, så hold «Ny uge» under «Mere» for at tømme planen.'),
         handling: el('div', { class: 'status-knapper' }, proevIgen(() => history.replaceState(null, '', '#/voksen')), videreKnap()),
       });
     }
     return K.statusSkaerm({
-      titel: INGEN_LISTE,
-      tekst: 'Tryk på linket i beskeden, så kommer listen her. Er Tumbi Køkken lagt på hjemmeskærmen, så kopiér linket, og sæt det ind herunder.',
+      titel: tx(INGEN_LISTE),
+      tekst: tx('Tryk på linket i beskeden, så kommer listen her. Er Tumbi Køkken lagt på hjemmeskærmen, så kopiér linket, og sæt det ind herunder.'),
       handling: el('div', { class: 'status-handling' }, linkForm(),
         videreKnap()),
     });
@@ -331,7 +332,7 @@ function listeSkaerm(liste) {
   const fyld = el('span', { class: 'liste-maaler-fyld' });
   const krop = el('div', { class: 'liste-krop' });
   const advarsel = el('p', { class: 'liste-advarsel', role: 'alert', hidden: true,
-    tekst: 'Telefonen kunne ikke gemme afkrydsningen. Den er væk, når siden lukkes.' });
+    tekst: tx('Telefonen kunne ikke gemme afkrydsningen. Den er væk, når siden lukkes.') });
   // Et hurtigt dobbelttryk må ikke ramme varen, der glider op på den købte vares plads
   let spaerTil = 0;
   const spaer = (fn) => () => {
@@ -373,17 +374,18 @@ function listeSkaerm(liste) {
       if (!aendr(() => { if (koebt) st.koebt.delete(v.id); else st.koebt.add(v.id); })) return;
       tegn(v.id, '.vare');
       const t = optaelling(alle, st.koebt, st.harVi);
-      K.annoncer((st.koebt.has(v.id) ? 'Købt: ' : 'Ikke købt: ') + utenBloede(v.navn) + '. ' + t.koebt + ' af ' + t.ialt + ' købt.');
+      K.annoncer((st.koebt.has(v.id) ? tx('Købt: {navn}.', { navn: utenBloede(v.navn) }) : tx('Ikke købt: {navn}.', { navn: utenBloede(v.navn) }))
+        + ' ' + tx('{koebt} af {ialt} købt.', { koebt: t.koebt, ialt: t.ialt }));
     }));
     return b;
   }
 
   function flytKnap(v, harVi) {
-    const tekst = harVi ? 'Skal købes' : 'Har vi';
+    const tekst = harVi ? tx('Skal købes') : tx('Har vi');
     return K.knap(tekst, { klasse: 'har-vi', label: tekst + ': ' + utenBloede(v.navn), onclick: spaer(() => {
       if (!aendr(() => { if (harVi) st.harVi.delete(v.id); else { st.harVi.add(v.id); st.koebt.delete(v.id); } })) return;
       tegn(v.id, '.har-vi');
-      K.annoncer(harVi ? utenBloede(v.navn) + ' skal købes.' : utenBloede(v.navn) + ' står under «Har vi allerede».');
+      K.annoncer(harVi ? tx('{navn} skal købes.', { navn: utenBloede(v.navn) }) : tx('{navn} står under «Har vi allerede».', { navn: utenBloede(v.navn) }));
     }) });
   }
 
@@ -402,7 +404,7 @@ function listeSkaerm(liste) {
     const varer = afdelinger.flatMap((g) => g.varer).filter((v) => st.harVi.has(v.id));
     if (!varer.length) return null;
     return el('section', { class: 'afd har-vi-afd', 'aria-labelledby': 'afd-har-vi' },
-      el('h2', { id: 'afd-har-vi', tekst: 'Har vi allerede' }),
+      el('h2', { id: 'afd-har-vi', tekst: tx('Har vi allerede') }),
       el('ul', { class: 'varer' }, varer.map((v) => el('li', { 'data-vare': v.id },
         el('span', { class: 'vare vare-stille' },
           K.billede(grafikIngrediens(v.ikon), '', 'vare-ikon'),
@@ -438,11 +440,11 @@ function listeSkaerm(liste) {
         K.billede(grafikRet(m.id), '', 'ret-link-billede'),
         el('span', { class: 'vare-tekst' },
           el('span', { class: 'vare-navn', tekst: m.navn }),
-          ledLinje('span', { class: 'vare-maengde' }, [DAGE[i] + ' ' + dagDato(r.uge, i), d.n + ' pers.']))));
+          ledLinje('span', { class: 'vare-maengde' }, [dagNavn(i) + ' ' + dagDato(r.uge, i), d.n + ' ' + tx('pers.')]))));
     }).filter(Boolean);
     if (!links.length) return null;
     return el('section', { class: 'afd', 'aria-labelledby': 'afd-retter' },
-      el('h2', { id: 'afd-retter', tekst: 'Ugens retter' }),
+      el('h2', { id: 'afd-retter', tekst: tx('Ugens retter') }),
       el('ul', { class: 'varer ret-links' }, links));
   }
 
@@ -450,7 +452,7 @@ function listeSkaerm(liste) {
   function tegn(fokusVare, fokusSel) {
     const foer = placeringer(krop);
     const t = optaelling(alle, st.koebt, st.harVi);
-    tal.textContent = t.koebt + ' af ' + t.ialt + ' købt';
+    tal.textContent = tx('{koebt} af {ialt} købt', { koebt: t.koebt, ialt: t.ialt });
     fyld.style.setProperty('--andel', String(t.ialt ? t.koebt / t.ialt : 0));
     krop.replaceChildren(...[...afdelinger.map(afdeling), harViAfsnit(), basisBlok(), retter()].filter(Boolean));
     glid(krop, foer);
@@ -466,8 +468,8 @@ function listeSkaerm(liste) {
     listeTopbar(),
     el('div', { class: 'liste' },
       el('header', { class: 'liste-hoved' },
-        el('h1', { tabindex: '-1', tekst: 'Indkøbsliste' }),
-        el('p', { class: 'liste-uge', tekst: liste.uge ? 'Uge ' + ugeNr(liste.uge) : '' })),
+        el('h1', { tabindex: '-1', tekst: tx('Indkøbsliste') }),
+        el('p', { class: 'liste-uge', tekst: liste.uge ? tx('Uge {nr}', { nr: ugeNr(liste.uge) }) : '' })),
       el('div', { class: 'liste-status' }, tal, el('span', { class: 'liste-maaler', 'aria-hidden': 'true' }, fyld)),
       brugKort(liste),
       K.S.listeBesked ? el('p', { class: 'liste-besked', role: 'status', tekst: K.S.listeBesked }) : null,
@@ -484,8 +486,8 @@ function brugKort(liste) {
   const l = laesLink(liste.kode);
   if (!l || !l.ok || l.samme || l.tom) return null;
   return el('div', { class: 'brug-kort' },
-    el('p', { tekst: 'Linket har en anden ugeplan end ugeplanen på denne skærm.' }),
-    K.knap('Brug som ugeplan', { klasse: 'lille', ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen/brug/' + l.kode) }));
+    el('p', { tekst: tx('Linket har en anden ugeplan end ugeplanen på denne skærm.') }),
+    K.knap(tx('Brug som ugeplan'), { klasse: 'lille', ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen/brug/' + l.kode) }));
 }
 
 // ---------- Ugeplanen: fælles for den voksne og barnet ----------
@@ -501,7 +503,7 @@ const prisFor = (m, n) => (m.uge.prisKr * n) / m.uge.portioner;
 // «Mindst kniv først» også bruger, så de aldrig er uenige. Også dåseåbneren med voksen-kniv tæller (Jimmys valg A, 01-11)
 export function knivTekst(m) {
   const kniv = knivtrin(m);
-  return kniv ? kniv + ' knivtrin' : 'ingen kniv';
+  return kniv ? tx('{n} knivtrin', { n: kniv }) : tx('ingen kniv');
 }
 
 // Rækkefølgen i vælg-tilstanden (#/voksen/dag/<n> i js/voksen-del.js): «Mindst kniv først» efter knivtrin (som «N
@@ -519,10 +521,10 @@ const SKILLE_HEL = '\u00a0· ';
 export function metaLinje(m, n) {
   return ledLinje('span', { class: 'dag-meta' }, [
     m.minutter ? minutterTekst(m.minutter) : '',
-    'ca. ' + Math.round(prisFor(m, n)) + ' kr.',
-    Math.round(m.uge.groentG / m.uge.portioner) + ' g grønt pr. person',
+    tx('ca. {kr} kr.', { kr: Math.round(prisFor(m, n)) }),
+    tx('{g} g grønt pr. person', { g: Math.round(m.uge.groentG / m.uge.portioner) }),
     knivTekst(m),
-    m.erGroen ? 'mere grønt' : '',
+    m.erGroen ? tx('mere grønt') : '',
   ].filter(Boolean).map((led) => led.replace(/ /g, '\u00a0')), SKILLE_HEL);
 }
 
@@ -562,8 +564,8 @@ const linkValg = (r) => ({ retter: ugeplanIds(r.mereGroent), mereGroent: familie
 // uændret; groentLaast som i laesLink) eller { ok: false, besked }
 export function brugLink(kode) {
   const l = laesLink(kode);
-  if (!l) return { ok: false, besked: 'Opskrifterne er ikke hentet endnu. Vent et øjeblik, og prøv igen.' };
-  if (!l.ok) return { ok: false, besked: l.besked || 'Ugeplanen kan ikke bruges her lige nu. Gå tilbage, og prøv igen.' };
+  if (!l) return { ok: false, besked: tx('Opskrifterne er ikke hentet endnu. Vent et øjeblik, og prøv igen.') };
+  if (!l.ok) return { ok: false, besked: l.besked || tx('Ugeplanen kan ikke bruges her lige nu. Gå tilbage, og prøv igen.') };
   const valg = linkValg(l.afkodet);
   let skifter = false;
   const ny = gemPlan((q) => {
@@ -572,7 +574,7 @@ export function brugLink(kode) {
     return u.plan;
   });
   oversigtBesked = null; // gemPlans fejltekst hører til forsiden og «Mere»; her siger svaret det
-  if (!ny) return { ok: false, besked: 'Ugeplanen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.' };
+  if (!ny) return { ok: false, besked: tx('Ugeplanen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.') };
   if (!skifter) return { ok: true, groent: null, groentFejl: false, groentLaast: l.groentLaast };
   return { ok: true, groent: l.afkodet.mereGroent, groentFejl: !Lager.gemFamilie({ mereGroent: l.afkodet.mereGroent }, K.S.ids) };
 }
@@ -589,7 +591,7 @@ function gemPlan(fn) {
   if (p.laast) return null;
   const aendring = fn({ ...p, dage: [...p.dage] });
   const ny = Lager.gemUge({ ...aendring, uge: aendring.uge || p.uge || planMandag(), rettet: Date.now() }, K.S.ids);
-  if (!ny) oversigtBesked = { tekst: 'Planen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.', fejl: true };
+  if (!ny) oversigtBesked = { tekst: tx('Planen kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.'), fejl: true };
   return ny;
 }
 
@@ -648,9 +650,9 @@ function medFokus(b, noegle) {
 
 function stepper({ vaerdi, navn, enhed, fokus, saet }) {
   return el('div', { class: 'stepper', role: 'group', 'aria-label': navn },
-    medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'minus', label: 'Færre: ' + navn, onclick: () => saet(vaerdi - 1, fokus + '-minus') }), fokus + '-minus'),
+    medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'minus', label: tx('Færre: {navn}', { navn }), onclick: () => saet(vaerdi - 1, fokus + '-minus') }), fokus + '-minus'),
     el('output', { class: 'stepper-tal', tekst: vaerdi + '\u00a0' + enhed }),
-    medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'plus', label: 'Flere: ' + navn, onclick: () => saet(vaerdi + 1, fokus + '-plus') }), fokus + '-plus'));
+    medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'plus', label: tx('Flere: {navn}', { navn }), onclick: () => saet(vaerdi + 1, fokus + '-plus') }), fokus + '-plus'));
 }
 
 // Lægger retten id på dag i (0 = mandag) gennem gemPlan, som læser hele planen lige før (M1). Den voksnes valg står som
@@ -674,11 +676,11 @@ export function antalVarer() {
 
 // En plan fra en nyere udgave: linjen på forsiden og «Mere», og statusskærmen til børnenes valg og vælg-tilstanden.
 // Teksterne står kun her (review F6, 16-11)
-const LAAST_TEKST = 'Ugeplanen er lavet med en nyere udgave af Tumbi Køkken, så den kan ikke ændres her. Genindlæs siden, så hentes den nye udgave.';
+const LAAST_TEKST = dansk('Ugeplanen er lavet med en nyere udgave af Tumbi Køkken, så den kan ikke ændres her. Genindlæs siden, så hentes den nye udgave.');
 // handling: knappen væk fra skærmen (børnenes valg: huset; vælg-tilstanden: «Tilbage» til voksendelen)
-export const laastPlanSkaerm = (handling = K.knap('Til forsiden', { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })) => K.statusSkaerm({
-  titel: 'Ugeplanen er lavet med en nyere udgave',
-  tekst: 'Denne enhed har en ældre udgave af Tumbi Køkken, som ikke må ændre planen. Genindlæs siden, så hentes den nye udgave.',
+export const laastPlanSkaerm = (handling = K.knap(tx('Til forsiden'), { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })) => K.statusSkaerm({
+  titel: tx('Ugeplanen er lavet med en nyere udgave'),
+  tekst: tx('Denne enhed har en ældre udgave af Tumbi Køkken, som ikke må ændre planen. Genindlæs siden, så hentes den nye udgave.'),
   handling,
 });
 
@@ -688,54 +690,55 @@ export const laastPlanSkaerm = (handling = K.knap('Til forsiden', { ikonNavn: 'h
 const kanSendes = (p, data) => !p.dage.some(Boolean) || afkod(data.kode, { retter: K.S.ids, idag: new Date() }).ok;
 function advarselFor(p, data) {
   const uge = p.uge || planMandag();
-  const hold = 'hold «Ny\u00a0uge» under «Mere» for at tømme planen';
-  const nyPlan = ' og lave en plan til uge\u00a0' + ugeNr(planMandag()) + '.';
-  const send = tilIpad() ? 'ugeplanen kan ikke sendes til iPad\'en' : 'listen kan ikke sendes til telefonen';
-  if (!kanSendes(p, data) && ugenErGaaet(p.uge)) return 'Uge\u00a0' + ugeNr(uge) + ' er mere end 8 uger siden, så ' + send + '. H' + hold.slice(1) + nyPlan;
-  if (!kanSendes(p, data)) return 'Uge\u00a0' + ugeNr(uge) + ' ligger mere end 8 uger fremme, så ' + send + '. Tjek datoen på denne enhed, eller ' + hold + '.';
-  if (ugenErGaaet(p.uge)) return 'Uge\u00a0' + ugeNr(p.uge) + ' er gået. H' + hold.slice(1) + nyPlan;
+  const hold = tx('hold «Ny\u00a0uge» under «Mere» for at tømme planen');
+  const Hold = hold.charAt(0).toUpperCase() + hold.slice(1);
+  const nyPlan = ' ' + tx('og lave en plan til uge\u00a0{nr}.', { nr: ugeNr(planMandag()) });
+  const send = tilIpad() ? tx('ugeplanen kan ikke sendes til iPad\'en') : tx('listen kan ikke sendes til telefonen');
+  if (!kanSendes(p, data) && ugenErGaaet(p.uge)) return tx('Uge\u00a0{nr} er mere end 8 uger siden, så {send}.', { nr: ugeNr(uge), send }) + ' ' + Hold + nyPlan;
+  if (!kanSendes(p, data)) return tx('Uge\u00a0{nr} ligger mere end 8 uger fremme, så {send}. Tjek datoen på denne enhed, eller {hold}.', { nr: ugeNr(uge), send, hold });
+  if (ugenErGaaet(p.uge)) return tx('Uge\u00a0{nr} er gået.', { nr: ugeNr(p.uge) }) + ' ' + Hold + nyPlan;
   return null;
 }
 
 // Arket under en udfyldt dag: tid, pris og kniv, hvem der valgte, portionerne og de fire handlinger
 function dagArk(d, i, m, id) {
-  const navn = DAGE[i];
-  const lille = navn.toLowerCase();
+  const navn = dagNavn(i);
+  const lille = dagLille(i);
   const kendt = Boolean(m && m.uge);
   const fejlVed = () => { if (oversigtBesked) oversigtBesked.dag = i; };
-  const portioner = kendt ? stepper({ vaerdi: d.n, navn: 'portioner ' + lille, enhed: 'pers.', fokus: 'dag-' + i, saet: (n, fokus) => {
+  const portioner = kendt ? stepper({ vaerdi: d.n, navn: tx('portioner {dag}', { dag: lille }), enhed: tx('pers.'), fokus: 'dag-' + i, saet: (n, fokus) => {
     if (n < 1 || n > 12) return;
     // Beskeden fra «Vis på iPad'en» hører til linket med det gamle antal (rettelsesrunde 2, LAV 4): den glemmes, så den
     // ikke står under et nyt antal, linket ikke har
     if (oversigtBesked && oversigtBesked.ipad && oversigtBesked.dag === i) oversigtBesked = null;
-    if (gemPlan((q) => { if (q.dage[i]) q.dage[i] = { ...q.dage[i], n }; return { dage: q.dage }; })) K.annoncer(navn + ': ' + n + ' personer.');
+    if (gemPlan((q) => { if (q.dage[i]) q.dage[i] = { ...q.dage[i], n }; return { dage: q.dage }; })) K.annoncer(tx('{dag}: {n} personer.', { dag: navn, n }));
     else fejlVed();
     tegnIgen(fokus);
   } }) : null;
-  const byt = medFokus(K.knap('Byt ret', { klasse: 'lille', ikonNavn: 'igen', label: 'Byt retten ' + lille, onclick: () => K.naviger('#/voksen/dag/' + (i + 1)) }), 'dag-' + i + '-byt');
-  const fjern = medFokus(K.knap('Fjern', { klasse: 'lille', ikonNavn: 'kryds', label: 'Fjern retten fra ' + lille, onclick: () => {
+  const byt = medFokus(K.knap(tx('Byt ret'), { klasse: 'lille', ikonNavn: 'igen', label: tx('Byt retten {dag}', { dag: lille }), onclick: () => K.naviger('#/voksen/dag/' + (i + 1)) }), 'dag-' + i + '-byt');
+  const fjern = medFokus(K.knap(tx('Fjern'), { klasse: 'lille', ikonNavn: 'kryds', label: tx('Fjern retten fra {dag}', { dag: lille }), onclick: () => {
     if (performance.now() < fjernSpaerTil) return;
     if (gemPlan((q) => { q.dage[i] = null; return { dage: q.dage }; })) {
       aabenDag = null;
-      K.annoncer('Retten er fjernet fra ' + lille + '.');
+      K.annoncer(tx('Retten er fjernet fra {dag}.', { dag: lille }));
     } else fejlVed();
     tegnIgen('dag-' + i);
   } }), 'dag-' + i + '-fjern');
   // Pilen fra retten fører tilbage hertil (huskFra i app.js). Retten ligger uden for låsen, så holdet kommer først.
   // voksen-dag-hel: «Åbn retten» og «Vis på iPad'en» står hver på sin hele række på telefonen (familie.css)
-  const aabn = kendt ? medFokus(K.knap('Åbn retten', { klasse: 'lille voksen-dag-hel', label: 'Åbn retten ' + m.navn, onclick: () => {
+  const aabn = kendt ? medFokus(K.knap(tx('Åbn retten'), { klasse: 'lille voksen-dag-hel', label: tx('Åbn retten {navn}', { navn: m.navn }), onclick: () => {
     K.huskFra(m.id);
     K.naviger('#/ret/' + m.id);
   } }), 'dag-' + i + '-aabn') : null;
   // Linket til børnenes iPad (js/vis.js): retten i den udgave og med de portioner, arket viser
-  const ipad = kendt ? medFokus(K.knap('Vis på iPad\'en', { klasse: 'lille voksen-dag-hel', ikonNavn: 'ipad', label: 'Vis på iPad\'en: ' + m.navn, onclick: () => visPaaIpad(i, m, d.n) }), 'dag-' + i + '-ipad') : null;
+  const ipad = kendt ? medFokus(K.knap(tx('Vis på iPad\'en'), { klasse: 'lille voksen-dag-hel', ikonNavn: 'ipad', label: tx('Vis på iPad\'en: {navn}', { navn: m.navn }), onclick: () => visPaaIpad(i, m, d.n) }), 'dag-' + i + '-ipad') : null;
   // Rækkefølgen er den, man ser på telefonen (Åbn, Vis, så Byt og Fjern side om side), så Tab følger skærmen.
   // voksen-dag-bund: knapperne og beskeden under dem står i én beholder, så beskeden er lige så bred som knapperne
   // (familie.css; over 700 px var den hele arkets bredde, rettelsesrunde 2, LAV 5)
   return el('div', { class: 'voksen-dag-ark', id, role: 'group', 'aria-label': navn },
     kendt ? metaLinje(m, d.n) : null,
-    kendt && dyrNavn(d.af) ? el('span', { class: 'dag-af' }, K.billede(grafikDyr(d.af), '', 'dag-dyr'), el('span', { tekst: 'Valgt af ' + dyrNavn(d.af) })) : null,
-    portioner ? el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', 'aria-hidden': 'true', tekst: 'Portioner' }), portioner) : null,
+    kendt && dyrNavn(d.af) ? el('span', { class: 'dag-af' }, K.billede(grafikDyr(d.af), '', 'dag-dyr'), el('span', { tekst: tx('Valgt af {navn}', { navn: dyrNavn(d.af) }) })) : null,
+    portioner ? el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', 'aria-hidden': 'true', tekst: tx('Portioner') }), portioner) : null,
     el('div', { class: 'voksen-dag-bund' },
       el('div', { class: 'voksen-dag-handlinger' }, aabn, ipad, byt, fjern),
       oversigtBesked && oversigtBesked.dag === i ? oversigtBeskedEl() : null));
@@ -754,12 +757,12 @@ function skiftArk(i) {
 // portionerne, og et tryk folder arket ud. Navnet til skærmlæseren er det, der står («Tirsdag 17/11 Vælg ret»)
 function forsideDag(p, d, i) {
   const hvornaar = el('span', { class: 'voksen-dag-hvornaar' },
-    el('span', { class: 'voksen-dag-ugedag', tekst: DAGE[i] }),
+    el('span', { class: 'voksen-dag-ugedag', tekst: dagNavn(i) }),
     el('span', { class: 'voksen-dag-dato', tekst: dagDato(p.uge || planMandag(), i) }));
   if (!d) {
     return el('li', { class: 'voksen-dag voksen-dag-tom', 'data-dag': String(i) },
       medFokus(el('button', { type: 'button', class: 'voksen-dag-knap', onclick: K.klik(() => K.naviger('#/voksen/dag/' + (i + 1))) },
-        hvornaar, el('span', { class: 'voksen-dag-vaelg' }, ikon('plus'), el('span', { tekst: 'Vælg ret' }))), 'dag-' + i));
+        hvornaar, el('span', { class: 'voksen-dag-vaelg' }, ikon('plus'), el('span', { tekst: tx('Vælg ret') }))), 'dag-' + i));
   }
   const raa = K.S.retter.get(d.ret);
   const m = model(d.ret);
@@ -767,7 +770,7 @@ function forsideDag(p, d, i) {
   const aaben = aabenDag === i;
   const arkId = 'dag-ark-' + i;
   const under = kendt ? d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner')
-    : raa instanceof Error ? 'Opskriften kunne ikke hentes. Tjek internetforbindelsen.' : 'Retten er ikke længere i ugeplanen.';
+    : raa instanceof Error ? tx('Opskriften kunne ikke hentes. Tjek internetforbindelsen.') : tx('Retten er ikke længere i ugeplanen.');
   const knap = medFokus(el('button', {
     type: 'button',
     class: 'voksen-dag-knap',
@@ -777,7 +780,7 @@ function forsideDag(p, d, i) {
   }, hvornaar,
   kendt ? K.billede(grafikRet(m.id), '', 'voksen-dag-billede') : null,
   el('span', { class: 'voksen-dag-ret' },
-    el('span', { class: 'voksen-dag-ret-navn', tekst: m ? m.navn : 'Ukendt ret' }),
+    el('span', { class: 'voksen-dag-ret-navn', tekst: m ? m.navn : tx('Ukendt ret') }),
     el('span', { class: 'voksen-dag-under', tekst: under })),
   ikon('frem', 'ikon voksen-dag-pil')), 'dag-' + i);
   const li = el('li', { class: 'voksen-dag' + (kendt ? '' : ' voksen-dag-ukendt') + (aaben ? ' voksen-dag-aaben' : ''), 'data-dag': String(i), 'data-ret': d.ret },
@@ -798,7 +801,7 @@ function forsideDag(p, d, i) {
 // med preventScroll, og feltet rulles selv frem (WebKit ruller ikke ved focus() fra et script). På de voksnes skærm (den
 // er telefonen) står knappen ikke
 function hentFraTelefonKnap() {
-  return medFokus(K.knap('Hent fra telefonen', { klasse: 'lille', ikonNavn: 'telefon', onclick: () => K.naviger('#/voksen/mere', () => {
+  return medFokus(K.knap(tx('Hent fra telefonen'), { klasse: 'lille', ikonNavn: 'telefon', onclick: () => K.naviger('#/voksen/mere', () => {
     const felt = document.getElementById('plan-link-felt');
     felt?.focus({ preventScroll: true });
     felt?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -809,7 +812,7 @@ function hentFraTelefonKnap() {
 // nyere udgave vises ikke (den kan ikke læses her): kun en fast tekst
 export function ugeIndhold() {
   const p = hentPlan();
-  if (p.laast) return [el('p', { class: 'uge-advarsel', role: 'status', tekst: LAAST_TEKST })];
+  if (p.laast) return [el('p', { class: 'uge-advarsel', role: 'status', tekst: tx(LAAST_TEKST) })];
   const data = ugensData(p);
   const harRetter = p.dage.some(Boolean);
   const advarsel = advarselFor(p, data);
@@ -824,15 +827,15 @@ export function ugeIndhold() {
     if (m.uge.groentG > 0) groent++;
   }
   const tom = harRetter ? null : el('div', { class: 'voksen-uge-tom' },
-    el('p', { tekst: 'Ugen er tom. Tryk på en dag, eller lad børnene vælge.' }),
+    el('p', { tekst: tx('Ugen er tom. Tryk på en dag, eller lad børnene vælge.') }),
     el('div', { class: 'voksen-uge-tom-knapper' },
-      medFokus(boernKnap('Lad børnene vælge', 'voksen-boern'), 'boern'),
+      medFokus(boernKnap(tx('Lad børnene vælge'), 'voksen-boern'), 'boern'),
       tilIpad() ? null : hentFraTelefonKnap()));
   return [
     advarsel ? el('p', { class: 'uge-advarsel', role: 'status', tekst: advarsel }) : null,
     tom,
-    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage' }, p.dage.map((d, i) => forsideDag(p, d, i))),
-    harRetter ? ledLinje('p', { class: 'uge-sum' }, ['Ca.\u00a0' + Math.round(kr / 10) * 10 + '\u00a0kr.', 'grønt\u00a0' + groent + '\u00a0af\u00a07\u00a0dage'], SKILLE_HEL) : null,
+    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': tx('Ugens dage') }, p.dage.map((d, i) => forsideDag(p, d, i))),
+    harRetter ? ledLinje('p', { class: 'uge-sum' }, [tx('Ca.\u00a0{kr}\u00a0kr.', { kr: Math.round(kr / 10) * 10 }), tx('grønt\u00a0{n}\u00a0af\u00a07\u00a0dage', { n: groent })], SKILLE_HEL) : null,
     oversigtBesked && oversigtBesked.dag == null ? oversigtBeskedEl() : null,
   ];
 }
@@ -840,44 +843,44 @@ export function ugeIndhold() {
 // «Mere» → «Ugeplanen»: send, del og print listen, portioner til nye retter, retter pr. barn, børnene vælger og «Ny uge»
 export function ugeHandlinger() {
   const p = hentPlan();
-  if (p.laast) return [el('p', { class: 'uge-advarsel', role: 'status', tekst: LAAST_TEKST })];
+  if (p.laast) return [el('p', { class: 'uge-advarsel', role: 'status', tekst: tx(LAAST_TEKST) })];
   const data = ugensData(p);
   const harRetter = p.dage.some(Boolean);
   const ipad = tilIpad();
   const knapper = harRetter ? el('div', { class: 'voksen-knapper' },
-    kanSendes(p, data) ? medFokus(K.knap(ipad ? 'Send til iPad\'en' : 'Send til telefon', { klasse: 'lille', ikonNavn: ipad ? 'ipad' : 'telefon', onclick: () => sendLink(data, ipad) }), 'send') : null,
-    medFokus(K.knap('Del som tekst', { klasse: 'lille', ikonNavn: 'liste', onclick: () => delTekst(data) }), 'del'),
+    kanSendes(p, data) ? medFokus(K.knap(ipad ? tx('Send til iPad\'en') : tx('Send til telefon'), { klasse: 'lille', ikonNavn: ipad ? 'ipad' : 'telefon', onclick: () => sendLink(data, ipad) }), 'send') : null,
+    medFokus(K.knap(tx('Del som tekst'), { klasse: 'lille', ikonNavn: 'liste', onclick: () => delTekst(data) }), 'del'),
     // Samme printLink som voksendelen: tabindex til Safari (F2), navnet begynder med «Print» (L4), og fokus kommer
     // tilbage, når skærmen tegnes igen (review R5, 15-11)
-    medFokus(printLink('Print', 'print.html?uge', 'Print ugeplanen og indkøbslisten', { klasse: 'lille' }), 'print'))
-    : el('p', { class: 'voksen-hjaelp', tekst: ipad ? 'Vælg mindst én ret på ugeplanen, så kan den sendes til iPad\'en, deles og printes.'
-      : 'Vælg mindst én ret på ugeplanen, så kan listen sendes til telefonen, deles og printes.' });
+    medFokus(printLink('Print', 'print.html?uge', tx('Print ugeplanen og indkøbslisten'), { klasse: 'lille' }), 'print'))
+    : el('p', { class: 'voksen-hjaelp', tekst: ipad ? tx('Vælg mindst én ret på ugeplanen, så kan den sendes til iPad\'en, deles og printes.')
+      : tx('Vælg mindst én ret på ugeplanen, så kan listen sendes til telefonen, deles og printes.') });
 
   const indstillinger = el('div', { class: 'uge-indstillinger' },
-    el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', tekst: 'Portioner til nye retter' }),
-      stepper({ vaerdi: p.n, navn: 'portioner til nye retter', enhed: 'pers.', fokus: 'plan-n', saet: (n, fokus) => {
+    el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', tekst: tx('Portioner til nye retter') }),
+      stepper({ vaerdi: p.n, navn: tx('portioner til nye retter'), enhed: tx('pers.'), fokus: 'plan-n', saet: (n, fokus) => {
         if (n < 1 || n > 12) return;
         gemPlan(() => ({ n }));
         tegnIgen(fokus);
       } })),
-    el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', id: 'ind-pr-barn', tekst: 'Retter pr. barn' }),
+    el('div', { class: 'indstilling' }, el('span', { class: 'indstilling-navn', id: 'ind-pr-barn', tekst: tx('Retter pr. barn') }),
       el('div', { class: 'valg-par', role: 'group', 'aria-labelledby': 'ind-pr-barn' }, [1, 2].map((x) => {
-        const b = medFokus(K.knap(String(x), { klasse: 'lille valg', label: x === 1 ? 'Én ret pr. barn' : 'To retter pr. barn', onclick: () => {
+        const b = medFokus(K.knap(String(x), { klasse: 'lille valg', label: x === 1 ? tx('Én ret pr. barn') : tx('To retter pr. barn'), onclick: () => {
           gemPlan(() => ({ prBarn: x }));
           tegnIgen('pr-barn-' + x);
         } }), 'pr-barn-' + x);
         b.setAttribute('aria-pressed', String(p.prBarn === x));
         return b;
       }))),
-    medFokus(boernKnap('Børnene vælger'), 'boern'));
+    medFokus(boernKnap(tx('Børnene vælger')), 'boern'));
 
   const ny = harRetter || p.uge ? medFokus(holdKnap({
     klasse: 'lille voksen-hold ny-uge',
-    label: 'Ny uge: tømmer planen. Hold knappen inde i 2 sekunder.',
-    indhold: [ikon('igen'), el('span', { tekst: 'Ny\u00a0uge: hold' })],
+    label: tx('Ny uge: tømmer planen. Hold knappen inde i 2 sekunder.'),
+    indhold: [ikon('igen'), el('span', { tekst: tx('Ny\u00a0uge: hold') })],
     naarFaerdig: () => {
       if (gemPlan(() => ({ dage: [null, null, null, null, null, null, null], uge: planMandag() }))) {
-        oversigtBesked = { tekst: 'Planen er tømt. Den nye plan er til uge\u00a0' + ugeNr(planMandag()) + '.' };
+        oversigtBesked = { tekst: tx('Planen er tømt. Den nye plan er til uge\u00a0{nr}.', { nr: ugeNr(planMandag()) }) };
       }
       tegnIgen('ny-uge');
     },
@@ -917,16 +920,16 @@ const tilIpad = () => Lager.erVoksenSkaerm();
 
 async function sendLink(data, ipad = false) {
   const url = new URL('#/hent/' + data.kode, location.href).href;
-  const b = await del({ title: (ipad ? 'Ugeplan uge ' : 'Indkøbsliste uge ') + ugeNr(data.uge), url }, url, ipad ? {
-    delt: 'Åbn linket på iPad\'en, og tryk på «Brug som ugeplan».',
-    kopieret: 'Linket er kopieret. Send det til\u00a0iPad\'en.',
-    felt: 'Kopiér linket herunder, og send det til\u00a0iPad\'en.',
+  const b = await del({ title: ipad ? tx('Ugeplan uge {nr}', { nr: ugeNr(data.uge) }) : tx('Indkøbsliste uge {nr}', { nr: ugeNr(data.uge) }), url }, url, ipad ? {
+    delt: tx('Åbn linket på iPad\'en, og tryk på «Brug som ugeplan».'),
+    kopieret: tx('Linket er kopieret. Send det til\u00a0iPad\'en.'),
+    felt: tx('Kopiér linket herunder, og send det til\u00a0iPad\'en.'),
   } : {
-    delt: 'Åbn linket på telefonen. Så ligger listen dér, også uden net.',
-    kopieret: 'Linket er kopieret. Sæt det ind i en besked til telefonen.',
-    felt: 'Kopiér linket herunder, og send det til telefonen.',
+    delt: tx('Åbn linket på telefonen. Så ligger listen dér, også uden net.'),
+    kopieret: tx('Linket er kopieret. Sæt det ind i en besked til telefonen.'),
+    felt: tx('Kopiér linket herunder, og send det til telefonen.'),
   });
-  if (b) { oversigtBesked = ipad ? { ...b, feltNavn: 'Linket til iPad\'en' } : b; visBesked('send'); }
+  if (b) { oversigtBesked = ipad ? { ...b, feltNavn: tx('Linket til iPad\'en') } : b; visBesked('send'); }
 }
 
 // «Kopiér linket» på #/voksen/brug i en Safari-fane: linket #/hent/<kode> (koden fra laesLink), som feltet under «Mere»
@@ -934,34 +937,34 @@ async function sendLink(data, ipad = false) {
 export async function kopierLink(kode) {
   const url = new URL('#/hent/' + kode, location.href).href;
   const b = await kopier(url, {
-    kopieret: 'Linket er kopieret. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.',
-    felt: 'Kopiér linket herunder. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.',
+    kopieret: tx('Linket er kopieret. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.'),
+    felt: tx('Kopiér linket herunder. Åbn Tumbi fra hjemmeskærmen, og sæt det ind under Mere.'),
   });
-  return { ...b, feltNavn: 'Linket til ugeplanen' };
+  return { ...b, feltNavn: tx('Linket til ugeplanen') };
 }
 
 // «Vis på iPad'en» under dag i: linket #/vis/… til retten m (den udgave, arket viser) og dagens n (js/vis.js). Beskeden
 // står i arket under knapperne, og fokus bliver på knappen
 async function visPaaIpad(i, m, n) {
   const url = new URL(visAdresse(m, n), location.href).href;
-  const til = harTalportioner(m) ? ' til ' + portionerTekst(n) : '';
-  const b = await del({ title: utenBloede(m.navn) + til + ' – åbn på iPad\'en', url }, url, {
-    delt: 'Åbn linket på iPad\'en. Retten står klar, trin for trin.',
-    kopieret: 'Linket er kopieret. Send det til\u00a0iPad\'en.',
-    felt: 'Kopiér linket herunder, og send det til\u00a0iPad\'en.',
+  const til = harTalportioner(m) ? ' ' + tx('til {portioner}', { portioner: portionerTekst(n) }) : '';
+  const b = await del({ title: utenBloede(m.navn) + til + ' – ' + tx('åbn på iPad\'en'), url }, url, {
+    delt: tx('Åbn linket på iPad\'en. Retten står klar, trin for trin.'),
+    kopieret: tx('Linket er kopieret. Send det til\u00a0iPad\'en.'),
+    felt: tx('Kopiér linket herunder, og send det til\u00a0iPad\'en.'),
   });
-  if (b) { oversigtBesked = { ...b, dag: i, ipad: true, feltNavn: 'Linket til iPad\'en' }; visBesked('dag-' + i + '-ipad'); }
+  if (b) { oversigtBesked = { ...b, dag: i, ipad: true, feltNavn: tx('Linket til iPad\'en') }; visBesked('dag-' + i + '-ipad'); }
 }
 
 // Mangler en dag på listen, står det under overskriften i teksten og sidst i beskeden (code review U5, 23-10)
 async function delTekst(data) {
-  const titel = 'Indkøbsliste uge ' + ugeNr(data.uge);
+  const titel = tx('Indkøbsliste uge {nr}', { nr: ugeNr(data.uge) });
   const tekst = titel + '\n\n' + (data.mangler ? data.mangler + '\n\n' : '') + listeTekst(data.varer);
   const efter = data.mangler ? ' ' + data.mangler : '';
   const b = await del({ title: titel, text: tekst }, tekst, {
-    delt: 'Listen er delt som tekst. I Noter: markér linjerne, og tryk på tjeklisten.' + efter,
-    kopieret: 'Listen er kopieret. Sæt den ind i Noter, markér linjerne, og tryk på tjeklisten.' + efter,
-    felt: 'Kopiér listen herunder, og sæt den ind i Noter.' + efter,
+    delt: tx('Listen er delt som tekst. I Noter: markér linjerne, og tryk på tjeklisten.') + efter,
+    kopieret: tx('Listen er kopieret. Sæt den ind i Noter, markér linjerne, og tryk på tjeklisten.') + efter,
+    felt: tx('Kopiér listen herunder, og sæt den ind i Noter.') + efter,
   });
   if (b) { oversigtBesked = b; visBesked('del'); }
 }
@@ -973,7 +976,7 @@ const oversigtBeskedEl = () => (oversigtBesked ? beskedBoks(oversigtBesked) : nu
 export function beskedBoks(b) {
   const flere = Boolean(b.felt) && b.felt.includes('\n');
   const felt = b.felt ? el(flere ? 'textarea' : 'input', { class: 'kopi-felt', readonly: true, rows: flere ? '8' : null,
-    'aria-label': b.feltNavn || (flere ? 'Listen som tekst' : 'Linket til telefonen') }) : null;
+    'aria-label': b.feltNavn || (flere ? tx('Listen som tekst') : tx('Linket til telefonen')) }) : null;
   if (felt) {
     felt.value = b.felt;
     felt.addEventListener('focus', () => felt.select());
@@ -1068,11 +1071,11 @@ export function prikVindue(side, sider, maks = 7) {
 const BOERNE_MAERKER = { ny: 'maerke-ny', favorit: 'maerke-fav' };
 const boerneMaerker = (m, familie) => maerkerFor(m, { familie })
   .filter((k) => Object.hasOwn(BOERNE_MAERKER, k))
-  .map((k) => el('span', { class: 'maerke ' + BOERNE_MAERKER[k], role: 'img', 'aria-label': MAERKER[k].navn, tekst: MAERKER[k].ikon }));
+  .map((k) => el('span', { class: 'maerke ' + BOERNE_MAERKER[k], role: 'img', 'aria-label': tx(MAERKER[k].navn), tekst: MAERKER[k].ikon }));
 
 function vaelgSkaerm(r) {
   if (K.S.indexFejl) return hentFejl();
-  if (!klar()) return henter('Henter retterne …');
+  if (!klar()) return henter(tx('Henter retterne …'));
   const p = hentPlan();
   if (p.laast) return laastPlanSkaerm();
   if (barnFejl) return barnGemFejl();
@@ -1100,8 +1103,8 @@ function valgSide(klasse, hoved, indhold, ...bund) {
 // tilfælde. Holdet låser voksendelen op igen (børnenes valg lukkede den), så oversigten ikke beder om et hold mere
 const tilUgeplanen = () => holdKnap({
   klasse: 'lille voksen-hold til-ugeplan',
-  label: 'Ugeplan til den voksne. Hold knappen inde i 2 sekunder.',
-  indhold: [ikon('kalender'), el('span', { tekst: 'Ugeplan: hold' })],
+  label: tx('Ugeplan til den voksne. Hold knappen inde i 2 sekunder.'),
+  indhold: [ikon('kalender'), el('span', { tekst: tx('Ugeplan: hold') })],
   naarFaerdig: () => K.voksne('#/voksen'),
 });
 
@@ -1110,15 +1113,15 @@ const tilUgeplanen = () => holdKnap({
 function brikIndhold(d, i, ny) {
   const m = d ? model(d.ret) : ny;
   return [
-    el('span', { class: 'brik-navn', tekst: DAGE[i] }),
+    el('span', { class: 'brik-navn', tekst: dagNavn(i) }),
     el('span', { class: 'brik-tallerken' }, m ? K.billede(grafikRet(m.id), '') : null),
     d && Object.hasOwn(DYR, d.af) ? K.billede(grafikDyr(d.af), '', 'brik-dyr') : null,
   ];
 }
 const brikNavn = (d, i) => {
-  if (!d) return DAGE[i];
+  if (!d) return dagNavn(i);
   const m = model(d.ret);
-  return DAGE[i] + ': ' + (m ? m.navn : 'optaget') + (Object.hasOwn(DYR, d.af) ? ', valgt af ' + dyrNavn(d.af) : '');
+  return dagNavn(i) + ': ' + (m ? m.navn : tx('optaget')) + (Object.hasOwn(DYR, d.af) ? ', ' + tx('valgt af {navn}', { navn: dyrNavn(d.af) }) : '');
 };
 
 // Trin 1: hvem vælger? Under hvert dyr en plads pr. ret: Rosa og Pip har så mange, som de må vælge (fyldt med rettens
@@ -1141,7 +1144,7 @@ function hvemSkaerm(p) {
       class: 'kort dyr-kort' + (faerdig ? ' faerdig' : ''),
       'data-dyr': dyr,
       'data-fokus': 'dyr-' + dyr,
-      'aria-label': DYR[dyr] + (faerdig ? '. Har valgt.' : ''),
+      'aria-label': tx(DYR[dyr]) + (faerdig ? '. ' + tx('Har valgt.') : ''),
       onclick: K.klik(() => {
         if (harValgt(hentPlan(), dyr)) { Tale.sig(R.dyrFaerdig(dyr)); return; }
         Object.assign(barn, { dyr, side: 0, ret: null, dag: null });
@@ -1154,16 +1157,16 @@ function hvemSkaerm(p) {
     faerdig ? el('span', { class: 'dyr-tjek', 'aria-hidden': 'true' }, ikon('tjek')) : null));
   });
   return valgSide('hvem',
-    valgHoved('Hvem skal vælge?', K.knap('Læs op', { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.UGE_HVEM, { knap: e.currentTarget }) })),
-    el('ul', { class: 'dyr-gitter', 'aria-label': 'Dyrene' }, kort),
+    valgHoved(tx('Hvem skal vælge?'), K.knap(tx('Læs op'), { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.UGE_HVEM, { knap: e.currentTarget }) })),
+    el('ul', { class: 'dyr-gitter', 'aria-label': tx('Dyrene') }, kort),
     tilUgeplanen());
 }
 
 // Alle syv dage har en ret: ugen vises som dagbrikkerne, og den voksne tager over
 function fuldSkaerm(p) {
   return valgSide('fuld',
-    valgHoved('Ugen er fuld', K.knap('Læs op', { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.UGE_FULD, { knap: e.currentTarget }) })),
-    el('ol', { class: 'dag-brikker', role: 'list', 'aria-label': 'Ugens mad' },
+    valgHoved(tx('Ugen er fuld'), K.knap(tx('Læs op'), { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.UGE_FULD, { knap: e.currentTarget }) })),
+    el('ol', { class: 'dag-brikker', role: 'list', 'aria-label': tx('Ugens mad') },
       p.dage.map((d, i) => el('li', { class: 'dag-brik optaget', 'data-dag': String(i), 'aria-label': brikNavn(d, i) }, brikIndhold(d, i)))),
     tilUgeplanen());
 }
@@ -1199,7 +1202,7 @@ function retValgSkaerm(p, dyr) {
     retNavn(m.navn, 'kort-navn'), // skærmlæseren får navnet uden delingen (review K9)
     boerneMaerker(m, familie),
     // Retten står allerede på planen: dyret, der valgte den, i hjørnet (den kan godt vælges igen)
-    af.has(m.id) ? el('span', { class: 'kort-dyr' }, K.billede(grafikDyr(af.get(m.id)), 'valgt af ' + dyrNavn(af.get(m.id)))) : null,
+    af.has(m.id) ? el('span', { class: 'kort-dyr' }, K.billede(grafikDyr(af.get(m.id)), tx('valgt af {navn}', { navn: dyrNavn(af.get(m.id)) }))) : null,
     K.lynTekst(m)));
   });
 
@@ -1210,7 +1213,7 @@ function retValgSkaerm(p, dyr) {
     const b = medFokus(K.knap('', {
       klasse: 'rund stor-rund side-knap ' + (retning > 0 ? 'side-naeste' : 'side-forrige') + (kan ? '' : ' usynlig'),
       ikonNavn: retning > 0 ? 'frem' : 'forrige',
-      label: retning > 0 ? 'Flere retter' : 'Forrige retter',
+      label: retning > 0 ? tx('Flere retter') : tx('Forrige retter'),
       onclick: () => {
         Object.assign(barn, { side: til, ret: null });
         // Fokus bliver på pilen, eller går til den anden, når der ikke er flere sider den vej
@@ -1224,27 +1227,27 @@ function retValgSkaerm(p, dyr) {
     return b;
   };
   const prikker = sider > 1
-    ? el('div', { class: 'side-prikker', role: 'img', 'aria-label': 'Side ' + (barn.side + 1) + ' af ' + sider },
+    ? el('div', { class: 'side-prikker', role: 'img', 'aria-label': tx('Side {n} af {sider}', { n: barn.side + 1, sider }) },
       prikVindue(barn.side, sider).map((prik) => el('span', { class: [prik.nu && 'nu', prik.lille && 'lille'].filter(Boolean).join(' ') || null })))
     : null;
 
   const valgt = barn.ret && model(barn.ret);
-  const vaelg = valgt ? K.knap('Vælg', {
+  const vaelg = valgt ? K.knap(tx('Vælg'), {
     klasse: 'primaer naeste',
     ikonNavn: 'tjek',
     ikonEfter: true,
-    label: 'Vælg ' + valgt.navn,
+    label: tx('Vælg {navn}', { navn: valgt.navn }),
     onclick: () => K.naviger('#/uge/vaelg/' + dyr + '/' + valgt.id, () => Tale.sig(R.HVILKEN_DAG)),
   }) : null;
 
   return valgSide('retter',
-    valgHoved(dyrNavn(dyr) + ' vælger mad',
-      K.knap('Læs op', { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.dyrVaelger(dyr), { knap: e.currentTarget }) }),
+    valgHoved(tx('{navn} vælger mad', { navn: dyrNavn(dyr) }),
+      K.knap(tx('Læs op'), { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.dyrVaelger(dyr), { knap: e.currentTarget }) }),
       K.billede(grafikDyr(dyr), '', 'valg-dyr')),
     alle.length
-      ? el('div', { class: 'ret-blad' }, pil(-1), el('ul', { class: 'ret-gitter', 'aria-label': 'Retter' }, kort), pil(1), prikker)
-      : el('p', { class: 'uge-tom', tekst: 'Der er ingen retter i ugeplanen endnu.' }),
-    K.knap('Tilbage', { klasse: 'tilbage', ikonNavn: 'tilbage', onclick: () => K.naviger('#/uge/vaelg', () => Tale.sig(R.UGE_HVEM)) }),
+      ? el('div', { class: 'ret-blad' }, pil(-1), el('ul', { class: 'ret-gitter', 'aria-label': tx('Retter') }, kort), pil(1), prikker)
+      : el('p', { class: 'uge-tom', tekst: tx('Der er ingen retter i ugeplanen endnu.') }),
+    K.knap(tx('Tilbage'), { klasse: 'tilbage', ikonNavn: 'tilbage', onclick: () => K.naviger('#/uge/vaelg', () => Tale.sig(R.UGE_HVEM)) }),
     el('span', { class: 'skub' }),
     vaelg);
 }
@@ -1273,20 +1276,20 @@ function dagValgSkaerm(p, dyr, m) {
     }, brikIndhold(d, i, valgt ? m : null)));
   });
 
-  const vaelg = barn.dag !== null ? K.knap('Vælg', {
+  const vaelg = barn.dag !== null ? K.knap(tx('Vælg'), {
     klasse: 'primaer naeste',
     ikonNavn: 'tjek',
     ikonEfter: true,
-    label: 'Vælg ' + DAGE[barn.dag].toLowerCase(),
+    label: tx('Vælg {dag}', { dag: dagLille(barn.dag) }),
     onclick: () => gemBarnetsValg(dyr, m, barn.dag),
   }) : null;
 
   return valgSide('dage',
-    valgHoved('Hvilken dag?',
-      K.knap('Læs op', { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.HVILKEN_DAG, { knap: e.currentTarget }) }),
+    valgHoved(tx('Hvilken dag?'),
+      K.knap(tx('Læs op'), { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.HVILKEN_DAG, { knap: e.currentTarget }) }),
       el('span', { class: 'valg-ret' }, K.billede(grafikRet(m.id), m.navn))),
-    el('ol', { class: 'dag-brikker', role: 'list', 'aria-label': 'Ugens dage' }, brikker),
-    K.knap('Tilbage', { klasse: 'tilbage', ikonNavn: 'tilbage', onclick: () => K.naviger('#/uge/vaelg/' + dyr, () => Tale.sig(R.dyrVaelger(dyr))) }),
+    el('ol', { class: 'dag-brikker', role: 'list', 'aria-label': tx('Ugens dage') }, brikker),
+    K.knap(tx('Tilbage'), { klasse: 'tilbage', ikonNavn: 'tilbage', onclick: () => K.naviger('#/uge/vaelg/' + dyr, () => Tale.sig(R.dyrVaelger(dyr))) }),
     el('span', { class: 'skub' }),
     vaelg);
 }
@@ -1315,7 +1318,7 @@ function gemBarnetsValg(dyr, m, i) {
     return;
   }
   nulstilBarn();
-  K.annoncer(m.navn + ' står nu på ' + DAGE[i].toLowerCase() + '.');
+  K.annoncer(tx('{navn} står nu på {dag}.', { navn: m.navn, dag: dagLille(i) }));
   K.naviger('#/uge/vaelg', () => {
     if (ugenErFuld(ny)) Tale.sig(R.UGE_FULD);
     else if (BOERN.includes(dyr) && BOERN.every((b) => harValgt(ny, b))) Tale.sig(R.ALLE_VALGT);
@@ -1334,15 +1337,15 @@ function barnGemFejl() {
   // Barnets valg står på skærmen: dagen med retten og et orange kryds (voksen-hjælpens farve), så man kan se, at det ikke
   // blev gemt, også uden lyd. Før stod den glade Bo fra statusskærmene der, og huset manglede (UI-review V3, 23-10)
   const i = barn.dag;
-  const brik = m && i !== null ? el('div', { class: 'dag-brik ikke-gemt', 'data-dag': String(i), role: 'img', 'aria-label': DAGE[i] + ': ' + m.navn + ', ikke gemt' },
+  const brik = m && i !== null ? el('div', { class: 'dag-brik ikke-gemt', 'data-dag': String(i), role: 'img', 'aria-label': dagNavn(i) + ': ' + m.navn + ', ' + tx('ikke gemt') },
     brikIndhold(null, i, m),
     el('span', { class: 'ikke-gemt-maerke', 'aria-hidden': 'true' }, ikon('kryds'))) : null;
   return valgSide('gem-fejl',
-    valgHoved('Valget kunne ikke gemmes',
-      K.knap('Læs op', { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.GEM_FEJL, { knap: e.currentTarget }) })),
+    valgHoved(tx('Valget kunne ikke gemmes'),
+      K.knap(tx('Læs op'), { klasse: 'laes-op', ikonNavn: 'hoejttaler', onclick: (e) => Tale.sig(R.GEM_FEJL, { knap: e.currentTarget }) })),
     el('div', { class: 'gem-fejl-indhold' }, brik,
-      el('p', { class: 'gem-fejl-tekst', tekst: 'Denne enhed kunne ikke gemme ugeplanen. Måske er privat browsing slået til, eller lageret er fuldt. Den voksne kan prøve igen.' })),
+      el('p', { class: 'gem-fejl-tekst', tekst: tx('Denne enhed kunne ikke gemme ugeplanen. Måske er privat browsing slået til, eller lageret er fuldt. Den voksne kan prøve igen.') })),
     tilUgeplanen(),
     el('span', { class: 'skub' }),
-    K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: igen }));
+    K.knap(tx('Prøv igen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: igen }));
 }
