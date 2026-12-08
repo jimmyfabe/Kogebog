@@ -1,9 +1,9 @@
 // sprog.js — appens sprog: dansk (standard) eller engelsk (docs/engelsk-plan-08-12-2026.md). Ren: intet lager og ingen
 // DOM. Valget gemmes i kog-enhed-v1 gennem js/lager.js; app.js og js/print.js sætter det her ved start og ved et skift.
-// t(dansk, værdier): den danske tekst er nøglen. På dansk kommer den tilbage som før (så Røst-lyden passer til teksten), på
+// tx(dansk, værdier): den danske tekst er nøglen. På dansk kommer den tilbage som før (så Røst-lyden passer til teksten), på
 // engelsk oversættelsen fra js/en.js. Mangler en oversættelse, vises den danske tekst, og test/test-sprog.js fejler på hver
-// t('…') i koden uden en. Oversæt, når skærmen tegnes, aldrig når et modul indlæses: så følger teksten et skift på stedet.
-// {navn} i teksten erstattes af værdien med samme navn: t('{navn}, trin {nr}', { navn, nr })
+// tx('…') i koden uden en. Oversæt, når skærmen tegnes, aldrig når et modul indlæses: så følger teksten et skift på stedet.
+// {navn} i teksten erstattes af værdien med samme navn: tx('{navn}, trin {nr}', { navn, nr })
 import { EN } from './en.js';
 
 export const SPROG = Object.freeze(['da', 'en']);
@@ -36,7 +36,7 @@ const indsaet = (tekst, v) => (v ? tekst.replace(/\{(\w+)\}/g, (hel, k) => (Obje
 // Er der en oversættelse af den danske tekst (til test/test-sprog.js og js/model.js)
 export const harOversaettelse = (dansk) => typeof dansk === 'string' && Object.hasOwn(EN, dansk);
 
-export function t(dansk, vaerdier = null, s = aktuelt) {
+export function tx(dansk, vaerdier = null, s = aktuelt) {
   const tekst = s === 'en' && harOversaettelse(dansk) ? EN[dansk] : dansk;
   return indsaet(String(tekst), vaerdier);
 }

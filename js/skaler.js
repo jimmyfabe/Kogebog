@@ -5,7 +5,7 @@
 
 import { BARN_ANDEL, MAKS_PORTIONER } from './lager.js';
 import { boejNavn, erFlertal } from './tekst.js';
-import { t } from './sprog.js';
+import { tx } from './sprog.js';
 
 // Et barn spiser som 0,7 voksen, og højst 12 portioner (samme grænse som n i ugeplanen og i linket): står i js/lager.js
 export { BARN_ANDEL, MAKS_PORTIONER };
@@ -186,7 +186,7 @@ export function skalerMaengde(maengde, faktor, { vare, sprog: sp = 'da' } = {}) 
 
 // ---------- Retten og printet ved n portioner (retSkaerm i app.js og js/print.js) ----------
 
-export const portionerTekst = (n) => (n === 1 ? t('{n} portion', { n }) : t('{n} portioner', { n }));
+export const portionerTekst = (n) => (n === 1 ? tx('{n} portion', { n }) : tx('{n} portioner', { n }));
 
 // Navnet efter den nye mængde: efter et antal uden enhed bøjet i ental eller flertal som enhederne («1 gulerod»,
 // «2 gulerødder», «3 store løg»; boejNavn og NAVNEORD i js/tekst.js), ellers som før. Et navneord, der ikke står i
@@ -237,9 +237,9 @@ export function voksenNoter(m, faktor, linjer) {
   const ukendte = linjer.filter((l) => l.advarsel === 'ukendt').length;
   const n = m.uge.portioner;
   return [
-    t('Mængderne i trinene er til {n} — se ingredienslisten', { n }),
-    faktor > FADE_OVER ? t('Brug to fade — tiden kan blive længere') : faktor < FADE_UNDER ? t('Hold øje med tiden') : null,
-    ukendte ? (ukendte === 1 ? t('Én mængde kunne ikke regnes om og står som til {n}', { n }) : t('{antal} mængder kunne ikke regnes om og står som til {n}', { antal: ukendte, n })) : null,
-    linjer.some((l) => l.advarsel === 'form') ? t('Dej og form er rundet op til hele — formen passer måske ikke') : null,
+    tx('Mængderne i trinene er til {n} — se ingredienslisten', { n }),
+    faktor > FADE_OVER ? tx('Brug to fade — tiden kan blive længere') : faktor < FADE_UNDER ? tx('Hold øje med tiden') : null,
+    ukendte ? (ukendte === 1 ? tx('Én mængde kunne ikke regnes om og står som til {n}', { n }) : tx('{antal} mængder kunne ikke regnes om og står som til {n}', { antal: ukendte, n })) : null,
+    linjer.some((l) => l.advarsel === 'form') ? tx('Dej og form er rundet op til hele — formen passer måske ikke') : null,
   ].filter(Boolean);
 }

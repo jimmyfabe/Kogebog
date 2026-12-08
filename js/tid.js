@@ -1,6 +1,6 @@
 // tid.js — timerens rene tidslogik. Ingen DOM, så den kan testes i node (test/test-tid.js).
 // Timeren regner altid fra sluttidspunktet, så den ikke går bagud, når iPad'en sover eller fanen er i baggrunden.
-import { sprog, t } from './sprog.js';
+import { sprog, tx } from './sprog.js';
 
 export const HURTIG_SEK = 2; // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 
@@ -78,7 +78,7 @@ export function idag(d = new Date()) {
 // Ugens dage, mandag først (dage[0] i kog-uge-v1)
 export const DAGE = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
 // Dagens navn på appens sprog: «Mandag»/«Monday». dagLille inde i en sætning: «mandag», men «Monday» (stort på engelsk)
-export const dagNavn = (i) => t(DAGE[i]);
+export const dagNavn = (i) => tx(DAGE[i]);
 export const dagLille = (i) => (sprog() === 'en' ? dagNavn(i) : DAGE[i].toLowerCase());
 
 // Den mandag, en ny ugeplan gælder fra: i dag, hvis det er mandag, ellers den næste. idag er en lokal Date
