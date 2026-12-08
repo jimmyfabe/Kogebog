@@ -7,7 +7,7 @@
 import { GRUPPER, DYR } from './katalog.js';
 import { voksenFarer } from './model.js';
 import { DAGE } from './tid.js';
-import { sprog, tx, vedSkift } from './sprog.js';
+import { sprog, tx, dansk, vedSkift } from './sprog.js';
 
 const r = (tekst, fil, sp = sprog()) => (sp === 'da' ? { tekst, fil } : { tekst, fil: null, sprog: sp });
 // En rets replikker følger rettens sprog (js/model.js sætter m.sprog), ikke appens. En model uden sprog er dansk
@@ -21,7 +21,7 @@ export let UGE_HVEM, HVILKEN_DAG, DAG_OPTAGET, UGE_TAK, ALLE_VALGT, UGE_FULD, GE
 // Når retten åbnes, lige efter navnet: har den trin med kniv eller varme, siges det her, én gang. Før sagde hvert
 // voksen-trin og hvert kort tryk på «Næste» «Hent en voksen», og det blev man træt af at høre på (Jimmy 21-10-2026).
 // Trinene viser i stedet en gul trekant. Tre udgaver efter js/model.js' voksenFarer
-const FARE = { begge: 'Der er varme og skarpe ting.', varme: 'Der er varme ting.', kniv: 'Der er skarpe ting.' };
+const FARE = { begge: dansk('Der er varme og skarpe ting.'), varme: dansk('Der er varme ting.'), kniv: dansk('Der er skarpe ting.') };
 const voksenStartR = (slags, sp) => r(
   tx('Den her ret laver du sammen med en voksen. {fare} Når du ser trekanten, holder den voksne knappen inde.', { fare: tx(FARE[slags], null, sp) }, sp),
   'faelles/voksen-start-' + slags + '.mp3', sp);

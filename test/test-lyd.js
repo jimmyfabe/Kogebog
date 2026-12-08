@@ -10,7 +10,9 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { lavTaleliste, tilRoest, alleRetter } from '../vaerktoej/lav-taleliste.js';
+import { lavTaleliste, tilRoest, alleRetter, alleReplikker } from '../vaerktoej/lav-taleliste.js';
+import { saetSprog } from '../js/sprog.js';
+import { lavModel, oversaet } from '../js/model.js';
 import * as R from '../js/replikker.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -225,4 +227,21 @@ test('indsaet-lyd.js --kun-rens fjerner kun filer med en ændret tekst fra liste
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+// Engelsk (v20): Røst-lydene er kun på dansk. En engelsk replik har aldrig en fil, så tale.js siger den med en en-GB-stemme
+// og aldrig spiller en dansk mp3 til en engelsk tekst. Den danske taleliste er den samme før og efter et skift
+test('engelsk: ingen replik peger på en lydfil, og den danske taleliste er uændret efter et skift', () => {
+  const engelske = laes('opskrifter/en/index.json').retter
+    .map((id) => lavModel(oversaet(laes('opskrifter/' + id + '.json'), laes('opskrifter/en/' + id + '.json'))));
+  try {
+    saetSprog('en');
+    const alle = alleReplikker(engelske);
+    assert.ok(alle.length > 100, 'kun ' + alle.length + ' engelske replikker');
+    const medFil = alle.filter((x) => x.fil !== null || x.sprog !== 'en').map((x) => x.tekst + ' → ' + x.fil);
+    assert.deepEqual(medFil, [], 'engelske replikker med en dansk lydfil');
+  } finally {
+    saetSprog('da');
+  }
+  assert.deepEqual(lavTaleliste(), TALE);
 });

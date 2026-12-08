@@ -84,6 +84,7 @@ class FalskAudio {
 const talt = []; // det, iPad-stemmen faktisk sagde
 let stemmeAabnet = false;
 let stemmeAfvist = 0;
+let sidsteSprog = null; // u.lang på den sidste ytring
 const stemme = {
   speak(u) {
     if (!stemmeAabnet) {
@@ -91,6 +92,7 @@ const stemme = {
       stemmeAabnet = true;
     }
     if (u.text.trim()) talt.push(u.text);
+    sidsteSprog = u.lang;
   },
   cancel() {},
   getVoices: () => [{ name: 'Falsk dansk', lang: 'da-DK' }],
@@ -165,6 +167,20 @@ test('reserven (iPad-stemmen) kan tale uden tryk, fordi den blev låst op ved f�
   Tale.sig({ tekst: 'Der kører allerede en timer.', fil: 'faelles/findes-ikke.mp3' });
   assert.equal(stemmeAfvist, foer, 'iPad-stemmen var ikke låst op');
   assert.deepEqual(talt, ['Der kører allerede en timer.']);
+});
+
+// Engelsk (v20): en engelsk replik spiller aldrig en dansk mp3, heller ikke hvis den ved en fejl har en fil. Den siges af
+// iPad-stemmen på britisk engelsk
+test('en engelsk replik spiller aldrig en lydfil, men siges på en-GB', () => {
+  const foer = spillet.length;
+  talt.length = 0;
+  Tale.sig({ tekst: 'Stir the batter.', fil: 'pandekager/1.mp3', sprog: 'en' });
+  assert.equal(spillet.length, foer, 'en mp3 spillede til en engelsk tekst');
+  assert.deepEqual(talt, ['Stir the batter.']);
+  assert.equal(sidsteSprog, 'en-GB');
+  Tale.sig({ tekst: 'Rør dejen.', fil: null });
+  assert.equal(sidsteSprog, 'da-DK', 'dansk igen uden lydfil: dansk stemme');
+  talt.length = 0;
 });
 
 test('en gammel replik, der fejler sent, rammer ikke den nye', async () => {
