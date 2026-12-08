@@ -1,0 +1,37 @@
+{
+  "id": "tunfrikadeller",
+  "name": "Tuna fishcakes",
+  "description": "Quick fishcakes made with tinned tuna, parsley and yoghurt.",
+  "recipeYield": "10-12 fishcakes",
+  "tool": ["tin opener", "grater", "knife", "chopping board", "large bowl", "wooden spoon", "tablespoon", "cup", "plate", "frying pan", "spatula"],
+  "recipeIngredient": [
+    "2 tins tuna in water (approx. 185 g)",
+    "2 eggs",
+    "1 onion, coarsely grated",
+    "2 cloves garlic, finely chopped",
+    "3 tbsp Greek yoghurt",
+    "3 tbsp fine rolled oats",
+    "200 ml chopped parsley",
+    "¾ tsp coarse salt",
+    "pepper",
+    "1 tbsp rapeseed oil",
+    "10 g butter"
+  ],
+  "maengde": ["2 tins", "2", "1", "2 cloves", "3 tbsp", "3 tbsp", "200 ml", "¾ tsp", "", "1 tbsp", "10 g"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Grate the onion coarsely.", "note": "The grater is sharp, so the grown-up grates." },
+    { "text": "Chop the garlic and parsley finely.", "note": "200 ml chopped parsley. That is a lot, but it gives the mixture colour." },
+    { "text": "Pour the water off the tuna.", "note": "The grown-up opens the tins: the edge is sharp. Press the lid down and pour the water out." },
+    { "text": "Put tuna, onion and garlic in the bowl." },
+    { "text": "Add the yoghurt, oats and parsley.", "note": "3 tbsp yoghurt and 3 tbsp oats." },
+    { "text": "Add salt and pepper." },
+    { "text": "Stir the eggs into the mixture.", "note": "Crack the eggs into a cup first. If the mixture is too wet, the grown-up adds a few more oats." },
+    { "text": "Shape fishcakes with a spoon.", "note": "10-12 of them. Put them on a plate. The grown-up puts them in the pan." },
+    { "text": "Wash your hands well.", "note": "With soap: there was raw egg in the mixture." },
+    { "text": "Fry the fishcakes in oil and butter.", "note": "Heat the oil and melt the butter in the pan. Medium heat, about 12 min in all." },
+    { "text": "Turn the fishcakes carefully.", "note": "Turn them now and then so they get golden and crispy all the way round." },
+    { "text": "Taste a fishcake.", "note": "Let it cool a little first." }
+  ],
+  "kilde": "Arla: «Tunfrikadeller» (arla.dk). The steps are our own text."
+}

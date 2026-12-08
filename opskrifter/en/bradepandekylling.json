@@ -1,0 +1,32 @@
+{
+  "id": "bradepandekylling",
+  "name": "Chicken tray bake",
+  "description": "Chicken thighs, potatoes and root vegetables in one roasting tin. Yoghurt dip on the side.",
+  "recipeYield": "4 people",
+  "tool": ["roasting tin", "freezer bag", "small bowl", "spoon"],
+  "recipeIngredient": [
+    "600 g small potatoes",
+    "4 carrots",
+    "450 g frozen root vegetables",
+    "2 tbsp oil",
+    "1 kg chicken thighs",
+    "2 tsp paprika",
+    "1 tsp salt",
+    "150 g natural yoghurt",
+    "½ tsp garlic powder"
+  ],
+  "maengde": ["600 g", "4", "450 g", "2 tbsp", "1 kg", "2 tsp", "1 tsp", "150 g", "½ tsp"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Shake the potatoes and veg with oil in a bag.", "note": "Turn the oven on to 210 °C fan first. Rinse the potatoes and carrots: they do not need peeling or cutting. The root vegetables go in straight from the freezer." },
+    { "text": "Tip it all out into the roasting tin." },
+    { "text": "Stir the yoghurt and garlic powder together.", "note": "In a small bowl. It is a dip for the food. Put it in the fridge." },
+    { "text": "Put the chicken thighs on top of the vegetables.", "note": "Skin side up." },
+    { "text": "Wash your hands well.", "note": "With soap: raw chicken can make you ill." },
+    { "text": "Sprinkle paprika and salt over everything.", "note": "From a small bowl, without touching the chicken." },
+    { "text": "Bake it all in the oven for 40 minutes.", "note": "210 °C fan. The chicken is ready when the juices run clear and the meat comes off the bone." },
+    { "text": "Take the roasting tin out of the oven.", "note": "It is very hot, and the fat can spit." },
+    { "text": "Taste a potato.", "note": "Blow on it first. It is hot inside." }
+  ],
+  "kilde": "The amounts come from our research on cheap meals (22-10-2026). Idea from the Danish tray bake, not one particular recipe. The steps are our own text. The time is an estimate (not measured)."
+}

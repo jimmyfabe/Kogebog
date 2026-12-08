@@ -135,7 +135,7 @@ const NAVNEORD_EN = [
   ['egg', 'eggs'], ['onion', 'onions'], ['red onion', 'red onions'], ['carrot', 'carrots'], ['banana', 'bananas'],
   ['pepper', 'peppers'], ['red pepper', 'red peppers'], ['courgette', 'courgettes'], ['potato', 'potatoes'],
   ['chicken thigh', 'chicken thighs'], ['chicken leg', 'chicken legs'], ['sausage', 'sausages'], ['tomato', 'tomatoes'],
-  ['lemon', 'lemons'], ['apple', 'apples'], ['leek', 'leeks'],
+  ['lemon', 'lemons'], ['apple', 'apples'], ['leek', 'leeks'], ['cucumber', 'cucumbers'],
 ].sort((a, b2) => b2[0].length - a[0].length);
 export function boejNavnEn(navn, flertal) {
   for (const [ental, flere] of NAVNEORD_EN) {

@@ -1,0 +1,32 @@
+{
+  "id": "pladepizza",
+  "name": "Tray pizza with spinach and broccoli",
+  "description": "Two trays of pizza with tomato, spinach, broccoli and cheese. Cucumber sticks on the side.",
+  "recipeYield": "4 people",
+  "tool": ["2 baking trays", "pan with a lid", "sieve", "tablespoon", "knife", "chopping board"],
+  "recipeIngredient": [
+    "2 rolls ready-made pizza dough",
+    "300 g tomato passata",
+    "300 g frozen chopped spinach",
+    "300 g frozen broccoli",
+    "1 tsp dried oregano",
+    "200 g grated cheese",
+    "1 cucumber"
+  ],
+  "maengde": ["2 rolls", "300 g", "300 g", "300 g", "1 tsp", "200 g", "1"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Heat the spinach and broccoli in a pan.", "note": "Turn the oven on to 225 °C fan first. Medium heat, with the lid on. Stir a few times until it has thawed." },
+    { "text": "Tip the vegetables into a sieve.", "note": "The grown-up pours. Press the water out with a spoon so the pizza does not get soggy. Let it cool a little." },
+    { "text": "Roll the pizza dough out on the trays.", "note": "The dough comes on its own baking paper. Put it on the tray with the paper underneath." },
+    { "text": "Spread the passata over the dough.", "note": "With the back of a spoon. Leave a small edge free." },
+    { "text": "Sprinkle oregano over it." },
+    { "text": "Spread spinach and broccoli on the pizzas.", "note": "Small blobs, so there is green all over." },
+    { "text": "Sprinkle the cheese over." },
+    { "text": "Bake the pizzas in the oven for 15 minutes.", "note": "225 °C fan. Both trays can bake at the same time. The base should be golden and the cheese melted." },
+    { "text": "Take the trays out of the oven.", "note": "The trays are very hot." },
+    { "text": "Cut the cucumber into sticks.", "note": "While the pizza cools a little." },
+    { "text": "Cut the pizza into squares.", "note": "With a pizza wheel or a big knife." }
+  ],
+  "kilde": "The amounts come from our research on cheap meals (22-10-2026). Idea from Coop Opskrifter, «Klimaglad pizza – tøm køleskabet». The steps are our own text. The time is an estimate (not measured)."
+}

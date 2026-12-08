@@ -1,0 +1,33 @@
+{
+  "id": "ovnpandekage",
+  "name": "Oven pancake with spinach and cottage cheese",
+  "description": "One big pancake with spinach and peas, baked in a roasting tin. Cottage cheese and grated carrots on top.",
+  "recipeYield": "4 people",
+  "tool": ["jug with a lid", "cup", "roasting tin", "baking paper", "oven gloves", "knife", "chopping board"],
+  "recipeIngredient": [
+    "500 ml milk",
+    "200 g plain flour",
+    "½ tsp salt",
+    "6 eggs",
+    "300 g frozen chopped spinach, thawed",
+    "200 g frozen peas",
+    "250 g cottage cheese",
+    "200 g grated carrots"
+  ],
+  "maengde": ["500 ml", "200 g", "½ tsp", "6", "300 g", "200 g", "250 g", "200 g"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Measure 500 ml milk.", "note": "Turn the oven on to 200 °C fan first. Thaw the spinach beforehand (overnight in the fridge or in the microwave)." },
+    { "text": "Pour milk, flour and salt into a jug.", "note": "200 g flour is about 350 ml. Use a jug with a lid." },
+    { "text": "Put the eggs in the jug.", "note": "Crack the eggs into a cup first, then it is easy to fish out bits of shell." },
+    { "text": "Shake the jug well with the lid on.", "note": "Hold one hand on the lid. Shake until there are no lumps." },
+    { "text": "Wash your hands.", "note": "After raw egg." },
+    { "text": "Stir the spinach and peas into the batter.", "note": "Squeeze the water out of the spinach first. The peas go in straight from the freezer." },
+    { "text": "Pour the batter into a lined roasting tin.", "note": "The baking paper should go up the sides. Spread the peas out with a spoon." },
+    { "text": "Bake the pancake in the oven for 22 minutes.", "note": "200 °C fan. It is ready when the middle is firm and the edge is golden." },
+    { "text": "Take the roasting tin out of the oven.", "note": "It is very hot. Let the pancake cool a little." },
+    { "text": "Cut the pancake into pieces.", "note": "The grown-up cuts it into 8 pieces." },
+    { "text": "Put cottage cheese and carrot on top.", "note": "Everyone builds their own piece. You can also roll the pancake around the filling." }
+  ],
+  "kilde": "The amounts come from our research on cheap meals (22-10-2026). Idea from the classic oven pancake, not one particular recipe. The steps are our own text. The time is an estimate (not measured)."
+}

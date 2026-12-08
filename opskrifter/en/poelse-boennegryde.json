@@ -1,0 +1,30 @@
+{
+  "id": "poelse-boennegryde",
+  "name": "Sausage and bean stew with rice",
+  "description": "Cocktail sausages in beans and tomato with green beans. Rice on the side.",
+  "recipeYield": "4 people",
+  "tool": ["tin opener", "pan with a lid", "pan for the rice", "wooden spoon", "colander"],
+  "recipeIngredient": [
+    "2 tins baked beans in tomato sauce",
+    "1 tin chopped tomatoes",
+    "400 g frozen green beans",
+    "300 g cocktail sausages",
+    "250 g rice",
+    "2 l water and 1 tsp salt for the rice",
+    "½ tsp salt",
+    "1 pinch pepper"
+  ],
+  "maengde": ["2 tins", "1 tin", "400 g", "300 g", "250 g", "2 l", "½ tsp", "1 pinch"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Boil water for the rice.", "note": "2 l water and 1 tsp salt in a large pan on a back ring, with the handles turned in. With the lid on, it boils faster." },
+    { "text": "Pour the beans and tomatoes into a pan.", "note": "The pan is cold. The grown-up opens the tins: the edge is sharp." },
+    { "text": "Pour the green beans into the pan.", "note": "Straight from the freezer. The pan is cold, so the child can do it alone." },
+    { "text": "Count the sausages into the pan.", "note": "Whole sausages. How many was it?" },
+    { "text": "Heat the pan with the lid on.", "note": "Medium heat. Turn it down when it simmers. It keeps simmering while the rice cooks." },
+    { "text": "Put the rice in the water.", "note": "Cook as it says on the bag, about 12 min. Stir a little at the start, and stir the sausage pan too." },
+    { "text": "Drain the water from the rice.", "note": "The grown-up pours it through the colander in the sink. Watch out for the steam." },
+    { "text": "Season the stew with salt and pepper.", "note": "Blow on the spoon first. The sausages must be hot all the way through." }
+  ],
+  "kilde": "The amounts come from our research on cheap meals (22-10-2026). Idea from the classic «sausages and beans» and the Danish food authority's advice on pulses. The steps are our own text. The time is an estimate (not measured)."
+}

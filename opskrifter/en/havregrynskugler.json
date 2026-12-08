@@ -1,0 +1,30 @@
+{
+  "id": "havregrynskugler",
+  "name": "Chocolate oat balls",
+  "description": "Sweet cocoa balls rolled in desiccated coconut. No oven and no knife.",
+  "recipeYield": "about 20 balls",
+  "tool": ["kitchen scales", "measuring jug", "large bowl", "tablespoon", "wooden spoon", "plate", "box with a lid"],
+  "recipeIngredient": [
+    "175 g fine rolled oats (about 575 ml)",
+    "100 g icing sugar (about 200 ml)",
+    "4½ tbsp cocoa (about 25 g)",
+    "100 g soft butter",
+    "2 tbsp water, coffee or juice",
+    "approx. 100 ml desiccated coconut, icing sugar or cocoa to roll in"
+  ],
+  "maengde": ["175 g", "100 g", "4½ tbsp", "100 g", "2 tbsp", "approx. 100 ml"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Weigh 175 g oats.", "note": "That is about 575 ml. Pour them into a large bowl." },
+    { "text": "Add the icing sugar and cocoa.", "note": "100 g icing sugar (about 200 ml) and 4½ tbsp cocoa." },
+    { "text": "Stir the dry things together." },
+    { "text": "Knead in the soft butter.", "note": "The butter should be soft, not melted. Knead until it sticks together." },
+    { "text": "Pour in 2 tbsp water.", "note": "Or coffee or juice." },
+    { "text": "Knead the mixture again." },
+    { "text": "Roll small balls in your hands." },
+    { "text": "Roll the balls in coconut.", "note": "Or in icing sugar or cocoa. Put a little on a plate and roll the balls around in it." },
+    { "text": "Put the balls in the fridge for 30 minutes.", "note": "Covered, for 30-60 min. In an airtight box in the fridge they keep for about 4 days." },
+    { "text": "Taste a ball!" }
+  ],
+  "kilde": "Arla: «Havregrynskugler - de nemme» (arla.dk). The steps are our own text. The number of balls is an estimate."
+}

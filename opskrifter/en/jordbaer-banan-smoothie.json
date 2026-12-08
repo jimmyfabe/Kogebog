@@ -1,0 +1,25 @@
+{
+  "id": "jordbaer-banan-smoothie",
+  "name": "Strawberry banana smoothie",
+  "description": "Pink and sweet with fresh strawberries, banana and yoghurt. The child can pull the green leaves off the strawberries.",
+  "recipeYield": "about 3 glasses",
+  "tool": ["sieve", "measuring jug", "blender", "3 glasses"],
+  "recipeIngredient": [
+    "250 g fresh strawberries",
+    "2 ripe bananas",
+    "200 ml natural yoghurt (cold)"
+  ],
+  "maengde": ["250 g", "2", "200 ml"],
+  "recipeInstructions": [
+    { "text": "Wash your hands.", "note": "Contains milk. 250 g strawberries is about half a large punnet. Use fresh berries: frozen berries must be cooked first." },
+    { "text": "Rinse the strawberries in a sieve." },
+    { "text": "Pull the green leaves off the strawberries." },
+    { "text": "Peel the bananas and break them into pieces." },
+    { "text": "Put the strawberries and banana in the jug.", "note": "The jug stands on the table, and the blender is unplugged. The blades are at the bottom: no fingers in the jug." },
+    { "text": "Pour 200 ml yoghurt into the jug." },
+    { "text": "Blend until it is pink and smooth.", "note": "Put the lid on and hold your hand on it. Blend for about 1 minute. The child stands one step back. Only cold things in the blender. Unplug it before anyone touches the jug." },
+    { "text": "Pour the smoothie into the glasses.", "note": "The grown-up pours: the jug is heavy, and the blades are at the bottom. If it is too thick, stir in a little cold water." },
+    { "text": "Taste, and say cheers with Rosa!" }
+  ],
+  "kilde": "Our own recipe, not taste-tested yet. The amounts and the time are an estimate (not measured). The berries are fresh because the Danish food authority advises cooking frozen berries before they are eaten cold. The steps are our own text."
+}

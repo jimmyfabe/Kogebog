@@ -1,0 +1,29 @@
+{
+  "id": "one-pot-makaroni",
+  "name": "One-pot macaroni cheese",
+  "description": "Macaroni cooked in milk in one pan with cauliflower and broccoli. Cheese stirred in at the end.",
+  "recipeYield": "4 people",
+  "tool": ["heavy-based pan", "measuring jug", "wooden spoon"],
+  "recipeIngredient": [
+    "600 ml milk",
+    "300 ml water",
+    "300 g macaroni",
+    "½ tsp salt",
+    "400 g frozen cauliflower",
+    "300 g frozen broccoli",
+    "150 g grated cheese",
+    "1 pinch pepper"
+  ],
+  "maengde": ["600 ml", "300 ml", "300 g", "½ tsp", "400 g", "300 g", "150 g", "1 pinch"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Measure 600 ml milk." },
+    { "text": "Pour milk, water and macaroni into a pan.", "note": "A heavy-based pan and ½ tsp salt. The pan is cold, so the child can do it alone." },
+    { "text": "Cook the macaroni on medium heat for 5 minutes.", "note": "Start the timer when the milk boils. Stir all the time so the milk does not burn." },
+    { "text": "Tip the cauliflower and broccoli into the pan.", "note": "Straight from the freezer. The grown-up pours: the milk is boiling and can splash. The child stands one step back." },
+    { "text": "Cook it all for 8 more minutes.", "note": "Start the timer when it boils again. Stir all the time. The macaroni should be soft and the vegetables hot all the way through. If it is too thick, add a little water." },
+    { "text": "Stir in the cheese.", "note": "Take the pan off the heat first. Stir until the cheese has melted." },
+    { "text": "Season with salt and pepper.", "note": "Blow on the spoon first." }
+  ],
+  "kilde": "The amounts come from our research on cheap meals (22-10-2026). Idea from Coop Opskrifter, «bagt mac and cheese», made in one pan. The steps are our own text. The time is an estimate (not measured)."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "rugbroedsmadpakke",
+  "name": "Rye bread lunch box with fruit and veg",
+  "description": "Rye bread with cheese and ham in the big section, carrot, cucumber and apple in the small ones. The child packs their own lunch box.",
+  "recipeYield": "2 lunch boxes",
+  "tool": ["knife", "chopping board", "butter knife", "2 lunch boxes with small sections", "2 ice packs"],
+  "recipeIngredient": [
+    "4 slices rye bread",
+    "1 tbsp butter",
+    "2 slices cheese",
+    "2 slices ham",
+    "2 carrots",
+    "½ cucumber",
+    "2 apples",
+    "2 tbsp raisins"
+  ],
+  "maengde": ["4 slices", "1 tbsp", "2 slices", "2 slices", "2", "½", "2", "2 tbsp"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Cut the carrots into sticks.", "note": "Scrub them first. Sticks as long as a finger are easy to eat." },
+    { "text": "Cut the cucumber into sticks." },
+    { "text": "Cut the apples into wedges.", "note": "The grown-up cuts out the core. Put the wedges back together, then they do not turn brown so fast." },
+    { "text": "Spread a thin layer of butter on the bread." },
+    { "text": "Put cheese and ham on the bread.", "note": "Cheese on two slices and ham on the other two." },
+    { "text": "Put the bread in the big section.", "note": "Topping side up and side by side. Then the bread does not go soft." },
+    { "text": "Fill the small sections with veg and fruit.", "note": "2 tbsp raisins are the little extra. Change with the seasons: pear and satsuma in winter, halved cherry tomatoes and blueberries in summer." },
+    { "text": "Put the lunch boxes in the fridge.", "note": "Until it is time to go. Put an ice pack in the bag, then the lunch stays cold until lunchtime." },
+    { "text": "Taste a carrot stick." }
+  ],
+  "kilde": "Idea from the Danish book «Sund & Glad skolestart». Our own text and amounts. The time is an estimate (not measured)."
+}

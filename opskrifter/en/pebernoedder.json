@@ -1,0 +1,31 @@
+{
+  "id": "pebernoedder",
+  "name": "Pepper nuts",
+  "description": "Small crunchy Danish Christmas biscuits with vanilla and a little pinch of pepper. The child rolls them.",
+  "recipeYield": "about 90 pepper nuts",
+  "tool": ["kitchen scales", "large bowl", "teaspoon", "cup", "baking tray", "baking paper", "cooling rack", "box with a lid"],
+  "recipeIngredient": [
+    "250 g plain flour",
+    "175 g cold butter",
+    "125 g sugar",
+    "1 tsp vanilla sugar",
+    "½ tsp ground white pepper",
+    "1 egg"
+  ],
+  "maengde": ["250 g", "175 g", "125 g", "1 tsp", "½ tsp", "1"],
+  "recipeInstructions": [
+    { "text": "Wash your hands." },
+    { "text": "Weigh 250 g flour into a large bowl." },
+    { "text": "Crumble the cold butter into the flour.", "note": "175 g butter, straight from the fridge. Rub it between your fingers until it looks like coarse sand." },
+    { "text": "Add the sugar, vanilla sugar and pepper.", "note": "125 g sugar, 1 tsp vanilla sugar and ½ tsp ground white pepper." },
+    { "text": "Crack the egg into the bowl.", "note": "Crack it into a cup first, so no shell gets in." },
+    { "text": "Knead it all into a firm dough.", "note": "Knead quickly so the butter does not get too soft. Do not taste the dough: it has raw egg in it." },
+    { "text": "Roll small balls and put them on baking paper.", "note": "The balls should be the size of a hazelnut. Put them on a lined baking tray with a little space between them. Turn the oven on to 200 °C (conventional oven)." },
+    { "text": "Wash your hands.", "note": "With soap: there is raw egg in the dough." },
+    { "text": "Bake the pepper nuts in the oven.", "note": "200 °C for 8-10 min in the middle of the oven. They are ready when they are golden underneath. One tray at a time." },
+    { "text": "Take the tray out of the oven.", "note": "If there are more trays, bake them the same way." },
+    { "text": "Let the pepper nuts cool.", "note": "The tray is very hot. The pepper nuts get crunchy when they are cold. Keep them in an airtight box." },
+    { "text": "Taste a pepper nut!" }
+  ],
+  "kilde": "DR Mad: «Pebernødder» (dr.dk). The oldest known Danish recipe is from 1703 (lex.dk). DR's lemon zest is left out, so nothing needs grating. The steps are our own text. The number is an estimate."
+}
