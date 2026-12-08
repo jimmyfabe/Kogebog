@@ -29,7 +29,7 @@
 // forsiden her (startAdresse), og «Luk» hedder «Børnenes køkken». Den giver skærmen til børnene. Givet til børnene
 // opfører appen sig som på enhver anden enhed (et hold giver 10 minutter), men voksendelens forside har knappen «Gør
 // skærmen til de voksnes igen» (review S-L3, 24-11).
-import { el, ikon, svgEl, printLink as printLinkDom } from './dom.js';
+import { el, ikon, svgEl, printLink as printLinkDom, sideSprog } from './dom.js';
 import * as Lager from './lager.js';
 import { MAKS_PERSONER, MAKS_PORTIONER, MAKS_UDVALG as UDVALG_MAKS } from './lager.js';
 import { holdKnap } from './hold.js';
@@ -37,7 +37,8 @@ import { portionerFraHusstand } from './skaler.js';
 import { MAERKER, maerkerFor } from './maerker.js';
 import { kod, afkod } from './plankode.js';
 import { grafikRet, grafikGruppe, GRUPPER, AFTENSMAD, AFTENSMAD_NAVN, AFTENSMAD_GRUPPER, gruppeSoegeord } from './katalog.js';
-import { planMandag, idag, ugeNr, dagDato, DAGE } from './tid.js';
+import { planMandag, idag, ugeNr, dagDato, dagNavn, dagLille } from './tid.js';
+import { tx, dansk, sprog, saetSprog, erSprog, htmlLang } from './sprog.js';
 import { soeg, soegeord } from './soeg.js';
 import { valgt } from './groent.js';
 import { blandet } from './grupper.js';
@@ -53,9 +54,9 @@ export const UDVALG_STANDARD = 8;        // «Fyld op med nye» uden et udvalg: 
 export const FYLD_OP = 4;                // «Fyld op med nye» med et udvalg: 4 retter mere
 const SIDER = ['husstand', 'udvalg', 'favoritter', 'katalog', 'mere'];
 export const SOEG_MAKS = 60;             // tegn i søgefeltet
-const SOEG_EKSEMPEL = 'fx kylling eller jul';
-const LAGER_FEJL = 'Måske er privat browsing slået til, eller lageret er fuldt.';
-const NYERE = 'Lavet med en nyere udgave';
+const SOEG_EKSEMPEL = dansk('fx kylling eller jul');
+const LAGER_FEJL = dansk('Måske er privat browsing slået til, eller lageret er fuldt.');
+const NYERE = dansk('Lavet med en nyere udgave');
 
 // app.js: { S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, visSkaerm,
 // huskFra }.
@@ -153,13 +154,13 @@ export function medMaerker(retter, valgte, maerkerAf) {
 }
 
 // Hårdt mellemrum mellem tallet og ordet, så «2 voksne» ikke deles over to linjer
-const flertal = (n, en, flere) => n + ' ' + (n === 1 ? en : flere);
+const flertal = (n, en, flere) => n + ' ' + tx(n === 1 ? en : flere);
 const portionerTekst = (n) => flertal(n, 'portion', 'portioner');
 const andelTekst = (x) => String(x).replace('.', ',');
 
 // «2 voksne og 1 barn». Et antal på 0 eller null står ikke med; begge tomme giver ''
 export function husstandTekst(voksne, boern) {
-  return [voksne ? flertal(voksne, 'voksen', 'voksne') : '', boern ? flertal(boern, 'barn', 'børn') : ''].filter(Boolean).join(' og ');
+  return [voksne ? flertal(voksne, 'voksen', 'voksne') : '', boern ? flertal(boern, 'barn', 'børn') : ''].filter(Boolean).join(' ' + tx('og') + ' ');
 }
 
 // Husstandens portioner (portionerFraHusstand), og om loftet på MAKS_PORTIONER har skåret dem ned. 1e-6: kommatal som
@@ -169,7 +170,7 @@ export function husstandSum(voksne, boern, barnAndel) {
   return { n, loft: n !== null && (voksne || 0) + barnAndel * (boern || 0) > MAKS_PORTIONER + 1e-6 };
 }
 // «12 portioner (højst 12 — lav retten to gange til flere)»
-const sumTekst = ({ n, loft }) => portionerTekst(n) + (loft ? ' (højst ' + MAKS_PORTIONER + ' — lav retten to gange til flere)' : '');
+const sumTekst = ({ n, loft }) => portionerTekst(n) + (loft ? ' ' + tx('(højst {n} — lav retten to gange til flere)', { n: MAKS_PORTIONER }) : '');
 
 // En ret, som søgningen og filtrene ser den: modellen, gruppen (id fra index.json og navnet fra GRUPPER) og mærkerne
 // (nøglerne fra maerkerFor og deres navne). soeg() i js/soeg.js søger i navn, ingredienser, gruppe, gruppens gamle navn
@@ -179,9 +180,9 @@ export function soegePost(m, gruppeId, noegler) {
     m, gruppeId, noegler,
     navn: m.navn,
     ingredienser: m.ingredienser,
-    gruppe: typeof gruppeId === 'string' && Object.hasOwn(GRUPPER, gruppeId) ? GRUPPER[gruppeId] : null,
+    gruppe: typeof gruppeId === 'string' && Object.hasOwn(GRUPPER, gruppeId) ? tx(GRUPPER[gruppeId]) : null,
     gruppeOrd: gruppeSoegeord(gruppeId),
-    maerker: noegler.map((k) => MAERKER[k].navn),
+    maerker: noegler.map((k) => tx(MAERKER[k].navn)),
   };
 }
 
@@ -196,8 +197,8 @@ export function filtrer(poster, { gruppe = null, maerker = [], tekst = '' } = {}
 // Linjen over listen: «Viser alle 125 retter» eller «Viser 12 af 125 retter» (hårdt mellemrum før «retter», som flertal)
 export function visTekst(n, iAlt) {
   const retter = flertal(iAlt, 'ret', 'retter');
-  if (n === iAlt) return iAlt === 1 ? 'Viser ' + retter : 'Viser alle ' + retter;
-  return 'Viser ' + n + ' af ' + retter;
+  if (n === iAlt) return iAlt === 1 ? tx('Viser {retter}', { retter }) : tx('Viser alle {retter}', { retter });
+  return tx('Viser {n} af {retter}', { n, retter });
 }
 
 // ---------- Låsen ----------
@@ -278,10 +279,10 @@ function luk() {
 
 // «Børnenes køkken» på de voksnes skærm: skærmen er børnenes, til en voksen holder «Ugeplan». Kan det ikke gemmes, står
 // låsen stadig åben, så den voksne får det at vide, før skærmen gives videre, og bliver på forsiden
-const KOEKKEN_FEJL = 'Skærmen kunne ikke gives til børnene: valget kunne ikke gemmes på denne enhed, så voksendelen er stadig åben. ';
+const KOEKKEN_FEJL = dansk('Skærmen kunne ikke gives til børnene: valget kunne ikke gemmes på denne enhed, så voksendelen er stadig åben.');
 function tilBoernene() {
   if (!Lager.gemEnhed({ hosBoern: true })) {
-    besked = { fejl: true, koekken: true, tekst: KOEKKEN_FEJL + LAGER_FEJL };
+    besked = { fejl: true, koekken: true, tekst: tx(KOEKKEN_FEJL) + ' ' + tx(LAGER_FEJL) };
     tegnIgen('boernenes-koekken');
     return;
   }
@@ -292,16 +293,16 @@ function tilBoernene() {
 // «Gør skærmen til de voksnes igen» på forsiden, når de voksnes skærm er givet til børnene, og en voksen har holdt
 // «Ugeplan» (review S-L3): skærmen åbner igen på ugeplanen uden hold. Fokus går til «Børnenes køkken», der står i knappens
 // sted. Kan det ikke gemmes, siger en besked det, og voksendelen lukker efter 10 minutter som før
-const VOKSNE_IGEN = 'Skærmen er de voksnes igen. Den åbner her uden hold.';
+const VOKSNE_IGEN = dansk('Skærmen er de voksnes igen. Den åbner her uden hold.');
 function tilVoksne() {
   if (!Lager.gemEnhed({ hosBoern: false })) {
-    besked = { fejl: true, igen: true, tekst: HJEM_FEJL };
+    besked = { fejl: true, igen: true, tekst: hjemFejl() };
     tegnIgen('voksne-igen');
     return;
   }
   besked = null;
   tegnIgen('boernenes-koekken');
-  K.annoncer(VOKSNE_IGEN);
+  K.annoncer(tx(VOKSNE_IGEN));
 }
 
 // ---------- Ruten og skærmene ----------
@@ -433,7 +434,7 @@ function tegnIgen(fokus) {
   if (!maal || document.activeElement !== maal) document.querySelector('main h1')?.focus({ preventScroll: true });
 }
 
-const gemFejl = (hvad, ret) => ({ fejl: true, ret, tekst: hvad + ' kunne ikke gemmes på denne enhed. ' + LAGER_FEJL });
+const gemFejl = (hvad, ret) => ({ fejl: true, ret, tekst: tx('{hvad} kunne ikke gemmes på denne enhed.', { hvad }) + ' ' + tx(LAGER_FEJL) });
 
 function beskedEl(b) {
   return el('div', { class: 'uge-besked' + (b.fejl ? ' fejl' : ''), role: b.fejl ? 'alert' : 'status' }, el('p', { tekst: b.tekst }));
@@ -461,11 +462,12 @@ function voksenSkaerm(klasse, titel, undertitel, ...indhold) {
 }
 
 // «Tilbage» til forsiden (kataloget, vælg-tilstanden og «Mere») eller til «Mere» (husstand, udvalg og favoritter, som står dér)
-const tilbage = (til = '#/voksen') => K.knap('Tilbage', { klasse: 'lille', ikonNavn: 'tilbage', label: til === '#/voksen' ? 'Tilbage til voksendelen' : 'Tilbage til Mere', onclick: () => K.naviger(til) });
+const tilbage = (til = '#/voksen') => K.knap(tx('Tilbage'), { klasse: 'lille', ikonNavn: 'tilbage', label: til === '#/voksen' ? tx('Tilbage til voksendelen') : tx('Tilbage til Mere'), onclick: () => K.naviger(til) });
 
 const fejlLinje = () => {
   const n = fejlede();
-  return n ? el('p', { class: 'fejl-linje', role: 'status', tekst: (n === 1 ? 'Én opskrift' : n + ' opskrifter') + ' kunne ikke hentes og står ikke her. Prøv at genindlæse siden.' }) : null;
+  return n ? el('p', { class: 'fejl-linje', role: 'status', tekst: n === 1 ? tx('Én opskrift kunne ikke hentes og står ikke her. Prøv at genindlæse siden.')
+    : tx('{n} opskrifter kunne ikke hentes og står ikke her. Prøv at genindlæse siden.', { n }) }) : null;
 };
 
 // En ret i en liste: billedet, navnet, en linje under (mærkerne) og knappen. En besked til netop den ret står i rækken.
@@ -497,11 +499,11 @@ export const soegePoster = () => poster(alleRetter(), Lager.hentFamilie(K.S.ids)
 // Tallet under feltet skal have id'et id + '-tal' (aria-describedby)
 export function soegeForm({ id, vaerdi, naarSkrevet }) {
   const felt = el('input', {
-    id, class: 'soeg-felt', type: 'search', placeholder: SOEG_EKSEMPEL, maxlength: String(SOEG_MAKS), autocomplete: 'off',
+    id, class: 'soeg-felt', type: 'search', placeholder: tx(SOEG_EKSEMPEL), maxlength: String(SOEG_MAKS), autocomplete: 'off',
     autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-describedby': id + '-tal',
   });
   felt.value = vaerdi;
-  const kryds = K.knap('', { klasse: 'rund soeg-ryd', ikonNavn: 'kryds', label: 'Ryd søgningen', onclick: () => ryd() });
+  const kryds = K.knap('', { klasse: 'rund soeg-ryd', ikonNavn: 'kryds', label: tx('Ryd søgningen'), onclick: () => ryd() });
   kryds.hidden = !felt.value;
   function saet(tekst) {
     kryds.hidden = !tekst;
@@ -518,7 +520,7 @@ export function soegeForm({ id, vaerdi, naarSkrevet }) {
     // «Søg» på skærmtastaturet lukker tastaturet, så listen kan ses. Med mus og tastatur bliver fokus i feltet
     if (matchMedia('(pointer: coarse)').matches) felt.blur();
   } },
-  el('label', { for: id, class: 'soeg-navn', tekst: 'Søg i retterne' }),
+  el('label', { for: id, class: 'soeg-navn', tekst: tx('Søg i retterne') }),
   el('div', { class: 'soeg-raekke' }, ikon('lup'), felt, kryds));
   return { form, ryd };
 }
@@ -536,20 +538,20 @@ function soegeFelt(side, opdater) {
 const soegeTal = (side) => el('p', { id: 'soeg-' + side + '-tal', class: 'soeg-tal', role: 'status' });
 
 // Intet passer: hvad der blev søgt efter, og vejen tilbage (søgningen og/eller filtrene)
-export function ingenTraef(tekst, { ryd, fjernFiltre = null, filterTekst = 'Ingen retter passer til de valgte filtre.' }) {
+export function ingenTraef(tekst, { ryd, fjernFiltre = null, filterTekst = tx('Ingen retter passer til de valgte filtre.') }) {
   const t = tekst.trim();
   return el('div', { class: 'voksen-tom' },
-    el('p', { tekst: t ? 'Ingen retter passer til «' + t + '»' + (fjernFiltre ? ' med de valgte filtre.' : '.') : filterTekst }),
+    el('p', { tekst: !t ? filterTekst : fjernFiltre ? tx('Ingen retter passer til «{s}» med de valgte filtre.', { s: t }) : tx('Ingen retter passer til «{s}».', { s: t }) }),
     el('div', { class: 'voksen-knapper' },
-      t ? medFokus(K.knap('Ryd søgningen', { klasse: 'lille', ikonNavn: 'kryds', onclick: ryd }), 'ryd-soegning') : null,
-      fjernFiltre ? medFokus(K.knap('Fjern filtrene', { klasse: 'lille', onclick: fjernFiltre }), 'fjern-filtre') : null));
+      t ? medFokus(K.knap(tx('Ryd søgningen'), { klasse: 'lille', ikonNavn: 'kryds', onclick: ryd }), 'ryd-soegning') : null,
+      fjernFiltre ? medFokus(K.knap(tx('Fjern filtrene'), { klasse: 'lille', onclick: fjernFiltre }), 'fjern-filtre') : null));
 }
 
 // Søgefeltet, tallet og listen under dem (udvalget, favoritterne og kataloget). passer(tekst): de poster, søgningen og
 // filtrene viser nu. tom: teksten, når der slet ingen retter er. ingen(tekst, ryd): det, der står, når intet passer.
 // liste(vist): listen med rækkerne. naarSkrevet(): kaldes ved hvert tegn, før listen tegnes. Ved hvert tegn tegnes kun
 // tallet og listen om (soegeFelt). Svar: { form, tal, boks }
-function soegeListe(side, alle, { passer, tom = 'Der er ingen retter at vise.', ingen, liste, naarSkrevet = null }) {
+function soegeListe(side, alle, { passer, tom = tx('Der er ingen retter at vise.'), ingen, liste, naarSkrevet = null }) {
   const tal = soegeTal(side);
   const boks = el('div', { class: 'soeg-resultat' });
   const felt = soegeFelt(side, () => { naarSkrevet?.(); tegn(); });
@@ -569,13 +571,13 @@ function soegeListe(side, alle, { passer, tom = 'Der er ingen retter at vise.', 
 
 function skiftFavorit(m) {
   const ny = Lager.skiftFavorit(m.id, K.S.ids);
-  besked = ny ? null : gemFejl('Favoritten', m.id);
+  besked = ny ? null : gemFejl(tx('Favoritten'), m.id);
   tegnIgen('fav-' + m.id);
-  if (ny) K.annoncer((ny.favoritter.includes(m.id) ? 'Favorit: ' : 'Ikke favorit: ') + m.navn + '.');
+  if (ny) K.annoncer(ny.favoritter.includes(m.id) ? tx('Favorit: {navn}.', { navn: m.navn }) : tx('Ikke favorit: {navn}.', { navn: m.navn }));
 }
 
 function hjerteKnap(m, f) {
-  const b = medFokus(K.knap('', { klasse: 'rund hjerte-knap', label: 'Favorit: ' + m.navn, onclick: () => skiftFavorit(m) }), 'fav-' + m.id);
+  const b = medFokus(K.knap('', { klasse: 'rund hjerte-knap', label: tx('Favorit: {navn}', { navn: m.navn }), onclick: () => skiftFavorit(m) }), 'fav-' + m.id);
   b.append(hjerteIkon());
   b.setAttribute('aria-pressed', String(f.favoritter.includes(m.id)));
   return b;
@@ -585,11 +587,11 @@ function hjerteKnap(m, f) {
 function skiftUdvalg(m, ids) {
   const ny = skiftIUdvalg(ids, m.id);
   if (!ny) {
-    besked = { fejl: true, ret: m.id, tekst: 'Udvalget er fuldt: højst ' + UDVALG_MAKS + ' retter. Fjern en ret først.' };
+    besked = { fejl: true, ret: m.id, tekst: tx('Udvalget er fuldt: højst {n} retter. Fjern en ret først.', { n: UDVALG_MAKS }) };
     tegnIgen('ret-' + m.id);
     return;
   }
-  gemUdvalg(ny, (ny.length > ids.length ? 'Med i udvalget: ' : 'Ikke med: ') + m.navn + '. ' + valgtTekst(ny.length) + '.', 'ret-' + m.id, m.id);
+  gemUdvalg(ny, (ny.length > ids.length ? tx('Med i udvalget: {navn}.', { navn: m.navn }) : tx('Ikke med: {navn}.', { navn: m.navn })) + ' ' + valgtTekst(ny.length) + '.', 'ret-' + m.id, m.id);
 }
 
 // «Med» i udvalget. Fuldt: aria-disabled, ikke disabled, så fokus bliver, og et tryk siger grænsen. lang: «Med i udvalget»
@@ -597,8 +599,8 @@ function skiftUdvalg(m, ids) {
 // kataloget står den i venstre side af knaprækken på telefonen (review U7)
 function medKnap(m, ids, fuldt, { lang = false } = {}) {
   const valgt = ids.includes(m.id);
-  const b = medFokus(K.knap(lang ? '' : 'Med', { klasse: 'lille valg' + (lang ? ' voksen-med' : ''), ikonNavn: valgt ? 'tjek' : 'plus', label: 'Med i udvalget: ' + m.navn, onclick: () => skiftUdvalg(m, ids) }), 'ret-' + m.id);
-  if (lang) b.append(el('span', {}, 'Med', el('span', { class: 'kun-bred', tekst: ' i udvalget' })));
+  const b = medFokus(K.knap(lang ? '' : tx('Med'), { klasse: 'lille valg' + (lang ? ' voksen-med' : ''), ikonNavn: valgt ? 'tjek' : 'plus', label: tx('Med i udvalget: {navn}', { navn: m.navn }), onclick: () => skiftUdvalg(m, ids) }), 'ret-' + m.id);
+  if (lang) b.append(el('span', {}, tx('Med'), el('span', { class: 'kun-bred', tekst: tx(' i udvalget') })));
   b.setAttribute('aria-pressed', String(valgt));
   if (!valgt && fuldt) b.setAttribute('aria-disabled', 'true');
   return b;
@@ -609,61 +611,61 @@ function medKnap(m, ids, fuldt, { lang = false } = {}) {
 // Opskrifterne først: ellers tegnes holdet om, når de er hentet, og et hold, der er i gang, starter forfra
 function vagtFoerst() {
   if (K.S.indexFejl) return hentFejl();
-  if (!klar()) return K.statusSkaerm({ titel: 'Henter opskrifterne …', laeser: true });
+  if (!klar()) return K.statusSkaerm({ titel: tx('Henter opskrifterne …'), laeser: true });
   return vagtSkaerm();
 }
 
 // Adressen er åbnet uden låsen (et bogmærke, eller tiden er gået): holdet først, som på forsiden
 function vagtSkaerm() {
   return K.statusSkaerm({
-    titel: 'Til de voksne',
-    tekst: 'Hold knappen inde i 2 sekunder for at åbne.',
+    titel: tx('Til de voksne'),
+    tekst: tx('Hold knappen inde i 2 sekunder for at åbne.'),
     handling: el('div', { class: 'status-knapper' },
       holdKnap({
         klasse: 'voksen-hold voksen-vagt',
-        label: 'Ugeplan: hold knappen inde i 2 sekunder for at åbne voksendelen.',
-        indhold: [el('span', { tekst: 'Ugeplan: hold' })],
+        label: tx('Ugeplan: hold knappen inde i 2 sekunder for at åbne voksendelen.'),
+        indhold: [el('span', { tekst: tx('Ugeplan: hold') })],
         naarFaerdig: () => {
           laasOp();
           K.vis();
           document.querySelector('main h1')?.focus({ preventScroll: true });
         },
       }),
-      K.knap('Til forsiden', { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })),
+      K.knap(tx('Til forsiden'), { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })),
   });
 }
 
 function hentFejl() {
   return K.statusSkaerm({
-    titel: 'Opskrifterne kunne ikke hentes',
-    tekst: 'Tjek internetforbindelsen, og prøv igen.',
+    titel: tx('Opskrifterne kunne ikke hentes'),
+    tekst: tx('Tjek internetforbindelsen, og prøv igen.'),
     handling: el('div', { class: 'status-knapper' },
-      K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => K.indlaes() }),
-      K.knap('Til forsiden', { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })),
+      K.knap(tx('Prøv igen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => K.indlaes() }),
+      K.knap(tx('Til forsiden'), { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })),
   });
 }
 
 // #/voksen/dag/<andet end 1-7>: en fast tekst, intet fra adressen
 function ukendtDag() {
   return K.statusSkaerm({
-    titel: 'Den dag findes ikke',
-    tekst: 'Adressen peger ikke på en af ugens syv dage. Vælg dagen på ugeplanen.',
+    titel: tx('Den dag findes ikke'),
+    tekst: tx('Adressen peger ikke på en af ugens syv dage. Vælg dagen på ugeplanen.'),
     handling: el('div', { class: 'status-knapper' },
-      K.knap('Til ugeplanen', { klasse: 'primaer', ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen') })),
+      K.knap(tx('Til ugeplanen'), { klasse: 'primaer', ikonNavn: 'kalender', onclick: () => K.naviger('#/voksen') })),
   });
 }
 
 // Planen er gemt med en nyere udgave: vælg-tilstanden kan ikke lægge en ret på den (skærmen står i js/ugeplan.js)
 const ugeLaastSkaerm = () => laastPlanSkaerm(el('div', { class: 'status-knapper' },
-  K.knap('Tilbage', { ikonNavn: 'tilbage', label: 'Tilbage til voksendelen', onclick: () => K.naviger('#/voksen') })));
+  K.knap(tx('Tilbage'), { ikonNavn: 'tilbage', label: tx('Tilbage til voksendelen'), onclick: () => K.naviger('#/voksen') })));
 
 function laastSkaerm() {
   return K.statusSkaerm({
-    titel: 'Voksendelen er gemt med en nyere udgave',
-    tekst: 'Denne enhed har en ældre udgave af Tumbi Køkken, som ikke må ændre husstand, udvalg og favoritter. Genindlæs siden, så hentes den nye udgave.',
+    titel: tx('Voksendelen er gemt med en nyere udgave'),
+    tekst: tx('Denne enhed har en ældre udgave af Tumbi Køkken, som ikke må ændre husstand, udvalg og favoritter. Genindlæs siden, så hentes den nye udgave.'),
     handling: el('div', { class: 'status-knapper' },
-      K.knap('Tilbage', { ikonNavn: 'tilbage', label: 'Tilbage til voksendelen', onclick: () => K.naviger('#/voksen') }),
-      K.knap('Til forsiden', { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })),
+      K.knap(tx('Tilbage'), { ikonNavn: 'tilbage', label: tx('Tilbage til voksendelen'), onclick: () => K.naviger('#/voksen') }),
+      K.knap(tx('Til forsiden'), { ikonNavn: 'hjem', onclick: () => K.naviger('#/') })),
   });
 }
 
@@ -682,12 +684,12 @@ function listeHash() {
 // «Mere grønt i maden» (js/groent.js): én kontakt under «Mere». Slået til får retter med hakket kød halvt kød og halvt
 // røde linser i retten, ugeplanen, indkøbslisten og printet. Valget gemmes i familien på denne enhed (js/lager.js). En
 // indkøbsliste, telefonen allerede har hentet, bliver, som den er: kun et nyt link giver en ny liste
-const GROENT_NAVN = 'Mere grønt i maden';
+const GROENT_NAVN = dansk('Mere grønt i maden');
 function groentStatus(f) {
-  if (f.laast) return NYERE;
-  if (f.mereGroent !== true) return 'Slået fra';
+  if (f.laast) return tx(NYERE);
+  if (f.mereGroent !== true) return tx('Slået fra');
   const n = grundRetter().filter((m) => m.groen).length;
-  return n ? 'Halvt kød og halvt røde linser i ' + flertal(n, 'ret', 'retter') : 'Slået til, men ingen af retterne har det endnu';
+  return n ? tx('Halvt kød og halvt røde linser i {retter}', { retter: flertal(n, 'ret', 'retter') }) : tx('Slået til, men ingen af retterne har det endnu');
 }
 
 function groentKontakt(f) {
@@ -704,7 +706,7 @@ function groentKontakt(f) {
       onclick: K.klik(() => skiftGroent(!til)),
     }, el('span', { class: 'voksen-kontakt-spor', 'aria-hidden': 'true' }, el('span', { class: 'voksen-kontakt-prik' })),
     el('span', { class: 'voksen-punkt-tekst' },
-      el('span', { id: 'groent-navn', class: 'voksen-punkt-navn', tekst: GROENT_NAVN }),
+      el('span', { id: 'groent-navn', class: 'voksen-punkt-navn', tekst: tx(GROENT_NAVN) }),
       el('span', { id: 'groent-status', class: 'voksen-punkt-status', tekst: groentStatus(f) }))), 'groent'),
     besked && besked.groent ? beskedEl(besked) : null);
 }
@@ -712,9 +714,9 @@ function groentKontakt(f) {
 // Gemmer valget. Kan det ikke gemmes, siger en besked under kontakten det, og kontakten står, som den stod
 function skiftGroent(til) {
   const ny = Lager.gemFamilie({ mereGroent: til }, K.S.ids);
-  besked = ny ? null : { ...gemFejl('Valget'), groent: true };
+  besked = ny ? null : { ...gemFejl(tx('Valget')), groent: true };
   tegnIgen('groent');
-  if (ny) K.annoncer(GROENT_NAVN + ' er slået ' + (til ? 'til.' : 'fra.'));
+  if (ny) K.annoncer(til ? tx('{navn} er slået til.', { navn: tx(GROENT_NAVN) }) : tx('{navn} er slået fra.', { navn: tx(GROENT_NAVN) }));
 }
 
 function punkt({ navn, status, ikonEl, til, fokus, laast = false }) {
@@ -731,7 +733,7 @@ function punkt({ navn, status, ikonEl, til, fokus, laast = false }) {
 // Husstanden som kort tekst på «Mere»: «2 voksne og 1 barn = 3 portioner», eller hvad nye retter er til, når den ikke er sat
 function husstandStatus(f, p) {
   const sum = husstandSum(f.voksne, f.boern, f.barnAndel);
-  return sum.n ? husstandTekst(f.voksne, f.boern) + ' = ' + sumTekst(sum) : 'Ikke sat. Nye retter er til ' + portionerTekst(p.n);
+  return sum.n ? husstandTekst(f.voksne, f.boern) + ' = ' + sumTekst(sum) : tx('Ikke sat. Nye retter er til {portioner}', { portioner: portionerTekst(p.n) });
 }
 
 // ---------- #/voksen: forsiden er ugeplanen ----------
@@ -739,7 +741,7 @@ function husstandStatus(f, p) {
 // Boblerne øverst: Indkøbsliste (med antal varer, når linket til planen kan laves), Retter og Mere. Indkøbslisten regnes
 // først ved trykket (listeHash), så den altid følger planen. Er ugen tom, er der ingen liste at vise: boblen er hvid som de
 // andre, og et tryk siger, hvad man gør, i stedet for at åbne telefonens tomme liste «Sæt linket ind» (review U3, 16-11)
-const TOM_LISTE = 'Der er ingen varer endnu. Vælg en ret til en dag, så kommer varerne på listen.';
+const TOM_LISTE = dansk('Der er ingen varer endnu. Vælg en ret til en dag, så kommer varerne på listen.');
 function bobler() {
   const p = Lager.hentUge(K.S.ids);
   const tom = !p.laast && !p.dage.some(Boolean);
@@ -749,16 +751,16 @@ function bobler() {
     K.naviger(listeHash());
   };
   const tomTryk = () => {
-    besked = { liste: true, tekst: TOM_LISTE };
+    besked = { liste: true, tekst: tx(TOM_LISTE) };
     tegnIgen('indkoeb');
-    K.annoncer(TOM_LISTE);
+    K.annoncer(tx(TOM_LISTE));
   };
-  const liste = medFokus(K.knap('Indkøbsliste', { klasse: 'voksen-boble voksen-boble-liste' + (tom ? ' voksen-boble-tom' : ''), ikonNavn: 'kurv', onclick: tom ? tomTryk : tilListe }), 'indkoeb');
+  const liste = medFokus(K.knap(tx('Indkøbsliste'), { klasse: 'voksen-boble voksen-boble-liste' + (tom ? ' voksen-boble-tom' : ''), ikonNavn: 'kurv', onclick: tom ? tomTryk : tilListe }), 'indkoeb');
   if (n) liste.append(el('span', { class: 'voksen-boble-tal', tekst: flertal(n, 'vare', 'varer') }));
-  return [el('nav', { class: 'voksen-bobler', 'aria-label': 'Voksendelen' },
+  return [el('nav', { class: 'voksen-bobler', 'aria-label': tx('Voksendelen') },
     liste,
-    medFokus(K.knap('Retter', { klasse: 'voksen-boble', ikonNavn: 'lup', onclick: () => K.naviger('#/voksen/katalog') }), 'katalog'),
-    medFokus(K.knap('Mere', { klasse: 'voksen-boble', ikonNavn: 'mere', onclick: () => K.naviger('#/voksen/mere') }), 'mere')),
+    medFokus(K.knap(tx('Retter'), { klasse: 'voksen-boble', ikonNavn: 'lup', onclick: () => K.naviger('#/voksen/katalog') }), 'katalog'),
+    medFokus(K.knap(tx('Mere'), { klasse: 'voksen-boble', ikonNavn: 'mere', onclick: () => K.naviger('#/voksen/mere') }), 'mere')),
   tom && besked && besked.liste ? beskedEl(besked) : null];
 }
 
@@ -766,7 +768,7 @@ function forsideSkaerm() {
   if (besked !== vist.besked) vist = { besked, kl: Date.now() };
   const p = Lager.hentUge(K.S.ids);
   const uge = (!p.laast && p.uge) || planMandag();
-  return voksenSkaerm('voksen-forside', 'Ugeplan', 'Uge\u00a0' + ugeNr(uge) + ' · ' + dagDato(uge, 0) + '–' + dagDato(uge, 6),
+  return voksenSkaerm('voksen-forside', tx('Ugeplan'), tx('Uge\u00a0{nr}', { nr: ugeNr(uge) }) + ' · ' + dagDato(uge, 0) + '–' + dagDato(uge, 6),
     ...bobler(),
     besked && besked.hentet ? hentetEl(besked) : null,
     ...ugeIndhold(),
@@ -777,29 +779,29 @@ function forsideSkaerm() {
 // Nederst: hvornår voksendelen lukker, og «Luk». På de voksnes skærm lukker den ikke af sig selv, så knappen giver i
 // stedet skærmen til børnene («Børnenes køkken»), og teksten siger vejen tilbage. Er de voksnes skærm givet til børnene,
 // står «Gør skærmen til de voksnes igen» ved «Luk» (review S-L3)
-const BOERN_TEKST = 'Hold «Ugeplan» i 2 sekunder for at komme tilbage hertil.';
+const BOERN_TEKST = dansk('Hold «Ugeplan» i 2 sekunder for at komme tilbage hertil.');
 const LUK_MIN = LUK_MS / 60000;
-const HJEM_FEJL = 'Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter ' +
-  LUK_MIN + ' minutter uden tryk. ' + LAGER_FEJL;
+const hjemFejl = () => tx('Skærmen står stadig som børnenes: valget kunne ikke gemmes på denne enhed, så voksendelen lukker efter {min} minutter uden tryk.', { min: LUK_MIN })
+  + ' ' + tx(LAGER_FEJL);
 function forsideBund() {
   if (!voksenEnhed()) {
-    const lukKnap = medFokus(K.knap('Luk', { klasse: 'lille', ikonNavn: 'kryds', label: 'Luk voksendelen', onclick: luk }), 'luk');
+    const lukKnap = medFokus(K.knap(tx('Luk'), { klasse: 'lille', ikonNavn: 'kryds', label: tx('Luk voksendelen'), onclick: luk }), 'luk');
     const e = Lager.hentEnhed();
     if (!(e.voksen && e.hosBoern)) {
-      return [el('div', { class: 'voksen-bund' }, el('p', { class: 'voksen-luk-tekst', tekst: 'Lukker efter ' + LUK_MIN + ' minutter uden tryk' }), lukKnap)];
+      return [el('div', { class: 'voksen-bund' }, el('p', { class: 'voksen-luk-tekst', tekst: tx('Lukker efter {min} minutter uden tryk', { min: LUK_MIN }) }), lukKnap)];
     }
-    const igen = medFokus(K.knap('Gør skærmen til de voksnes igen', { klasse: 'lille', ikonNavn: 'tjek', onclick: tilVoksne }), 'voksne-igen');
+    const igen = medFokus(K.knap(tx('Gør skærmen til de voksnes igen'), { klasse: 'lille', ikonNavn: 'tjek', onclick: tilVoksne }), 'voksne-igen');
     igen.setAttribute('aria-describedby', 'igen-tekst');
     return [el('div', { class: 'voksen-bund' },
-      el('p', { id: 'igen-tekst', class: 'voksen-luk-tekst', tekst: 'Givet til børnene: lukker efter ' + LUK_MIN + ' minutter uden tryk' }),
+      el('p', { id: 'igen-tekst', class: 'voksen-luk-tekst', tekst: tx('Givet til børnene: lukker efter {min} minutter uden tryk', { min: LUK_MIN }) }),
       el('div', { class: 'voksen-knapper' }, igen, lukKnap)),
     besked && besked.igen ? beskedEl(besked) : null];
   }
   // Personerne og ikke huset: huset er topbarens «Til forsiden» lige over (review U-L4, 24-11)
-  const knap = medFokus(K.knap('Børnenes køkken', { klasse: 'lille', onclick: tilBoernene }), 'boernenes-koekken');
+  const knap = medFokus(K.knap(tx('Børnenes køkken'), { klasse: 'lille', onclick: tilBoernene }), 'boernenes-koekken');
   knap.prepend(stregIkon(PERSONER));
   knap.setAttribute('aria-describedby', 'boern-tekst');
-  return [el('div', { class: 'voksen-bund' }, el('p', { id: 'boern-tekst', class: 'voksen-luk-tekst', tekst: BOERN_TEKST }), knap),
+  return [el('div', { class: 'voksen-bund' }, el('p', { id: 'boern-tekst', class: 'voksen-luk-tekst', tekst: tx(BOERN_TEKST) }), knap),
     besked && besked.koekken ? beskedEl(besked) : null];
 }
 
@@ -811,29 +813,30 @@ function mereSkaerm(f) {
   const alle = iPlanen();
   const valgt = f.udvalg ? alle.filter((m) => f.udvalg.ids.includes(m.id)).length : 0;
   // Familien er gemt med en nyere udgave: husstand, udvalg og favoritter kan ikke åbnes, ugeplanens handlinger kan
-  const nyere = f.laast ? { status: NYERE, laast: true } : {};
+  const nyere = f.laast ? { status: tx(NYERE), laast: true } : {};
   const familie = [
-    { navn: 'Husstand', ikonEl: stregIkon(PERSONER), til: '#/voksen/husstand', fokus: 'husstand', status: husstandStatus(f, p), ...nyere },
-    { navn: 'Ugens udvalg', ikonEl: ikon('liste'), til: '#/voksen/udvalg', fokus: 'udvalg',
-      status: f.udvalg ? flertal(valgt, 'ret', 'retter') + ' at vælge mellem'
-        : 'Ikke sat: børnene vælger mellem ' + flertal(retterTilBoern(alle, f, K.S.grupper).length, 'ret', 'retter'), ...nyere },
-    { navn: 'Favoritter', ikonEl: hjerteIkon(), til: '#/voksen/favoritter', fokus: 'favoritter',
-      status: f.favoritter.length ? flertal(f.favoritter.length, 'ret', 'retter') : 'Ingen endnu', ...nyere },
+    { navn: tx('Husstand'), ikonEl: stregIkon(PERSONER), til: '#/voksen/husstand', fokus: 'husstand', status: husstandStatus(f, p), ...nyere },
+    { navn: tx('Ugens udvalg'), ikonEl: ikon('liste'), til: '#/voksen/udvalg', fokus: 'udvalg',
+      status: f.udvalg ? tx('{retter} at vælge mellem', { retter: flertal(valgt, 'ret', 'retter') })
+        : tx('Ikke sat: børnene vælger mellem {retter}', { retter: flertal(retterTilBoern(alle, f, K.S.grupper).length, 'ret', 'retter') }), ...nyere },
+    { navn: tx('Favoritter'), ikonEl: hjerteIkon(), til: '#/voksen/favoritter', fokus: 'favoritter',
+      status: f.favoritter.length ? flertal(f.favoritter.length, 'ret', 'retter') : tx('Ingen endnu'), ...nyere },
   ];
-  return voksenSkaerm('voksen-mere-side', 'Mere', null,
+  return voksenSkaerm('voksen-mere-side', tx('Mere'), null,
     el('div', { class: 'voksen-knapper' }, tilbage()),
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-uge' },
-      el('h2', { class: 'voksen-afsnit', id: 'mere-uge', tekst: 'Ugeplanen' }),
+      el('h2', { class: 'voksen-afsnit', id: 'mere-uge', tekst: tx('Ugeplanen') }),
       ugeHandlinger(),
       // En plan fra en nyere udgave kan ikke skrives her (ugeHandlinger siger det): så heller intet felt til et link
       p.laast ? null : planForm()),
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-familie' },
-      el('h2', { class: 'voksen-afsnit', id: 'mere-familie', tekst: 'Familien' }),
+      el('h2', { class: 'voksen-afsnit', id: 'mere-familie', tekst: tx('Familien') }),
       el('ul', { class: 'voksen-menu voksen-mere', 'aria-labelledby': 'mere-familie' }, familie.map(punkt)),
       groentKontakt(f)),
     el('section', { class: 'voksen-sektion', 'aria-labelledby': 'mere-enhed' },
-      el('h2', { class: 'voksen-afsnit', id: 'mere-enhed', tekst: 'Denne skærm' }),
-      enhedKontakt()),
+      el('h2', { class: 'voksen-afsnit', id: 'mere-enhed', tekst: tx('Denne skærm') }),
+      enhedKontakt(),
+      sprogValg()),
     // Som nederst på børnenes forside (js/version.js): de voksnes skærm viser aldrig den, så nummeret står også her
     el('p', { class: 'voksen-version', tekst: 'Version ' + UDGAVE }));
 }
@@ -844,9 +847,9 @@ function mereSkaerm(f) {
 // role; kunne «Mere grønt i maden» ikke gemmes, er den en fejl med role="alert"
 const hentetEl = (b) => (b.fejl ? beskedEl(b) : el('div', { class: 'uge-besked' }, el('p', { tekst: b.tekst })));
 
-const brugTilbage = () => K.knap('Tilbage', {
+const brugTilbage = () => K.knap(tx('Tilbage'), {
   ikonNavn: 'tilbage',
-  label: brugFra === '#/indkoeb' ? 'Tilbage til indkøbslisten' : brugFra === '#/voksen/mere' ? 'Tilbage til Mere' : 'Tilbage til voksendelen',
+  label: brugFra === '#/indkoeb' ? tx('Tilbage til indkøbslisten') : brugFra === '#/voksen/mere' ? tx('Tilbage til Mere') : tx('Tilbage til voksendelen'),
   onclick: () => K.naviger(brugFra),
 });
 const brugStatus = (titel, tekst, ...knapper) => K.statusSkaerm({ titel, tekst, handling: el('div', { class: 'status-knapper' }, ...knapper, brugTilbage()) });
@@ -855,33 +858,33 @@ const brugStatus = (titel, tekst, ...knapper) => K.statusSkaerm({ titel, tekst, 
 function brugFejl(l) {
   if (l.fejl === 'laast') return laastPlanSkaerm(el('div', { class: 'status-knapper' }, brugTilbage()));
   if (l.fejl === 'hent') {
-    return brugStatus('Opskrifterne kunne ikke hentes', 'Ugeplanen fra linket kan først vises, når alle dens retter er hentet. Tjek internetforbindelsen, og prøv igen.',
-      K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => K.indlaes() }));
+    return brugStatus(tx('Opskrifterne kunne ikke hentes'), tx('Ugeplanen fra linket kan først vises, når alle dens retter er hentet. Tjek internetforbindelsen, og prøv igen.'),
+      K.knap(tx('Prøv igen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => K.indlaes() }));
   }
   if (l.fejl === 'nyere') {
-    return brugStatus(l.besked.replace(/\.$/, ''), 'Denne enhed har en ældre udgave af Tumbi Køkken. Tryk på «Prøv igen», så hentes den nye udgave.',
-      K.knap('Prøv igen', { klasse: 'primaer', ikonNavn: 'igen', onclick: () => location.reload() }));
+    return brugStatus(tx(l.besked).replace(/\.$/, ''), tx('Denne enhed har en ældre udgave af Tumbi Køkken. Tryk på «Prøv igen», så hentes den nye udgave.'),
+      K.knap(tx('Prøv igen'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => location.reload() }));
   }
-  if (l.fejl === 'gammel') return brugStatus(l.besked.replace(/\.$/, ''), GAMMEL_TEKST);
-  return brugStatus(l.besked.replace(/\.$/, ''), 'Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind under «Mere».');
+  if (l.fejl === 'gammel') return brugStatus(tx(l.besked).replace(/\.$/, ''), tx(GAMMEL_TEKST));
+  return brugStatus(tx(l.besked).replace(/\.$/, ''), tx('Måske er linket skåret over i beskeden. Send det igen, eller sæt hele linket ind under «Mere».'));
 }
 
 // En dag i linket, som forsidens dage, men kun til at se på: ugedagen og datoen, billedet, navnet og portionerne
 function brugDag(uge, d, i) {
   const hvornaar = el('span', { class: 'voksen-dag-hvornaar' },
-    el('span', { class: 'voksen-dag-ugedag', tekst: DAGE[i] }),
+    el('span', { class: 'voksen-dag-ugedag', tekst: dagNavn(i) }),
     el('span', { class: 'voksen-dag-dato', tekst: dagDato(uge, i) }));
   const m = d && model(d.ret);
   if (!m) {
     return el('li', { class: 'voksen-dag brug-dag brug-dag-tom', 'data-dag': String(i) },
-      el('div', { class: 'brug-dag-raekke' }, hvornaar, el('span', { class: 'brug-dag-ingen', tekst: 'Ingen ret' })));
+      el('div', { class: 'brug-dag-raekke' }, hvornaar, el('span', { class: 'brug-dag-ingen', tekst: tx('Ingen ret') })));
   }
   return el('li', { class: 'voksen-dag brug-dag', 'data-dag': String(i), 'data-ret': m.id },
     el('div', { class: 'brug-dag-raekke' }, hvornaar,
       K.billede(grafikRet(m.id), '', 'voksen-dag-billede'),
       el('span', { class: 'voksen-dag-ret' },
         el('span', { class: 'voksen-dag-ret-navn', tekst: m.navn }),
-        el('span', { class: 'voksen-dag-under', tekst: d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner') }))));
+        el('span', { class: 'voksen-dag-under', tekst: d.n + '\u00a0' + (d.n === 1 ? tx('portion') : tx('portioner')) }))));
 }
 
 // iOS i en Safari-fane (navigator.standalone er false; undefined uden for iOS, true på hjemmeskærmen): Tumbi på
@@ -892,52 +895,52 @@ function brugSkaerm(kode) {
   const l = laesLink(kode);
   if (!l || !l.ok) return brugFejl(l || { fejl: 'hent' });
   if (l.tom) {
-    return brugStatus('Der er ingen retter i linket', (l.ukendte ? ukendtTekst(l.ukendte) + '. ' : '') + 'Vælg retter i ugeplanen, og send linket igen.');
+    return brugStatus(tx('Der er ingen retter i linket'), (l.ukendte ? ukendtTekst(l.ukendte) + '. ' : '') + tx('Vælg retter i ugeplanen, og send linket igen.'));
   }
   const uge = l.plan.uge;
   const noter = [
-    l.ukendte ? ukendtTekst(l.ukendte) + (l.ukendte === 1 ? ', så den dag er tom.' : ', så de dage er tomme.') : null,
-    l.groentSkifter ? '«Mere grønt i maden» bliver slået ' + (l.mereGroent ? 'til' : 'fra') + ', som i linket.' : null,
-    l.groentLaast ? '«Mere grønt i maden» kan ikke slås til her, som i linket: ' + GROENT_LAAST + ' Genindlæs siden, så hentes den nye udgave.' : null,
-    l.samme ? null : l.erstatter ? 'Det erstatter ugeplanen, der er her nu.' : null,
+    l.ukendte ? ukendtTekst(l.ukendte) + (l.ukendte === 1 ? tx(', så den dag er tom.') : tx(', så de dage er tomme.')) : null,
+    l.groentSkifter ? (l.mereGroent ? tx('«Mere grønt i maden» bliver slået til, som i linket.') : tx('«Mere grønt i maden» bliver slået fra, som i linket.')) : null,
+    l.groentLaast ? tx('«Mere grønt i maden» kan ikke slås til her, som i linket: {grund} Genindlæs siden, så hentes den nye udgave.', { grund: tx(GROENT_LAAST) }) : null,
+    l.samme ? null : l.erstatter ? tx('Det erstatter ugeplanen, der er her nu.') : null,
   ].filter(Boolean);
   // I en Safari-fane er det næsten altid rigtigt at kopiere linket til Tumbi på hjemmeskærmen, så «Kopiér linket» er den
   // primære knap, og «Brug» siger, at ugeplanen kun kommer her i Safari (review U-M2, 24-11)
   const iSafari = iSafariFane();
   const safari = iSafari ? el('div', { class: 'brug-safari' },
-    el('p', { tekst: 'Bruger I Tumbi fra hjemmeskærmen? Så gemmes ugeplanen kun her i Safari. Kopiér linket, åbn Tumbi, og sæt det ind under Mere.' }),
-    medFokus(K.knap('Kopiér linket', { klasse: 'primaer', onclick: () => kopierBrug(l.kode) }), 'kopier'),
+    el('p', { tekst: tx('Bruger I Tumbi fra hjemmeskærmen? Så gemmes ugeplanen kun her i Safari. Kopiér linket, åbn Tumbi, og sæt det ind under Mere.') }),
+    medFokus(K.knap(tx('Kopiér linket'), { klasse: 'primaer', onclick: () => kopierBrug(l.kode) }), 'kopier'),
     besked && besked.kopi ? beskedBoks(besked) : null) : null;
   // Knapperne lige under overskriften, noterne og Safari-boksen, og ugen under dem: under ugen var «Brug ugeplanen» under
   // kanten på 390×844 og 1180×820 (review U-M1, 24-11). En fejl ved «Brug» står ved knapperne, over ugen
-  return voksenSkaerm('voksen-brug', l.samme ? 'Ugeplanen er allerede den samme' : 'Brug som ugeplan?',
-    'Uge\u00a0' + ugeNr(uge) + ' · fra mandag d.\u00a0' + dagDato(uge, 0),
+  return voksenSkaerm('voksen-brug', l.samme ? tx('Ugeplanen er allerede den samme') : tx('Brug som ugeplan?'),
+    tx('Uge\u00a0{nr} · fra mandag d.\u00a0{dato}', { nr: ugeNr(uge), dato: dagDato(uge, 0) }),
     ...noter.map((t) => el('p', { class: 'brug-note', tekst: t })),
     safari,
     el('div', { class: 'voksen-knapper' },
-      l.samme ? null : medFokus(K.knap(iSafari ? 'Brug her i Safari' : 'Brug ugeplanen',
+      l.samme ? null : medFokus(K.knap(iSafari ? tx('Brug her i Safari') : tx('Brug ugeplanen'),
         { klasse: iSafari ? 'lille' : 'primaer', ikonNavn: 'kalender', onclick: () => brug(kode) }), 'brug'),
       medFokus(brugTilbage(), 'brug-tilbage')),
     besked && !besked.kopi ? beskedEl(besked) : null,
-    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': 'Ugens dage i linket' }, l.plan.dage.map((d, i) => brugDag(uge, d, i))));
+    el('ol', { class: 'voksen-uge', role: 'list', 'aria-label': tx('Ugens dage i linket') }, l.plan.dage.map((d, i) => brugDag(uge, d, i))));
 }
 
 // Familien er gemt med en nyere udgave (review CR-L3): som NYERE under «Mere grønt i maden» i «Mere»
-const GROENT_LAAST = 'indstillingen er lavet med en nyere udgave af Tumbi Køkken.';
+const GROENT_LAAST = dansk('indstillingen er lavet med en nyere udgave af Tumbi Køkken.');
 
 // Gemmer ugeplanen og går til forsiden med beskeden. Kan den ikke gemmes, står fejlen under knapperne
 function brug(kode) {
   const svar = brugLink(kode);
   if (!svar.ok) {
-    besked = { fejl: true, tekst: svar.besked };
+    besked = { fejl: true, tekst: tx(svar.besked) };
     tegnIgen('brug');
     return;
   }
-  const groent = svar.groentLaast ? ' «Mere grønt i maden» er ikke slået til: ' + GROENT_LAAST
+  const groent = svar.groentLaast ? ' ' + tx('«Mere grønt i maden» er ikke slået til: {grund}', { grund: tx(GROENT_LAAST) })
     : svar.groent === null ? ''
-    : svar.groentFejl ? ' Men «Mere grønt i maden» kunne ikke gemmes på denne enhed. ' + LAGER_FEJL
-      : ' «Mere grønt i maden» er slået ' + (svar.groent ? 'til.' : 'fra.');
-  const b = { hentet: true, fejl: svar.groentFejl, tekst: 'Ugeplanen er hentet.' + groent };
+    : svar.groentFejl ? ' ' + tx('Men «Mere grønt i maden» kunne ikke gemmes på denne enhed.') + ' ' + tx(LAGER_FEJL)
+      : ' ' + (svar.groent ? tx('«Mere grønt i maden» er slået til.') : tx('«Mere grønt i maden» er slået fra.'));
+  const b = { hentet: true, fejl: svar.groentFejl, tekst: tx('Ugeplanen er hentet.') + groent };
   naesteBesked = b;
   K.naviger('#/voksen');
   if (!b.fejl) K.annoncer(b.tekst);
@@ -955,10 +958,10 @@ async function kopierBrug(kode) {
 // «De voksnes skærm» (docs/v16-to-skaerme.md, bud 2): kontakten under «Denne skærm», som «Mere grønt i maden». Gemmes kun
 // på denne enhed (kog-enhed-v1), aldrig i et link. Slået til: appen starter her uden hold, og låsen står åben, til
 // skærmen gives til børnene med «Børnenes køkken» på forsiden
-const ENHED_NAVN = 'De voksnes skærm';
-const ENHED_HJAELP = 'Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Ugeplan». Giv den til børnene med «Børnenes køkken».';
+const ENHED_NAVN = dansk('De voksnes skærm');
+const ENHED_HJAELP = dansk('Kun på en voksens egen telefon. Åbner direkte på ugeplanen uden at holde «Ugeplan». Giv den til børnene med «Børnenes køkken».');
 // Givet til børnene med «Børnenes køkken»: kontakten står stadig til, men skærmen er børnenes, til en voksen holder «Ugeplan»
-const ENHED_HOS_BOERN = 'Slået til\u00a0· givet til børnene lige nu';
+const ENHED_HOS_BOERN = dansk('Slået til\u00a0· givet til børnene lige nu');
 function enhedKontakt() {
   const e = Lager.hentEnhed();
   const til = e.voksen === true;
@@ -975,20 +978,56 @@ function enhedKontakt() {
       onclick: K.klik(() => skiftEnhed(!til)),
     }, el('span', { class: 'voksen-kontakt-spor', 'aria-hidden': 'true' }, el('span', { class: 'voksen-kontakt-prik' })),
     el('span', { class: 'voksen-punkt-tekst' },
-      el('span', { id: 'enhed-navn', class: 'voksen-punkt-navn', tekst: ENHED_NAVN }),
-      el('span', { id: 'enhed-status', class: 'voksen-punkt-status', tekst: e.laast ? NYERE : !til ? 'Slået fra' : e.hosBoern ? ENHED_HOS_BOERN : 'Slået til' }))), 'enhed'),
-    el('p', { id: 'enhed-hjaelp', class: 'voksen-hjaelp', tekst: ENHED_HJAELP }),
+      el('span', { id: 'enhed-navn', class: 'voksen-punkt-navn', tekst: tx(ENHED_NAVN) }),
+      el('span', { id: 'enhed-status', class: 'voksen-punkt-status', tekst: e.laast ? tx(NYERE) : !til ? tx('Slået fra') : e.hosBoern ? tx(ENHED_HOS_BOERN) : tx('Slået til') }))), 'enhed'),
+    el('p', { id: 'enhed-hjaelp', class: 'voksen-hjaelp', tekst: tx(ENHED_HJAELP) }),
     fejl ? beskedEl(fejl) : null);
 }
 
 // Slået til: skærmen er de voksnes (og ikke givet til børnene). Slået fra: som andre enheder, og låsen lukker 10 minutter
 // fra nu, som efter et hold. Kan det ikke gemmes, siger en besked under kontakten det, og kontakten står, som den stod
+// ---------- Sprog (docs/engelsk-plan-08-12-2026.md) ----------
+// Dansk eller engelsk på denne enhed (kog-enhed-v1). Overskriften står på begge sprog og hver knap på sit eget, så man altid
+// kan finde tilbage. Skiftet sker på stedet: retterne hentes igen på det nye sprog, og voksendelen forbliver åben
+const SPROG_KNAPPER = [['da', 'Dansk'], ['en', 'English']];
+function sprogValg() {
+  const e = Lager.hentEnhed();
+  const fejl = besked && besked.sprog ? besked : null;
+  return el('div', { class: 'voksen-sprog' },
+    el('p', { id: 'sprog-navn', class: 'voksen-punkt-navn', tekst: 'Sprog · Language' }),
+    el('div', { class: 'valg-par', role: 'group', 'aria-labelledby': 'sprog-navn' }, SPROG_KNAPPER.map(([s, navn]) => {
+      const knap = medFokus(K.knap(navn, { klasse: 'lille valg', onclick: () => skiftSprog(s) }), 'sprog-' + s);
+      knap.setAttribute('lang', htmlLang(s));
+      knap.setAttribute('aria-pressed', String(s === sprog()));
+      knap.disabled = e.laast;
+      return knap;
+    })),
+    e.laast ? el('p', { class: 'voksen-hjaelp', tekst: tx(NYERE) }) : null,
+    fejl ? beskedEl(fejl) : null);
+}
+
+function skiftSprog(nyt) {
+  if (!erSprog(nyt) || nyt === sprog()) return;
+  if (!Lager.gemEnhed({ sprog: nyt })) {
+    besked = { ...gemFejl(tx('Sproget')), sprog: true };
+    tegnIgen('sprog-' + nyt);
+    return;
+  }
+  besked = null;
+  saetSprog(nyt);
+  sideSprog(htmlLang());
+  // Retterne er hentet på det gamle sprog: hent listen og retterne igen. indlaes() i app.js tegner skærmen, når de er her
+  K.S.ids = null;
+  K.S.retter.clear();
+  K.indlaes();
+}
+
 function skiftEnhed(til) {
   const ny = Lager.gemEnhed({ voksen: til, hosBoern: false });
-  besked = ny ? null : { ...gemFejl('Valget'), enhed: true };
+  besked = ny ? null : { ...gemFejl(tx('Valget')), enhed: true };
   if (ny && !til) laasOp();
   tegnIgen('enhed');
-  if (ny) K.annoncer(ENHED_NAVN + ' er slået ' + (til ? 'til.' : 'fra.'));
+  if (ny) K.annoncer(til ? tx('{navn} er slået til.', { navn: tx(ENHED_NAVN) }) : tx('{navn} er slået fra.', { navn: tx(ENHED_NAVN) }));
 }
 
 // ---------- #/voksen/husstand ----------
@@ -997,15 +1036,15 @@ function skiftEnhed(til) {
 const kladdePortioner = (k) => (k.voksne + k.boern > 0 ? portionerFraHusstand(k.voksne, k.boern, k.barnAndel) : null);
 const kladdeTekst = (k) => {
   const n = kladdePortioner(k);
-  return n ? husstandTekst(k.voksne, k.boern) + ' = ' + sumTekst(husstandSum(k.voksne, k.boern, k.barnAndel)) : 'Vælg mindst én voksen eller ét barn.';
+  return n ? husstandTekst(k.voksne, k.boern) + ' = ' + sumTekst(husstandSum(k.voksne, k.boern, k.barnAndel)) : tx('Vælg mindst én voksen eller ét barn.');
 };
 
 // Ved grænsen (0 og MAKS_PERSONER) er knappen aria-disabled, ikke disabled, så fokus bliver på den, og et tryk siger grænsen
 function stepper({ vaerdi, navn, tekst, fokus, saet }) {
-  const minus = medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'minus', label: 'Færre ' + navn,
-    onclick: () => (vaerdi > 0 ? saet(vaerdi - 1, fokus + '-minus') : K.annoncer('Mindst 0 ' + navn)) }), fokus + '-minus');
-  const plus = medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'plus', label: 'Flere ' + navn,
-    onclick: () => (vaerdi < MAKS_PERSONER ? saet(vaerdi + 1, fokus + '-plus') : K.annoncer('Højst ' + MAKS_PERSONER + ' ' + navn)) }), fokus + '-plus');
+  const minus = medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'minus', label: tx('Færre {navn}', { navn }),
+    onclick: () => (vaerdi > 0 ? saet(vaerdi - 1, fokus + '-minus') : K.annoncer(tx('Mindst 0 {navn}', { navn }))) }), fokus + '-minus');
+  const plus = medFokus(K.knap('', { klasse: 'rund trin-knap', ikonNavn: 'plus', label: tx('Flere {navn}', { navn }),
+    onclick: () => (vaerdi < MAKS_PERSONER ? saet(vaerdi + 1, fokus + '-plus') : K.annoncer(tx('Højst {n} {navn}', { n: MAKS_PERSONER, navn }))) }), fokus + '-plus');
   if (vaerdi <= 0) minus.setAttribute('aria-disabled', 'true');
   if (vaerdi >= MAKS_PERSONER) plus.setAttribute('aria-disabled', 'true');
   return el('div', { class: 'stepper', role: 'group', 'aria-label': navn }, minus, el('output', { class: 'stepper-tal', tekst }), plus);
@@ -1019,7 +1058,7 @@ function gemHusstand(helUge) {
   const n = k && kladdePortioner(k);
   if (!n) return;
   if (!Lager.gemFamilie({ voksne: k.voksne, boern: k.boern, barnAndel: k.barnAndel }, K.S.ids)) {
-    besked = gemFejl('Husstanden');
+    besked = gemFejl(tx('Husstanden'));
     tegnIgen(fokus);
     return;
   }
@@ -1028,11 +1067,12 @@ function gemHusstand(helUge) {
   const aendring = { n, rettet: Date.now() };
   if (helUge) aendring.dage = p.dage.map((d) => (d ? { ...d, n } : null));
   if (Lager.gemUge(aendring, K.S.ids)) {
-    besked = { tekst: helUge ? 'Gemt. Hele ugen er nu til ' + portionerTekst(n) + '.' : 'Gemt. Nye retter i ugeplanen laves til ' + portionerTekst(n) + '.' };
+    besked = { tekst: helUge ? tx('Gemt. Hele ugen er nu til {portioner}.', { portioner: portionerTekst(n) })
+      : tx('Gemt. Nye retter i ugeplanen laves til {portioner}.', { portioner: portionerTekst(n) }) };
     K.annoncer(besked.tekst);
   } else {
-    besked = { fejl: true, tekst: 'Husstanden er gemt, men ugeplanen kunne ikke gemmes. ' + (p.laast
-      ? 'Den er lavet med en nyere udgave af Tumbi Køkken. Genindlæs siden.' : LAGER_FEJL) };
+    besked = { fejl: true, tekst: tx('Husstanden er gemt, men ugeplanen kunne ikke gemmes.') + ' ' + (p.laast
+      ? tx('Den er lavet med en nyere udgave af Tumbi Køkken. Genindlæs siden.') : tx(LAGER_FEJL)) };
   }
   tegnIgen(fokus);
 }
@@ -1059,25 +1099,26 @@ function husstandSkaerm(f) {
     b.setAttribute('aria-pressed', String(k.barnAndel === x));
     return b;
   });
-  const gem = medFokus(K.knap('Gem', { klasse: 'primaer', ikonNavn: 'tjek', onclick: () => gemHusstand(false) }), 'gem');
-  const heleUgen = medFokus(K.knap('Brug på hele ugen', { ikonNavn: 'kalender', onclick: () => gemHusstand(true) }), 'hele-ugen');
+  const gem = medFokus(K.knap(tx('Gem'), { klasse: 'primaer', ikonNavn: 'tjek', onclick: () => gemHusstand(false) }), 'gem');
+  const heleUgen = medFokus(K.knap(tx('Brug på hele ugen'), { ikonNavn: 'kalender', onclick: () => gemHusstand(true) }), 'hele-ugen');
   gem.disabled = heleUgen.disabled = !n;
   const forklaring = n
-    ? '«Gem»: nye retter i ugeplanen laves til ' + portionerTekst(n) + ' (nu ' + portionerTekst(p.n) + '). Dage, der allerede har en ret, beholder deres antal. «Brug på hele ugen»: de dage får også ' + portionerTekst(n) + '.'
+    ? tx('«Gem»: nye retter i ugeplanen laves til {ny} (nu {nu}). Dage, der allerede har en ret, beholder deres antal. «Brug på hele ugen»: de dage får også {ny}.',
+      { ny: portionerTekst(n), nu: portionerTekst(p.n) })
     : null;
 
-  return voksenSkaerm('voksen-husstand', 'Husstand', null,
-    el('p', { class: 'voksen-hjaelp', tekst: 'Kun antallet gemmes. Det bestemmer, hvor mange portioner ugeplanen og indkøbslisten regner med.' }),
+  return voksenSkaerm('voksen-husstand', tx('Husstand'), null,
+    el('p', { class: 'voksen-hjaelp', tekst: tx('Kun antallet gemmes. Det bestemmer, hvor mange portioner ugeplanen og indkøbslisten regner med.') }),
     el('div', { class: 'voksen-knapper' }, tilbage('#/voksen/mere')),
     el('div', { class: 'husstand' },
-      el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', tekst: 'Voksne' }),
-        stepper({ vaerdi: k.voksne, navn: 'voksne', tekst: flertal(k.voksne, 'voksen', 'voksne'), fokus: 'voksne', saet: saet('voksne') })),
-      el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', tekst: 'Børn' }),
-        stepper({ vaerdi: k.boern, navn: 'børn', tekst: flertal(k.boern, 'barn', 'børn'), fokus: 'boern', saet: saet('boern') })),
-      el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', id: 'barn-andel', tekst: 'Et barn spiser som' }),
+      el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', tekst: tx('Voksne') }),
+        stepper({ vaerdi: k.voksne, navn: tx('voksne'), tekst: flertal(k.voksne, 'voksen', 'voksne'), fokus: 'voksne', saet: saet('voksne') })),
+      el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', tekst: tx('Børn') }),
+        stepper({ vaerdi: k.boern, navn: tx('børn'), tekst: flertal(k.boern, 'barn', 'børn'), fokus: 'boern', saet: saet('boern') })),
+      el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', id: 'barn-andel', tekst: tx('Et barn spiser som') }),
         el('div', { class: 'valg-par', role: 'group', 'aria-labelledby': 'barn-andel' }, andele,
           el('span', { class: 'husstand-enhed', 'aria-hidden': 'true', tekst: 'voksen' }))),
-      el('p', { class: 'husstand-sum', tekst: n ? '= ' + sumTekst(husstandSum(k.voksne, k.boern, k.barnAndel)) : 'Vælg mindst én voksen eller ét barn.' })),
+      el('p', { class: 'husstand-sum', tekst: n ? '= ' + sumTekst(husstandSum(k.voksne, k.boern, k.barnAndel)) : tx('Vælg mindst én voksen eller ét barn.') })),
     el('div', { class: 'voksen-knapper' }, gem, heleUgen),
     forklaring ? el('p', { class: 'voksen-hjaelp', tekst: forklaring }) : null,
     besked ? beskedEl(besked) : null);
@@ -1085,20 +1126,20 @@ function husstandSkaerm(f) {
 
 // ---------- #/voksen/udvalg ----------
 
-const valgtTekst = (n) => n + ' af ' + UDVALG_MAKS + ' valgt';
+const valgtTekst = (n) => tx('{n} af {maks} valgt', { n, maks: UDVALG_MAKS });
 
 // Gemmer udvalget (ingen id'er = intet udvalg: børnene ser favoritterne og nye retter, retterTilBoern). ret: afkrydsningen i rækken med den ret. Den
 // siges kun; et tryk på «Fyld op» eller «Fjern udvalget» får også beskeden under knapperne
 function gemUdvalg(ids, tekst, fokus, ret) {
   const f = Lager.gemFamilie({ udvalg: ids.length ? { ids, rettet: idag() } : null }, K.S.ids);
-  besked = !f ? gemFejl('Udvalget', ret) : ret ? null : { tekst };
+  besked = !f ? gemFejl(tx('Udvalget'), ret) : ret ? null : { tekst };
   tegnIgen(fokus);
   if (f) K.annoncer(tekst);
 }
 
 // En mærke-chip (udvalget og kataloget): valgte er sættet, den slår mærket til og fra i, og side er filtrenes side
 function filterChip(k, antal, valgte = filtre, side = 'udvalg') {
-  const b = medFokus(K.knap(MAERKER[k].navn + ' (' + antal + ')', { klasse: 'filter-chip', onclick: () => {
+  const b = medFokus(K.knap(tx(MAERKER[k].navn) + ' (' + antal + ')', { klasse: 'filter-chip', onclick: () => {
     if (valgte.has(k)) valgte.delete(k);
     else valgte.add(k);
     efterFilterValg(side, 'filter-' + k);
@@ -1145,7 +1186,7 @@ function maerkeLinje(noegler, gruppe = null) {
   if (!noegler.length && !gruppe) return null;
   return el('span', { class: 'voksen-raekke-maerker' },
     gruppe ? el('span', { class: 'voksen-maerke', tekst: gruppe }) : null,
-    noegler.map((k) => el('span', { class: 'voksen-maerke' }, el('span', { 'aria-hidden': 'true', tekst: MAERKER[k].ikon + ' ' }), MAERKER[k].navn)));
+    noegler.map((k) => el('span', { class: 'voksen-maerke' }, el('span', { 'aria-hidden': 'true', tekst: MAERKER[k].ikon + ' ' }), tx(MAERKER[k].navn))));
 }
 
 function udvalgSkaerm(f) {
@@ -1163,49 +1204,50 @@ function udvalgSkaerm(f) {
     const flere = ny.length - ids.length;
     if (!flere) {
       besked = { tekst: fuldt
-        ? 'Udvalget er fuldt: højst ' + UDVALG_MAKS + ' retter.'
-        : 'Der er ingen nye retter at fylde op med' + (filtre.size || soegeTekstFor('udvalg').trim() ? ' blandt de viste' : '') + ': de er lavet før eller allerede valgt.' };
+        ? tx('Udvalget er fuldt: højst {n} retter.', { n: UDVALG_MAKS })
+        : filtre.size || soegeTekstFor('udvalg').trim() ? tx('Der er ingen nye retter at fylde op med blandt de viste: de er lavet før eller allerede valgt.')
+          : tx('Der er ingen nye retter at fylde op med: de er lavet før eller allerede valgt.') };
       tegnIgen('fyld-op');
       return;
     }
-    gemUdvalg(ny, flertal(flere, 'ny ret', 'nye retter') + ' er med i udvalget. ' + valgtTekst(ny.length) + '.', 'fyld-op');
+    gemUdvalg(ny, tx('{retter} er med i udvalget.', { retter: flertal(flere, 'ny ret', 'nye retter') }) + ' ' + valgtTekst(ny.length) + '.', 'fyld-op');
   };
 
   const alleKnap = f.udvalg ? medFokus(holdKnap({
     klasse: 'lille voksen-hold',
-    label: 'Fjern udvalget, så børnene vælger mellem favoritterne og nye retter. Hold knappen inde i 2 sekunder.',
-    indhold: [ikon('igen'), el('span', { tekst: 'Fjern udvalget: hold' })],
-    naarFaerdig: () => gemUdvalg([], 'Intet udvalg: børnene vælger mellem favoritterne og nye retter, højst ' + BOERN_KORT + '.', 'fyld-op'),
+    label: tx('Fjern udvalget, så børnene vælger mellem favoritterne og nye retter. Hold knappen inde i 2 sekunder.'),
+    indhold: [ikon('igen'), el('span', { tekst: tx('Fjern udvalget: hold') })],
+    naarFaerdig: () => gemUdvalg([], tx('Intet udvalg: børnene vælger mellem favoritterne og nye retter, højst {n}.', { n: BOERN_KORT }), 'fyld-op'),
   }), 'alle-retter') : null;
 
-  const filtreEl = filterBoks('udvalg', 'Mærker', [...filtre].map((k) => MAERKER[k].navn),
-    el('div', { class: 'filter-chips', role: 'group', 'aria-label': 'Mærker' },
+  const filtreEl = filterBoks('udvalg', tx('Mærker'), [...filtre].map((k) => tx(MAERKER[k].navn)),
+    el('div', { class: 'filter-chips', role: 'group', 'aria-label': tx('Mærker') },
       Object.keys(MAERKER).map((k) => filterChip(k, alle.filter((p) => p.noegler.includes(k)).length))));
 
   const s = soegeListe('udvalg', alle, {
     passer,
     naarSkrevet: () => foldVedSoegning('udvalg', filtreEl),
-    tom: 'Der er ingen retter i ugeplanen endnu.',
+    tom: tx('Der er ingen retter i ugeplanen endnu.'),
     ingen: (tekst, ryd) => ingenTraef(tekst, {
       ryd,
       fjernFiltre: filtre.size ? () => { filtre.clear(); tegnIgen('fyld-op'); } : null,
-      filterTekst: 'Ingen retter har alle de valgte mærker.',
+      filterTekst: tx('Ingen retter har alle de valgte mærker.'),
     }),
-    liste: (vist) => el('ul', { class: 'voksen-liste', 'aria-label': 'Retter i ugeplanen' },
+    liste: (vist) => el('ul', { class: 'voksen-liste', 'aria-label': tx('Retter i ugeplanen') },
       vist.map((p) => raekke(p.m, { valgt: ids.includes(p.m.id), under: maerkeLinje(p.noegler), knap: medKnap(p.m, ids, fuldt) }))),
   });
 
-  return voksenSkaerm('voksen-udvalg', 'Ugens udvalg', null,
-    el('p', { class: 'voksen-hjaelp', tekst: 'Når børnene vælger ugens mad, ser de kun retterne i udvalget. Uden et udvalg ser de favoritterne og nye retter, højst ' + BOERN_KORT + '.' }),
+  return voksenSkaerm('voksen-udvalg', tx('Ugens udvalg'), null,
+    el('p', { class: 'voksen-hjaelp', tekst: tx('Når børnene vælger ugens mad, ser de kun retterne i udvalget. Uden et udvalg ser de favoritterne og nye retter, højst {n}.', { n: BOERN_KORT }) }),
     el('div', { class: 'voksen-knapper' },
       tilbage('#/voksen/mere'),
-      medFokus(K.knap('Fyld op med nye', { klasse: 'lille', ikonNavn: 'plus', onclick: fyld }), 'fyld-op'),
+      medFokus(K.knap(tx('Fyld op med nye'), { klasse: 'lille', ikonNavn: 'plus', onclick: fyld }), 'fyld-op'),
       alleKnap),
     besked && !besked.ret ? beskedEl(besked) : null,
     s.form,
     filtreEl,
     s.tal,
-    el('p', { class: 'udvalg-tal', tekst: f.udvalg ? valgtTekst(ids.length) : 'Intet udvalg: børnene ser favoritterne og nye retter' }),
+    el('p', { class: 'udvalg-tal', tekst: f.udvalg ? valgtTekst(ids.length) : tx('Intet udvalg: børnene ser favoritterne og nye retter') }),
     s.boks,
     fejlLinje());
 }
@@ -1217,12 +1259,12 @@ function favoritSkaerm(f) {
   const s = soegeListe('favoritter', alle, {
     passer: (tekst) => filtrer(alle, { tekst }),
     ingen: (tekst, ryd) => ingenTraef(tekst, { ryd }),
-    liste: (vist) => el('ul', { class: 'voksen-liste', 'aria-label': 'Retter' },
+    liste: (vist) => el('ul', { class: 'voksen-liste', 'aria-label': tx('Retter') },
       vist.map((p) => raekke(p.m, { valgt: f.favoritter.includes(p.m.id), knap: hjerteKnap(p.m, f) }))),
   });
-  return voksenSkaerm('voksen-favoritter', 'Favoritter',
-    f.favoritter.length ? flertal(f.favoritter.length, 'favorit', 'favoritter') : 'Ingen endnu',
-    el('p', { class: 'voksen-hjaelp', tekst: 'Tryk på hjertet ved de retter, familien er glad for. Favoritterne får et ' + MAERKER.favorit.ikon + ', når børnene vælger ugens mad.' }),
+  return voksenSkaerm('voksen-favoritter', tx('Favoritter'),
+    f.favoritter.length ? flertal(f.favoritter.length, 'favorit', 'favoritter') : tx('Ingen endnu'),
+    el('p', { class: 'voksen-hjaelp', tekst: tx('Tryk på hjertet ved de retter, familien er glad for. Favoritterne får et {ikon}, når børnene vælger ugens mad.', { ikon: MAERKER.favorit.ikon }) }),
     el('div', { class: 'voksen-knapper' }, tilbage('#/voksen/mere')),
     s.form,
     s.tal,
@@ -1250,8 +1292,9 @@ function gruppeChip(id, navn, antal, v, side) {
 // mærket «Hurtig» er kun ⚡ op til 20 min, og det har kun få retter i ugeplanen, review F1 16-11), og de to andre sorterer
 // (sorterValg i js/ugeplan.js)
 export const HVERDAG_MIN = 40;
-const TID = [['hverdag', 'Højst ' + HVERDAG_MIN + ' min']];
-const RAEKKEFOELGE = [['billig', 'Billigst først'], ['kniv', 'Mindst kniv først']];
+const TID = [['hverdag', dansk('Højst {n} min')]];
+const RAEKKEFOELGE = [['billig', dansk('Billigst først')], ['kniv', dansk('Mindst kniv først')]];
+const sorterNavn = (navn) => tx(navn, { n: HVERDAG_MIN });
 // En ret til en hverdag: tiden i alt er kendt og højst HVERDAG_MIN minutter
 export const tilHverdag = (m) => Number.isFinite(m.minutter) && m.minutter > 0 && m.minutter <= HVERDAG_MIN;
 function sorterChip(k, navn, v, side) {
@@ -1268,21 +1311,21 @@ function sorterChip(k, navn, v, side) {
 // retter. I vælg-tilstanden (side 'vaelg') står kun grupper med retter fra ugeplanen, og rækkefølgen kommer til sidst
 function katalogFiltre(alle, v = katalogValg, side = 'katalog') {
   const vaelg = side === 'vaelg';
-  const gruppeNavn = v.gruppe === AFTENSMAD ? AFTENSMAD_NAVN : GRUPPER[v.gruppe];
-  const sorter = vaelg ? [...TID, ...RAEKKEFOELGE].filter(([k]) => v[k]).map(([, navn]) => navn) : [];
-  const valgte = [v.gruppe ? gruppeNavn : null, ...[...v.maerker].map((k) => MAERKER[k].navn), ...sorter].filter(Boolean);
+  const gruppeNavn = v.gruppe === AFTENSMAD ? tx(AFTENSMAD_NAVN) : tx(GRUPPER[v.gruppe]);
+  const sorter = vaelg ? [...TID, ...RAEKKEFOELGE].filter(([k]) => v[k]).map(([, navn]) => sorterNavn(navn)) : [];
+  const valgte = [v.gruppe ? gruppeNavn : null, ...[...v.maerker].map((k) => tx(MAERKER[k].navn)), ...sorter].filter(Boolean);
   const aftensmad = alle.filter((p) => iGruppe(p, AFTENSMAD)).length;
   const grupper = K.S.grupper.filter((g) => Object.hasOwn(GRUPPER, g.id))
     .map((g) => [g.id, alle.filter((p) => p.gruppeId === g.id).length]).filter(([, n]) => n || !vaelg);
-  return filterBoks(side, vaelg ? 'Grupper, mærker, tid og rækkefølge' : 'Grupper og mærker', valgte,
-    el('div', { class: 'filter-chips', role: 'group', 'aria-label': 'Grupper' },
-      gruppeChip(null, 'Alle', alle.length, v, side),
-      aftensmad ? gruppeChip(AFTENSMAD, AFTENSMAD_NAVN, aftensmad, v, side) : null,
-      grupper.map(([id, n]) => gruppeChip(id, GRUPPER[id], n, v, side))),
-    el('div', { class: 'filter-chips', role: 'group', 'aria-label': 'Mærker' },
+  return filterBoks(side, vaelg ? tx('Grupper, mærker, tid og rækkefølge') : tx('Grupper og mærker'), valgte,
+    el('div', { class: 'filter-chips', role: 'group', 'aria-label': tx('Grupper') },
+      gruppeChip(null, tx('Alle'), alle.length, v, side),
+      aftensmad ? gruppeChip(AFTENSMAD, tx(AFTENSMAD_NAVN), aftensmad, v, side) : null,
+      grupper.map(([id, n]) => gruppeChip(id, tx(GRUPPER[id]), n, v, side))),
+    el('div', { class: 'filter-chips', role: 'group', 'aria-label': tx('Mærker') },
       Object.keys(MAERKER).map((k) => filterChip(k, alle.filter((p) => p.noegler.includes(k)).length, v.maerker, side))),
-    vaelg ? el('div', { class: 'filter-chips', role: 'group', 'aria-label': 'Tid og rækkefølge' },
-      [...TID, ...RAEKKEFOELGE].map(([k, navn]) => sorterChip(k, navn, v, side))) : null);
+    vaelg ? el('div', { class: 'filter-chips', role: 'group', 'aria-label': tx('Tid og rækkefølge') },
+      [...TID, ...RAEKKEFOELGE].map(([k, navn]) => sorterChip(k, sorterNavn(navn), v, side))) : null);
 }
 
 // Viser kataloget kun en del af retterne? Låsen glemmer søgning og filtre, når en ret åbnes (laas), så listen efter holdet
@@ -1313,12 +1356,12 @@ function printLink(tekst, href, label, fokus, { kunIkonSmal = false } = {}) {
 // Navnet til skærmlæseren begynder med den tekst, man ser, så stemmestyring finder knappen (review L4). Mange retter fylder
 // mere end én A4-side, så teksten lover kun, at hver ret begynder på en ny side (print.css, review U4)
 function printFlere(vist, iAlt, f) {
-  const tekst = vist.length === 1 ? 'Print den viste ret' : 'Print de ' + vist.length + ' viste';
+  const tekst = vist.length === 1 ? tx('Print den viste ret') : tx('Print de {n} viste', { n: vist.length });
   const link = vist.length === iAlt
-    ? printLink('Print hele kogebogen', printAdresse(f), 'Print hele kogebogen: ' + flertal(iAlt, 'ret', 'retter') + ', hver på en ny side', 'print-flere')
-    : printLink(tekst, printAdresse(f, { retter: vist.map((p) => p.m.id) }), vist.length === 1 ? tekst : tekst + ' retter, hver på en ny side', 'print-flere');
+    ? printLink(tx('Print hele kogebogen'), printAdresse(f), tx('Print hele kogebogen: {retter}, hver på en ny side', { retter: flertal(iAlt, 'ret', 'retter') }), 'print-flere')
+    : printLink(tekst, printAdresse(f, { retter: vist.map((p) => p.m.id) }), vist.length === 1 ? tekst : tx('{tekst} retter, hver på en ny side', { tekst }), 'print-flere');
   return el('div', { class: 'voksen-print' }, link,
-    el('p', { class: 'voksen-print-hjaelp', tekst: 'Hver ret begynder på en ny side. Vælg «Gem som PDF» i printet for at få en PDF.' }));
+    el('p', { class: 'voksen-print-hjaelp', tekst: tx('Hver ret begynder på en ny side. Vælg «Gem som PDF» i printet for at få en PDF.') }));
 }
 
 // En ret i kataloget: «Med» (kun retter til ugeplanen) først, så hjertet, «Åbn» og «Print» altid står samme sted. På
@@ -1330,7 +1373,7 @@ function katalogRaekke(p, f, ids, fuldt) {
     knap: el('div', { class: 'voksen-raekke-knapper' },
       m.uge ? medKnap(m, ids, fuldt, { lang: true }) : null,
       hjerteKnap(m, f),
-      medFokus(K.knap('Åbn', { klasse: 'lille', label: 'Åbn ' + m.navn, onclick: () => { K.huskFra(m.id, katalogFiltreret() || filtreFlytterListen() ? 0 : undefined); K.naviger('#/ret/' + m.id); } }), 'aabn-' + m.id),
+      medFokus(K.knap(tx('Åbn'), { klasse: 'lille', label: tx('Åbn {navn}', { navn: m.navn }), onclick: () => { K.huskFra(m.id, katalogFiltreret() || filtreFlytterListen() ? 0 : undefined); K.naviger('#/ret/' + m.id); } }), 'aabn-' + m.id),
       // Kun ikonet på telefonen: med teksten stod de fire knapper på to linjer (review F4)
       printLink('Print', printAdresse(f, { ret: m.id }), 'Print ' + m.navn, 'print-' + m.id, { kunIkonSmal: true })),
   });
@@ -1352,13 +1395,13 @@ function katalogSkaerm(f) {
     naarSkrevet: () => foldVedSoegning('katalog', filtreEl),
     ingen: (tekst, ryd) => ingenTraef(tekst, { ryd, fjernFiltre: v.gruppe || v.maerker.size ? fjernFiltre : null }),
     liste: (vist) => el('div', { class: 'voksen-liste-boks' }, printFlere(vist, alle.length, f),
-      el('ul', { class: 'voksen-liste', 'aria-label': 'Retter' }, vist.map((p) => katalogRaekke(p, f, ids, fuldt)))),
+      el('ul', { class: 'voksen-liste', 'aria-label': tx('Retter') }, vist.map((p) => katalogRaekke(p, f, ids, fuldt)))),
   });
-  return voksenSkaerm('voksen-katalog', 'Retter', 'Ugens udvalg: ' + (f.udvalg ? ids.length + ' af ' + UDVALG_MAKS : 'ingen valgt'),
+  return voksenSkaerm('voksen-katalog', tx('Retter'), f.udvalg ? tx('Ugens udvalg: {n} af {maks}', { n: ids.length, maks: UDVALG_MAKS }) : tx('Ugens udvalg: ingen valgt'),
     // Uden et udvalg gør det første «Med» børnenes valg mindre: fra favoritterne og nye retter til én (review-fund 5)
-    el('p', { class: 'voksen-hjaelp', tekst: 'Hjertet gør en ret til favorit. «Med» sætter en ret til ugeplanen i ugens udvalg. ' + (f.udvalg
-      ? 'Børnene vælger kun mellem de retter, der er med.'
-      : 'Nu vælger børnene mellem favoritterne og nye retter, højst ' + BOERN_KORT + '. Efter det første «Med» vælger de kun mellem dem, der er med.') }),
+    el('p', { class: 'voksen-hjaelp', tekst: tx('Hjertet gør en ret til favorit. «Med» sætter en ret til ugeplanen i ugens udvalg.') + ' ' + (f.udvalg
+      ? tx('Børnene vælger kun mellem de retter, der er med.')
+      : tx('Nu vælger børnene mellem favoritterne og nye retter, højst {n}. Efter det første «Med» vælger de kun mellem dem, der er med.', { n: BOERN_KORT })) }),
     el('div', { class: 'voksen-knapper' }, tilbage()),
     s.form,
     filtreEl,
@@ -1381,16 +1424,16 @@ function sorterPoster(vist, v) {
 }
 
 function vaelgRet(m, i) {
-  const dag = DAGE[i].toLowerCase();
+  const dag = dagLille(i);
   if (!saetDag(i, m.id)) {
     // Er planen låst af en nyere udgave imens, bliver skærmen til ugeLaastSkaerm, og den siger det. Ellers står beskeden
     // ved retten (review F6, 16-11: før stod en tredje udgave af teksten her, som skærmen aldrig viste)
-    if (!Lager.hentUge(K.S.ids).laast) besked = gemFejl('Planen', m.id);
+    if (!Lager.hentUge(K.S.ids).laast) besked = gemFejl(tx('Planen'), m.id);
     tegnIgen('vaelg-' + m.id);
     return;
   }
   soegning.delete('vaelg');
-  K.annoncer(m.navn + ' står nu på ' + dag + '.');
+  K.annoncer(tx('{navn} står nu på {dag}.', { navn: m.navn, dag }));
   K.naviger('#/voksen', () => {
     const b = document.querySelector('[data-fokus="dag-' + i + '"]');
     b?.focus({ preventScroll: true });
@@ -1400,13 +1443,14 @@ function vaelgRet(m, i) {
 
 function vaelgRaekke(p, i, nu, n) {
   const m = p.m;
-  const dag = DAGE[i].toLowerCase();
+  const dag = dagLille(i);
   const valgt = Boolean(nu) && nu.ret === m.id;
   return raekke(m, {
     valgt,
     lyn: true,
-    under: [K.lynTekst(m), metaLinje(m, n), valgt ? el('span', { class: 'voksen-raekke-nu', tekst: 'Står på ' + dag + '\u00a0nu' }) : null],
-    knap: medFokus(K.knap(valgt ? 'Behold' : 'Vælg', { klasse: 'lille vaelg-ret', ikonNavn: 'tjek', label: (valgt ? 'Behold ' : 'Vælg ') + m.navn + ' til ' + dag,
+    under: [K.lynTekst(m), metaLinje(m, n), valgt ? el('span', { class: 'voksen-raekke-nu', tekst: tx('Står på {dag}\u00a0nu', { dag }) }) : null],
+    knap: medFokus(K.knap(valgt ? tx('Behold') : tx('Vælg'), { klasse: 'lille vaelg-ret', ikonNavn: 'tjek',
+      label: valgt ? tx('Behold {navn} til {dag}', { navn: m.navn, dag }) : tx('Vælg {navn} til {dag}', { navn: m.navn, dag }),
       onclick: () => vaelgRet(m, i) }), 'vaelg-' + m.id),
   });
 }
@@ -1428,12 +1472,12 @@ function vaelgSkaerm(f, i) {
   const s = soegeListe('vaelg', alle, {
     passer: (tekst) => sorterPoster(filtrer(alle, { gruppe: v.gruppe, maerker: [...v.maerker], tekst }).filter((p) => !v.hverdag || tilHverdag(p.m)), v),
     naarSkrevet: () => foldVedSoegning('vaelg', filtreEl),
-    tom: 'Der er ingen retter i ugeplanen endnu.',
+    tom: tx('Der er ingen retter i ugeplanen endnu.'),
     ingen: (tekst, ryd) => ingenTraef(tekst, { ryd, fjernFiltre: v.gruppe || v.maerker.size || v.hverdag ? fjernFiltre : null }),
-    liste: (vist) => el('ul', { class: 'voksen-liste', 'aria-label': 'Retter i ugeplanen' }, vist.map((x) => vaelgRaekke(x, i, nu, n))),
+    liste: (vist) => el('ul', { class: 'voksen-liste', 'aria-label': tx('Retter i ugeplanen') }, vist.map((x) => vaelgRaekke(x, i, nu, n))),
   });
-  return voksenSkaerm('voksen-vaelg', 'Vælg ret til ' + DAGE[i].toLowerCase(),
-    DAGE[i] + ' ' + dagDato(p.uge || planMandag(), i) + ' · ' + portionerTekst(n),
+  return voksenSkaerm('voksen-vaelg', tx('Vælg ret til {dag}', { dag: dagLille(i) }),
+    dagNavn(i) + ' ' + dagDato(p.uge || planMandag(), i) + ' · ' + portionerTekst(n),
     el('div', { class: 'voksen-knapper' }, tilbage()),
     s.form,
     filtreEl,

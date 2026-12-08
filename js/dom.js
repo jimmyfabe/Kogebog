@@ -50,6 +50,12 @@ export function sideTitel(tekst) {
   document.title = utenBloede(tekst);
 }
 
+// lang på <html> følger appens sprog (js/sprog.js' htmlLang): VoiceOver udtaler og stavekontrollen retter efter det. Testenes
+// lille falske DOM har intet documentElement
+export function sideSprog(lang) {
+  if (document.documentElement) document.documentElement.lang = lang;
+}
+
 // En linje med led adskilt af « · » (personer · tid). Brydes linjen mellem to led, skal prikken ikke stå alene for enden
 // af linjen («1 t · ca. 98 kr. ·»). Hvor linjen brydes, kan CSS ikke vide: det måles efter layoutet og igen, når bredden
 // ændrer sig. textContent er den samme, uanset hvor linjen brydes. skille: teksten mellem leddene

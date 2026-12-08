@@ -34,6 +34,10 @@ export function vedSkift(fn) {
 const indsaet = (tekst, v) => (v ? tekst.replace(/\{(\w+)\}/g, (hel, k) => (Object.hasOwn(v, k) ? String(v[k]) : hel)) : tekst);
 
 // Er der en oversættelse af den danske tekst (til test/test-sprog.js og js/model.js)
+// En dansk tekst, der står i en konstant og oversættes, hvor den vises: KONST = dansk('…') og tx(KONST). Gør intet; den
+// markerer teksten for test/test-sprog.js (som gettexts N_)
+export const dansk = (tekst) => tekst;
+
 export const harOversaettelse = (dansk) => typeof dansk === 'string' && Object.hasOwn(EN, dansk);
 
 export function tx(dansk, vaerdier = null, s = aktuelt) {
