@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 
 const RET = 'havregrynskugler'; // oversat (opskrifter/en)
 const IKKE_OVERSAT = 'koedsovs';
-const navn = (sti) => JSON.parse(readFileSync(new URL('../opskrifter/' + sti, import.meta.url), 'utf8')).name;
+// Navnet uden bløde bindestreger og med almindelige mellemrum, som i h1'ens .sr-kun (retNavn i js/dom.js)
+const navn = (sti) => JSON.parse(readFileSync(new URL('../opskrifter/' + sti, import.meta.url), 'utf8')).name.replace(/\u00ad/g, '').replace(/\u00a0/g, ' ');
 
 export async function sprog(browser, H) {
   for (const skaerm of [H.SKAERME[0], H.SKAERME[1]]) await skift(browser, H, skaerm);
@@ -68,7 +69,7 @@ async function skift(browser, H, skaerm) {
   tjek(!(await tekst(side)).includes('Hvad skal vi lave'), n + ': forsidens undertekst er ikke dansk');
   await foto(side, 'sprog-forside-en-' + n);
   await gaaTil(side, '#/ret/' + RET);
-  await venterPaa(side, (x) => document.querySelector('.ret h1')?.textContent.replace(/­/g, '').trim() === x, enNavn, n + ': retten hedder «' + enNavn + '»');
+  await venterPaa(side, (x) => document.querySelector('.ret h1 .sr-kun')?.textContent === x, enNavn, n + ': retten hedder «' + enNavn + '»');
   tjek((await tekst(side)).includes('You will need'), n + ': rettens skærm på engelsk');
   await foto(side, 'sprog-ret-en-' + n);
   // En ret uden oversættelse vises ikke halvt dansk: den findes ikke på engelsk (valget i planen)
@@ -80,7 +81,7 @@ async function skift(browser, H, skaerm) {
   await vaelg(H, side, 'da', n);
   await venterPaa(side, () => document.body.innerText.includes('Denne skærm'), null, n + ': «Mere» på dansk igen');
   await gaaTil(side, '#/ret/' + RET);
-  await venterPaa(side, (x) => document.querySelector('.ret h1')?.textContent.replace(/­/g, '').trim() === x, daNavn, n + ': retten hedder «' + daNavn + '» igen');
+  await venterPaa(side, (x) => document.querySelector('.ret h1 .sr-kun')?.textContent === x, daNavn, n + ': retten hedder «' + daNavn + '» igen');
   await gaaTil(side, '#/');
   await venterPaa(side, () => document.body.innerText.includes('Tumbi Køkken'), null, n + ': forsiden på dansk igen');
   tjek(await lang(side) === 'da', n + ': lang=da igen');
