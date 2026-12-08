@@ -8,7 +8,8 @@ import { hentIndex, hentRet } from './data.js';
 import * as Lager from './lager.js';
 import { saml, grupper, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikRet, grafikDyr } from './katalog.js';
-import { DAGE, ugeNr, dagDato, planMandag } from './tid.js';
+import { dagNavn, ugeNr, dagDato, planMandag } from './tid.js';
+import { tx } from './sprog.js';
 import { minutterTekst } from './tekst.js';
 import { UDGAVE } from './version.js';
 import { valgt } from './groent.js';
@@ -18,24 +19,24 @@ const dyrNavn = (af) => DYR[af].split(',')[0];
 // ark, printKnap og tilbage er print.html's elementer, besked(titel, tekst) print.js' fejlside
 export async function printUge({ ark, printKnap, tilbage, besked }) {
   tilbage.href = 'index.html#/voksen';
-  tilbage.textContent = 'Tilbage til ugeplanen';
-  printKnap.textContent = 'Print ugeplanen';
-  sideTitel('Ugeplan · Tumbi Køkken');
-  besked('Ugeplan', 'Henter ugeplanen …');
+  tilbage.textContent = tx('Tilbage til ugeplanen');
+  printKnap.textContent = tx('Print ugeplanen');
+  sideTitel(tx('Ugeplan') + ' · ' + tx('Tumbi Køkken'));
+  besked(tx('Ugeplan'), tx('Henter ugeplanen …'));
   let ids;
   try {
     ids = (await hentIndex()).ids;
   } catch (e) {
-    besked('Ugeplanen kunne ikke hentes', 'Tjek, at enheden er på nettet, og genindlæs siden.');
+    besked(tx('Ugeplanen kunne ikke hentes'), tx('Tjek, at enheden er på nettet, og genindlæs siden.'));
     return;
   }
   const p = Lager.hentUge(ids);
   if (p.laast) {
-    besked('Ugeplanen er lavet med en nyere udgave', 'Genindlæs siden, så hentes den nye udgave af Tumbi Køkken.');
+    besked(tx('Ugeplanen er lavet med en nyere udgave'), tx('Genindlæs siden, så hentes den nye udgave af Tumbi Køkken.'));
     return;
   }
   if (!p.dage.some(Boolean)) {
-    besked('Ugeplanen er tom', 'Vælg retter i ugeplanen, og åbn så printet igen.');
+    besked(tx('Ugeplanen er tom'), tx('Vælg retter i ugeplanen, og åbn så printet igen.'));
     return;
   }
   // Hver ret hentes én gang. En ret, der ikke kan hentes, står som en fejl på sin dag og mangler på listen (det står der)
@@ -49,24 +50,24 @@ export async function printUge({ ark, printKnap, tilbage, besked }) {
 function tegn(ark, p, hentet) {
   const uge = p.uge || planMandag();
   const nr = ugeNr(uge);
-  sideTitel('Ugeplan uge ' + nr + ' · Tumbi Køkken');
+  sideTitel(tx('Ugeplan uge {nr}', { nr }) + ' · ' + tx('Tumbi Køkken'));
   const periode = dagDato(uge, 0) + '–' + dagDato(uge, 6);
 
   const dage = p.dage.map((d, i) => {
     const m = d ? hentet.get(d.ret) : null;
-    const navn = !d ? 'Fri aften' : m ? m.navn : 'Opskriften kunne ikke hentes';
+    const navn = !d ? tx('Fri aften') : m ? m.navn : tx('Opskriften kunne ikke hentes');
     // En ret uden for ugeplanen står som på voksendelens forside: intet billede og grunden under navnet (review U14)
     const kendt = Boolean(m && m.uge);
-    const meta = !m ? null : kendt ? [m.minutter ? minutterTekst(m.minutter) : '', d.n + ' pers.', m.erGroen ? 'mere grønt' : ''].filter(Boolean).join(' · ')
-      : 'Retten er ikke længere i ugeplanen.';
+    const meta = !m ? null : kendt ? [m.minutter ? minutterTekst(m.minutter) : '', d.n + ' ' + tx('pers.'), m.erGroen ? tx('mere grønt') : ''].filter(Boolean).join(' · ')
+      : tx('Retten er ikke længere i ugeplanen.');
     return el('li', { class: 'uge-dag' + (d ? '' : ' fri') },
-      el('p', { class: 'uge-dag-navn' }, el('span', { tekst: DAGE[i] }), el('span', { class: 'uge-dato', tekst: dagDato(uge, i) })),
+      el('p', { class: 'uge-dag-navn' }, el('span', { tekst: dagNavn(i) }), el('span', { class: 'uge-dato', tekst: dagDato(uge, i) })),
       kendt ? el('img', { class: 'uge-billede', src: grafikRet(m.id), alt: '' }) : el('span', { class: 'uge-billede tom', 'aria-hidden': 'true' }),
       el('div', { class: 'uge-ret' },
         el('p', { class: 'uge-ret-navn', tekst: navn }),
         meta ? el('p', { class: 'meta', tekst: meta }) : null),
       d && Object.hasOwn(DYR, d.af)
-        ? el('p', { class: 'uge-af' }, el('img', { src: grafikDyr(d.af), alt: '' }), el('span', { tekst: 'Valgt af ' + dyrNavn(d.af) }))
+        ? el('p', { class: 'uge-af' }, el('img', { src: grafikDyr(d.af), alt: '' }), el('span', { tekst: tx('Valgt af {navn}', { navn: dyrNavn(d.af) }) }))
         : null);
   });
 
@@ -78,7 +79,7 @@ function tegn(ark, p, hentet) {
   const ikkeHentet = p.dage.filter((d) => d && !hentet.get(d.ret)).length;
   const ikkeIPlanen = p.dage.filter((d) => d && hentet.get(d.ret) && !hentet.get(d.ret).uge).length;
   // «Genindlæs siden» står lige efter sætningen om opskrifterne, der ikke kunne hentes (code review F5, 23-10)
-  const mangler = [manglerTekst(ikkeHentet, 0) + (ikkeHentet ? ' Genindlæs siden for at prøve igen.' : ''), manglerTekst(0, ikkeIPlanen)]
+  const mangler = [manglerTekst(ikkeHentet, 0) + (ikkeHentet ? ' ' + tx('Genindlæs siden for at prøve igen.') : ''), manglerTekst(0, ikkeIPlanen)]
     .filter(Boolean).join(' ');
   const afdelinger = grupper(saml(valg)).map((g) => el('section', { class: 'afd' + (g.afd === 'basis' ? ' basis' : '') },
     el('h3', { tekst: g.navn }),
@@ -89,17 +90,17 @@ function tegn(ark, p, hentet) {
   ark.replaceChildren(
     el('section', { class: 'uge-side', 'aria-labelledby': 'p-uge' },
       el('header', { class: 'uge-hoved' },
-        el('h1', { id: 'p-uge', tekst: 'Ugeplan · uge ' + nr }),
+        el('h1', { id: 'p-uge', tekst: tx('Ugeplan · uge {nr}', { nr }) }),
         el('p', { class: 'meta', tekst: periode })),
       el('ol', { class: 'uge-dage', role: 'list' }, dage)),
     el('section', { class: 'liste-side', 'aria-labelledby': 'p-liste' },
       el('header', { class: 'uge-hoved' },
-        el('h2', { id: 'p-liste', tekst: 'Indkøbsliste · uge ' + nr }),
+        el('h2', { id: 'p-liste', tekst: tx('Indkøbsliste · uge {nr}', { nr }) }),
         el('p', { class: 'meta', tekst: periode })),
       mangler ? el('p', { class: 'liste-note', tekst: mangler }) : null,
-      afdelinger.length ? el('div', { class: 'afdelinger' }, afdelinger) : el('p', { class: 'liste-note', tekst: 'Der er ingen varer på listen.' }),
+      afdelinger.length ? el('div', { class: 'afdelinger' }, afdelinger) : el('p', { class: 'liste-note', tekst: tx('Der er ingen varer på listen.') }),
       el('footer', { class: 'fod' },
-        el('p', { tekst: 'Tjek selv pakkerne for allergener.' }),
-        el('p', { tekst: 'Mængderne er lagt sammen for hele ugen og rundet op.' }),
+        el('p', { tekst: tx('Tjek selv pakkerne for allergener.') }),
+        el('p', { tekst: tx('Mængderne er lagt sammen for hele ugen og rundet op.') }),
         el('p', { tekst: 'Version ' + UDGAVE }))));
 }

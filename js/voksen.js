@@ -4,6 +4,7 @@
 // (R.voksenStart i js/replikker.js), og et kort tryk vipper trekanten (hold.js giver selv knappen en ring og et ryst).
 import { el, ikon, svgEl } from './dom.js';
 import { holdKnap } from './hold.js';
+import { tx } from './sprog.js';
 
 const VIP_MS = 1500; // som ringen på hold-knappen (hold.js)
 
@@ -30,8 +31,8 @@ export function vip(e) {
 export function voksenNaeste({ tekst, trekant: tr, naarFaerdig }) {
   return holdKnap({
     klasse: 'primaer naeste voksen-hold',
-    label: tekst + '. Den voksne holder knappen inde i 2 sekunder.',
-    indhold: [el('span', { class: 'hold-tekst' }, el('span', { tekst }), el('small', { tekst: 'Voksen: hold' })), ikon('naeste')],
+    label: tekst + '. ' + tx('Den voksne holder knappen inde i 2 sekunder.'),
+    indhold: [el('span', { class: 'hold-tekst' }, el('span', { tekst }), el('small', { tekst: tx('Voksen: hold') })), ikon('naeste')],
     naarFaerdig,
     naarKort: () => vip(tr),
   });

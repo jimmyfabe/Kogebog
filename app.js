@@ -607,7 +607,7 @@ function retSkaerm(m) {
     : (m.portioner || tid ? ledLinje('p', { class: 'meta' }, [m.portioner, tid]) : null);
   const linjer = m.ingredienser.map((x, i) => (sk ? skaleretIngrediens(m, i, sk.faktor) : { maengde: x.maengde, navn: x.navn, tekst: x.tekst, skaleret: false }));
   // Linjerne til den voksne under titlen: at retten er med mere grønt, og hvad mængderne er regnet om til
-  const noter = [...(m.erGroen ? [GROENT_TEKST] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer) : [])];
+  const noter = [...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer) : [])];
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
     const b = el('button', { type: 'button', class: 'ingr', 'aria-label': l.tekst },

@@ -9,13 +9,14 @@
 // afkod() er streng: en kode, der ikke passer præcis, afvises helt (ingen delvis indlæsning). Fra adressen kommer kun
 // id'er, der står i «retter», og tal, der er tjekket, videre, og fejlbeskederne er faste (intet fra adressen vises)
 import { ID_RE } from './data.js';
+import { dansk, tx } from './sprog.js';
 
 export const MAKS_LAENGDE = 400; // tjekkes, før noget andet sker: en gyldig kode er højst 324 tegn (v2: 326)
 export const MAKS_ID = 40;
 export const MAKS_DAGE_VAEK = 56; // ugens mandag højst 8 uger før eller efter i dag
-export const BESKED_NYERE = 'Lavet med en nyere udgave. Opdatér appen.';
-export const BESKED_UGYLDIG = 'Linket kan ikke læses.';
-export const BESKED_GAMMEL = 'Linket er for gammelt.';
+export const BESKED_NYERE = dansk('Lavet med en nyere udgave. Opdatér appen.');
+export const BESKED_UGYLDIG = dansk('Linket kan ikke læses.');
+export const BESKED_GAMMEL = dansk('Linket er for gammelt.');
 // Teksten under BESKED_GAMMEL på skærmene (#/hent og #/voksen/brug): ét sted (review CR-L5, 24-11)
 export const GAMMEL_TEKST = 'Linket er til en uge, der ligger mere end ' + MAKS_DAGE_VAEK / 7 + ' uger tilbage. Lav en ny ugeplan, og send linket igen.';
 
@@ -138,7 +139,7 @@ export function kodeFraTekst(tekst) {
 }
 
 // Teksten til ukendte retter: kun tallet, aldrig id'et fra adressen
-export const ukendtTekst = (n) => (n === 1 ? '1 ret kunne ikke findes' : n + ' retter kunne ikke findes');
+export const ukendtTekst = (n) => (n === 1 ? tx('1 ret kunne ikke findes') : tx('{n} retter kunne ikke findes', { n }));
 
 // Bud 3 (docs/v16-to-skaerme.md): et afkodet link (afkod(...) med ok) bliver ugeplanen. plan: den gemte plan
 // (Lager.hentUge); retter: id'erne, der kan stå i ugeplanen nu (null: alle i linket); mereGroent: familiens flag nu.

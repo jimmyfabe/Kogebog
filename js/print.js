@@ -6,7 +6,9 @@
 // n med som «/n<n>» (tilbageAdresse i js/vis.js), ellers ville dagen eller husstanden vælge portionerne.
 // print.html?uge er ugeplanen og indkøbslisten (js/print-uge.js).
 // print.html?retter=<id>,<id> og print.html?alle er flere retter, hver på en ny side (js/print-flere.js), også med n og groen.
-import { el, ikon, sideTitel } from './dom.js';
+import { el, ikon, sideTitel, sideSprog } from './dom.js';
+import * as Lager from './lager.js';
+import { saetSprog, htmlLang, tx } from './sprog.js';
 import { hentRet, ID_RE } from './data.js';
 import { VERBER, grafikVerbum } from './katalog.js';
 import { varighedKort } from './tid.js';
@@ -21,6 +23,14 @@ import { printUdgave, printN, tilbageAdresse } from './vis.js';
 const ark = document.getElementById('ark');
 const printKnap = document.getElementById('print');
 const tilbage = document.getElementById('tilbage');
+// Sproget står i enhedens indstillinger (Lager.hentEnhed). print.html er skrevet på dansk, så knapperne og ventebeskeden
+// får deres tekst her
+saetSprog(Lager.hentEnhed().sprog);
+sideSprog(htmlLang());
+sideTitel(tx('Opskrift til print') + ' · ' + tx('Tumbi Køkken'));
+tilbage.textContent = tx('Tilbage til opskriften');
+printKnap.textContent = tx('Print opskriften');
+ark.replaceChildren(el('p', { class: 'besked', tekst: tx('Henter opskriften …') }));
 const params = new URLSearchParams(location.search);
 const id = params.get('ret') || '';
 // Kun ét n, et helt tal fra 1 til 12, skrevet som tal uden fortegn og nuller foran. Alt andet giver opskriften, som den
@@ -46,16 +56,16 @@ function retArk(m, nr = 0) {
   const faktor = f && f !== 1 ? f : null;
   // Mængden regnes om, og navneordet bøjes med («1 gulerod»), af samme funktion som på skærmen (retSkaerm i app.js)
   const linjer = faktor ? m.ingredienser.map((x, i) => skaleretIngrediens(m, i, faktor)) : null;
-  const portioner = faktor ? 'Til ' + portionerTekst(n) : m.portioner;
-  const meta = [portioner, m.minutter ? minutterTekst(m.minutter) + ' i alt' : '', m.aktivMinutter ? minutterTekst(m.aktivMinutter) + ' forberedelse' : '']
+  const portioner = faktor ? tx('Til {portioner}', { portioner: portionerTekst(n) }) : m.portioner;
+  const meta = [portioner, m.minutter ? tx('{tid} i alt', { tid: minutterTekst(m.minutter) }) : '', m.aktivMinutter ? tx('{tid} forberedelse', { tid: minutterTekst(m.aktivMinutter) }) : '']
     .filter(Boolean).join(' · ');
 
   const trin = m.trin.map((t) => el('li', { class: t.voksen ? 'voksen' : '' },
-    el('img', { class: 'trin-ikon', src: grafikVerbum(t.verbum), alt: VERBER[t.verbum] || '' }),
+    el('img', { class: 'trin-ikon', src: grafikVerbum(t.verbum), alt: VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '' }),
     el('div', { class: 'trin-krop' },
       el('p', { class: 'trin-tekst' },
         el('span', { tekst: t.tekst }),
-        t.voksen ? el('span', { class: 'maerke' }, ikon(t.voksenSlags === 'kniv' ? 'kniv' : 'flamme'), el('span', { tekst: t.voksenSlags === 'kniv' ? 'Voksen: kniv' : t.voksenSlags === 'varme' ? 'Voksen: varme' : 'Voksen' })) : null,
+        t.voksen ? el('span', { class: 'maerke' }, ikon(t.voksenSlags === 'kniv' ? 'kniv' : 'flamme'), el('span', { tekst: t.voksenSlags === 'kniv' ? tx('Voksen: kniv') : t.voksenSlags === 'varme' ? tx('Voksen: varme') : tx('Voksen') })) : null,
         t.timerSek ? el('span', { class: 'maerke' }, ikon('ur'), el('span', { tekst: varighedKort(t.timerSek) })) : null),
       t.note ? el('p', { class: 'note', tekst: t.note }) : null)));
 
@@ -76,32 +86,32 @@ function retArk(m, nr = 0) {
       el('div', {},
         el('h1', { tekst: m.navn }),
         meta ? el('p', { class: 'meta', tekst: meta }) : null,
-        m.erGroen ? el('p', { class: 'meta', tekst: GROENT_TEKST }) : null,
+        m.erGroen ? el('p', { class: 'meta', tekst: tx(GROENT_TEKST) }) : null,
         m.beskrivelse ? el('p', { class: 'beskrivelse', tekst: m.beskrivelse }) : null),
-      m.afproevet ? null : el('p', { class: 'ikke-afproevet', tekst: 'Ikke afprøvet' })),
+      m.afproevet ? null : el('p', { class: 'ikke-afproevet', tekst: tx('Ikke afprøvet') })),
     el('div', { class: 'spalter' },
       el('section', { class: 'ingredienser', 'aria-labelledby': ingrId },
-        el('h2', { id: ingrId, tekst: 'Ingredienser' }),
+        el('h2', { id: ingrId, tekst: tx('Ingredienser') }),
         el('ul', { class: 'tjek' }, m.ingredienser.map((x, i) => el('li', { tekst: linjer ? linjer[i].tekst : x.tekst }))),
         faktor ? voksenNoter(m, faktor, linjer).map((t) => el('p', { class: 'note', tekst: t })) : null,
-        m.redskaber.length ? el('h2', { tekst: 'Redskaber' }) : null,
+        m.redskaber.length ? el('h2', { tekst: tx('Redskaber') }) : null,
         m.redskaber.length ? el('p', { class: 'redskaber', tekst: m.redskaber.join(', ') }) : null),
       el('section', { class: 'fremgang', 'aria-labelledby': trinId },
-        el('h2', { id: trinId, tekst: 'Sådan gør du' }),
+        el('h2', { id: trinId, tekst: tx('Sådan gør du') }),
         trin.length ? el('ol', { class: 'trin', role: 'list' }, trin) : null,
         el('div', { class: 'slut' },
           slutListe,
           el('footer', { class: 'fod' },
-            el('p', { tekst: 'Tjek selv pakkerne for allergener.' }),
-            el('p', {}, 'Tumbi Køkken · ', medDatoer(m.kilde || 'Egen tekst')),
+            el('p', { tekst: tx('Tjek selv pakkerne for allergener.') }),
+            el('p', {}, tx('Tumbi Køkken') + ' · ', medDatoer(m.kilde || tx('Egen tekst'))),
             // Kilden gælder grundretten: mængderne med mere grønt (js/groent.js) er appens egne (code review opskrifter-3)
-            m.erGroen ? el('p', { tekst: 'Kød, røde linser og vand i udgaven med mere grønt er egne mængder.' }) : null,
-            el('p', { tekst: 'Stemmen er en computerstemme (Røst fra Alexandra Instituttet).' }),
+            m.erGroen ? el('p', { tekst: tx('Kød, røde linser og vand i udgaven med mere grønt er egne mængder.') }) : null,
+            el('p', { tekst: tx('Stemmen er en computerstemme (Røst fra Alexandra Instituttet).') }),
             el('p', { tekst: 'Version ' + UDGAVE }))))));
 }
 
 function tegn(m) {
-  sideTitel(m.navn + ' · Tumbi Køkken');
+  sideTitel(m.navn + ' · ' + tx('Tumbi Køkken'));
   ark.replaceChildren(retArk(m));
   printKnap.disabled = false;
 }
@@ -110,7 +120,7 @@ printKnap.addEventListener('click', () => window.print());
 
 async function start() {
   if (!id || !ID_RE.test(id)) {
-    besked('Der mangler en opskrift', 'Åbn printet fra en ret i Tumbi Køkken (knappen «Print» på retten).');
+    besked(tx('Der mangler en opskrift'), tx('Åbn printet fra en ret i Tumbi Køkken (knappen «Print» på retten).'));
     return;
   }
   // Samme udgave som printet: uden «/groen» viste linket grundretten efter print af retten med mere grønt (UI-review 02-11),
@@ -120,17 +130,17 @@ async function start() {
   try {
     tegn(valgt(await hentRet(id), groen));
   } catch (e) {
-    if (e.findesIkke) besked('Den opskrift findes ikke', 'Gå tilbage, og vælg retten igen på forsiden.');
-    else besked('Opskriften kunne ikke hentes', 'Tjek, at enheden er på nettet, og genindlæs siden.');
+    if (e.findesIkke) besked(tx('Den opskrift findes ikke'), tx('Gå tilbage, og vælg retten igen på forsiden.'));
+    else besked(tx('Opskriften kunne ikke hentes'), tx('Tjek, at enheden er på nettet, og genindlæs siden.'));
   }
 }
 
 if (params.has('uge')) {
   printUge({ ark, printKnap, tilbage, besked })
-    .catch(() => besked('Ugeplanen kunne ikke vises', 'Genindlæs siden. Sker det igen, så åbn printet fra ugeplanen.'));
+    .catch(() => besked(tx('Ugeplanen kunne ikke vises'), tx('Genindlæs siden. Sker det igen, så åbn printet fra ugeplanen.')));
 } else if (params.has('retter') || params.has('alle')) {
   printFlere({ ark, printKnap, tilbage, besked, params, retArk, groen })
-    .catch(() => besked('Retterne kunne ikke vises', 'Genindlæs siden. Sker det igen, så åbn printet fra «Retter» i voksendelen.'));
+    .catch(() => besked(tx('Retterne kunne ikke vises'), tx('Genindlæs siden. Sker det igen, så åbn printet fra «Retter» i voksendelen.')));
 } else {
   start();
 }

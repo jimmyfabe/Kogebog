@@ -4,6 +4,7 @@
 // Retterne er opskrifternes JSON (schema.org/Recipe + «tumbi»), som validatoren læser dem: lavModel har ikke varerne.
 import { VARER, AFDELINGER, ENHEDER } from './katalog.js';
 import { utenBloede } from './tekst.js';
+import { erEngelsk, tx } from './sprog.js';
 
 export const MAKS_M = 100000; // højst så meget af én vare i varens enhed (samme grænse som listen i lager.js)
 
@@ -48,12 +49,16 @@ function orden(a, b) {
   return AFD_ORDEN.indexOf(va.afd) - AFD_ORDEN.indexOf(vb.afd) || va.navn.localeCompare(vb.navn, 'da');
 }
 
-const tal = (x) => String(Math.round(x * 1000) / 1000).replace('.', ',');
+// Decimalkomma på dansk, punktum på engelsk
+const tal = (x) => (erEngelsk() ? String(Math.round(x * 1000) / 1000) : String(Math.round(x * 1000) / 1000).replace('.', ','));
 
-// Mængden uden afrunding: 800 g, 1,11 kg, ½ dl, 2,5 dl, 1,25 l, 3 stk, 5 fed
+// Mængden uden afrunding: 800 g, 1,11 kg, ½ dl, 2,5 dl, 1,25 l, 3 stk, 5 fed. Engelsk: 250 ml, 1.25 l, 3, 5 cloves
 function eksakt(m, enhed) {
   if (enhed === 'g') return m < 1000 ? tal(m) + ' g' : tal(m / 1000) + ' kg';
+  if (enhed === 'ml' && erEngelsk()) return m < 1000 ? tal(m) + ' ml' : tal(m / 1000) + ' l';
   if (enhed === 'ml') return m < 1000 ? (m === 50 ? '½' : tal(m / 100)) + ' dl' : tal(m / 1000) + ' l';
+  if (erEngelsk() && enhed === 'stk') return tal(m);
+  if (erEngelsk() && enhed === 'fed') return tal(m) + (m === 1 ? ' clove' : ' cloves');
   return tal(m) + ' ' + enhed;
 }
 
@@ -68,7 +73,7 @@ export function visMaengde(m, enhed, pakke = null) {
   if (pakke) {
     const [indhold, ental, flertal] = pakke;
     const n = antalTrin(m, indhold);
-    return n + ' ' + (n === 1 ? ental : flertal) + (indhold === 1 ? '' : ' (' + eksakt(n * indhold, enhed) + ')');
+    return n + ' ' + tx(n === 1 ? ental : flertal) + (indhold === 1 ? '' : ' (' + eksakt(n * indhold, enhed) + ')');
   }
   if (enhed === 'g') {
     const r = rundOp(m, 10);
@@ -98,11 +103,13 @@ export function grupper(varer) {
     const v = VARER[id];
     let g = ud.find((x) => x.afd === v.afd);
     if (!g) {
-      g = { afd: v.afd, navn: AFDELINGER[v.afd], varer: [] };
+      g = { afd: v.afd, navn: tx(AFDELINGER[v.afd]), varer: [] };
       ud.push(g);
     }
-    g.varer.push({ id, navn: v.navn, ikon: v.ikon, maengde: vareTekst(id, m) });
+    g.varer.push({ id, navn: tx(v.navn), ikon: v.ikon, maengde: vareTekst(id, m) });
   }
+  // På engelsk sorteres varerne i hver afdeling efter det engelske navn (saml() sorterer efter det danske)
+  if (erEngelsk()) for (const g of ud) g.varer.sort((a, b) => utenBloede(a.navn).localeCompare(utenBloede(b.navn), 'en'));
   return ud.sort((a, b) => AFD_ORDEN.indexOf(a.afd) - AFD_ORDEN.indexOf(b.afd));
 }
 
@@ -110,10 +117,11 @@ export function grupper(varer) {
 // ikke kunne hentes, ikkeIPlanen dage med en ret, der ikke længere er i ugeplanen. Svar: en eller to sætninger, eller ''
 // (code review U5 og U6, 23-10: dagene forsvandt i stilhed, og begge slags hed «kunne ikke hentes»)
 export function manglerTekst(ikkeHentet, ikkeIPlanen) {
-  const dage = (n) => (n === 1 ? 'Én dag mangler' : n + ' dage mangler');
   return [
-    ikkeHentet > 0 ? dage(ikkeHentet) + ' på listen, fordi ' + (ikkeHentet === 1 ? 'opskriften' : 'opskrifterne') + ' ikke kunne hentes.' : '',
-    ikkeIPlanen > 0 ? dage(ikkeIPlanen) + ' på listen, fordi ' + (ikkeIPlanen === 1 ? 'retten' : 'retterne') + ' ikke længere er i ugeplanen.' : '',
+    ikkeHentet === 1 ? tx('Én dag mangler på listen, fordi opskriften ikke kunne hentes.') : '',
+    ikkeHentet > 1 ? tx('{n} dage mangler på listen, fordi opskrifterne ikke kunne hentes.', { n: ikkeHentet }) : '',
+    ikkeIPlanen === 1 ? tx('Én dag mangler på listen, fordi retten ikke længere er i ugeplanen.') : '',
+    ikkeIPlanen > 1 ? tx('{n} dage mangler på listen, fordi retterne ikke længere er i ugeplanen.', { n: ikkeIPlanen }) : '',
   ].filter(Boolean).join(' ');
 }
 

@@ -13,9 +13,10 @@
 // ret) tjekker validatoren (test/test-opskrifter.js). Ren: ingen DOM og intet lager (test/test-groent.js)
 // Tiden: koger linserne længere end grundrettens timere, regner medMereGroent selv «totalTime» og «cookTime» ud (medTid).
 import { isoTilMinutter } from './tekst.js';
+import { dansk } from './sprog.js';
 
 // Den linje, voksendelen viser på en ret med mere grønt (retten i voksenvisningen og printet)
-export const GROENT_TEKST = 'Mere grønt: halvt kød, halvt røde linser';
+export const GROENT_TEKST = dansk('Mere grønt: halvt kød, halvt røde linser');
 
 const NOEGLER = {
   top: ['ingredienser', 'nye_ingredienser', 'trin', 'nye_trin', 'pris_kr', 'groent_g'],
