@@ -2,6 +2,23 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 08-12-2026 kl. 22:04: v19 «Sunde bønneboller» er udgivet (pushet af Claude efter regel 7)
+
+- **Hvad:** en ny ret, `sunde-boenneboller` i Brød og pizza: 22 trin, 8 ingredienser, 6 timere, `afproevet: false`. Retten er en grov udgave af Bønneklappere (kilde: `G:\Mit drev\Claude\Sunde-boenneboller.html`/`.pdf`). Billedet er lavet med FLUX (seed 7), og der er 38 Røst-replikker. Kikærter står som alternativ, fordi butterbeans i discount ikke er bekræftet (regel 11). Ingen ændring i gemte data.
+- **Pushet** `cd4cf12` til `main` (fast sha, uden `--force`). Den lokale `main` er spolet frem. Pages viste `v19 · 08-12-2026` kl. 22:04, og retten og billedet svarer 200.
+- **Review:** code-reviewer fandt 0 HØJ/MELLEM og tjekkede mængderne mod kilden, regel 3, 255 → 256 og lydlisterne. ui-reviewer i WebKit (1180×820, 390×844, 1280×800) fandt 0 HØJ/MELLEM: alle 22 trin uden afskæring, timerne virker, og printet og versionen er rigtige.
+- **Tests:** node 18/19 (kendt fejl: test-lyd, de 3 gamle gruppe-mp3). E2E print/trinbund/lyn har 0 fejl. Titler har én ustabil `requestfailed`, og ved omkørsel var det 2298/2298.
+- **LAV til senere** (ikke rettet):
+  1. «Prik huller med gaflen» bør være et trin for barnet (`pynte`), ikke en note. Det kræver ny lyd til trin 19-22.
+  2. «butterbeans» mangler i `UDTALE` (`vaerktoej/lav-taleliste.js:52`). Lyt til `lyd/sunde-boenneboller/ingrediens-1.mp3`.
+  3. Kildenoten bør sige, hvorfor kikærter er med. Noten i trin 2 kan så fjernes.
+  4. test-lyd stopper ved de 3 gamle gruppe-mp3, før nye mp3-headere tjekkes (Jimmys åbne punkt: `git rm` af de 3 filer).
+  5. Ved 390 px deles «220 °C» over to linjer i noten på trin 18 (gælder alle «tal °C»-noter). Forslag: `holdSammen` i `udeltInterval` (`js/dom.js:45`).
+  6. «(à» står alene sidst på en linje på ingredienskortet. Forslag: et hårdt mellemrum efter «à».
+  7. Trin 5 og 7 viser `haelde`-billedet (målekande), og trin 17 viser `drysse` (ost på pizza). Det er fællesbilleder; Jimmy afgør, om de er gode nok.
+  8. 8 mp3 bør lyttes igennem: trin 2 og 21 samt timer-optaget-10/12/13/18/19/21. Den nye lyd er ikke flyttet til `D:/Stemmer/kogebog-500m`, så næste fulde Røst-kørsel laver den igen.
+- **I gang:** den engelske udgave (v20) bygges på grenen `engelsk-v20` i en worktree i kladdemappen. Den er ikke reviewet og ikke pushet.
+
 ## 07-12-2026 kl. 23:42: v18 «ugebånd på forsiden» er udgivet (pushet af Claude efter regel 7)
 
 - **Hvad:** ugens dage står øverst på børnenes forside og afløser «I dag»-kortet (spec: `D:\Claude\Info\research-0612\tumbi-forside-ugeplan.md`). Dagens ret er stor; tidligere dage har ✓, når retten blev lavet. Næste uges plan vises som «Næste uge». Uden plan: «Ingen ugeplan endnu» og «Hent fra telefonen». Lave skærme (den eksisterende `max-height: 520px` i landskab) viser kun «I dag». Forsiden tegnes igen ved midnat og når appen kommer frem en ny dag. «Voksne: hold» hedder nu «Ugeplan: hold». Ingen ændring i gemte data.
