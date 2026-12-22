@@ -200,7 +200,7 @@
   "opskrifter/nytaarstorsk-med-sennepssovs.json": "15156e9bd2f3fcfc",
   "opskrifter/raket-frugtspyd.json": "5ff22ea1f2b28807",
   "opskrifter/fyrvaerkeri-muffins.json": "42e72ccdb6811463",
-  "lyd/liste.json": "4238ba53e22484a9",
+  "lyd/liste.json": "f2b8e1e5c48a37ac",
   "ikoner/ikon.svg": "65e938ab9eb4c1e7",
   "ikoner/ikon-180.png": "2fb370ffcc14c2b8",
   "ikoner/ikon-192.png": "fa98312170aea338",
@@ -733,6 +733,8 @@
   "grafik/ret-boller-i-karry.webp": "032884fc8647f384",
   "grafik/verbum-si-daase.svg": "c08a6c3a2675377a",
   "grafik/verbum-skylle.svg": "c86cb4bd50ac18d6",
-  "grafik/verbum-plukke.svg": "aca7648b5057f3c2"
+  "grafik/verbum-plukke.svg": "aca7648b5057f3c2",
+  "opskrifter/sunde-boenneboller.json": "c7c8a4a7c109fbe5",
+  "grafik/ret-sunde-boenneboller.webp": "8644e2704066636f"
  }
 }

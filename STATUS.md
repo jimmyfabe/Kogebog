@@ -2,6 +2,25 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 08-12-2026 kl. 22:04: v19 «Sunde bønneboller» er udgivet (pushet af Claude efter regel 7)
+
+- **Hvad:** en ny ret, `sunde-boenneboller` i Brød og pizza: 22 trin, 8 ingredienser, 6 timere, `afproevet: false`. Retten er en grov udgave af Bønneklappere (kilde: `G:\Mit drev\Claude\Sunde-boenneboller.html`/`.pdf`). Billedet er lavet med FLUX (seed 7), og der er 38 Røst-replikker. Kikærter står som alternativ, fordi butterbeans i discount ikke er bekræftet (regel 11). Ingen ændring i gemte data.
+- **Pushet** `cd4cf12` til `main` (fast sha, uden `--force`). Den lokale `main` er spolet frem. Pages viste `v19 · 08-12-2026` kl. 22:04, og retten og billedet svarer 200.
+- **Review:** code-reviewer fandt 0 HØJ/MELLEM og tjekkede mængderne mod kilden, regel 3, 255 → 256 og lydlisterne. ui-reviewer i WebKit (1180×820, 390×844, 1280×800) fandt 0 HØJ/MELLEM: alle 22 trin uden afskæring, timerne virker, og printet og versionen er rigtige.
+- **Tests:** node 18/19 (kendt fejl: test-lyd, de 3 gamle gruppe-mp3). E2E print/trinbund/lyn har 0 fejl. Titler har én ustabil `requestfailed`, og ved omkørsel var det 2298/2298.
+- **LAV til senere** (ikke rettet):
+  1. «Prik huller med gaflen» bør være et trin for barnet (`pynte`), ikke en note. Det kræver ny lyd til trin 19-22.
+  2. «butterbeans» mangler i `UDTALE` (`vaerktoej/lav-taleliste.js:52`). Lyt til `lyd/sunde-boenneboller/ingrediens-1.mp3`.
+  3. Kildenoten bør sige, hvorfor kikærter er med. Noten i trin 2 kan så fjernes.
+  4. test-lyd stopper ved de 3 gamle gruppe-mp3, før nye mp3-headere tjekkes (Jimmys åbne punkt: `git rm` af de 3 filer).
+  5. Ved 390 px deles «220 °C» over to linjer i noten på trin 18 (gælder alle «tal °C»-noter). Forslag: `holdSammen` i `udeltInterval` (`js/dom.js:45`).
+  6. «(à» står alene sidst på en linje på ingredienskortet. Forslag: et hårdt mellemrum efter «à».
+  7. Trin 5 og 7 viser `haelde`-billedet (målekande), og trin 17 viser `drysse` (ost på pizza). Det er fællesbilleder; Jimmy afgør, om de er gode nok.
+  8. 8 mp3 bør lyttes igennem: trin 2 og 21 samt timer-optaget-10/12/13/18/19/21. Den nye lyd er ikke flyttet til `D:/Stemmer/kogebog-500m`, så næste fulde Røst-kørsel laver den igen.
+- **v20 engelsk (08-12 kl. 22:22): bygget og testet, IKKE reviewet, ikke pushet.** Grenen er `engelsk-v20` (`32b3db2`, 9 commits fra `fd40593`, 94 filer, +2705/−867), og planen står i `docs/engelsk-plan-08-12-2026.md`. Sproget gemmes i `kog-enhed-v1` som v2 med `MIGRER_ENHED` (v1 → `sprog: 'da'`). Jimmy har sagt ja til migreringen 08-12. `tx()` bruger dansk som nøgle, `js/en.js` har 844 tekster på britisk engelsk, og stemmen er en-GB-syntese, aldrig dansk mp3. Knappen ligger under «Mere» → «Denne skærm». Tests: node 19/20 (kendt test-lyd), e2e `sprog` 14/0 og `voksen` 1343/0.
+  - **Næste (fre 12-12 efter kl. 19, når ugekvoten er nulstillet):** flet oven på v19, regn LYD → UDGAVE_INDHOLD → INDHOLD → sw-indhold igen (UDGAVE med ny dato), og kør review-workflowet (code-reviewer, security-auditor, ui-reviewer og en dommer). Udgiv derefter efter regel 7.
+  - **Byggerens valg, som Jimmy kan ændre:** på engelsk vises kun de 10 oversatte retter (alternativet er dansk som reserve: fjern filteret i `hentIndex`). «Mere grønt» er ikke oversat. «Fortsæt», en timer eller print-flere til en ikke-oversat ret giver «findes ikke». Ingen person har læst oversættelserne igennem.
+
 ## 07-12-2026 kl. 23:42: v18 «ugebånd på forsiden» er udgivet (pushet af Claude efter regel 7)
 
 - **Hvad:** ugens dage står øverst på børnenes forside og afløser «I dag»-kortet (spec: `D:\Claude\Info\research-0612\tumbi-forside-ugeplan.md`). Dagens ret er stor; tidligere dage har ✓, når retten blev lavet. Næste uges plan vises som «Næste uge». Uden plan: «Ingen ugeplan endnu» og «Hent fra telefonen». Lave skærme (den eksisterende `max-height: 520px` i landskab) viser kun «I dag». Forsiden tegnes igen ved midnat og når appen kommer frem en ny dag. «Voksne: hold» hedder nu «Ugeplan: hold». Ingen ændring i gemte data.

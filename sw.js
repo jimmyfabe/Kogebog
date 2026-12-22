@@ -11,7 +11,7 @@
 const PRAEFIKS = 'kog-';
 const INDHOLD = '4585c61de591aa61'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
-const LYD = '7b503e0be6847e32'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
+const LYD = '768a6c332b2f2448'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
 const HENT_MS = 4000; // så længe venter en lydfil (før iPad-stemmen tager over) eller en opskrift (før cachen) på nettet
 const LANGSOM_MS = 30000; // så længe tager opskrifterne cachen med det samme, efter at nettet ikke svarede inden for HENT_MS
@@ -442,6 +442,7 @@ const FILER = [
   'opskrifter/pizzapasta-i-fad.json', 'grafik/ret-pizzapasta-i-fad.webp',
   'opskrifter/boller-i-karry.json', 'grafik/ret-boller-i-karry.webp',
   'grafik/verbum-si-daase.svg', 'grafik/verbum-skylle.svg', 'grafik/verbum-plukke.svg',
+  'opskrifter/sunde-boenneboller.json', 'grafik/ret-sunde-boenneboller.webp',
 ];
 
 const iScope = (url) => url.href.startsWith(self.registration.scope);
