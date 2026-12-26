@@ -43,6 +43,7 @@ function falskeCaches(start = {}, { putFejl = null } = {}) {
         m.set(absolut(req), res);
       },
       async delete(req) { return m.delete(absolut(req)); },
+      async keys() { return [...m.keys()].map((url) => ({ url })); },
     };
   };
   for (const [navn, filer] of Object.entries(start)) {
@@ -59,14 +60,16 @@ function falskeCaches(start = {}, { putFejl = null } = {}) {
 
 // ur: falsk setTimeout/clearTimeout (standard: de rigtige), så testen selv kan lade tiden gå. naa: falsk Date.now()
 // kilde: sw.js, som den ser ud i en anden udgave (standard: filen på disken)
-function lavSw({ caches, fetch, ur = { setTimeout, clearTimeout }, naa, kilde = KILDE }) {
+// vinduer: appens åbne sider (clients.matchAll), der får beskeder fra installationen
+function lavSw({ caches, fetch, ur = { setTimeout, clearTimeout }, naa, kilde = KILDE, vinduer = [] }) {
   const haendelser = {};
+  const kald = { skipWaiting: 0 };
   const self = {
     addEventListener: (type, fn) => { haendelser[type] = fn; },
     registration: { scope: SCOPE },
     location: { origin: ORIGIN },
-    clients: { claim: async () => {} },
-    skipWaiting: async () => {},
+    clients: { claim: async () => {}, matchAll: async (valg) => (valg && valg.includeUncontrolled ? vinduer : []) },
+    skipWaiting: async () => { kald.skipWaiting++; },
   };
   const ctx = vm.createContext({ self, caches, fetch, Request: SwRequest, Response, URL, AbortController, console, setTimeout: ur.setTimeout, clearTimeout: ur.clearTimeout,
     crypto: globalThis.crypto, TextEncoder, TextDecoder,
@@ -74,7 +77,7 @@ function lavSw({ caches, fetch, ur = { setTimeout, clearTimeout }, naa, kilde = 
   vm.runInContext(kilde + '\n;globalThis.__FILER = FILER; globalThis.__VERSION = VERSION; globalThis.__INDHOLD = typeof INDHOLD === \'undefined\' ? undefined : INDHOLD;'
     + ' globalThis.__LYD = typeof LYD === \'undefined\' ? undefined : LYD; globalThis.__LYD_CACHE = typeof LYD_CACHE === \'undefined\' ? undefined : LYD_CACHE;', ctx);
   return { haendelser, FILER: ctx.__FILER, VERSION: ctx.__VERSION, INDHOLD: ctx.__INDHOLD, LYD: ctx.__LYD, LYD_CACHE: ctx.__LYD_CACHE, hashAf: ctx.hashAf,
-    filTilUdgave: ctx.filTilUdgave };
+    gemtFil: ctx.gemtFil, hentFil: ctx.hentFil, kald };
 }
 
 function haendelse(req) {
@@ -182,11 +185,11 @@ test('install gemmer alle filer — eller ingen, hvis én mangler', async () => 
   assert.ok(caches.lagre.get(VERSION).has(SCOPE + INDHOLD_FIL), 'sw-indhold.json gemmes');
 
   const caches2 = falskeCaches();
-  const sw2 = lavSw({ caches: caches2, fetch: medIndhold(() => 'x', (sti) => (sti === 'app.css' ? new Response('', { status: 404 }) : ok('x'))) });
+  const sw2 = lavSw({ caches: caches2, ur: UDEN_PAUSE, fetch: medIndhold(() => 'x', (sti) => (sti === 'app.css' ? new Response('', { status: 404 }) : ok('x'))) });
   const h2 = haendelse(null);
   sw2.haendelser.install(h2);
   await assert.rejects(Promise.all(h2.ventet), /Mangler: app\.css/);
-  assert.equal(caches2.lagre.size, 0);
+  assert.deepEqual([...caches2.lagre.keys()], ['kog-delvis'], 'kun den midlertidige cache, ingen udgave');
 });
 
 // Code review M2 (19-11): med «reload» hentede installationen alle filer forfra (18,9 MB, ingen 304), og på 4G blev den
@@ -237,8 +240,10 @@ const serverFor = (u, hentet) => async (req) => {
   if (u.manifest === null) return new Response('', { status: 404 });
   return ok(typeof u.manifest === 'string' ? u.manifest : JSON.stringify(u.manifest));
 };
+// Pauserne mellem to forsøg på samme fil går med det samme
+const UDEN_PAUSE = { setTimeout: (fn) => setTimeout(fn, 0), clearTimeout };
 async function installer(caches, u, hentet = []) {
-  const sw = lavSw({ caches, kilde: swI(u.indhold), fetch: serverFor(u, hentet) });
+  const sw = lavSw({ caches, kilde: swI(u.indhold), fetch: serverFor(u, hentet), ur: UDEN_PAUSE });
   const h = haendelse(null);
   sw.haendelser.install(h);
   await Promise.all(h.ventet);
@@ -295,7 +300,7 @@ test('ved tvivl om den forrige udgave hentes filen, og uden den nyes sw-indhold.
     await installer(caches, u1);
     const hentet = [];
     await assert.rejects(installer(caches, ens(manifest), hentet), /sw-indhold\.json mangler eller hører til en anden sw\.js/, hvad);
-    assert.deepEqual(hentet.map((x) => x.sti), [INDHOLD_FIL], hvad + ': kun sw-indhold.json hentes');
+    assert.deepEqual(hentet.map((x) => x.sti), [INDHOLD_FIL, INDHOLD_FIL, INDHOLD_FIL], hvad + ': kun sw-indhold.json hentes, tre forsøg (v20.1)');
     forrigeUrørt(caches, hvad);
   }
   // En CDN-kant med den forrige udgave sender både dens sw-indhold.json og dens app.css, mens den nye sw.js har en ny app.css.
@@ -328,9 +333,9 @@ test('en hentet fil med en anden hash end sw-indhold.json: installationen fejler
   const u1 = udgivelse(FILER, FORRIGE, { 'app.css': 'app.css v2' });
   let caches = falskeCaches();
   await assert.rejects(installer(caches, { ...u1, fil: (f) => (f === 'app.css' ? 'app.css v1' : u1.fil(f)) }), /Forkert indhold: app\.css/);
-  assert.equal(caches.lagre.size, 0, 'uden en forrige udgave: intet gemmes');
-  // De rigtige bytes giver en installation
-  assert.equal((await installer(caches, u1)).length, FILER.length);
+  assert.deepEqual([...caches.lagre.keys()], ['kog-delvis'], 'uden en forrige udgave: kun den midlertidige cache, ingen udgave');
+  // De rigtige bytes giver en installation, og kun den fil hentes: resten er gemt fra første forsøg (v20.1)
+  assert.deepEqual((await installer(caches, u1)).map((x) => x.sti), ['app.css']);
   assert.ok(harManifest(caches, FORRIGE), 'sw-indhold.json gemmes efter en hel installation');
 
   // Med en forrige udgave: den nye udgave ændrer app.css, men serveren sender den forrige. Installationen fejler, og den
@@ -382,25 +387,21 @@ test('en genbrugt opskrift, som netværk først har skrevet om, tjekkes mod sin 
 // v17 (code review af v14, LAV: «vagten hashFor(forrige.m, f) === h»). Forenklingen i 0936806 fjernede «h !== null», så
 // en fil uden hash i både den nye og den forrige sw-indhold.json gav null === null: filen blev genbrugt fra den forrige cache
 // uden tjek (ikke en opskrift). nytIndhold godtager kun en komplet sw-indhold.json (komplet, LAV 1), så det kan ikke ske i en
-// installation i dag, men filTilUdgave må ikke selv stole på det: ved tvivl hentes filen, og uden en hash kan den ikke
-// tjekkes, så den er forkert, og installationen fejler
-test('filTilUdgave genbruger aldrig en fil uden hash, heller ikke når den mangler i begge sw-indhold.json', async () => {
-  const caches = falskeCaches({ ['kog-' + FORRIGE]: { 'app.css': 'app.css gammel' } });
+// installation i dag, men gemtFil og hentFil (før v20.1 filTilUdgave) må ikke selv stole på det: ved tvivl hentes filen, og uden
+// en hash kan den ikke tjekkes, så den er forkert, og installationen fejler
+test('en fil uden hash genbruges aldrig, heller ikke når den mangler i begge sw-indhold.json, og den hentede er forkert', async () => {
+  const caches = falskeCaches({ ['kog-' + FORRIGE]: { 'app.css': 'app.css gammel' }, 'kog-delvis': { 'app.css': 'app.css halv' } });
   const hentet = [];
-  const sw = lavSw({ caches, fetch: async (req) => { hentet.push(absolut(req)); return ok('app.css ny'); } });
-  assert.equal(typeof sw.filTilUdgave, 'function', 'sw.js skal have filTilUdgave(f, nyt, forrige)');
+  const sw = lavSw({ caches, ur: UDEN_PAUSE, fetch: async (req) => { hentet.push(absolut(req)); return ok('app.css ny'); } });
   const forrige = { cache: await caches.open('kog-' + FORRIGE), m: { indhold: FORRIGE, filer: {} } };
-  const r = await sw.filTilUdgave('app.css', { indhold: NY, filer: {} }, forrige);
-  assert.deepEqual(hentet, [SCOPE + 'app.css'], 'filen hentes fra nettet, ikke fra den forrige cache');
+  const delvis = await caches.open('kog-delvis');
+  const nyt = { indhold: NY, filer: {} };
+  assert.equal(await sw.gemtFil('app.css', nyt, forrige, delvis), null, 'hverken fra den forrige cache eller fra et tidligere forsøg');
+  const r = await sw.hentFil('app.css', nyt, delvis);
+  assert.deepEqual(hentet, [SCOPE + 'app.css', SCOPE + 'app.css', SCOPE + 'app.css'], 'tre forsøg');
   assert.equal(await r.svar.text(), 'app.css ny');
   assert.equal(r.forkert, true, 'uden en hash kan filen ikke tjekkes');
-  // Samme hash i begge: genbrugt som før, uden fetch
-  hentet.length = 0;
-  const h = filHash('app.css', 'app.css gammel');
-  const genbrugt = await sw.filTilUdgave('app.css', { indhold: NY, filer: { 'app.css': h } }, { ...forrige, m: { indhold: FORRIGE, filer: { 'app.css': h } } });
-  assert.deepEqual(hentet, []);
-  assert.equal(await genbrugt.svar.text(), 'app.css gammel');
-  assert.equal(genbrugt.forkert, false);
+  assert.equal(await (await delvis.match('app.css')).text(), 'app.css halv', 'en forkert fil gemmes ikke');
 });
 
 // Code review L4 (v13b, 20-11): dækning af det, der allerede virker (reviewets scenarie 3-6). Kun en hel installation
@@ -409,7 +410,7 @@ const TREDJE = '3333333333333333';
 test('en afbrudt installation efterlader en halv cache uden sw-indhold.json, og den næste udgave springer den over', async () => {
   const { FILER } = lavSw({ caches: falskeCaches(), fetch: async () => ok('') });
   let afbryd = true;
-  const caches = falskeCaches({}, { putFejl: (navn, n) => afbryd && navn === 'kog-' + NY && n === 100 });
+  const caches = falskeCaches({}, { putFejl: (navn, n) => afbryd && navn === 'kog-' + NY && n >= 100 }); // også andet forsøg, når kog-delvis er slettet (v20.1)
   await installer(caches, udgivelse(FILER, FORRIGE));
   await assert.rejects(installer(caches, udgivelse(FILER, NY, { 'app.css': 'app.css v2', 'js/version.js': 'v ny' })), /fuld/);
   assert.ok(caches.lagre.get('kog-' + NY)?.size > 0, 'den halve cache har filer');
@@ -424,7 +425,7 @@ test('en afbrudt installation efterlader en halv cache uden sw-indhold.json, og 
 test('en genoptaget installation af samme udgave skriver den halve cache helt og gemmer sw-indhold.json til sidst', async () => {
   const { FILER } = lavSw({ caches: falskeCaches(), fetch: async () => ok('') });
   let afbryd = true;
-  const caches = falskeCaches({}, { putFejl: (navn, n) => afbryd && navn === 'kog-' + NY && n === 50 });
+  const caches = falskeCaches({}, { putFejl: (navn, n) => afbryd && navn === 'kog-' + NY && n >= 50 });
   await installer(caches, udgivelse(FILER, FORRIGE));
   const ny = udgivelse(FILER, NY, { 'app.css': 'app.css v2' });
   await assert.rejects(installer(caches, ny), /fuld/);
@@ -455,6 +456,229 @@ test('med to gamle udgaver genbruges fra den nyeste, der har et sw-indhold.json,
   await (await caches.open('kog-' + NY)).put(INDHOLD_FIL, ok(JSON.stringify({ indhold: 'forkert', filer: {} })));
   hentet = await installer(caches, udgivelse(FILER, TREDJE, { 'js/version.js': 'v tredje' }));
   assert.deepEqual(hentet.map((x) => x.sti), ['js/version.js']);
+});
+
+// ---------- Selv-reparation (v20.1, 26-12-2026) ----------
+// Ejerens iPad fik ikke en ny udgave. Installationen var alt eller intet i ét hug: svarede en CDN-kant stadig med den gamle
+// udgave af én fil (Pages har max-age=600, og hverken «no-cache» eller en søgestreng går uden om den, målt med curl 26-12),
+// eller faldt nettet ud, blev alt det hentede smidt væk. Nu gemmes hver hentet fil med den rigtige hash i «kog-delvis», så
+// næste forsøg kun henter resten, og en fil prøves tre gange. En halv udgave tager stadig aldrig over
+const DELVIS = 'kog-delvis';
+const AENDRET = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ['js/' + ['tid', 'tekst', 'model', 'groent', 'dom', 'lager', 'tale', 'timer', 'hold', 'voksen', 'data', 'version'][i] + '.js', 'v2 nr. ' + i]));
+const aendrede = Object.keys(AENDRET).sort();
+const FILER_NU = () => lavSw({ caches: falskeCaches(), fetch: async () => ok('') }).FILER;
+
+// En server, der kan svare forkert, og en installation, man kan se på undervejs. svar(sti, nr): svaret på det nr. kald til
+// stien (undefined: filen, som den er i udgaven). Svar: { loefte, hentet, sw }
+function installation(caches, u, { svar = () => undefined, vinduer, ur = UDEN_PAUSE } = {}) {
+  const hentet = [];
+  const antal = new Map();
+  const normal = serverFor(u, []);
+  const sw = lavSw({ caches, kilde: swI(u.indhold), vinduer, ur, fetch: async (req) => {
+    const sti = absolut(req).slice(SCOPE.length) || './';
+    const nr = (antal.get(sti) || 0) + 1;
+    antal.set(sti, nr);
+    if (sti !== INDHOLD_FIL) hentet.push(sti);
+    const r = svar(sti, nr);
+    if (r instanceof Error) throw r;
+    return r === undefined ? normal(req) : r;
+  } });
+  const h = haendelse(null);
+  sw.haendelser.install(h);
+  return { loefte: Promise.all(h.ventet), hentet, sw };
+}
+const unikke = (l) => [...new Set(l)].sort();
+async function helUdgave(caches, u, FILER) {
+  assert.ok(harManifest(caches, u.indhold), 'sw-indhold.json er gemt');
+  const cache = await caches.open('kog-' + u.indhold);
+  for (const f of FILER) assert.equal(await (await cache.match(f)).text(), u.fil(f), f);
+}
+// Den gamle udgave er hel og urørt, og den nye har intet sw-indhold.json og har ikke taget over
+async function gammelUroert(caches, u1, FILER, ny, kald) {
+  await helUdgave(caches, u1, FILER);
+  assert.equal(harManifest(caches, ny), false, 'den nye udgave er ikke hel');
+  if (kald) assert.equal(kald.skipWaiting, 0, 'en halv udgave må ikke tage over');
+}
+async function medGammel(valg) {
+  const FILER = FILER_NU();
+  const caches = falskeCaches({}, valg);
+  const u1 = udgivelse(FILER, FORRIGE);
+  await installer(caches, u1);
+  return { FILER, caches, u1, ny: udgivelse(FILER, NY, AENDRET) };
+}
+
+test('selv-reparation: en fil, der er forkert på serveren i starten og rigtig kort efter, vælter ikke installationen', async () => {
+  const { FILER, caches, ny } = await medGammel();
+  const { loefte, hentet, sw } = installation(caches, ny, { svar: (sti, nr) => (sti === 'js/version.js' && nr <= 2 ? ok('js/version.js v1') : undefined) });
+  await loefte;
+  assert.equal(hentet.filter((x) => x === 'js/version.js').length, 3, 'prøvet igen to gange');
+  assert.deepEqual(unikke(hentet), aendrede, 'kun de ændrede filer hentes');
+  await helUdgave(caches, ny, FILER);
+  assert.equal(sw.kald.skipWaiting, 1);
+  assert.equal(caches.lagre.has(DELVIS), false, 'den midlertidige cache er væk bagefter');
+});
+
+test('selv-reparation: er filen forkert hele forsøget, henter næste forsøg kun den', async () => {
+  const { FILER, caches, u1, ny } = await medGammel();
+  const foerste = installation(caches, ny, { svar: (sti) => (sti === 'js/version.js' ? ok('js/version.js v1') : undefined) });
+  await assert.rejects(foerste.loefte, /Forkert indhold: js\/version\.js/);
+  await gammelUroert(caches, u1, FILER, NY, foerste.sw.kald);
+  assert.equal(await (await caches.open(DELVIS)).match('js/version.js'), undefined, 'en forkert fil gemmes ikke');
+  const anden = installation(caches, ny);
+  await anden.loefte;
+  assert.deepEqual(anden.hentet, ['js/version.js'], 'kun den fil, der manglede');
+  await helUdgave(caches, ny, FILER);
+});
+
+test('selv-reparation: falder nettet ud midt i det hele, stopper forsøget hurtigt, og næste henter kun resten', async () => {
+  const { FILER, caches, u1, ny } = await medGammel();
+  const FOER = 5;
+  let n = 0;
+  const foerste = installation(caches, ny, { svar: () => { n++; return n > FOER + 1 ? new TypeError('Load failed') : undefined; } }); // + sw-indhold.json
+  await assert.rejects(foerste.loefte, /Intet svar: /);
+  await gammelUroert(caches, u1, FILER, NY, foerste.sw.kald);
+  const gemte = [...(caches.lagre.get(DELVIS) ?? new Map()).keys()].map((x) => x.slice(SCOPE.length));
+  assert.equal(gemte.length, FOER, 'de hentede filer er gemt');
+  const anden = installation(caches, ny);
+  await anden.loefte;
+  assert.deepEqual(unikke(anden.hentet), aendrede.filter((f) => !gemte.includes(f)), 'kun resten hentes');
+  assert.equal(anden.hentet.length, aendrede.length - FOER);
+  await helUdgave(caches, ny, FILER);
+  // Første installation uden net: ikke 735 filer × 3 forsøg, men højst dem, der allerede var i gang
+  const tom = falskeCaches();
+  const uden = installation(tom, ny, { svar: (sti) => (sti === INDHOLD_FIL ? undefined : new TypeError('Load failed')) });
+  await assert.rejects(uden.loefte, /Intet svar: /);
+  assert.ok(uden.hentet.length <= 8 * 3, 'højst 8 filer × 3 forsøg, når nettet er væk (' + uden.hentet.length + ')');
+});
+
+test('selv-reparation: bliver appen lukket midt i hentningen, fortsætter en ny start, hvor den gamle slap', async () => {
+  const { FILER, caches, u1, ny } = await medGammel();
+  let sluppet = 0;
+  // Efter 7 filer svarer serveren aldrig: iPad'en er låst, og service workeren dør uden at nå en fejl
+  const doed = installation(caches, ny, { svar: (sti) => (sti !== INDHOLD_FIL && ++sluppet > 7 ? new Promise(() => {}) : undefined) });
+  let faerdig = false;
+  doed.loefte.then(() => { faerdig = true; }, () => { faerdig = true; });
+  for (let i = 0; i < 200 && (caches.lagre.get(DELVIS)?.size ?? 0) < 7; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.equal(faerdig, false);
+  assert.equal(caches.lagre.get(DELVIS)?.size, 7);
+  await gammelUroert(caches, u1, FILER, NY, doed.sw.kald);
+  // En ny service worker (nyt hukommelse, samme cacher)
+  const igen = installation(caches, ny);
+  await igen.loefte;
+  assert.equal(igen.hentet.length, aendrede.length - 7, 'kun resten hentes');
+  await helUdgave(caches, ny, FILER);
+});
+
+test('selv-reparation: to installationer af samme udgave på samme tid (to faner) ødelægger ikke hinanden', async () => {
+  const { FILER, caches, ny } = await medGammel();
+  const to = [installation(caches, ny), installation(caches, ny)];
+  await Promise.all(to.map((x) => x.loefte));
+  await helUdgave(caches, ny, FILER);
+  const h = haendelse(null);
+  to[1].sw.haendelser.activate(h);
+  await Promise.all(h.ventet);
+  assert.deepEqual((await caches.keys()).filter((k) => k.startsWith('kog-')), ['kog-' + NY], 'kun den nye udgave er tilbage');
+  await helUdgave(caches, ny, FILER);
+});
+
+test('selv-reparation: er der ikke plads til den midlertidige cache, installeres udgaven alligevel', async () => {
+  const { FILER, caches, ny } = await medGammel({ putFejl: (navn) => navn === DELVIS });
+  const { loefte, hentet } = installation(caches, ny);
+  await loefte;
+  assert.deepEqual(unikke(hentet), aendrede);
+  await helUdgave(caches, ny, FILER);
+});
+
+test('selv-reparation: løber lageret fuldt til sidst, gives den midlertidige caches plads fri, og udgaven bliver hel', async () => {
+  let caches;
+  const m = await medGammel({ putFejl: (navn, n) => navn === 'kog-' + NY && n > 100 && caches.lagre.has(DELVIS) });
+  caches = m.caches;
+  const { loefte } = installation(caches, m.ny);
+  await loefte;
+  await helUdgave(caches, m.ny, m.FILER);
+});
+
+test('selv-reparation: er lageret helt fuldt, står den gamle udgave urørt, siden får det at vide, og med plads igen lykkes det', async () => {
+  let fuld = true;
+  const { FILER, caches, u1, ny } = await medGammel({ putFejl: (navn, n) => fuld && navn === 'kog-' + NY && n > 50 });
+  const beskeder = [];
+  const vindue = { postMessage: (b) => beskeder.push(b) };
+  const foerste = installation(caches, ny, { vinduer: [vindue] });
+  await assert.rejects(foerste.loefte, /fuld/);
+  await gammelUroert(caches, u1, FILER, NY, foerste.sw.kald);
+  assert.deepEqual({ ...beskeder.at(-1) }, { type: 'kog-opdatering', fejl: 'plads' });
+  fuld = false;
+  await installation(caches, ny).loefte;
+  await helUdgave(caches, ny, FILER);
+});
+
+test('selv-reparation: højst 8 filer hentes ad gangen', async () => {
+  const FILER = FILER_NU();
+  const u = udgivelse(FILER, NY);
+  let igang = 0;
+  let flest = 0;
+  const { loefte } = installation(falskeCaches(), u, { svar: async (sti) => {
+    if (sti === INDHOLD_FIL) return serverFor(u, [])(new SwRequest(sti));
+    igang++;
+    flest = Math.max(flest, igang);
+    await new Promise((r) => setTimeout(r, 0));
+    igang--;
+    return ok(u.fil(sti));
+  } });
+  await loefte;
+  assert.ok(flest > 1 && flest <= 8, 'flest på én gang: ' + flest);
+});
+
+// En installation, der blev afbrudt, og derefter en endnu nyere udgave: det gemte bruges kun, når hashen passer til den nyeste
+test('selv-reparation: det gemte bruges kun, når det passer til den udgave, der installeres', async () => {
+  const { FILER, caches, ny } = await medGammel();
+  await assert.rejects(installation(caches, ny, { svar: (sti) => (sti === 'js/version.js' ? new Response('', { status: 404 }) : undefined) }).loefte, /Mangler: js\/version\.js/);
+  assert.equal(caches.lagre.get(DELVIS)?.size, aendrede.length - 1);
+  // En fil i den midlertidige cache er ødelagt, og i den nyeste udgave er js/dom.js ændret igen
+  await (await caches.open(DELVIS)).put('js/tid.js', ok('ødelagt'));
+  const nyere = udgivelse(FILER, TREDJE, { ...AENDRET, 'js/dom.js': 'v3' });
+  const { loefte, hentet } = installation(caches, nyere);
+  await loefte;
+  assert.deepEqual(unikke(hentet), ['js/dom.js', 'js/tid.js', 'js/version.js']);
+  await helUdgave(caches, nyere, FILER);
+});
+
+// En ældre udgaves activate sletter alle andre «kog-»-cacher. Sker det midt i installationen, er cachen under navnet tom
+test('selv-reparation: er den nye udgaves cache forsvundet undervejs, tager den ikke over', async () => {
+  const { FILER, caches, u1, ny } = await medGammel();
+  const aegteOpen = caches.open;
+  let foerste = true;
+  caches.open = async (navn) => {
+    const c = await aegteOpen(navn);
+    if (navn !== 'kog-' + NY || !foerste) return c;
+    foerste = false;
+    return { ...c, put: async (req, res) => { await c.put(req, res); if (absolut(req).endsWith(INDHOLD_FIL)) caches.lagre.delete('kog-' + NY); } };
+  };
+  const { loefte, sw } = installation(caches, ny);
+  await assert.rejects(loefte, /ikke hel/);
+  await gammelUroert(caches, u1, FILER, NY, sw.kald);
+});
+
+test('installationen fortæller de åbne sider, hvor langt den er, og en side, der ikke kan nås, stopper den ikke', async () => {
+  const FILER = FILER_NU();
+  const beskeder = [];
+  const vinduer = [{ postMessage: (b) => beskeder.push(b) }, { postMessage: () => { throw new Error('væk'); } }];
+  await installation(falskeCaches(), udgivelse(FILER, NY), { vinduer }).loefte;
+  assert.ok(beskeder.length >= 2, 'mindst den første og den sidste');
+  assert.ok(beskeder.length < FILER.length, 'ikke én pr. fil');
+  assert.ok(beskeder.every((b) => b.type === 'kog-opdatering' && b.alle === FILER.length));
+  assert.deepEqual(beskeder.map((b) => b.faerdig), beskeder.map((b) => b.faerdig).sort((a, b) => a - b), 'tallet går kun op');
+  assert.equal(beskeder.at(-1).faerdig, FILER.length);
+});
+
+test('en ventende udgave tager over, når appen beder om det', async () => {
+  const { haendelser, kald } = lavSw({ caches: falskeCaches(), fetch: async () => ok('') });
+  assert.equal(typeof haendelser.message, 'function');
+  haendelser.message({ ...haendelse(null), data: { type: 'andet' } });
+  haendelser.message({ ...haendelse(null), data: null });
+  assert.equal(kald.skipWaiting, 0);
+  haendelser.message({ ...haendelse(null), data: { type: 'kog-tag-over' } });
+  assert.equal(kald.skipWaiting, 1);
 });
 
 // Hashen i sw.js og vaerktoej/sw-indhold.js skal være den samme for hver fil, ellers fejler hver installation (eller

@@ -246,6 +246,10 @@
 .brug-kort { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: var(--kant); border-radius: 16px; background: var(--sennep-lys); font-size: 18px; font-weight: 750; }
 /* Nederst under «Mere»: versionsnummeret, som i børneforsidens fod */
 .voksen-version { font-size: 16px; font-weight: 700; color: var(--kakao-blid); }
+/* Nummeret og «Hent ny udgave» på én linje, når der er plads, og svaret på sin egen linje. Dens plads er sat af, så intet
+   rykker sig, når svaret kommer */
+.voksen-udgave { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.udgave-status { flex: 1 0 100%; min-height: 1.35em; font-size: 16px; line-height: 1.35; font-weight: 700; color: var(--kakao-blid); }
 
 @media (prefers-reduced-motion: reduce) {
   .voksen-filtre > summary::before { transition: none; }

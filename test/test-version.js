@@ -55,18 +55,23 @@ const vKilde = laes(VERSIONSFIL);
 const uFund = [...vKilde.matchAll(U_LINJE)];
 const iFund = [...vKilde.matchAll(I_LINJE)];
 const UDGAVE = uFund.length ? uFund[0][1] : '';
-const uM = /^v(\d+) · (\d{2})-(\d{2})-(\d{4})$/.exec(UDGAVE);
-const iM = /^v(\d+):([0-9a-f]{16})$/.exec(iFund.length ? iFund[0][1] : '');
+// Nummeret er et helt tal (v20) eller en rettelse til det (v20.1), og v20 < v20.1 < v20.10 < v21
+const NR = '(\\d+(?:\\.[1-9]\\d*)?)';
+const som = (nr) => nr.split('.').map(Number);
+const hoejere = (a, b) => { const [a1, a2 = 0] = som(a), [b1, b2 = 0] = som(b); return a1 > b1 || (a1 === b1 && a2 > b2); };
+const naeste = (nr) => String(som(nr)[0] + 1);
+const uM = new RegExp('^v' + NR + ' · (\\d{2})-(\\d{2})-(\\d{4})$').exec(UDGAVE);
+const iM = new RegExp('^v' + NR + ':([0-9a-f]{16})$').exec(iFund.length ? iFund[0][1] : '');
 const dato = (m) => m[4] + m[3] + m[2]; // ÅÅÅÅMMDD, så datoer kan sammenlignes som tekst
 
 // Mains nummer (det udgivne): 0, når main findes uden js/version.js, og null uden git eller main
 const vis = (f) => execFileSync('git', ['-C', ROD, 'show', 'main:./' + f], { stdio: ['ignore', 'pipe', 'ignore'] });
-let mU = null, mainNr = null;
+let mU = null, mainNr = null; // tekst som '20' eller '20.1'
 try {
   execFileSync('git', ['-C', ROD, 'rev-parse', '--verify', '--quiet', 'main^{commit}'], { stdio: 'ignore' });
-  mainNr = 0;
-  try { mU = /^export const UDGAVE = 'v(\d+) · (\d{2})-(\d{2})-(\d{4})';/m.exec(lf(vis(VERSIONSFIL).toString('utf8'))); } catch { /* main har ingen js/version.js */ }
-  if (mU) mainNr = +mU[1];
+  mainNr = '0';
+  try { mU = new RegExp("^export const UDGAVE = 'v" + NR + " · (\\d{2})-(\\d{2})-(\\d{4})';", 'm').exec(lf(vis(VERSIONSFIL).toString('utf8'))); } catch { /* main har ingen js/version.js */ }
+  if (mU) mainNr = mU[1];
 } catch { /* ingen git eller ingen main */ }
 
 // Alle FILER fra main i ét git-kald (én «git show» pr. fil tog ca. 20 s): fil → Buffer, eller null, når main ikke har filen
@@ -85,11 +90,20 @@ function filerFraMain() {
   return filer;
 }
 
-test('UDGAVE står én gang og har formen v<nr> · DD-MM-ÅÅÅÅ med en rigtig dato, der ikke er i fremtiden', () => {
+test('UDGAVE står én gang og har formen v<nr> (v20 eller v20.1) · DD-MM-ÅÅÅÅ med en rigtig dato, der ikke er i fremtiden', () => {
   assert.equal(uFund.length, 1, 'UDGAVE skal stå én gang i ' + VERSIONSFIL);
   assert.ok(uM, "UDGAVE har ikke formen v<nr> · DD-MM-ÅÅÅÅ: '" + UDGAVE + "'");
   const d = new Date(+uM[4], +uM[3] - 1, +uM[2]);
-  assert.ok(+uM[1] >= 1 && d.getDate() === +uM[2] && d.getMonth() === +uM[3] - 1 && d <= nu, 'datoen findes ikke eller er i fremtiden: ' + UDGAVE);
+  assert.ok(som(uM[1])[0] >= 1 && d.getDate() === +uM[2] && d.getMonth() === +uM[3] - 1 && d <= nu, 'datoen findes ikke eller er i fremtiden: ' + UDGAVE);
+});
+
+test('et rettelsesnummer (v20.1) er højere end v20 og lavere end v21', () => {
+  const raekke = ['9', '20', '20.1', '20.2', '20.10', '21'];
+  for (let i = 1; i < raekke.length; i++) {
+    assert.ok(hoejere(raekke[i], raekke[i - 1]) && !hoejere(raekke[i - 1], raekke[i]), raekke[i - 1] + ' < ' + raekke[i]);
+  }
+  assert.equal(hoejere('20.1', '20.1'), false);
+  for (const dum of ['v20. · 26-12-2026', 'v20.0 · 26-12-2026', 'v20.1.2 · 26-12-2026']) assert.equal(new RegExp('^v' + NR + ' ·').test(dum), false, dum);
 });
 
 test('UDGAVE_INDHOLD står én gang og har formen v<nr>:<16 tegn>', () => {
@@ -99,16 +113,16 @@ test('UDGAVE_INDHOLD står én gang og har formen v<nr>:<16 tegn>', () => {
 
 test('filerne er ikke ændret uden et nyt versionsnummer', () => {
   assert.ok(uM && iM, 'kan ikke regnes, se fejlene ovenfor');
-  const h = fingeraftryk(), vNr = +uM[1], iNr = +iM[1];
-  assert.ok(iNr <= vNr, 'nummeret må ikke gå ned: UDGAVE er v' + vNr + ', men UDGAVE_INDHOLD er sat for v' + iNr);
+  const h = fingeraftryk(), vNr = uM[1], iNr = iM[1];
+  assert.ok(!hoejere(iNr, vNr), 'nummeret må ikke gå ned: UDGAVE er v' + vNr + ', men UDGAVE_INDHOLD er sat for v' + iNr);
   if (iM[2] === h) {
     assert.equal(iNr, vNr, "nummeret er hævet uden ændrede filer. Sæt UDGAVE_INDHOLD i js/version.js til 'v" + vNr + ':' + h + "'");
-  } else if (iNr === vNr && mainNr !== null && vNr > mainNr) {
+  } else if (iNr === vNr && mainNr !== null && hoejere(vNr, mainNr)) {
     // Nummeret hæves én gang pr. udgivelse: v<vNr> er ikke på main endnu, så kun fingeraftrykket skal skrives om
-    assert.fail('filerne er ændret, men v' + vNr + ' er ikke udgivet endnu (main har ' + (mainNr ? 'v' + mainNr : 'intet nummer') +
+    assert.fail('filerne er ændret, men v' + vNr + ' er ikke udgivet endnu (main har ' + (mU ? 'v' + mainNr : 'intet nummer') +
       "). Sæt UDGAVE_INDHOLD i js/version.js til 'v" + vNr + ':' + h + "'");
   } else if (iNr === vNr) {
-    assert.fail('filerne er ændret siden v' + iNr + ', men nummeret er det samme. ' + nyeLinjer(vNr + 1, h));
+    assert.fail('filerne er ændret siden v' + iNr + ', men nummeret er det samme. ' + nyeLinjer(naeste(vNr), h));
   } else {
     assert.fail('filerne er ændret, og nummeret er hævet til v' + vNr + ". Sæt UDGAVE_INDHOLD i js/version.js til 'v" + vNr + ':' + h + "'");
   }
@@ -123,9 +137,9 @@ test('nummeret er hævet siden main', (t) => {
   const fra = filerFraMain();
   const hMain = FILER.every((f) => fra.get(f)) ? fingeraftryk((f) => fra.get(f)) : null; // null: en fil mangler på main
   if (hMain === fingeraftryk()) return; // samme filer som main
-  const mNr = +mU[1];
-  assert.ok(+uM[1] > mNr && dato(uM) >= dato(mU), 'filerne er ændret siden main (v' + mNr + ' · ' + mU[2] + '-' + mU[3] + '-' + mU[4] +
-    '), men nummeret er ' + UDGAVE + '. ' + nyeLinjer(mNr + 1, fingeraftryk()));
+  const mNr = mU[1];
+  assert.ok(hoejere(uM[1], mNr) && dato(uM) >= dato(mU), 'filerne er ændret siden main (v' + mNr + ' · ' + mU[2] + '-' + mU[3] + '-' + mU[4] +
+    '), men nummeret er ' + UDGAVE + '. ' + nyeLinjer(naeste(mNr), fingeraftryk()));
 });
 
 // Kommentarer fjernes først, så et udkommenteret kald ikke tæller

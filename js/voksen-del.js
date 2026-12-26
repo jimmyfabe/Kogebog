@@ -46,6 +46,7 @@ import { rute as ugeRute, retterTilBoern, BOERN_KORT, glemVisning, ugeIndhold, u
   laastPlanSkaerm, laesLink, brugLink, kopierLink, beskedBoks, planForm, hentPlan } from './ugeplan.js';
 import { ukendtTekst, GAMMEL_TEKST } from './plankode.js';
 import { UDGAVE } from './version.js';
+import * as Opdater from './opdater.js';
 
 export const LUK_MS = 10 * 60 * 1000;   // voksendelen lukker efter 10 minutter uden tryk
 export { MAKS_PERSONER, UDVALG_MAKS };   // voksne og børn hver, og retter i udvalget: grænserne fra js/lager.js
@@ -871,8 +872,12 @@ function mereSkaerm(f) {
       el('h2', { class: 'voksen-afsnit', id: 'mere-enhed', tekst: tx('Denne skærm') }),
       enhedKontakt(),
       sprogValg()),
-    // Som nederst på børnenes forside (js/version.js): de voksnes skærm viser aldrig den, så nummeret står også her
-    el('p', { class: 'voksen-version', tekst: 'Version ' + UDGAVE }));
+    // Som nederst på børnenes forside (js/version.js): de voksnes skærm viser aldrig den, så nummeret og knappen til en ny
+    // udgave (js/opdater.js, hentNyUdgave i app.js) står også her
+    el('div', { class: 'voksen-udgave' },
+      el('p', { class: 'voksen-version', tekst: 'Version ' + UDGAVE }),
+      Opdater.nyKnap(K.knap(tx('Hent ny udgave'), { klasse: 'lille', ikonNavn: 'igen', onclick: K.hentNyUdgave })),
+      Opdater.nyLinje('p', 'udgave-status')));
 }
 
 // ---------- #/voksen/brug/<kode>: «Brug som ugeplan?» (docs/v16-to-skaerme.md, bud 3) ----------

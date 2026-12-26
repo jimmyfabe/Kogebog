@@ -2144,7 +2144,7 @@ test('bud 3: «Mere» → «Hent en ugeplan fra et link»: et felt og «Hent», 
   assert.equal(find(visAdresse('#/voksen/mere'), (e) => e.attr.id === 'plan-link-felt').length, 0);
 });
 
-test('bud 3: versionsnummeret står nederst under «Mere»', (t) => {
+test('bud 3: versionsnummeret står nederst under «Mere», og «Hent ny udgave» ved siden af (v20.1)', (t) => {
   t.after(() => V.rute('#/'));
   medOpskrifter();
   const skaerm = aabnSide('mere');
@@ -2152,7 +2152,12 @@ test('bud 3: versionsnummeret står nederst under «Mere»', (t) => {
   assert.equal(linje.length, 1);
   assert.equal(tekstAf(linje[0]), 'Version ' + UDGAVE);
   const indhold = medKlasse(skaerm, 'voksen-indhold')[0];
-  assert.equal(indhold.born.filter((e) => e && e.tag).at(-1), linje[0], 'sidst på siden');
+  const boks = indhold.born.filter((e) => e && e.tag).at(-1);
+  assert.equal(boks.className, 'voksen-udgave', 'sidst på siden');
+  assert.equal(boks.born[0], linje[0]);
+  assert.equal(boks.born[1].tag, 'button');
+  assert.equal(tekstAf(boks.born[1]), 'Hent ny udgave');
+  assert.equal(tekstAf(medKlasse(boks, 'udgave-status')[0]), '', 'intet svar, før nogen trykker');
 });
 
 test('bud 3: «Send til iPad\'en» på de voksnes skærm deler samme #/hent-link med en ugeplan-titel; andre enheder som før', async (t) => {

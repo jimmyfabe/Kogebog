@@ -91,6 +91,7 @@ export const EN = Object.freeze({
   "Bo, Rosa og Pip fejrer, at maden er færdig": "Bo, Rosa and Pip are cheering because the food is ready",
   "Færdig!": "Done!",
   "Godt gået. Velbekomme!": "Well done. Enjoy your meal!",
+  "Hent ny udgave": "Get the new version",
   "Ny udgave kunne ikke hentes kl. {kl}": "The new version could not be loaded at {kl}",
   // js/groent.js
   "Mere grønt: halvt kød, halvt røde linser": "More veg: half meat, half red lentils",
@@ -120,6 +121,15 @@ export const EN = Object.freeze({
   "Print de {n} retter": "Print the {n} dishes",
   "Én opskrift kunne ikke hentes og er ikke med. Genindlæs siden for at prøve igen.": "One recipe could not be loaded and is left out. Reload the page to try again.",
   "{n} opskrifter kunne ikke hentes og er ikke med. Genindlæs siden for at prøve igen.": "{n} recipes could not be loaded and are left out. Reload the page to try again.",
+  // js/opdater.js
+  "Leder…": "Looking…",
+  "Henter {faerdig} af {alle}": "Getting {faerdig} of {alle}",
+  "Klar. Starter igen…": "Ready. Starting again…",
+  "Klar. Starter igen, når timeren er stoppet": "Ready. Starts again when the timer is stopped",
+  "Du har den nyeste ({nr})": "You have the newest one ({nr})",
+  "Intet net": "No internet",
+  "Kunne ikke hente alt. Prøver igen om lidt": "Could not get everything. Trying again soon",
+  "Der er ikke plads nok på enheden. Slet noget, og prøv igen": "There is not enough space on this device. Delete something and try again",
   // js/print-uge.js
   "Tilbage til ugeplanen": "Back to the meal plan",
   "Print ugeplanen": "Print the meal plan",

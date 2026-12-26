@@ -22,6 +22,7 @@ import { formaterTid, varighed, varighedTale, idag, dagNavn } from './js/tid.js'
 import { minutterTekst, utenBloede, medBloede, kortNavn } from './js/tekst.js';
 import { holdSammen } from './js/indkoeb.js';
 import { UDGAVE } from './js/version.js';
+import * as Opdater from './js/opdater.js';
 import { soeg, soegeord } from './js/soeg.js';
 import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads, ugeBaandData } from './js/grupper.js';
 import { visRute, laesVisLink, portionerTil, udgaveDel, nDel, retDele, linkUdgave, printDel } from './js/vis.js';
@@ -461,10 +462,12 @@ function forside() {
   const nu = el('div', { class: 'forside-nu' }, el('div', { class: 'forside-timer' }, timerPille()), uge ? ugeBaand(uge) : null);
   // Røsts licens kræver, at man får at vide, at stemmen er en computerstemme, før den taler (sikkerhedsreview 20-10).
   // Før stod det kun på printet. Versionsnummeret står under, så den voksne kan se, om iPad'en har den nye udgave (js/version.js),
-  // og om en ny udgave ikke kunne hentes (udgaveFejlTekst)
+  // og hente en ny (js/opdater.js: linjen under nummeret og knappen). Knappen er rolig med vilje: den er ikke til børnene
   return el('main', { class: 'skaerm forside' }, top, nu, indhold, bund,
     el('p', { class: 'forside-fod', tekst: tx('Stemmen er en computerstemme (Røst\u00a0fra\u00a0Alexandra\u00a0Instituttet).') }),
-    el('p', { class: 'forside-fod forside-version', tekst: 'Version ' + UDGAVE }, el('span', { class: 'udgave-fejl', tekst: udgaveFejlTekst() })));
+    el('div', { class: 'forside-udgave' },
+      el('p', { class: 'forside-fod forside-version', tekst: 'Version ' + UDGAVE }, Opdater.nyLinje('span', 'udgave-fejl')),
+      Opdater.nyKnap(el('button', { type: 'button', class: 'udgave-knap', tekst: tx('Hent ny udgave'), onclick: klik(hentNyUdgave) }))));
 }
 
 // ---------- Gruppeskærmen ----------
@@ -1091,6 +1094,13 @@ let genindlaesOpgivet = false; // genindlæsningen skete ikke inden for GENINDLA
 const GENINDLAES_MS = 10000;
 let udgaveTjekket = false;  // forsidens ukendte grupper beder højst én gang pr. sideindlæsning om en ny udgave
 let udgaveFejl = null;      // klokkeslættet («18:41»), da en ny udgave sidst ikke kunne installeres (code review M1)
+// v20.1 (26-12): før spurgte appen kun ved indlæsning, og når den kom frem igen. En hentning, der fejlede, blev derfor ikke
+// prøvet igen, før nogen lukkede og åbnede appen, og der var ingen knap
+let registrering = null;    // navigator.serviceWorker.register: null, til den første er lykkedes
+let spoergUr = null;        // det næste spørgsmål af sig selv (planlaegSpoerg)
+let forsoegNr = 0;          // forsøg i træk, der skal følges op på (Opdater.venteTid)
+let trykket = false;        // nogen har trykket på «Hent ny udgave»: følg også op på «intet nyt» (se forsoegSlut)
+let pladsMangler = false;   // service workeren kunne ikke gemme den nye udgave: lageret er fuldt
 
 // Skærmen, der må genindlæses under: børnenes forside, og på de voksnes skærm (kog-enhed-v1, ikke givet til børnene)
 // voksendelens forside #/voksen, som appen starter på dér (bud 3: telefonen kom aldrig forbi børnenes forside og blev på
@@ -1120,10 +1130,10 @@ function genindlaesEfterBesked() {
   }, vent);
 }
 
-// Svar: true, når siden genindlæses
-function genindlaesTilNyUdgave() {
-  if (!nyUdgaveKlar || genindlaesOpgivet) return false;
-  if (!erStartskaerm()) return false;
+// Svar: true, når siden genindlæses. fraKnap: nogen har lige trykket på «Hent ny udgave», så det sker også i «Mere», med en
+// besked på skærmen og efter en opgivet genindlæsning. En timer holder den tilbage alligevel
+function genindlaesTilNyUdgave(fraKnap = false) {
+  if (!nyUdgaveKlar || (!fraKnap && (genindlaesOpgivet || !erStartskaerm()))) return false;
   if (genindlaeser) return true;
   // En kørende timer venter også, til nogen trykker «Stop»: efter en genindlæsning kræver alarmens lyd og skærmlåsen et
   // nyt tryk (browserens regel for lyd; ikke afprøvet på iPhone/iPad). Timer.gendan genskaber tiden, men ikke lyden, og
@@ -1147,6 +1157,7 @@ function opgivGenindlaesning() {
   genindlaeser = false;
   genindlaesOpgivet = true;
   rod.inert = false;
+  Opdater.vis(null);
   vis();
 }
 
@@ -1160,14 +1171,85 @@ function tjekNyUdgave() {
 
 // Spørger efter en ny sw.js. reg.update() afvises, når sw.js ikke kan hentes (serveren svarer ikke, eller svaret er ikke
 // sw.js). Med net siger forsidens fod det til den voksne (v13-review, 19-11: før blev det slugt); uden net er det ventet og
-// tavst, og næste forsøg er, når appen kommer frem igen. Lykkes den, uden at en ny udgave er på vej, er en gammel
-// fejltekst forældet. Er en ny udgave på vej (installing), følger foelgInstallation den
+// tavst. Lykkes den, uden at en ny udgave er på vej, er en gammel fejltekst forældet. Er en ny udgave på vej (installing),
+// følger foelgInstallation den. Fejlede den allerførste installation, er registreringen tom, og så registreres der igen
 function spoergEfterNyUdgave(reg) {
-  return reg.update().then(() => {
-    if (udgaveFejl && !reg.installing && !reg.waiting) saetUdgaveFejl(null);
-  }, () => {
-    if (navigator.onLine) saetUdgaveFejl(klokken());
-  });
+  planlaegSpoerg(Opdater.ROLIG_MS); // også når svaret aldrig kommer
+  const spurgt = reg && (reg.active || reg.installing || reg.waiting) ? reg.update().then(() => reg) : tilmeld();
+  return spurgt.then(async (r) => {
+    foelgInstallation(r.installing);
+    if (r.waiting) r.waiting.postMessage({ type: 'kog-tag-over' });
+    if (r.installing || r.waiting || nyUdgaveKlar) return;
+    if (await andenUdgaveStyrer()) nyUdgaveTogOver();
+    else forsoegSlut('intet-nyt');
+  }, () => forsoegSlut('fejl', navigator.onLine));
+}
+
+// Siden kører én udgave, men service workeren giver filer fra en anden: den nye tog over, uden at siden fik det at vide (fx
+// mens den blev indlæst). Så ville «Du har den nyeste» være forkert, og siden blive på den gamle, til appen startes igen
+async function andenUdgaveStyrer() {
+  if (!navigator.serviceWorker.controller) return false;
+  try {
+    const m = /UDGAVE = '([^']+)'/.exec(await (await fetch('js/version.js')).text());
+    return Boolean(m) && m[1] !== UDGAVE;
+  } catch (e) {
+    return false; // kan ikke afgøres: som før
+  }
+}
+
+// Det næste spørgsmål af sig selv, som når appen kommer frem igen (kommerFrem). Er den skjult til den tid, sker det dér
+function planlaegSpoerg(ms) {
+  clearTimeout(spoergUr);
+  spoergUr = setTimeout(() => {
+    if (document.visibilityState === 'visible') kommerFrem(registrering);
+  }, ms);
+}
+
+// Et forsøg er slut: 'hentet' (den nye udgave er installeret), 'intet-nyt' eller 'fejl'. Efter en fejl prøves igen efter 2, 5
+// og 12 minutter, og det samme efter et tryk uden noget nyt: lige efter en udgivelse kan en CDN-kant give den gamle sw.js i
+// op til 10 minutter, så «Du har den nyeste» retter sig selv. sigDet: den voksne skal se fejlen, også når ingen har trykket
+function forsoegSlut(udfald, sigDet = false) {
+  forsoegNr = udfald === 'fejl' || (udfald === 'intet-nyt' && trykket) ? forsoegNr + 1 : 0;
+  planlaegSpoerg(Opdater.venteTid(forsoegNr));
+  if (udfald !== 'fejl') saetUdgaveFejl(null);
+  else if (sigDet) saetUdgaveFejl(klokken());
+  if (Opdater.iGang()) {
+    if (udfald === 'intet-nyt') Opdater.vis('nyeste');
+    else if (udfald === 'fejl') Opdater.vis(!navigator.onLine ? 'net' : pladsMangler ? 'plads' : 'fejl');
+  } else if (udfald !== 'hentet') Opdater.vis(null); // et gammelt svar på et tryk
+  pladsMangler = false;
+}
+
+// «Hent ny udgave» (forsiden og voksendelens «Mere»). Rører hverken localStorage eller lydens cache: der spørges kun efter en ny
+// sw.js, og er den nye udgave der allerede, genindlæses siden
+function hentNyUdgave() {
+  if (Opdater.iGang()) return;
+  trykket = true;
+  forsoegNr = 0;
+  if (!MED_SW) nyUdgaveKlar = true; // uden service worker er en genindlæsning den nyeste udgave
+  if (nyUdgaveKlar) startNyUdgave();
+  else if (!navigator.onLine) Opdater.vis('net');
+  else {
+    Opdater.vis('leder');
+    spoergEfterNyUdgave(registrering);
+  }
+}
+
+// Efter et tryk er den nye udgave klar. En kørende timer holder den tilbage (genindlaesTilNyUdgave), og så siger linjen det
+function startNyUdgave() {
+  Opdater.vis(Timer.holderOpdateringTilbage() ? 'timer' : 'klar');
+  genindlaesTilNyUdgave(true);
+}
+
+// Den nye udgave har taget over. Har nogen trykket på knappen, og står den der endnu, genindlæses med det samme; ellers kun på
+// forsiden (erStartskaerm), så intet skifter midt i en ret
+function nyUdgaveTogOver() {
+  if (!nyUdgaveKlar) nyUdgaveKl = Date.now();
+  nyUdgaveKlar = true;
+  genindlaesOpgivet = false; // endnu en ny udgave: prøv igen
+  if (Opdater.iGang() && Opdater.paaSkaermen()) { startNyUdgave(); return; }
+  Opdater.vis(null);
+  if (!genindlaesTilNyUdgave()) genindlaesEfterBesked();
 }
 
 // Til den voksne i sin egen linje under «Version …» i forsidens fod (.udgave-fejl er display: block i app.css; UI-review
@@ -1175,19 +1257,17 @@ function spoergEfterNyUdgave(reg) {
 const udgaveFejlTekst = () => (udgaveFejl ? tx('Ny udgave kunne ikke hentes kl.\u00a0{kl}', { kl: udgaveFejl }) : '');
 const klokken = (d = new Date()) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 
-// Sætter (eller fjerner, med null) fejlen. Står forsiden der, skiftes kun linjens tekst: resten af skærmen tegnes ikke om
-// under barnets finger
+// Sætter (eller fjerner, med null) fejlen. Kun linjens tekst skiftes: resten af skærmen tegnes ikke om under barnets finger
 function saetUdgaveFejl(kl) {
   udgaveFejl = kl;
-  const linje = rod.querySelector('.forside-version .udgave-fejl');
-  if (linje) linje.textContent = udgaveFejlTekst();
+  Opdater.tegn();
 }
 
 // Følger én installation af en ny sw.js (code review M1). reg.update() er løst, så snart sw.js er hentet, så en
 // installation, der fejler (en fil mangler, nettet falder ud midt i de mange filer), kan kun ses på arbejderens tilstand:
 // den går til «redundant» uden at have været installeret. Den gamle udgave kører videre, og forsidens versionslinje siger
-// det til den voksne; næste forsøg er, når appen kommer frem igen. Tavs ved første installation (siden er ikke styret og
-// har allerede den nyeste kode) og uden net (det er ventet)
+// det til den voksne; næste forsøg er efter 2 minutter (forsoegSlut), eller når appen kommer frem igen. Tavs ved første
+// installation (siden er ikke styret og har allerede den nyeste kode) og uden net (det er ventet)
 const fulgte = new WeakSet();
 function foelgInstallation(arbejder) {
   if (!arbejder || fulgte.has(arbejder)) return;
@@ -1197,10 +1277,10 @@ function foelgInstallation(arbejder) {
   arbejder.addEventListener('statechange', () => {
     if (arbejder.state === 'redundant') {
       // En installeret udgave, der senere afløses af en nyere, er ikke en fejl
-      if (!installeret && opdatering && navigator.onLine) saetUdgaveFejl(klokken());
+      if (!installeret) forsoegSlut('fejl', opdatering && navigator.onLine);
     } else if (arbejder.state !== 'installing' && !installeret) {
       installeret = true;
-      if (udgaveFejl) saetUdgaveFejl(null);
+      forsoegSlut('hentet');
     }
   });
 }
@@ -1225,17 +1305,22 @@ function startOpdatering() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     const varStyret = styret;
     styret = Boolean(navigator.serviceWorker.controller);
-    if (!varStyret) return;
-    if (!nyUdgaveKlar) nyUdgaveKl = Date.now();
-    nyUdgaveKlar = true;
-    genindlaesOpgivet = false; // endnu en ny udgave: prøv igen
-    if (!genindlaesTilNyUdgave()) genindlaesEfterBesked();
+    if (varStyret) nyUdgaveTogOver();
+    else if (Opdater.iGang()) forsoegSlut('intet-nyt');
+  });
+  // Hvor langt installationen er (meld i sw.js)
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'kog-opdatering') return;
+    if (d.fejl === 'plads') pladsMangler = true;
+    else Opdater.fremgang(d.faerdig, d.alle);
+  });
+  window.addEventListener('online', () => {
+    if (document.visibilityState === 'visible') spoergEfterNyUdgave(registrering);
   });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
-      // En installation, der allerede var i gang, og hver ny (updatefound)
-      foelgInstallation(reg.installing);
-      reg.addEventListener('updatefound', () => foelgInstallation(reg.installing));
+    tilmeld().then((reg) => {
+      planlaegSpoerg(Opdater.ROLIG_MS);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') kommerFrem(reg);
       });
@@ -1245,6 +1330,16 @@ function startOpdatering() {
         if (e.persisted) kommerFrem(reg);
       });
     }).catch(() => { /* uden service worker virker appen bare kun online */ });
+  });
+}
+
+// Registrerer sw.js og følger dens installationer: en, der allerede var i gang, og hver ny (updatefound)
+function tilmeld() {
+  return navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
+    foelgInstallation(reg.installing);
+    if (reg !== registrering) reg.addEventListener('updatefound', () => foelgInstallation(reg.installing));
+    registrering = reg;
+    return reg;
   });
 }
 
@@ -1292,7 +1387,9 @@ const startHash = VoksenDel.startAdresse(location.hash, Lager.hentEnhed());
 if (startHash) history.replaceState(null, '', startHash);
 Ugeplan.init({ S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, huskFra,
   voksne: (hash) => VoksenDel.aabn(hash), fraVoksne: () => VoksenDel.fraVoksne() });
-VoksenDel.init({ S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, visSkaerm, huskFra });
+// Er intet sket så længe efter et tryk (nettet hænger), følges der op som efter en fejl
+Opdater.init({ annoncer, fejlTekst: udgaveFejlTekst, stilstand: () => forsoegSlut('fejl') });
+VoksenDel.init({ hentNyUdgave, S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, visSkaerm, huskFra });
 Timer.gendan();
 Tale.hentLydListe();
 indlaes();

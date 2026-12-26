@@ -26,7 +26,7 @@ import { UDGAVE } from '../js/version.js';
 import { ugeplan } from './e2e-ugeplan.js';
 import { voksen } from './e2e-voksen.js';
 import { skaermfund } from './e2e-skaermfund.js';
-import { opdatering } from './e2e-opdatering.js';
+import { opdatering, udgaver } from './e2e-opdatering.js';
 import { vis } from './e2e-vis.js';
 import { sprog } from './e2e-sprog.js';
 
@@ -2902,10 +2902,10 @@ async function lynOgNavne(browser) {
   await ctx.close();
 }
 
-// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
+// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
 // «former» kører på sine egne skærme (FORMER) og ser bort fra E2E_SKAERME. «mindre» er kun tjekket for «mindre bevægelse»
 // ved timerstart (timerMindre), som også er med i «timer»
-const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering').split(',').map((x) => x.trim()).filter(Boolean);
+const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver').split(',').map((x) => x.trim()).filter(Boolean);
 const VALGTE = SKAERME.filter((s) => !process.env.E2E_SKAERME || process.env.E2E_SKAERME.split(',').includes(s.navn));
 const KOERSEL = [];
 for (const s of VALGTE) if (DELE.includes('hele')) KOERSEL.push(['hele vejen ' + s.navn, (b) => heleVejen(b, s)]);
@@ -2952,6 +2952,10 @@ if (DELE.includes('skaermfund')) {
 // WebKit-profil på iPad'en
 if (DELE.includes('opdatering')) {
   KOERSEL.push(['opdatering', () => opdatering({ ROD, UD, SKAERME, tjek, foto, tryk, vent, maal, forfalskninger, LYD_TEKSTER })]);
+}
+// De rigtige v19 og v20 fra git, denne udgave og opdigtede næste efter hinanden, med og uden «Hent ny udgave» (v20.1)
+if (DELE.includes('udgaver')) {
+  KOERSEL.push(['udgaver', () => udgaver({ ROD, UD, SKAERME, tjek, foto, tryk, vent, maal, forfalskninger, LYD_TEKSTER })]);
 }
 
 // Hvilken udgave testen rammer: serverens js/version.js (en gammel server på samme port giver ellers falske fund)

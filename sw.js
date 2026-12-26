@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '349a27c3aee7214f'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '55990fb7973e191f'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '768a6c332b2f2448'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -52,6 +52,7 @@ const FILER = [
   'js/sprog.js',
   'js/en.js',
   'js/version.js',
+  'js/opdater.js',
   'opskrifter/index.json',
   'opskrifter/en/index.json',
   'opskrifter/en/jordbaer-banan-smoothie.json',
@@ -460,17 +461,62 @@ const passer = (m, indhold) => Boolean(m) && m.indhold === indhold && Boolean(m.
 // godt mangle en: så hentes filen bare
 const komplet = (m) => FILER.every((f) => hashFor(m, f) !== null);
 
+// Selv-reparation (v20.1, 26-12-2026). Ejerens iPad fik ikke en ny udgave: installationen var alt eller intet i ét hug, så én
+// fil, der ikke kom, eller som en CDN-kant stadig havde i den gamle udgave (Pages har max-age=600, og hverken «no-cache»
+// eller en søgestreng går uden om kanten, målt med curl 26-12), smed alt det hentede væk. Nu
+//  - prøves hver fil PAUSER_MS.length gange til med en kort pause,
+//  - hentes højst SAMTIDIGE filer ad gangen (før alle på én gang på en svag forbindelse), og
+//  - gemmes hver hentet fil med den rigtige hash i DELVIS, så næste forsøg (js/opdater.js: efter 2, 5 og 12 minutter) kun
+//    henter resten. Den har aldrig et sw-indhold.json, så forrigeUdgave tager den ikke for en hel udgave, og activate
+//    sletter den som alle andre gamle «kog-»-cacher. Hver fil i den tjekkes mod sin hash igen, før den bruges
+// En halv udgave tager stadig aldrig over: skipWaiting kaldes kun, når alle filer ligger i den nye udgaves cache
+const DELVIS = PRAEFIKS + 'delvis';
+const SAMTIDIGE = 8;
+const PAUSER_MS = [1000, 3000];
+const pause = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+
+// proev() giver et svar med { ok }. Er det ikke ok, prøves igen efter hver pause; det sidste svar gælder
+async function medForsoeg(proev) {
+  let r = await proev();
+  for (const ms of PAUSER_MS) {
+    if (r.ok) break;
+    await pause(ms);
+    r = await proev();
+  }
+  return r;
+}
+
+// fn(emne) for hvert emne i listen, højst SAMTIDIGE ad gangen
+async function medPulje(liste, fn) {
+  let naeste = 0;
+  await Promise.all(Array.from({ length: Math.min(SAMTIDIGE, liste.length) }, async () => {
+    while (naeste < liste.length) await fn(liste[naeste++]);
+  }));
+}
+
+// Siger noget til appens åbne sider (js/opdater.js): { faerdig, alle } eller { fejl: 'plads' }. Siderne er styret af den gamle
+// udgave (includeUncontrolled). Kun til skærmen: kan en side ikke nås, går installationen videre
+async function meld(data) {
+  try {
+    for (const side of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) {
+      try { side.postMessage({ type: 'kog-opdatering', ...data }); } catch (err) { /* den side er væk */ }
+    }
+  } catch (err) { /* ingen sider at sige det til */ }
+}
+
 // Den nye udgaves sw-indhold.json, eller null, hvis den ikke kan hentes, ikke kan læses, hører til en anden sw.js eller
 // mangler en fils hash
 async function nytIndhold() {
-  try {
-    const svar = await fetch(new Request(INDHOLD_FIL, { cache: 'no-cache' }));
-    if (!svar.ok) return null;
-    const m = await svar.json();
-    return passer(m, INDHOLD) && komplet(m) ? m : null;
-  } catch (err) {
-    return null;
-  }
+  const r = await medForsoeg(async () => {
+    try {
+      const svar = await fetch(new Request(INDHOLD_FIL, { cache: 'no-cache' }));
+      const m = svar.ok ? await svar.json() : null;
+      return passer(m, INDHOLD) && komplet(m) ? { ok: true, m } : { ok: false };
+    } catch (err) {
+      return { ok: false };
+    }
+  });
+  return r.ok ? r.m : null;
 }
 
 // Den forrige udgave: den nyeste «kog-»-cache (ikke lyden), hvis sw-indhold.json hører til cachens navn, eller null
@@ -499,23 +545,106 @@ async function hashAf(f, svar) {
   return Array.from(sum.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// En fil til den nye udgave, { svar, forkert }: fra den forrige cache, når filens hash er den samme i begge udgaver. Ellers,
-// og ved tvivl (ingen forrige udgave, ingen hash i den forrige, filen mangler i cachen), fra nettet med «no-cache»: inden for samme
-// udgivelse kan en fil, browseren har, så komme som 304. En opskrift i den forrige cache kan være en anden end dens hash
+// En fil til den nye udgave, som enheden allerede har, eller null: fra den forrige cache, når filens hash er den samme i begge
+// udgaver, og ellers fra et tidligere forsøg (delvis). En opskrift i den forrige cache kan være en anden end dens hash
 // (netværk først gemmer nettets svar, også fra en udgave, der aldrig blev installeret), så en genbrugt opskrift (små
-// JSON-filer) tjekkes mod hashen, og afviger den, hentes den (code review L1, v13b). forkert: filen fra nettet har ikke den
-// hash, den nye sw-indhold.json siger (en CDN-kant eller et mellemled med den gamle udgave; code review M1, v13b). Den nye
-// har en hash for hver fil (komplet i nytIndhold), så hver fil tjekkes. Den stoler ikke selv på det (h !== null): uden
-// en hash i begge sw-indhold.json gav null === null genbrug uden tjek (code review af v14, LAV; test i test/test-sw.js)
-async function filTilUdgave(f, nyt, forrige) {
+// JSON-filer) tjekkes mod hashen, og afviger den, hentes den (code review L1, v13b). Alt i delvis tjekkes. Uden en hash i den nye
+// sw-indhold.json genbruges intet (h !== null): ellers gav null === null genbrug uden tjek (code review af v14, LAV)
+async function gemtFil(f, nyt, forrige, delvis) {
   const h = hashFor(nyt, f);
-  if (h !== null && forrige && hashFor(forrige.m, f) === h) {
+  if (h === null) return null;
+  if (forrige && hashFor(forrige.m, f) === h) {
     const gemt = await forrige.cache.match(f);
     const tjekkes = erOpskrift(new URL(f, self.registration.scope));
-    if (gemt && gemt.ok && (!tjekkes || (await hashAf(f, gemt)) === h)) return { svar: gemt, forkert: false };
+    if (gemt && gemt.ok && (!tjekkes || (await hashAf(f, gemt)) === h)) return gemt;
   }
-  const svar = await fetch(new Request(f, { cache: 'no-cache' }));
-  return { svar, forkert: svar.ok && (await hashAf(f, svar)) !== h };
+  const halv = await delvis.match(f);
+  return halv && halv.ok && (await hashAf(f, halv)) === h ? halv : null;
+}
+
+// En fil fra nettet, { svar, forkert }, med «no-cache»: inden for samme udgivelse kan en fil, browseren har, så komme som 304.
+// forkert: filen har ikke den hash, den nye sw-indhold.json siger (en CDN-kant eller et mellemled med den gamle udgave; code
+// review M1, v13b). svar er null, når nettet slet ikke svarede. Er filen rigtig, gemmes den i delvis til et senere forsøg
+async function hentFil(f, nyt, delvis) {
+  const h = hashFor(nyt, f);
+  const r = await medForsoeg(async () => {
+    try {
+      const svar = await fetch(new Request(f, { cache: 'no-cache' }));
+      const forkert = svar.ok && (await hashAf(f, svar)) !== h;
+      return { ok: svar.ok && !forkert, svar, forkert };
+    } catch (err) { // nettet svarede ikke, eller filen blev skåret over undervejs
+      return { ok: false, svar: null, forkert: false };
+    }
+  });
+  if (r.ok) {
+    try {
+      await delvis.put(f, r.svar.clone());
+    } catch (err) { /* ingen plads: filen er stadig i svar, så dette forsøg kan godt lykkes */ }
+  }
+  return { svar: r.svar, forkert: r.forkert };
+}
+
+// Alle filer til den nye udgave (sti → svar), eller en fejl med dem, der mangler. Først dem, enheden har, og så resten fra
+// nettet. En fil, der er forkert eller mangler (404), stopper ikke de andre: de gemmes til næste forsøg. Svarer nettet slet
+// ikke, hentes der ikke flere
+async function hentUdgave(nyt) {
+  const forrige = await forrigeUdgave();
+  const delvis = await caches.open(DELVIS);
+  const filer = new Map();
+  await Promise.all(FILER.map(async (f) => {
+    const gemt = await gemtFil(f, nyt, forrige, delvis);
+    if (gemt) filer.set(f, gemt);
+  }));
+  const fejl = { Mangler: [], 'Forkert indhold': [], 'Intet svar': [] };
+  let meldt = 0;
+  const fortael = () => {
+    if (filer.size < FILER.length && Date.now() - meldt < 200) return;
+    meldt = Date.now();
+    meld({ faerdig: filer.size, alle: FILER.length });
+  };
+  fortael();
+  await medPulje(FILER.filter((f) => !filer.has(f)), async (f) => {
+    if (fejl['Intet svar'].length) return;
+    const { svar, forkert } = await hentFil(f, nyt, delvis);
+    if (!svar) fejl['Intet svar'].push(f);
+    else if (forkert) fejl['Forkert indhold'].push(f);
+    else if (!svar.ok) fejl.Mangler.push(f);
+    else {
+      filer.set(f, svar);
+      fortael();
+    }
+  });
+  const tekst = Object.entries(fejl).filter(([, l]) => l.length).map(([hvad, l]) => hvad + ': ' + l.join(', ')).join('; ');
+  if (tekst) throw new Error(tekst);
+  return filer;
+}
+
+// Lægger filerne i den nye udgaves cache, og sw-indhold.json til sidst: kun en hel udgave kan give filer videre til den næste.
+// clone: løber lageret fuldt, bruges de samme svar igen (gemUdgave). allSettled: intet skriver stadig, når der prøves igen
+async function laegICache(filer, nyt) {
+  const cache = await caches.open(VERSION);
+  const lagt = await Promise.allSettled([...filer].map(([f, svar]) => cache.put(f, svar.clone())));
+  const fejl = lagt.find((x) => x.status === 'rejected');
+  if (fejl) throw fejl.reason;
+  await cache.put(INDHOLD_FIL, new Response(JSON.stringify(nyt), { headers: { 'Content-Type': 'application/json' } }));
+}
+
+// Er lageret fuldt, gives DELVIS' plads fri, og der prøves én gang til: selv-reparationen må ikke selv være grunden til, at der
+// ikke er plads. Er det stadig fuldt, får siden det at vide, og den gamle udgave står urørt
+async function gemUdgave(filer, nyt) {
+  try {
+    await laegICache(filer, nyt);
+  } catch (err) {
+    await caches.delete(DELVIS);
+    try {
+      await laegICache(filer, nyt);
+    } catch (igen) {
+      if (igen && igen.name === 'QuotaExceededError') await meld({ fejl: 'plads' });
+      throw igen;
+    }
+  }
+  // Activate i en anden udgave sletter alle andre «kog-»-cacher end sin egen. Skete det imens, er cachen under navnet tom
+  if ((await (await caches.open(VERSION)).keys()).length <= FILER.length) throw new Error('Den nye udgave er ikke hel');
 }
 
 self.addEventListener('install', (e) => {
@@ -525,21 +654,16 @@ self.addEventListener('install', (e) => {
     // app.css), så installationen fejler også da (code review 3, MELLEM 1, v13b)
     const nyt = await nytIndhold();
     if (!nyt) throw new Error('sw-indhold.json mangler eller hører til en anden sw.js');
-    const forrige = await forrigeUdgave();
-    const filer = await Promise.all(FILER.map((f) => filTilUdgave(f, nyt, forrige)));
-    const svar = filer.map((x) => x.svar);
-    const mangler = FILER.filter((f, i) => !svar[i].ok);
-    const forkert = FILER.filter((f, i) => filer[i].forkert);
-    if (mangler.length || forkert.length) {
-      throw new Error([mangler.length ? 'Mangler: ' + mangler.join(', ') : '', forkert.length ? 'Forkert indhold: ' + forkert.join(', ') : '']
-        .filter(Boolean).join('; '));
-    }
-    const cache = await caches.open(VERSION);
-    await Promise.all(svar.map((r, i) => cache.put(FILER[i], r)));
-    // Sidst: kun en hel udgave kan give filer videre til den næste
-    await cache.put(INDHOLD_FIL, new Response(JSON.stringify(nyt), { headers: { 'Content-Type': 'application/json' } }));
+    await gemUdgave(await hentUdgave(nyt), nyt);
+    await caches.delete(DELVIS);
     await self.skipWaiting();
   })());
+});
+
+// js/opdater.js beder en udgave, der er installeret og venter, om at tage over. Installationen har selv bedt om det, men et kald,
+// der hænger i den gamle udgave, kan holde den tilbage
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'kog-tag-over') e.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (e) => {
