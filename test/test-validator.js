@@ -146,6 +146,7 @@ test('tun på dåse og skinke er ikke rå: ingen håndvask bagefter', () => {
   for (const [ikon, tekst] of [['tun', '1 dåse tun'], ['skinke', '100 g skinke']]) {
     forventGyldig('opskrifter/koedsovs.json', (d) => {
       udenUgeplan(d);
+      udenBrug(d);
       d.recipeIngredient.push(tekst);
       d.tumbi.ingredienser.push({ ikon, maengde: tekst.split(' ').slice(0, 2).join(' ') });
       // Lige efter trinnet med tun eller skinke rører barnet tomatpuré og salt, uden at vaske hænder først
@@ -903,6 +904,7 @@ test('æg og kød i ingredienserne skal have ikonet koed eller aeg', () => {
   // En ny linje sidst i kødsovsen (ingrediens 13) med et ikon, der ikke er råt. Mængden er tallet og enheden
   const ny = (linje, ikon) => (d) => {
     udenUgeplan(d);
+    udenBrug(d);
     d.recipeIngredient.push(linje);
     d.tumbi.ingredienser.push({ ikon, maengde: linje.split(' ').slice(0, linje.split(' ').length > 2 ? 2 : 1).join(' ') });
   };
@@ -1013,6 +1015,8 @@ function iUgeplan(d) {
 }
 // Den rigtige kødsovs er i ugeplanen. Tests af andre regler, der tilføjer en linje uden «vare» eller et tredje knivtrin, tager den ud først
 function udenUgeplan(d) { delete d.tumbi.ugeplan; }
+// Kødsovsen har «brug» på trinnene (v21), så en ny linje på listen skulle også bruges. Det er ikke den regel, testen handler om
+const udenBrug = (d) => { for (const s of [...d.recipeInstructions, ...(d.tumbi.mere_groent?.nye_trin ?? [])]) delete s.tumbi.brug; };
 const KS = 'opskrifter/koedsovs.json';
 const ugeplanFejl = (ret, forventet) => forventFejl(KS, (d) => { iUgeplan(d); ret(d); }, forventet);
 const ugeplanGyldig = (ret) => forventGyldig(KS, (d) => { iUgeplan(d); ret(d); });
