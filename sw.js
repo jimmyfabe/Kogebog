@@ -446,7 +446,8 @@ const FILER = [
 ];
 
 const iScope = (url) => url.href.startsWith(self.registration.scope);
-const erOpskrift = (url) => /\/opskrifter\/[a-z0-9-]+\.json$/.test(url.pathname) || /\/lyd\/liste\.json$/.test(url.pathname);
+// Også oversættelsen (opskrifter/en/<id>.json, review M2, 26-12): var den cache først, passede den ikke til en nyere dansk ret
+const erOpskrift = (url) => /\/opskrifter\/(?:en\/)?[a-z0-9-]+\.json$/.test(url.pathname) || /\/lyd\/liste\.json$/.test(url.pathname);
 
 // sw-indhold.json: hver fils sha256 (16 tegn) i denne udgave, { indhold: INDHOLD, filer: { <sti i FILER>: <hash> } }, skrevet
 // af vaerktoej/sw-indhold.js (test/test-sw.js tjekker, at den passer). Den gemmes i udgavens cache, så den næste udgave kan se,
