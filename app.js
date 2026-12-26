@@ -1134,6 +1134,7 @@ function genindlaesEfterBesked() {
 // besked på skærmen og efter en opgivet genindlæsning. En timer holder den tilbage alligevel
 function genindlaesTilNyUdgave(fraKnap = false) {
   if (!nyUdgaveKlar || (!fraKnap && (genindlaesOpgivet || !erStartskaerm()))) return false;
+  if (!MED_SW && !navigator.onLine) return false; // intet er gemt på enheden: det ville give browserens fejlside
   if (genindlaeser) return true;
   // En kørende timer venter også, til nogen trykker «Stop»: efter en genindlæsning kræver alarmens lyd og skærmlåsen et
   // nyt tryk (browserens regel for lyd; ikke afprøvet på iPhone/iPad). Timer.gendan genskaber tiden, men ikke lyden, og
@@ -1226,7 +1227,7 @@ function hentNyUdgave() {
   if (Opdater.iGang()) return;
   trykket = true;
   forsoegNr = 0;
-  if (!MED_SW) nyUdgaveKlar = true; // uden service worker er en genindlæsning den nyeste udgave
+  if (!MED_SW) nyUdgaveKlar = navigator.onLine; // uden service worker er en genindlæsning den nyeste udgave, men kun med net
   if (nyUdgaveKlar) startNyUdgave();
   else if (!navigator.onLine) Opdater.vis('net');
   else {

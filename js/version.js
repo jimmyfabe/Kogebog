@@ -5,4 +5,4 @@
 // UDGAVE_INDHOLD er filernes fingeraftryk for nummeret. test/test-version.js fejler, når en fil ændres uden et nyt
 // nummer, og skriver de to nye linjer i fejlbeskeden.
 export const UDGAVE = 'v20.1 · 26-12-2026';
-export const UDGAVE_INDHOLD = 'v20.1:b75a70cb474fd81c';
+export const UDGAVE_INDHOLD = 'v20.1:fbf66143771eee6b';

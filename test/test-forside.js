@@ -1945,6 +1945,44 @@ test('«Hent ny udgave» uden service worker genindlæser siden', async () => {
   }
 });
 
+// Review af v20.1 (L1): uden service worker og uden net ville en genindlæsning give browserens fejlside i stedet for appen
+test('«Hent ny udgave» uden service worker og uden net genindlæser ikke, heller ikke når en timer stoppes bagefter', async () => {
+  const Timer = await import('../js/timer.js');
+  let n = 0;
+  lokation.reload = () => { n++; };
+  try {
+    await start('#/');
+    await medUr(async () => {
+      navigator.onLine = false;
+      tryk(hentKnap());
+      assert.equal(linje(), 'Intet net');
+      assert.equal(n, 0);
+    });
+    // Trykket med net og en kørende timer: siden venter på «Stop», men nettet er væk til den tid
+    navigator.onLine = true;
+    await start('#/', { foer: gemtTimer(Date.now() + 600000) });
+    await medUr(async () => {
+      tryk(hentKnap());
+      assert.equal(linje(), 'Klar. Starter igen, når timeren er stoppet');
+      navigator.onLine = false;
+      Timer.stop();
+      gaaTil('#/gruppe/fisk');
+      gaaTil('#/');
+      assert.equal(n, 0, 'uden net: ingen genindlæsning');
+      tryk(hentKnap());
+      assert.equal(linje(), 'Intet net');
+      assert.equal(n, 0);
+      navigator.onLine = true;
+      tryk(hentKnap());
+      assert.equal(n, 1, 'med net igen');
+    });
+  } finally {
+    Timer.stop();
+    navigator.onLine = true;
+    delete lokation.reload;
+  }
+});
+
 test('Madpakke har 8. pladsen (efter Gris og Ko), og uden for index.json har den ingen knap', async () => {
   await start();
   assert.deepEqual(knapper().map((b) => b.dataset.gruppe), GRUPPE_IDS);
