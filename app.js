@@ -237,6 +237,7 @@ function kortTil(id, gruppe, fejlede) {
     el('span', { class: 'kort-billede' }, billede(grafikRet(id), ''), tidMaerke(u), lynMaerke(u)),
     // Intet kort ord alene på en linje (review V3, kortNavn i js/tekst.js), og skærmlæseren får navnet uden delingen (K9)
     retNavn(m.navn, 'kort-navn', retLang(m)),
+    kunDansk(m) ? el('span', { class: 'voksen-dag-under', tekst: kunDansk(m) }) : null,
     el('span', { class: 'kort-aabn', 'aria-hidden': 'true' }, ikon('naeste'), el('span', { tekst: tx('Tryk igen') })),
     tidTekst(u),
     lynTekst(u));
@@ -961,11 +962,30 @@ function vis() {
     else if (m instanceof Error) skaerm = fejlSkaermRet(r.id, m);
     // «/groen» i adressen vælger retten med mere grønt; «/grund» grundretten, når ingen timer på retten står i den anden
     // udgave; ellers kontakten, en timer eller et link på retten (udgave()). «/grund» på en ret uden mere grønt er retten
-    else skaerm = retternesSkaerm(r, r.groen ? valgt(m, true) : udgave(m, r.grund));
+    else {
+      skaerm = retternesSkaerm(r, r.groen ? valgt(m, true) : udgave(m, r.grund));
+      if (r.side === 'ret' && m.proevIgen && location.hash !== S.vistHash) proevOversaettelse(m);
+    }
   }
   if (r.side !== 'gruppe' && r.side !== 'soeg') S.valgtKort = null;
   visSkaerm(skaerm);
   gendanPlads();
+}
+
+// Retten er åbnet på dansk, fordi oversættelsen ikke kunne hentes (proevIgen i js/data.js): prøv igen, hver gang den åbnes, og
+// tegn den om, når oversættelsen er her. Er barnet gået i gang med trinene imens, venter det til næste gang, så skærmen og
+// stemmen ikke skifter sprog midt i retten
+async function proevOversaettelse(m) {
+  const sp = sprog();
+  const ny = await hentRet(m.id, sp).catch(() => null);
+  if (!ny || ny.proevIgen || sp !== sprog() || S.retter.get(m.id) !== m) return;
+  const r = rute();
+  const her = r.id === m.id;
+  if (her && (r.side === 'trin' || r.side === 'faerdig')) return;
+  S.retter.set(m.id, ny);
+  if (!her || r.side !== 'ret') return;
+  S.vistHash = null; // tegn igen, og flyt fokus til overskriften (som i indlaes)
+  vis();
 }
 
 // Tilbage fra en ret: skærmen, retten blev åbnet fra, står, hvor den stod, og fokus er på kortet. Én gang: bagefter gælder

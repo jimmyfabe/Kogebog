@@ -601,6 +601,28 @@ test('15. en ret, der kun findes på dansk, har lang="da" på navnet, ingrediens
   }
 });
 
+test('16. kun opskrifter/en/index.json må mangle: alle retter vises på dansk, og sproget kan skiftes; en fejl i index.json vises', async () => {
+  const ingen = new Error('ingen forbindelse');
+  for (const svar of [ingen, {}, null]) {
+    await paaEngelsk('#/', { uge: { ...planA(), dage: TOM_UGE }, hent: (sti) => (sti === EN_INDEX ? svar : undefined) });
+    assert.ok(A.alle('.gruppe-knap').length > 5, 'grupperne står på forsiden');
+    A.gaaTil('#/voksen/katalog');
+    assert.equal(A.alle('.voksen-raekke').length, json('opskrifter/index.json').grupper.flatMap((g) => g.retter).length, 'alle retter');
+    A.gaaTil('#/uge/vaelg/bo');
+    const kort = A.alle('.ret-kort .kort-navn');
+    assert.ok(kort.length > 0 && kort.every((e) => e.getAttribute('lang') === 'da'), 'børnenes valg har danske navne');
+    A.gaaTil('#/ret/' + OVERSAT[0]);
+    assert.equal(A.find('h1 .sr-kun').textContent, rent(danskNavn(OVERSAT[0])));
+    await A.ventPaaHentning();
+    assert.deepEqual([...new Set(A.hentet.filter((s) => s.startsWith('opskrifter/en/')))], [EN_INDEX], 'ingen oversættelse hentes uden listen');
+    await A.skiftSprog('da');
+    assert.equal(A.find('h1').textContent, 'Mere');
+  }
+  await A.start('#/', { 'kog-enhed-v1': { ...enhedA(), sprog: 'en' } }, { hent: (sti) => (sti === 'opskrifter/index.json' ? ingen : undefined) });
+  assert.ok(A.tekster().includes('The recipes could not be loaded'));
+  assert.equal(A.alle('.gruppe-knap').length, 0);
+});
+
 test('17. udvalget: en ret, der er taget ud af kogebogen, bliver stående ved «Med», «Fyld op» og et fuldt udvalg', async () => {
   const med = (ids) => ({ ...familieA(), udvalg: { ids, rettet: '2026-12-01' } });
   const start = (s, side, ids) => A.start('#/voksen/' + side, { 'kog-enhed-v1': { ...enhedA(), sprog: s }, 'kog-familie-v1': med(ids) });
@@ -643,6 +665,56 @@ test('18. enhedens egen indkøbsliste har ikke «en anden ugeplan», når planen
     A.gaaTil('#/indkoeb');
     assert.ok(A.find('.brug-kort'), s + ': planen er ændret, siden listen blev hentet');
   }
+});
+
+test('19. en enkelt ret (printet) slår op i opskrifter/en/index.json og henter kun en oversættelse, der findes', async () => {
+  await paaEngelsk(); // sætter engelsk og den falske fetch
+  const { hentRet } = await import('../js/data.js?print'); // som print.html: ingen hentIndex først
+  const [a] = KUN_DANSK;
+  const [b] = OVERSAT;
+  for (const [id, sprogKode, stier] of [[a, 'da', ['opskrifter/' + a + '.json', EN_INDEX]], [b, 'en', ['opskrifter/' + b + '.json', 'opskrifter/en/' + b + '.json']]]) {
+    A.hentet.length = 0;
+    assert.equal((await hentRet(id)).sprog, sprogKode);
+    assert.deepEqual([...A.hentet].sort(), [...stier].sort());
+  }
+});
+
+test('20. en oversættelse, der ikke kunne hentes: gruppekortet har mærket, og næste gang retten åbnes, prøves der igen', async () => {
+  const [b] = OVERSAT_UGE;
+  const gruppe = json('opskrifter/index.json').grupper.find((g) => g.retter.includes(b)).id;
+  const enNavn = json('opskrifter/en/' + b + '.json').name;
+  const h1 = () => A.find('h1 .sr-kun').textContent;
+  const kort = () => A.find('.kort[data-ret="' + b + '"]');
+  let nede = true;
+  const hent = (sti) => (nede && sti === 'opskrifter/en/' + b + '.json' ? new Error('ingen forbindelse') : undefined);
+  await paaEngelsk('#/gruppe/' + gruppe, { hent });
+  assert.match(kort().textContent, /Only in Danish/);
+  assert.deepEqual(kort().querySelectorAll('[lang="da"]').map((e) => rent(e.textContent)), [rent(danskNavn(b)), rent(danskNavn(b))]);
+  // Stadig nede: den danske ret, og fejlen huskes ikke
+  A.gaaTil('#/ret/' + b);
+  await A.ventPaaHentning();
+  assert.equal(h1(), rent(danskNavn(b)));
+  // Oppe igen, men barnet er allerede i gang: trinene bliver på dansk, også når oversættelsen er kommet
+  nede = false;
+  A.gaaTil('#/gruppe/' + gruppe);
+  A.gaaTil('#/ret/' + b);
+  A.gaaTil('#/ret/' + b + '/trin/1');
+  await A.ventPaaHentning();
+  A.gaaTil('#/ret/' + b + '/trin/2');
+  assert.equal(A.find('h1').textContent, json('opskrifter/' + b + '.json').recipeInstructions[1].text);
+  // Næste gang retten åbnes: den danske med det samme, og den engelske, når den er hentet
+  A.gaaTil('#/ret/' + b);
+  assert.equal(h1(), rent(danskNavn(b)));
+  await A.ventPaaHentning();
+  assert.equal(h1(), rent(enNavn));
+  assert.ok(!A.tekster().some((t) => t.includes('Only in Danish')));
+  A.gaaTil('#/gruppe/' + gruppe);
+  assert.doesNotMatch(kort().textContent, /Only in Danish/);
+  // Nu er den hentet, og den hentes ikke igen
+  A.hentet.length = 0;
+  A.gaaTil('#/ret/' + b);
+  await A.ventPaaHentning();
+  assert.deepEqual(A.hentet, []);
 });
 
 test('21. «Brug på hele ugen» med en ret, der er taget ud af kogebogen: kun antallet skifter, også på den dag', async () => {

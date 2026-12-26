@@ -153,7 +153,8 @@ globalThis.fetch = async (sti) => {
   }
 };
 
-const ventPaaHentning = async () => {
+// Venter, til alt er hentet (også det, appen henter af sig selv, når en ret åbnes)
+export const ventPaaHentning = async () => {
   for (let i = 0; i < 3; i++) {
     do { await new Promise(setImmediate); } while (hentninger > 0);
   }
