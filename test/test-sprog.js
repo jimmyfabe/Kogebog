@@ -754,7 +754,8 @@ test('14. en ingrediens regnet om til husstanden siges på rettens sprog, ikke p
 test('15. en ret, der kun findes på dansk, har lang="da" på navnet, ingredienserne og trinene; ellers står der intet', async () => {
   const [a] = KUN_DANSK;
   const [b] = OVERSAT_UGE;
-  const medNote = (id) => json('opskrifter/' + id + '.json').recipeInstructions.findIndex((s) => s.tumbi.note) + 1;
+  // Et trin med note, uden forklaringen fra v21 (noten står under teksten) eller med den (boksen «Til den voksne»)
+  const medNote = (id, goer = false) => json('opskrifter/' + id + '.json').recipeInstructions.findIndex((s) => s.tumbi.note && Boolean(s.tumbi.goer && s.tumbi.brug) === goer && (goer || !s.tumbi.goer)) + 1;
   const plan = planA();
   plan.dage[6] = { ret: b, af: 'bo', n: 4 };
   const link = kod(planMandag(), plan.dage.map((d) => ({ ret: d.ret, n: d.n })));
@@ -765,6 +766,9 @@ test('15. en ret, der kun findes på dansk, har lang="da" på navnet, ingrediens
   assert.ok(A.alle('.ingr').length > 3 && lang('.ingr').every((l) => l === 'da'), 'ingredienserne');
   A.gaaTil('#/ret/' + a + '/trin/' + medNote(a));
   assert.deepEqual([...lang('h1'), ...lang('.note'), ...lang('.note-hvem')], ['da', 'da', 'en-GB'], 'trinnet og noten, men ikke «For the grown-up»');
+  A.gaaTil('#/ret/' + a + '/trin/' + medNote(a, true));
+  assert.deepEqual([...lang('h1'), ...lang('.sker'), ...lang('.voksen-noter p'), ...lang('.goer'), ...lang('.note-hvem')], ['da', 'da', null, 'da', 'da', 'en-GB'], 'v21: barnets sætning, noten og punkterne, men ikke appens egen linje om portionerne');
+  assert.ok(lang('.symbol').length && lang('.symbol').every((l) => l === 'da'), 'v21: symbolerne');
   A.gaaTil('#/');
   assert.deepEqual(lang('.uge-ret'), seks, 'ugebåndet');
   assert.ok([...A.alle('.uge-dagnavn'), ...A.alle('.uge-naar')].filter((e) => e.getAttribute('lang') === 'en-GB').length >= 6, 'dagen er på engelsk');
@@ -784,7 +788,7 @@ test('15. en ret, der kun findes på dansk, har lang="da" på navnet, ingrediens
     assert.equal(A.alle('[lang]').length, 0, hash);
   }
   await A.start('#/', { 'kog-enhed-v1': enhedA(), 'kog-uge-v1': plan, 'kog-familie-v1': familieA() });
-  for (const hash of ['#/', '#/voksen', '#/voksen/udvalg', '#/ret/' + a, '#/ret/' + a + '/trin/' + medNote(a)]) {
+  for (const hash of ['#/', '#/voksen', '#/voksen/udvalg', '#/ret/' + a, '#/ret/' + a + '/trin/' + medNote(a), '#/ret/' + a + '/trin/' + medNote(a, true)]) {
     A.gaaTil(hash);
     assert.equal(A.alle('[lang]').length, 0, 'dansk ' + hash);
   }

@@ -24,7 +24,8 @@ import { trinFeltFejl, laesMaengde } from '../vaerktoej/brug-regler.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const laes = (sti) => JSON.parse(fs.readFileSync(path.join(ROD, sti), 'utf8'));
-const EKSEMPLER = ['honninghjerter', 'boller-i-karry'];
+// Retterne med hele forklaringen: hvert trin har goer og sker, og hver ingrediens står på det trin, hvor den kommer i
+const EKSEMPLER = ['honninghjerter', 'boller-i-karry', 'koedsovs', 'frikadeller', 'pandekager', 'boller', 'kylling-i-karry', 'kartoffelmos', 'pladepizza', 'vanilje-cupcakes'];
 
 // En lille opdigtet ret: 200 g mel, 1 dl mælk, 2 æg, salt (uden mængde), ½ kg smør og 1 bundt dild (en enhed, ingen kender)
 const LINJER = [['200 g', 'hvedemel', 'mel'], ['1 dl', 'mælk', 'maelk'], ['2', 'æg', 'aeg'], ['', 'salt', 'salt'], ['½ kg', 'smør (ca. 2 pakker)', 'smoer'], ['1 bundt', 'dild', 'krydderurter']];
@@ -259,7 +260,7 @@ for (const [navn, trin, forventet, portioner] of REGLER) {
   });
 }
 
-test('eksempelretterne har brug, goer og sker, og hver ingrediens med mængde er på et trin', () => {
+test('de ti forklarede retter har brug, goer og sker, og hver ingrediens med mængde er på et trin', () => {
   for (const id of EKSEMPLER) {
     const d = laes('opskrifter/' + id + '.json');
     assert.deepEqual(trinFeltFejl(d), [], id);
