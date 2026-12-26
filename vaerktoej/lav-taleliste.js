@@ -32,7 +32,8 @@ export function alleReplikker(retter = alleRetter()) {
     replikker.push(R.retValgt(m), R.retAaben(m));
     if (R.voksenStart(m)) replikker.push(R.voksenStart(m));
     m.ingredienser.forEach((_, i) => replikker.push(R.ingrediens(m, i)));
-    for (const t of m.trin) replikker.push(R.trin(m, t));
+    // Barnets sætninger («sker», v21) deler fil, når teksten er ens, så hver sætning står én gang på listen
+    for (const t of m.trin) replikker.push(...[R.trin(m, t), R.sker(m, t)].filter(Boolean));
   }
   // «Der kører allerede en timer på …»: en timer kan køre på hvert trin med timer, set fra samme ret («trin 8») eller
   // fra en anden ret («Kødsovs, trin 8»). Med mere grønt kan trinnet med timeren have et andet nummer

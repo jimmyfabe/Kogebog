@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="maal-ske" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="small-spoon" transform="translate(236 158) rotate(-62)">
+      <path d="M0 -4.2 L-67.2 -3.4 L-67.2 3.4 L0 4.2 Q5.5 0 0 -4.2 Z" fill="#E2513B"/><path d="M-105 0 C-105 18.9 -63 18.9 -63 0 Z" fill="#C3331D"/><ellipse cx="-84" cy="0" rx="21" ry="9.4" fill="#E2513B"/><ellipse cx="-84" cy="1" rx="11" ry="2.4" fill="#C3331D"/>
+    </g>
+    <g id="medium-spoon" transform="translate(236 158) rotate(-36)">
+      <path d="M0 -6.2 L-87.2 -5 L-87.2 5 L0 6.2 Q8.1 0 0 -6.2 Z" fill="#F2C14E"/><path d="M-143 0 C-143 27.9 -81 27.9 -81 0 Z" fill="#D9A52E"/><ellipse cx="-112" cy="0" rx="31" ry="13.8" fill="#F2C14E"/><ellipse cx="-112" cy="1" rx="21" ry="6.8" fill="#D9A52E"/>
+    </g>
+    <g id="big-spoon" transform="translate(236 158) rotate(-3)">
+      <path d="M0 -12 L-82 -9.6 L-82 9.6 L0 12 Q15.6 0 0 -12 Z" fill="#5BAA6A"/><path d="M-190 0 C-190 53.9 -70 53.9 -70 0 Z" fill="#448450"/><ellipse cx="-130" cy="0" rx="60" ry="26.8" fill="#5BAA6A"/><ellipse cx="-130" cy="1" rx="50" ry="19.8" fill="#448450"/>
+    </g>
+    <g id="ring">
+      <circle cx="238" cy="158" r="11" fill="none" stroke-width="8"/>
+      <circle cx="238" cy="158" r="11" fill="none" stroke="#8E9AA6"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M99 112 L113 112 L113 143 L125 143 L106 166 L87 143 L99 143 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

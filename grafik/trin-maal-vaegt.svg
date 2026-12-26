@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="maal-vaegt" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="scale-body">
+      <path d="M74 140 L182 140 Q192 140 194 150 L212 230 Q214 242 202 242 L54 242 Q42 242 44 230 L62 150 Q64 140 74 140 Z" fill="#F2C14E"/>
+      <path d="M176 140 L182 140 Q192 140 194 150 L212 230 Q214 242 202 242 L186 242 Q194 240 192 230 Z" fill="#D9A52E"/>
+    </g>
+    <g id="dial">
+      <circle cx="128" cy="192" r="39" fill="#FFF4E2"/>
+      <path d="M128 160 L128 167 M160 192 L153 192 M96 192 L103 192 M150.6 169.4 L145.7 174.3 M105.4 169.4 L110.3 174.3" fill="none"/>
+      <path d="M124 194 L146 166 L132 197 Z" fill="#E2513B"/>
+      <circle cx="128" cy="194" r="6" fill="#3B2A20"/>
+    </g>
+    <g id="weighing-bowl">
+      <path d="M112 124 L144 124 L148 141 L108 141 Z" fill="#6D7B8A"/>
+      <path d="M30 108 C34 126 74 132 128 132 C182 132 222 126 226 108 Z" fill="#8E9AA6"/>
+      <path d="M200 119 C214 116 224 112 226 108 L196 114 C186 122 172 128 158 131 Q184 128 200 119 Z" fill="#6D7B8A" stroke="none"/>
+      <path d="M30 108 C34 126 74 132 128 132 C182 132 222 126 226 108" fill="none"/>
+      <ellipse cx="128" cy="107" rx="98" ry="11" fill="#6D7B8A"/>
+    </g>
+  </g>
+</svg>

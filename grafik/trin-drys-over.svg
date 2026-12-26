@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="drys-over" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="plate">
+      <ellipse cx="124" cy="224" rx="98" ry="27" fill="#EEDDBF"/>
+      <ellipse cx="124" cy="217" rx="98" ry="27" fill="#3E8FB0"/>
+      <ellipse cx="124" cy="217" rx="89" ry="22" fill="#FFF4E2"/>
+      <ellipse cx="124" cy="218" rx="72" ry="14" fill="#FFFFFF"/>
+    </g>
+    <g id="food">
+      <path d="M160 214 C156 194 170 184 180 190 C194 184 206 196 200 214 Z" fill="#5BAA6A"/>
+      <path d="M178 212 L180 200" fill="none"/>
+      <path d="M48 214 C46 194 60 186 72 192 C88 190 94 204 88 218 Z" fill="#E2513B"/>
+      <path d="M58 208 Q60 200 68 199" fill="none" stroke="#FFF4E2"/>
+      <path d="M72 218 C68 196 88 182 106 184 C120 172 146 176 154 188 C172 190 182 204 176 218 Q150 230 122 230 Q92 228 72 218 Z" fill="#E8C79A"/>
+      <path d="M92 204 Q104 194 116 202 M128 192 Q142 186 152 198 M112 218 Q130 208 146 218" fill="none" stroke="#CFA976"/>
+    </g>
+    <g id="sprinkles">
+      <circle cx="176" cy="150" r="4.6" fill="#F2C14E" stroke-width="2.6"/>
+      <circle cx="158" cy="151" r="4.6" fill="#FFF4E2" stroke-width="2.6"/>
+      <circle cx="187" cy="161" r="4.6" fill="#F2C14E" stroke-width="2.6"/>
+      <circle cx="143" cy="160" r="4.6" fill="#FFF4E2" stroke-width="2.6"/>
+      <circle cx="169" cy="166" r="4.6" fill="#F2C14E" stroke-width="2.6"/>
+      <circle cx="152" cy="173" r="4.6" fill="#FFF4E2" stroke-width="2.6"/>
+      <circle cx="128" cy="178" r="4.6" fill="#F2C14E" stroke-width="2.6"/>
+      <circle cx="170" cy="188" r="4.6" fill="#FFF4E2" stroke-width="2.6"/>
+      <circle cx="102" cy="194" r="4.6" fill="#F2C14E" stroke-width="2.6"/>
+      <circle cx="142" cy="196" r="4.6" fill="#FFF4E2" stroke-width="2.6"/>
+      <circle cx="122" cy="210" r="4.6" fill="#F2C14E" stroke-width="2.6"/>
+      <circle cx="158" cy="210" r="4.6" fill="#FFF4E2" stroke-width="2.6"/>
+    </g>
+    <g id="downward-motion">
+      <path d="M108 114 C102 124 102 137 108 147 L115 142 L113 165 Q113 168 110 166 L93 152 L100 151 C92 137 93 121 99 110 Q105 105 108 114 Z" fill="#3E8FB0"/>
+    </g>
+    <g id="rosa-pinching-hand" transform="translate(62 71)">
+      <path d="M205 0 L300 -48 L300 -10 L246 0 C230 30 206 48 177 65 L153 45 C171 29 186 15 205 0 Z" fill="#F08A3C"/>
+      <path d="M166 39 C154 33 139 35 127 44 L115 54 C108 59 112 66 120 64 L132 58 L125 68 C122 75 130 79 135 72 C141 77 148 74 150 67 C158 73 167 67 165 59 C174 57 174 46 166 39 Z" fill="#F08A3C"/>
+      <path d="M145 43 Q135 41 126 50 L122 56 Q132 52 140 58 Q147 64 156 58 Q160 48 145 43 Z" fill="#FFF4E2"/>
+      <path d="M140 62 L138 68 M151 59 L150 64" fill="none"/>
+    </g>
+  </g>
+</svg>

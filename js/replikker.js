@@ -4,7 +4,8 @@
 // Engelsk (v20, docs/engelsk-plan-08-12-2026.md): teksten går gennem tx() fra js/sprog.js. Den danske tekst er byte for
 // byte som før, så Røst-filen passer. En replik på et andet sprog har ingen fil ({ tekst, fil: null, sprog }), og tale.js
 // lader iPad-stemmen sige den på det sprog: en dansk fil må aldrig spilles til en engelsk tekst
-import { GRUPPER, DYR } from './katalog.js';
+import { GRUPPER, DYR, SKER_STANDARD } from './katalog.js';
+import { noegleAf } from './tekst.js';
 import { voksenFarer } from './model.js';
 import { DAGE } from './tid.js';
 import { sprog, tx, dansk, vedSkift } from './sprog.js';
@@ -67,11 +68,21 @@ export const ingrediens = (m, i) => r(m.ingredienser[i].tekst, m.id + '/' + (m.i
 // Replikker uden lydfil: teksten afhænger af husstanden i voksendelen, så Røst kan ikke lave lyden på forhånd. fil er null,
 // og tale.js lader iPad-stemmen sige teksten. Kun replikkerne i UDEN_LYD må mangle på talelisten (test/test-lyd.js)
 export const UDEN_LYD = ['ingrediensSkaleret'];
-// En ingredienslinje regnet om til husstandens portioner (js/skaler.js), fx «450 g pasta» i stedet for «300 g pasta»
+// En ingredienslinje regnet om til husstandens portioner (js/skaler.js), fx «450 g pasta» i stedet for «300 g pasta», eller
+// en del af en linje på et trin («2 spsk hvedemel», brugLinje)
 export const ingrediensSkaleret = (tekst, sp = sprog()) => r(tekst, null, sp);
 
 // Også et voksen-trin siger kun trinnet: at en voksen hjælper, siger trekanten på skærmen (og voksenStart)
 export const trin = (m, tr) => r(tr.tekst, m.id + '/' + (tr.lyd || tr.nr) + '.mp3', rs(m));
+
+// Barnets sætning på trinnet («sker», v21): trinnets egen, ellers verbets faste (SKER_STANDARD), ellers null. Skærmen viser
+// samme tekst. Mange trin deler en sætning, så filen hedder efter teksten og ikke efter trinnet: lyd/sker/<nøgle>.mp3.
+// Findes den ikke i lyd/liste.json, siger iPad-stemmen sætningen med det samme (kanSpilles i js/tale.js)
+export function sker(m, tr) {
+  const fast = Object.hasOwn(SKER_STANDARD, tr.verbum) ? tx(SKER_STANDARD[tr.verbum], null, rs(m)) : '';
+  const tekst = tr.sker || fast;
+  return tekst ? r(tekst, 'sker/' + noegleAf(tekst) + '.mp3', rs(m)) : null;
+}
 
 // Hvor den anden timer kører: «trin 8» i samme ret (eller når retten ikke er hentet), ellers «Kødsovs, trin 8».
 // timerRet er rettens model eller null. Bruges både til teksten på skærmen og til oplæsningen

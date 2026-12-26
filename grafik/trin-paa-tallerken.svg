@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="paa-tallerken" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="plate">
+      <ellipse cx="128" cy="199" rx="82" ry="38" fill="#EEDDBF"/>
+      <ellipse cx="128" cy="192" rx="82" ry="38" fill="#3E8FB0"/>
+      <ellipse cx="128" cy="192" rx="73" ry="33" fill="#FFF4E2"/>
+      <ellipse cx="128" cy="193" rx="56" ry="25" fill="#FFFFFF"/>
+    </g>
+    <g id="fork">
+      <path d="M14 146 L14 168 Q14 178 22 180 L20 232 Q20 238 25 238 Q30 238 30 232 L28 180 Q36 178 36 168 L36 146 M25 146 L25 172" fill="none"/>
+      <path d="M14 146 L14 168 Q14 178 22 180 L20 232 Q20 238 25 238 Q30 238 30 232 L28 180 Q36 178 36 168 L36 146 L30 146 L30 164 L28 164 L28 146 L22 146 L22 164 L20 164 L20 146 Z" fill="#8E9AA6"/>
+    </g>
+    <g id="knife">
+      <path d="M226 238 Q221 238 221 232 L221 150 Q232 142 236 162 L236 196 L231 198 L231 232 Q231 238 226 238 Z" fill="#8E9AA6"/>
+      <path d="M221 194 L236 194" fill="none"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M121 112 L135 112 L135 155 L147 155 L128 178 L109 155 L121 155 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

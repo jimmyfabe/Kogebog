@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="aeg-dele" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="bowl">
+      <path d="M40 194 C44 221.8 73.4 239 128 242 C182.6 239 212 221.8 216 194 Z" fill="#FFF4E2"/>
+      <path d="M190 215.6 C182 223.8 173.8 228 149.1 237 C187.8 233 208 220.9 211 204.8 Z" fill="#EEDDBF"/>
+      <ellipse cx="128" cy="194" rx="88" ry="24" fill="#FFF4E2"/>
+      <ellipse cx="128" cy="196" rx="76" ry="16" fill="#EEDDBF"/>
+    </g>
+    <g id="white-in-bowl">
+      <ellipse cx="128" cy="197" rx="62" ry="12" fill="#FFFFFF"/>
+    </g>
+    <g id="dripping-white">
+      <path d="M88 96 C78 110 84 126 80 142 C76 160 78 176 84 192 Q92 200 100 192 C104 174 96 164 100 146 C104 126 108 118 112 104 Z" fill="#FFFFFF"/>
+    </g>
+    <g id="yolk">
+      <circle cx="128" cy="76" r="24" fill="#F2C14E"/>
+      <path d="M114 70 Q118 60 128 58" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+    </g>
+    <g id="shell-cup">
+      <path d="M88 84 L100 74 L112 90 L124 78 L138 90 L150 76 L166 84 C168 116 150 136 127 136 C104 136 86 116 88 84 Z" fill="#FFF4E2"/>
+      <path d="M165 90 C166 116 150 134 128 135 C146 126 152 108 151 80 Z" fill="#EEDDBF" stroke="none"/>
+      <path d="M88 84 L100 74 L112 90 L124 78 L138 90 L150 76 L166 84 C168 116 150 136 127 136 C104 136 86 116 88 84 Z" fill="none"/>
+    </g>
+    <g id="downward-motion">
+      <path d="M50 120 C44 130 44 143 50 153 L57 148 L55 171 Q55 174 52 172 L35 158 L42 157 C34 143 35 127 41 116 Q47 111 50 120 Z" fill="#3E8FB0"/>
+    </g>
+    <g id="rosa-holding-hand" transform="translate(2 26)">
+      <path d="M300 58 C240 58 208 65 186 72 L181 94 C203 103 240 99 300 94 Z" fill="#F08A3C"/>
+      <path d="M170 65 Q158 67 163 79 C155 88 162 99 172 95 C180 104 191 97 187 89 C197 84 190 72 181 76 Q182 64 170 65 Z" fill="#F08A3C"/>
+      <path d="M169 78 Q176 73 183 82 Q188 91 178 93 Q166 92 169 78 Z" fill="#FFF4E2"/>
+    </g>
+  </g>
+</svg>

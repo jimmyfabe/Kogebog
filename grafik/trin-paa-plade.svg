@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="paa-plade" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="tray">
+      <path d="M58 134 L198 134 Q206 134 209 141 L242 214 Q246 224 236 224 L20 224 Q10 224 14 214 L47 141 Q50 134 58 134 Z" fill="#8E9AA6"/>
+      <path d="M12 220 L244 220 L242 230 Q240 236 232 236 L24 236 Q16 236 14 230 Z" fill="#6D7B8A"/>
+    </g>
+    <g id="baking-paper">
+      <path d="M62 142 Q84 146 106 142 Q130 138 152 142 Q174 146 194 141 L226 210 Q200 216 174 211 Q146 206 118 211 Q92 216 70 212 L30 210 Z" fill="#FFF4E2"/>
+      <path d="M30 210 L41 187 Q58 190 70 212 Z" fill="#EEDDBF"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M121 112 L135 112 L135 151 L147 151 L128 174 L109 151 L121 151 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

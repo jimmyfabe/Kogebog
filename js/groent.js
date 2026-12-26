@@ -9,6 +9,8 @@
 // i og efter er 0-baserede indeks i GRUNDRETTENS lister; efter: -1 er først. En skiftet linje beholder vare, ikon og enhed,
 // og «antal» står der, når grundrettens linje har et. Mængden følger teksten: lige så mange ord som grundrettens «maengde»
 // («500 g» → «250 g»). Nye trin er HowToStep som de andre. «lyd» skrives aldrig i opskriften: den sætter medMereGroent.
+// «brug» (v21) på et af grundrettens trin peger på grundrettens linjer, og medMereGroent flytter tallene, når der kommer nye
+// linjer imellem. På et skiftet eller nyt trin peger «brug» på linjerne i retten MED mere grønt (så linserne kan nævnes).
 // patchFejl tjekker formen. Resten (mindre kød, røde linser, og at retten med mere grønt overholder alle reglerne for en
 // ret) tjekker validatoren (test/test-opskrifter.js). Ren: ingen DOM og intet lager (test/test-groent.js)
 // Tiden: koger linserne længere end grundrettens timere, regner medMereGroent selv «totalTime» og «cookTime» ud (medTid).
@@ -124,12 +126,22 @@ function ingredienser(json, p) {
   });
 }
 
+// Hvor grundrettens linjer står i retten med mere grønt: grundrettens indeks → det nye. Kaldes før linjerne er flettet
+const nyePladser = (json, p) => new Map(flet(json.recipeIngredient || [], p.ingredienser, p.nye_ingredienser)
+  .flatMap(({ i }, k) => (i === null ? [] : [[i, k]])));
+
+// «brug» på et af grundrettens trin med de nye pladser. Et indeks, grundretten ikke har, bliver -1 og springes over
+// (ellers kunne det ramme en af de nye linjer)
+const flytBrug = (st, plads) => (Array.isArray(st.brug)
+  ? { ...st, brug: st.brug.map((b) => (erObjekt(b) ? { ...b, i: plads.get(b.i) ?? -1 } : b)) } : st);
+
 // Trinene med «tumbi.lyd»
-function trin(json, p) {
+function trin(json, p, plads) {
   return flet(json.recipeInstructions || [], p.trin, p.nye_trin).map(({ g, x, i }, k) => {
     const s = x ? udenIndeks(x) : g;
     const lyd = x ? 'groen-' + (k + 1) : String(i + 1);
-    return { ...s, tumbi: { ...(erObjekt(s.tumbi) ? s.tumbi : {}), lyd } };
+    const st = erObjekt(s.tumbi) ? s.tumbi : {};
+    return { ...s, tumbi: { ...(x ? st : flytBrug(st, plads)), lyd } };
   });
 }
 
@@ -146,10 +158,11 @@ export function medMereGroent(json) {
   const ud = JSON.parse(JSON.stringify(json));
   const p = ud.tumbi.mere_groent;
   delete ud.tumbi.mere_groent;
+  const plads = nyePladser(ud, p);
   const ingr = ingredienser(ud, p);
   ud.recipeIngredient = ingr.map((x) => x.tekst);
   ud.tumbi.ingredienser = ingr.map((x) => x.ekstra);
-  ud.recipeInstructions = trin(ud, p);
+  ud.recipeInstructions = trin(ud, p, plads);
   for (const k of TAL_FELTER) if (k in p) ud.tumbi[k] = p[k];
   medTid(ud, timerSek(ud.recipeInstructions) - timerSek(json.recipeInstructions));
   return ud;

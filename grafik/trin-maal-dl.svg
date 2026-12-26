@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="maal-dl" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="cup-handle">
+      <path d="M178 148 C210 140 230 152 230 180 C230 206 210 218 178 214 L180 200 C200 202 215 196 215 180 C215 162 202 156 180 162 Z" fill="#FFFFFF"/>
+    </g>
+    <g id="measuring-cup">
+      <path d="M58 128 L178 128 Q187 128 186 137 L178 226 Q177 241 160 241 L98 241 Q82 241 81 226 L74 152 L55 138 Q48 129 58 128 Z" fill="#FFFFFF"/>
+    </g>
+    <g id="contents">
+      <path d="M80 184 L177 184 L174 224 Q173 235 160 235 L99 235 Q87 235 86 224 Z" fill="#EEDDBF"/>
+      <path d="M80 184 L177 184 L176.4 192 L80.8 192 Z" fill="#FFF4E2"/>
+    </g>
+    <g id="marks">
+      <path d="M172 150 L152 150 M171 167 L160 167 M166 206 L152 206 M165 221 L156 221" fill="none"/>
+      <path d="M178 184 L142 184" fill="none" stroke="#E2513B" stroke-width="5"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M111 112 L125 112 L125 147 L137 147 L118 170 L99 147 L111 147 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

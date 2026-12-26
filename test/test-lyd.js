@@ -22,10 +22,17 @@ const TEKSTER = fs.existsSync(path.join(ROD, 'lyd/tekster.json')) ? laes('lyd/te
 const TALE = lavTaleliste();
 const HVORDAN = ' (lav lyden som beskrevet i CLAUDE.md, «Stemmen»)';
 
-test('hver replik har sin lydfil i lyd/liste.json', () => {
+// Barnets sætninger («sker», v21) skrives før de indtales, og iPad-stemmen tager over med det samme uden fil. De mangler
+// derfor lovligt og nævnes kun; de øvrige tests (rigtig tekst, ingen gamle filer) gælder også dem
+const erSker = (x) => x.fil.startsWith('sker/');
+
+test('hver replik har sin lydfil i lyd/liste.json', (t) => {
   const filer = new Set(LISTE.filer);
-  const mangler = TALE.filter((x) => !filer.has(x.fil)).map((x) => x.fil);
-  assert.deepEqual(mangler, [], mangler.length + ' af ' + TALE.length + ' replikker mangler i lyd/liste.json' + HVORDAN);
+  const mangler = TALE.filter((x) => !filer.has(x.fil));
+  const sker = mangler.filter(erSker);
+  if (sker.length) t.diagnostic(sker.length + ' af ' + TALE.filter(erSker).length + ' «sker»-sætninger er ikke indtalt endnu (iPad-stemmen siger dem)');
+  const resten = mangler.filter((x) => !erSker(x)).map((x) => x.fil);
+  assert.deepEqual(resten, [], resten.length + ' af ' + TALE.length + ' replikker mangler i lyd/liste.json' + HVORDAN);
 });
 
 test('lyd/liste.json peger kun på filer, der findes, og som appen spiller', () => {
@@ -65,7 +72,7 @@ test('hver mp3 i lyd/ står i listen og er en mp3-fil', () => {
 });
 
 // app.js (retterne) og js/ugeplan.js (børnenes valg af ugens mad) er de eneste, der læser op, og kun med R.…
-const LAESER_OP = [['app.js', 10, 1], ['js/ugeplan.js', 6, 0]]; // fil, mindst så mange Tale.sig og derefter
+const LAESER_OP = [['app.js', 10, 2], ['js/ugeplan.js', 6, 0]]; // fil, mindst så mange Tale.sig og derefter
 
 test('app.js og js/ugeplan.js læser kun op gennem js/replikker.js', () => {
   const taleliste = fs.readFileSync(path.join(ROD, 'vaerktoej/lav-taleliste.js'), 'utf8');

@@ -223,6 +223,40 @@ export const INGREDIENSER = {
   'tortellini': 'tortellini',
 };
 
+// Trinnets eget billede (v21, docs/v21-plan-26-12-2026.md): feltet «billede» på et trin vælger grafik/trin-<id>.svg i stedet
+// for verbets billede. alt er alt-teksten (vises med tx). kar: true er en scene, der kun tegner karret og en pil: appen
+// lægger selv trinnets første 1-3 ingredienser i den tomme zone over det (js/trinkort.js og .kar-ting i app.css)
+export const TRINBILLEDER = {
+  'i-skaal': { alt: 'ned i en skål', kar: true },
+  'i-gryde': { alt: 'ned i en gryde', kar: true },
+  'i-pande': { alt: 'ned på en pande', kar: true },
+  'i-kande': { alt: 'ned i en kande', kar: true },
+  'i-glas': { alt: 'ned i et glas', kar: true },
+  'i-form': { alt: 'ned i et ovnfast fad', kar: true },
+  'paa-plade': { alt: 'hen på en bageplade med bagepapir', kar: true },
+  'paa-tallerken': { alt: 'hen på en tallerken', kar: true },
+  'drys-over': { alt: 'drysse ned over maden', kar: true },
+  'maal-vaegt': { alt: 'måle på en køkkenvægt', kar: true },
+  'maal-dl': { alt: 'måle i et decilitermål', kar: true },
+  'maal-ske': { alt: 'måle med en måleske', kar: true },
+  'aeg-slaa': { alt: 'slå et æg ud i en skål' },
+  'aeg-dele': { alt: 'dele et æg i blomme og hvide' },
+  'haeld-vand-fra': { alt: 'hælde vandet fra i vasken' },
+  'i-koeleskab': { alt: 'sætte skålen i køleskabet' },
+  'i-fryser': { alt: 'sætte bøtten i fryseren' },
+  'koele-af': { alt: 'lade kagerne køle af på en rist' },
+  'haeve': { alt: 'lade dejen hæve under et viskestykke' },
+  'taend-ovn': { alt: 'tænde ovnen' },
+  'hvile': { alt: 'lade maden hvile under låg' },
+};
+
+// Barnets sætning («sker») på de to verber, der går igen i næsten alle retter, når trinnet ikke har sin egen. Den skal passe
+// til alle trin med verbet: hænder før maden og efter råt kød, og en smagsprøve på både sovs, kage og smoothie
+export const SKER_STANDARD = {
+  'vaske-haender': 'Gnid med sæbe, til det skummer mellem alle fingrene.',
+  'smage': 'Tag en lille smule, og mærk smagen på tungen.',
+};
+
 // Ikoner for råt kød og råt æg: efter dem skal der komme et trin med «vaske-haender».
 // Tun på dåse, skinke (pålæg) og pølser (færdige) er ikke rå, så de står ikke her. Rå fisk og råt svinekød bruger «koed».
 export const RAA_IKONER = ['koed', 'aeg'];
@@ -274,6 +308,7 @@ export const GRAFIK_ENDELSE = '.svg';
 // Retternes billeder er tegnet af Codex (21-10-2026): 640 px WebP med gennemsigtig bund (vaerktoej/ret-billede-til-webp.py)
 export const GRAFIK_RET_ENDELSE = '.webp';
 export const grafikVerbum = (id) => GRAFIK_MAPPE + 'verbum-' + id + GRAFIK_ENDELSE;
+export const grafikTrin = (id) => GRAFIK_MAPPE + 'trin-' + id + GRAFIK_ENDELSE;
 export const grafikIngrediens = (id) => GRAFIK_MAPPE + 'ing-' + id + GRAFIK_ENDELSE;
 export const grafikDyr = (navn) => GRAFIK_MAPPE + 'dyr-' + navn + GRAFIK_ENDELSE;
 export const grafikRet = (id) => GRAFIK_MAPPE + 'ret-' + id + GRAFIK_RET_ENDELSE;

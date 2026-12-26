@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="i-koeleskab" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="fridge">
+      <path d="M78 12 L196 12 Q206 12 206 22 L206 236 Q206 244 198 244 L78 244 Z" fill="#FFF4E2"/>
+      <path d="M88 24 L194 24 L194 232 L88 232 Z" fill="#D9EBF2"/>
+      <path d="M88 84 L194 84 M88 162 L194 162" fill="none" stroke-width="6"/>
+      <path d="M90 84 L192 84 M90 162 L192 162" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    </g>
+    <g id="food">
+      <path d="M100 82 L100 48 L108 36 L122 36 L130 48 L130 82 Z" fill="#FFFFFF"/>
+      <path d="M100 58 L130 58 L130 72 L100 72 Z" fill="#3E8FB0"/>
+      <path d="M100 48 L130 48" fill="none"/>
+      <path d="M142 82 L142 64 L176 54 L176 82 Z" fill="#F2C14E"/>
+      <circle cx="154" cy="72" r="4" fill="#D9A52E"/>
+      <circle cx="167" cy="67" r="3.5" fill="#D9A52E"/>
+      <path d="M94 190 L188 190 L184 228 L98 228 Z" fill="#A9D3E3"/>
+    </g>
+    <g id="vegetables">
+      <circle cx="114" cy="188" r="13" fill="#E2513B"/>
+      <path d="M130 192 C124 176 138 168 146 174 C156 166 172 174 168 192 Z" fill="#5BAA6A"/>
+      <path d="M94 194 L188 194 L184 228 L98 228 Z" fill="#A9D3E3"/>
+      <path d="M130 208 L152 208" fill="none"/>
+    </g>
+    <g id="open-door">
+      <path d="M78 12 L24 28 Q18 30 18 36 L18 244 Q18 250 24 249 L78 244 Z" fill="#FFF4E2"/>
+      <path d="M70 26 L28 38 L28 236 L70 232 Z" fill="#D9EBF2"/>
+      <path d="M28 104 L70 98 L70 116 L28 122 Z M28 188 L70 184 L70 202 L28 206 Z" fill="#FFFFFF"/>
+      <path d="M38 102 L38 78 L43 72 L43 62 L53 60 L53 71 L58 76 L58 99 Z" fill="#448450"/>
+      <path d="M36 187 L36 160 L60 157 L60 185 Z" fill="#E2513B"/>
+    </g>
+    <g id="bowl">
+      <path d="M114 124 Q118 156 152 157 Q186 156 190 124 Z" fill="#FFF4E2"/>
+      <path d="M176 130 Q172 148 158 156 Q184 154 189 128 Z" fill="#EEDDBF" stroke="none"/>
+      <path d="M114 124 Q118 156 152 157 Q186 156 190 124 Z" fill="none"/>
+      <ellipse cx="152" cy="124" rx="38" ry="10" fill="#EEDDBF"/>
+      <ellipse cx="152" cy="125" rx="29" ry="6" fill="#F2C14E"/>
+    </g>
+    <g id="rosa-holding-hand" transform="translate(14 52)">
+      <path d="M300 58 C240 58 208 65 186 72 L181 94 C203 103 240 99 300 94 Z" fill="#F08A3C"/>
+      <path d="M170 65 Q158 67 163 79 C155 88 162 99 172 95 C180 104 191 97 187 89 C197 84 190 72 181 76 Q182 64 170 65 Z" fill="#F08A3C"/>
+      <path d="M169 78 Q176 73 183 82 Q188 91 178 93 Q166 92 169 78 Z" fill="#FFF4E2"/>
+    </g>
+    <g id="into-fridge-arrow">
+      <path d="M250 88 L226 88 L226 77 L203 95 L226 113 L226 102 L250 102 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

@@ -227,17 +227,66 @@ export function skaleretIngrediens(m, i, faktor) {
   return { maengde: s.tekst, navn, tekst: s.tekst + mellem + navn + hale, skaleret: true, advarsel: s.advarsel };
 }
 
+// ---------- Trinnets ingredienser («brug», v21) ----------
+
+// En del af en linje («2 spsk») står på dansk i opskriften, også når retten vises på engelsk: enheden og tallet oversættes
+// her, ens med de engelske linjer (ml, tsp, komma til punktum). En mængde, der ikke kan læses, giver '' (symbolet står uden
+// mængde), så der aldrig står dansk på en engelsk side
+const DEL_EN = new Map([
+  ['g', ['g', 1]], ['kg', ['kg', 1]], ['ml', ['ml', 1]], ['cl', ['ml', 10]], ['dl', ['ml', 100]], ['l', ['l', 1]],
+  ['tsk', ['tsp', 1]], ['spsk', ['tbsp', 1]], ['knivspids', ['pinch', 1]], ['fed', ['clove', 1]], ['skive', ['slice', 1]],
+  ['blad', ['leaf', 1]], ['dåse', ['tin', 1]], ['lille dåse', ['small tin', 1]], ['pose', ['bag', 1]], ['glas', ['jar', 1]],
+  ['pakke', ['pack', 1]], ['rulle', ['roll', 1]], ['plade', ['sheet', 1]],
+]);
+export function delPaaEngelsk(maengde) {
+  const m = MAENGDE_RE.exec(maengde);
+  if (!m) return '';
+  const [, ca, talDel, ord] = m;
+  const foran = ca ? 'approx. ' : '';
+  const x = tilTal(talDel);
+  if (ord === undefined || ord === 'stk.') return foran + talTekst(x, 'en');
+  const e = ENHED.get(ord);
+  const til = DEL_EN.get(e ? e.ental : ord);
+  if (!til) return '';
+  const en = ENHED_EN.get(til[0]);
+  const y = x * til[1];
+  return foran + talTekst(y, 'en') + ' ' + (erFlertalEn(y) ? en.flertal : en.ental);
+}
+
+// «(ca. 1 kg)» i navnet gælder hele linjen og står ikke på en del af den
+const udenParentes = (navn) => navn.replace(/\s*\([^()]*\d[^()]*\)/g, '');
+
+// Én ingrediens på et trin: b er { i, maengde } fra m.trin[…].brug, og faktor er rettens (1 uden skalering). Svaret er
+// { i, ikon, maengde, navn, tekst, hel, skaleret }: hel er true, når det er hele linjen, og skaleret, når mængden er regnet
+// om. Er den hel og ikke skaleret, siger lydfilen til linjen netop «tekst» (js/replikker.js, ingrediens)
+export function brugLinje(m, b, faktor = 1) {
+  const x = m.ingredienser[b.i];
+  const fast = { i: b.i, ikon: x.ikon, hel: b.maengde === null };
+  if (fast.hel) {
+    const l = faktor === 1 ? { maengde: x.maengde, navn: x.navn, tekst: x.tekst, skaleret: false } : skaleretIngrediens(m, b.i, faktor);
+    return { ...fast, maengde: l.maengde, navn: l.navn, tekst: l.tekst, skaleret: l.skaleret };
+  }
+  const sp = m.sprog || 'da';
+  const ekstra = m.uge ? (m.uge.tumbi.ingredienser || [])[b.i] : null;
+  const del = sp === 'en' ? delPaaEngelsk(b.maengde) : b.maengde;
+  const maengde = skalerMaengde(del, faktor, { vare: ekstra ? ekstra.vare : undefined, sprog: sp }).tekst;
+  const navn = navnEfter(maengde, udenParentes(x.navn), sp);
+  return { ...fast, maengde, navn, tekst: (maengde + ' ' + navn).trim(), skaleret: maengde !== del };
+}
+
 // Til den voksne, når mængderne er regnet om: trinene læses op og nævner stadig opskriftens mængder, ved mange eller få
 // portioner passer fadet og tiden måske ikke, og advarslerne fra linjerne (skaleretIngrediens for hver ingrediens): en
-// mængde, der ikke kunne regnes om, og dej, der er rundet op til hele. Faktor 1 giver ingen linjer
+// mængde, der ikke kunne regnes om, og dej, der er rundet op til hele. Faktor 1 giver ingen linjer. billeder: trinene har
+// «brug» (v21), så symbolerne på trinene viser de nye mængder, og kun teksten er til opskriftens portioner (skærmen; printet
+// har ingen symboler)
 const FADE_OVER = 1.5;
 const FADE_UNDER = 0.5;
-export function voksenNoter(m, faktor, linjer) {
+export function voksenNoter(m, faktor, linjer, { billeder = false } = {}) {
   if (faktor === 1) return [];
   const ukendte = linjer.filter((l) => l.advarsel === 'ukendt').length;
   const n = m.uge.portioner;
   return [
-    tx('Mængderne i trinene er til {n} — se ingredienslisten', { n }),
+    billeder ? tx('Trinenes tekst er til {n}. Billederne viser jeres mængder', { n }) : tx('Mængderne i trinene er til {n} — se ingredienslisten', { n }),
     faktor > FADE_OVER ? tx('Brug to fade — tiden kan blive længere') : faktor < FADE_UNDER ? tx('Hold øje med tiden') : null,
     ukendte ? (ukendte === 1 ? tx('Én mængde kunne ikke regnes om og står som til {n}', { n }) : tx('{antal} mængder kunne ikke regnes om og står som til {n}', { antal: ukendte, n })) : null,
     linjer.some((l) => l.advarsel === 'form') ? tx('Dej og form er rundet op til hele — formen passer måske ikke') : null,

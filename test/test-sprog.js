@@ -17,6 +17,7 @@ import { skaleretIngrediens, boejNavnEn } from '../js/skaler.js';
 import { tilTaleEn } from '../js/tekst.js';
 import { visMaengde, manglerTekst } from '../js/indkoeb.js';
 import { dagNavn, dagLille } from '../js/tid.js';
+import { engelskFeltFejl } from '../vaerktoej/brug-regler.js';
 import * as R from '../js/replikker.js';
 
 const ROD = new URL('../', import.meta.url);
@@ -106,6 +107,31 @@ test('5. de oversatte retter passer til de danske og kan vises', () => {
     assert.equal(m.ingredienser.length, da.recipeIngredient.length, id);
     for (const t of [m.navn, ...m.trin.map((x) => x.tekst), ...m.ingredienser.map((x) => x.tekst)]) assert.doesNotMatch(t, /[æøåÆØÅ]/, id + ': ' + t);
   }
+});
+
+// v21: «goer» og «sker» er valgfri i oversættelsen. Står de der, skal de have samme pladser og antal som på dansk
+// (engelskFeltFejl i vaerktoej/brug-regler.js); mangler de, eller passer de ikke, vises de ikke. Aldrig dansk tekst på engelsk
+test('5c. v21: goer og sker på engelsk har samme pladser som på dansk, og uden dem vises der ingen dansk tekst', () => {
+  const fejl = [];
+  for (const id of OVERSAT) {
+    const da = json('opskrifter/' + id + '.json');
+    fejl.push(...engelskFeltFejl(da, json('opskrifter/en/' + id + '.json')).map((f) => id + ': ' + f));
+  }
+  assert.deepEqual(fejl, []);
+  const da = json('opskrifter/pladepizza.json');
+  const en = json('opskrifter/en/pladepizza.json');
+  Object.assign(da.recipeInstructions[2].tumbi, { goer: ['Rør godt.', 'Vent lidt.'], sker: 'Dejen bobler.', brug: [{ i: 0 }], billede: 'i-skaal' });
+  const trin = (e) => lavModel(oversaet(da, e)).trin[2];
+  const uden = trin(en);
+  assert.deepEqual([uden.goer, uden.sker, uden.brug, uden.billede], [[], '', [{ i: 0, maengde: null }], 'i-skaal'], 'mangler: ikke vist, men brug og billede er fælles');
+  const med = structuredClone(en);
+  Object.assign(med.recipeInstructions[2], { goer: ['Stir well.', 'Wait a little.'], sker: 'The dough bubbles.' });
+  assert.deepEqual([trin(med).goer, trin(med).sker], [['Stir well.', 'Wait a little.'], 'The dough bubbles.']);
+  assert.deepEqual(engelskFeltFejl(da, med), []);
+  const skaev = structuredClone(med);
+  skaev.recipeInstructions[2].goer = ['Stir well.'];
+  assert.deepEqual(trin(skaev).goer, [], 'et andet antal: ikke vist');
+  assert.match(engelskFeltFejl(da, skaev).join(), /en, trin 3: «goer» har 1 sætninger, men den danske ret har 2/);
 });
 
 test('5b. en oversættelse, der ikke passer, kastes (retten vises aldrig halvt oversat)', () => {

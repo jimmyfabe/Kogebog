@@ -11,6 +11,7 @@ import {
 import { isoTilMinutter, antalOrd } from '../js/tekst.js';
 import * as R from '../js/replikker.js';
 import { harMereGroent, patchFejl, medMereGroent } from '../js/groent.js';
+import { trinFeltFejl, TRIN_FELTER } from '../vaerktoej/brug-regler.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -22,7 +23,7 @@ const PAAKRAEVET = [
   '@context', '@type', 'name', 'description', 'image', 'inLanguage', 'recipeYield', 'totalTime',
   'recipeIngredient', 'tool', 'recipeInstructions', 'tumbi',
 ];
-const TRIN_NOEGLER = new Set(['verbum', 'voksen', 'voksen_hjaelp', 'timer_sek', 'note', 'ikoner']);
+const TRIN_NOEGLER = new Set(['verbum', 'voksen', 'voksen_hjaelp', 'timer_sek', 'note', 'ikoner', ...TRIN_FELTER]);
 const RET_TUMBI = new Set(['id', 'version', 'afproevet', 'kilde', 'ingredienser', 'ugeplan', 'portioner', 'pris_kr', 'pris_dato', 'groent_g', 'ugeplan_kilde', 'mere_groent']);
 const INGR_NOEGLER = new Set(['ikon', 'maengde', 'vare', 'antal', 'enhed']);
 // Ugeplanen (docs/ugeplan-plan.md, afsnit 4): felterne, en ret med «tumbi.ugeplan»: true skal have, og dens grænser.
@@ -146,6 +147,9 @@ function fund(re, tekst) {
   for (const m of tekst.matchAll(re)) if (!UNDTAGELSER.has(m[0].toLowerCase())) return m;
   return null;
 }
+// Barnets sætninger («sker», v21): én fil pr. sætning, navngivet efter teksten (R.sker). At den er en sætning, appen siger, og er
+// lavet af den, tjekker test-lyd.js
+const LYD_SKER_RE = /^sker\/[0-9a-f]{12}\.mp3$/;
 // Lydfilerne (js/replikker.js): <ret>/<trin>.mp3, <ret>/navn.mp3, <ret>/valgt.mp3, <ret>/ingrediens-<n>.mp3,
 // <ret>/timer-optaget-<trin>.mp3, <ret>/uge.mp3 (kun retter i ugeplanen), <ret>/groen-<trin>.mp3 og
 // <ret>/groen-ingrediens-<n>.mp3 (kun retter med mere grønt, js/groent.js) og faelles/<navn>.mp3
@@ -537,6 +541,10 @@ export function valider(rod = ROD) {
       }
     }
 
+    // brug, goer, sker og billede (v21): reglerne står i vaerktoej/brug-regler.js. At billedets SVG findes, tjekker
+    // test/test-brug.js for alle på én gang
+    trinFeltFejl(r).forEach(f);
+
     // Trinene
     const trin = r.recipeInstructions;
     if (!('recipeInstructions' in r)) { /* allerede meldt */ } else if (!Array.isArray(trin) || trin.length < 3) f('«recipeInstructions» skal være en liste med mindst 3 trin');
@@ -617,6 +625,8 @@ export function valider(rod = ROD) {
         // Kødet tjekkes, før barnet smager: tjekket hører til i trinnet, der steger eller koger (review F7 17-11: keema-karryen)
         if (st.verbum === 'smage' && typeof st.note === 'string' && /gennemstegt|lyserød/iu.test(st.note)) f(hvor + ': barnet smager her, så tjekket af kødet hører til i trinnet før, der steger eller koger: «' + st.note + '»');
         redaktion(hvor + ' (noten)', st.note);
+        for (const x of Array.isArray(st.goer) ? st.goer : []) redaktion(hvor + ' («goer»)', x);
+        redaktion(hvor + ' («sker»)', st.sker);
         if ('ikoner' in st) {
           if (!Array.isArray(st.ikoner) || !st.ikoner.length) f(hvor + ': «ikoner» skal være en liste med mindst ét ikon');
           else for (const ik of st.ikoner) {
@@ -754,6 +764,10 @@ export function valider(rod = ROD) {
       if (lyd.version !== 1) fejlI('lyd/liste.json', '«version» skal være 1');
       if (!Array.isArray(lyd.filer)) fejlI('lyd/liste.json', '«filer» skal være en liste');
       else for (const fil of lyd.filer) {
+        if (LYD_SKER_RE.test(String(fil))) {
+          if (!findes('lyd/' + fil)) fejlI('lyd/liste.json', '«' + fil + '» står på listen, men filen lyd/' + fil + ' findes ikke');
+          continue;
+        }
         const m = LYD_RE.exec(String(fil));
         if (!m) { fejlI('lyd/liste.json', 'ugyldigt filnavn ' + JSON.stringify(fil) + ' (forventer fx "<ret>/<trin>.mp3", "<ret>/navn.mp3" eller "faelles/faerdig.mp3")'); continue; }
         const nr = Number((/\d+$/.exec(m[2]) || [])[0]);

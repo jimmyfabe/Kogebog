@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="hvile" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="plate">
+      <ellipse cx="94" cy="215" rx="88" ry="29" fill="#EEDDBF"/>
+      <ellipse cx="94" cy="208" rx="88" ry="29" fill="#3E8FB0"/>
+      <ellipse cx="94" cy="208" rx="79" ry="24" fill="#FFF4E2"/>
+      <ellipse cx="94" cy="209" rx="62" ry="16" fill="#FFFFFF"/>
+    </g>
+    <g id="food">
+      <path d="M42 202 C38 162 62 134 94 134 C126 134 150 162 146 202 Q128 214 94 214 Q60 214 42 202 Z" fill="#E8C79A"/>
+      <path d="M58 184 Q66 160 86 152 M84 190 Q92 168 110 160" fill="none" stroke="#CFA976" stroke-width="6"/>
+    </g>
+    <g id="glass-lid">
+      <path d="M18 200 C12 124 48 90 94 90 C140 90 176 124 170 200 C150 217 38 217 18 200 Z" fill="#D9EBF2" fill-opacity="0.32"/>
+      <path d="M34 170 Q36 132 64 112" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+      <path d="M16 198 C38 216 150 216 172 198 L172 206 C150 225 38 225 16 206 Z" fill="#8E9AA6"/>
+    </g>
+    <g id="lid-knob">
+      <path d="M85 91 L87 78 L101 78 L103 91 Z" fill="#8E9AA6"/>
+      <ellipse cx="94" cy="70" rx="19" ry="11" fill="#E2513B"/>
+      <path d="M84 68 Q88 63 95 63" fill="none" stroke="#FFFFFF"/>
+    </g>
+    <g id="hourglass">
+      <path d="M203.4 143.2 L209 143.2 L209 221.6 L203.4 221.6 Z M244.2 143.2 L249.8 143.2 L249.8 221.6 L244.2 221.6 Z" fill="#CFA976"/>
+      <path d="M212.2 144.8 L241 144.8 C241 159.2 234.6 168 229 175.2 Q225.8 180 229.8 184.8 C237 194.4 241.8 204 241 220 L212.2 220 C211.4 204 216.2 194.4 223.4 184.8 Q227.4 180 223.4 175.2 C217 168 212.2 159.2 212.2 144.8 Z" fill="#FFF4E2"/>
+      <path d="M218.6 160 L234.6 160 Q231.4 168.8 226.6 172.8 Q221.8 168.8 218.6 160 Z" fill="#E8C79A"/>
+      <path d="M213 211.2 Q217.8 202.4 226.6 196 Q235.4 202.4 240.2 211.2 L241 220 L212.2 220 Z" fill="#E8C79A"/>
+      <path d="M226.6 180 L226.6 196" fill="none"/>
+      <path d="M200.2 136 Q226.6 132.8 253 136 L253 144.8 L200.2 144.8 Z M200.2 220.8 L253 220.8 L253 230.4 Q226.6 233.6 200.2 230.4 Z" fill="#E8C79A"/>
+    </g>
+  </g>
+</svg>

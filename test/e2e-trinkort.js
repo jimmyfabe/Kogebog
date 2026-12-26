@@ -1,0 +1,141 @@
+// e2e-trinkort.js — «Mere forklaring» på trinnene (v21, docs/v21-plan-26-12-2026.md) i en rigtig browser: scenen med
+// ingredienserne i karret, symbolerne med mængden og det store kort. Det, det falske DOM i test-forside.js ikke kan se:
+// mål, rulning, rigtigt fokus, inert og «mindre bevægelse». Køres af test/test-e2e.js (E2E_DELE=trinkort).
+const RETTER_MED = ['honninghjerter', 'boller-i-karry']; // eksemplerne fra v21
+const KORT_TRIN = '#/ret/boller-i-karry/trin/6'; // fire symboler, det sidste med et langt mål
+const MAENGDE_MINDST = 48; // px på kortet, også for et langt mål: skal kunne læses fra bordet, en meter væk
+
+export async function trinkort(browser, H) {
+  for (const skaerm of H.SKAERME) {
+    await alleTrin(browser, H, skaerm);
+    await kortet(browser, H, skaerm);
+  }
+  await mindreBevaegelse(browser, H);
+}
+
+async function gaaTil(H, side, hash) {
+  await side.goto('about:blank'); // nyt dokument: WebKit afviser over ca. 200 adresseskift pr. 10 s
+  await side.goto(H.BASE + '/index.html' + hash);
+  await side.waitForSelector('#app > .trin .handlinger');
+  await side.waitForFunction(() => [...document.images].every((b) => b.complete), null, { timeout: 5000 });
+}
+
+// Hvert trin i eksempelretterne: på iPad og desktop er alt, også noten til den voksne, synligt uden at rulle, og på iPhone
+// er «Næste» på skærmen hele tiden. Ingredienserne ligger over karret, og hvert symbol rummer sin tekst
+async function alleTrin(browser, H, skaerm) {
+  const { RETTER, nySide, tjek, tjekLayout } = H;
+  const n = skaerm.navn;
+  console.log('[' + n + '] mere forklaring: alle trin i ' + RETTER_MED.join(' og '));
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block', reducedMotion: 'reduce' });
+  for (const id of RETTER_MED) {
+    for (let nr = 1; nr <= RETTER[id].recipeInstructions.length; nr++) {
+      const hvor = n + ' ' + id + ' trin ' + nr;
+      await gaaTil(H, side, '#/ret/' + id + '/trin/' + nr);
+      const r = await side.evaluate(() => {
+        const maal = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bund: b.bottom, venstre: b.left, hoejre: b.right, h: b.height }; };
+        const ramme = maal(document.querySelector('.verbum-ramme'));
+        const note = document.querySelector('.note');
+        const udenfor = [];
+        for (const s of document.querySelectorAll('.symbol')) {
+          const sb = maal(s);
+          for (const b of s.children) {
+            const o = document.createRange();
+            o.selectNodeContents(b);
+            const m = b.tagName === 'IMG' ? maal(b) : o.getBoundingClientRect();
+            const [v, h] = b.tagName === 'IMG' ? [m.venstre, m.hoejre] : [m.left, m.right];
+            if (v < sb.venstre + 2 || h > sb.hoejre - 2) udenfor.push(s.getAttribute('aria-label'));
+          }
+        }
+        return {
+          rul: document.documentElement.scrollHeight - innerHeight,
+          noteUnder: note ? maal(note).bund - maal(document.querySelector('.handlinger')).top : -1,
+          naeste: maal([...document.querySelectorAll('.handlinger .knap')].at(-1)).bund <= innerHeight,
+          ting: [...document.querySelectorAll('.kar-ting img')].map((i) => (maal(i).bund - ramme.top) / ramme.h),
+          udenfor,
+        };
+      });
+      if (n !== 'iphone') tjek(r.rul <= 0 && r.noteUnder <= 0, hvor + ': siden ruller ' + r.rul + ' px, og noten er ' + Math.round(r.noteUnder) + ' px under bunden');
+      tjek(r.naeste, hvor + ': «Næste» kan ikke ses');
+      tjek(r.ting.every((x) => x > 0.3 && x < 0.45), hvor + ': ingredienserne ligger ikke lige over karret (' + r.ting.map((x) => x.toFixed(2)) + ')');
+      tjek(!r.udenfor.length, hvor + ': teksten går ud over symbolet: ' + r.udenfor.join(', '));
+      if ([6, 8].includes(nr)) await tjekLayout(side, hvor);
+    }
+  }
+  tjek(side.fejl.length === 0, n + ' (alle trin): ' + side.fejl.join(' | '));
+  await ctx.close();
+}
+
+const fokusPaa = (side) => side.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '');
+const kortAabent = (side) => side.locator('.ting-kort').count();
+
+async function kortet(browser, H, skaerm) {
+  const { nySide, tjek, tjekLayout, foto, tryk, vent } = H;
+  const n = skaerm.navn;
+  console.log('[' + n + '] mere forklaring: det store kort');
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block' });
+  await gaaTil(H, side, KORT_TRIN);
+  await side.evaluate(() => window.scrollTo(0, 60));
+  const rullet = await side.evaluate(() => scrollY);
+  await tryk(side, '.symbol >> nth=3');
+  await side.waitForSelector('.ting-kort');
+  await vent(400); // kortet er vokset ud
+  const r = await side.evaluate(() => {
+    const b = document.querySelector('.ting-kort').getBoundingClientRect();
+    const m = document.querySelector('.ting-kort-maengde');
+    const o = document.createRange();
+    o.selectNodeContents(m);
+    return { inde: b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight, midt: Math.abs((b.left + b.right) / 2 - innerWidth / 2),
+      luft: b.right - o.getBoundingClientRect().right, px: parseFloat(getComputedStyle(m).fontSize), tekst: m.textContent, inert: [...document.querySelectorAll('#app > .trin > :not(.ting-kort-bag)')].every((e) => e.inert) };
+  });
+  tjek(r.inde && r.midt < 2, n + ': kortet er ikke helt på skærmen');
+  tjek(r.luft >= 20, n + ': mængden er kun ' + Math.round(r.luft) + ' px fra kortets kant');
+  tjek(r.px >= MAENGDE_MINDST, n + ': mængden på kortet er kun ' + r.px + ' px');
+  tjek(r.tekst === '1 knivspids', n + ': kortet viser «' + r.tekst + '»');
+  tjek(r.inert, n + ': siden bag kortet kan stadig bruges');
+  tjek(await fokusPaa(side) === 'Luk', n + ': fokus er på «' + await fokusPaa(side) + '» og ikke på krydset');
+  await tjekLayout(side, n + ' (kortet)');
+  await foto(side, n + '-trinkort');
+  // Tab går rundt i kortet
+  const set = new Set();
+  for (let i = 0; i < 4; i++) { await side.keyboard.press('Tab'); set.add(await fokusPaa(side)); }
+  tjek([...set].sort().join() === 'Luk,Læs op', n + ': Tab forlader kortet (' + [...set].join(', ') + ')');
+  await side.keyboard.press('ArrowRight');
+  tjek(await kortAabent(side) === 1 && side.url().endsWith(KORT_TRIN), n + ': piletasten skiftede trin bag kortet');
+  await vent(420);
+  await side.keyboard.press('Escape');
+  tjek(await kortAabent(side) === 0, n + ': Escape lukker ikke kortet');
+  tjek(await fokusPaa(side) === '1 knivspids peber', n + ': fokus går ikke tilbage til symbolet («' + await fokusPaa(side) + '»)');
+  tjek(await side.evaluate(() => scrollY) === rullet, n + ': siden rullede, da kortet åbnede og lukkede');
+  // Et tryk dér, hvor «Næste» ligger bag sløret, lukker kun kortet
+  const naeste = await side.locator('.handlinger .naeste').boundingBox();
+  await tryk(side, '.symbol >> nth=0');
+  await side.waitForSelector('.ting-kort');
+  await vent(420);
+  await side.mouse.click(naeste.x + naeste.width - 20, naeste.y + naeste.height - 12);
+  tjek(await kortAabent(side) === 0 && side.url().endsWith(KORT_TRIN), n + ': et tryk ved siden af kortet lukker det ikke, eller det ramte «Næste»');
+  // Browserens tilbage-knap (eller et swipe) med kortet åbent: trinnet skifter, og kortet er væk
+  await tryk(side, '.handlinger .naeste');
+  await side.waitForFunction(() => location.hash.endsWith('/trin/7'));
+  await tryk(side, '.symbol >> nth=0');
+  await side.waitForSelector('.ting-kort');
+  await side.evaluate(() => { location.hash = '#/ret/boller-i-karry/trin/6'; });
+  await side.waitForFunction(() => document.querySelector('.trin h1')?.textContent.startsWith('Hæld mel'));
+  tjek(await kortAabent(side) === 0, n + ': kortet står stadig fremme efter et trinskift');
+  tjek(!await side.evaluate(() => [...document.querySelectorAll('#app > .trin > *')].some((e) => e.inert)), n + ': det nye trin er låst (inert)');
+  tjek(side.fejl.length === 0, n + ' (kortet): ' + side.fejl.join(' | '));
+  await ctx.close();
+}
+
+// Med «mindre bevægelse» falder og vokser intet, og uden kører de to animationer
+async function mindreBevaegelse(browser, H) {
+  const { SKAERME, nySide, tjek, tryk } = H;
+  for (const [reducedMotion, forventet] of [['reduce', 'none,none,none'], ['no-preference', 'fald,tag-imod,kort-frem']]) {
+    const { ctx, side } = await nySide(browser, SKAERME[0], { serviceWorkers: 'block', reducedMotion });
+    await gaaTil(H, side, KORT_TRIN);
+    await tryk(side, '.symbol >> nth=0');
+    await side.waitForSelector('.ting-kort');
+    const navne = await side.evaluate(() => ['.kar-ting img', '.verbum-billede', '.ting-kort'].map((s) => getComputedStyle(document.querySelector(s)).animationName).join());
+    tjek(navne === forventet, 'bevægelse «' + reducedMotion + '»: ' + navne + ' (forventet ' + forventet + ')');
+    await ctx.close();
+  }
+}

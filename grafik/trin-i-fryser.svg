@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="i-fryser" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="freezer">
+      <path d="M78 12 L196 12 Q206 12 206 22 L206 236 Q206 244 198 244 L78 244 Z" fill="#8E9AA6"/>
+      <path d="M88 24 L194 24 L194 156 L88 156 Z" fill="#A9D3E3"/>
+      <path d="M88 24 L194 24 L194 38 L186 58 L178 40 L168 40 L160 68 L150 40 L140 40 L132 56 L124 40 L114 40 L106 64 L96 40 L88 38 Z" fill="#FFFFFF"/>
+      <path d="M88 162 L194 162 L194 194 L88 194 Z M88 200 L194 200 L194 232 L88 232 Z" fill="#D9EBF2"/>
+      <path d="M124 176 L158 176 M124 214 L158 214" fill="none" stroke-width="6"/>
+    </g>
+    <g id="open-door">
+      <path d="M78 12 L24 28 Q18 30 18 36 L18 244 Q18 250 24 249 L78 244 Z" fill="#8E9AA6"/>
+      <path d="M70 26 L28 38 L28 236 L70 232 Z" fill="#D9EBF2"/>
+    </g>
+    <g id="snowflakes">
+      <path d="M49 60.9 L49 95.1 M34.2 69.5 L63.8 86.5 M34.2 86.5 L63.8 69.5 M44.2 63.8 L49 68.5 L53.8 63.8 M44.2 92.2 L49 87.5 L53.8 92.2" fill="none" stroke-width="9"/>
+      <path d="M49 60.9 L49 95.1 M34.2 69.5 L63.8 86.5 M34.2 86.5 L63.8 69.5 M44.2 63.8 L49 68.5 L53.8 63.8 M44.2 92.2 L49 87.5 L53.8 92.2" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+      <path d="M49 124.9 L49 159.1 M34.2 133.4 L63.8 150.6 M34.2 150.6 L63.8 133.4 M44.2 127.8 L49 132.5 L53.8 127.8 M44.2 156.2 L49 151.5 L53.8 156.2" fill="none" stroke-width="9"/>
+      <path d="M49 124.9 L49 159.1 M34.2 133.4 L63.8 150.6 M34.2 150.6 L63.8 133.4 M44.2 127.8 L49 132.5 L53.8 127.8 M44.2 156.2 L49 151.5 L53.8 156.2" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+      <path d="M49 185.6 L49 214.4 M36.5 192.8 L61.5 207.2 M36.5 207.2 L61.5 192.8 M45 188 L49 192 L53 188 M45 212 L49 208 L53 212" fill="none" stroke-width="9"/>
+      <path d="M49 185.6 L49 214.4 M36.5 192.8 L61.5 207.2 M36.5 207.2 L61.5 192.8 M45 188 L49 192 L53 188 M45 212 L49 208 L53 212" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+    </g>
+    <g id="tub">
+      <path d="M116 106 L188 106 L182 148 Q181 153 175 153 L129 153 Q123 153 122 148 Z" fill="#FFF4E2"/>
+      <path d="M174 108 L188 108 L182 148 Q181 153 175 153 L166 153 Z" fill="#EEDDBF"/>
+      <path d="M112 92 L192 92 Q197 92 197 98 L197 103 Q197 108 192 108 L112 108 Q107 108 107 103 L107 98 Q107 92 112 92 Z" fill="#E2513B"/>
+    </g>
+    <g id="rosa-holding-hand" transform="translate(18 44)">
+      <path d="M300 58 C240 58 208 65 186 72 L181 94 C203 103 240 99 300 94 Z" fill="#F08A3C"/>
+      <path d="M170 65 Q158 67 163 79 C155 88 162 99 172 95 C180 104 191 97 187 89 C197 84 190 72 181 76 Q182 64 170 65 Z" fill="#F08A3C"/>
+      <path d="M169 78 Q176 73 183 82 Q188 91 178 93 Q166 92 169 78 Z" fill="#FFF4E2"/>
+    </g>
+    <g id="into-freezer-arrow">
+      <path d="M250 72 L228 72 L228 61 L205 79 L228 97 L228 86 L250 86 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

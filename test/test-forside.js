@@ -14,7 +14,7 @@ import { planMandag, idag } from '../js/tid.js';
 import { soeg, soegeTekst } from '../js/soeg.js';
 import { FAVORITTER, gruppeRute, forsideGrupper, gruppeAf, gruppeRetter, tilbageFraRet, rulleplads, blandet, ugeBaandData } from '../js/grupper.js';
 import { lavModel, erLynhurtig, harTid } from '../js/model.js';
-import { utenBloede, kortNavn } from '../js/tekst.js';
+import { utenBloede, kortNavn, tilTale } from '../js/tekst.js';
 import { UDGAVE } from '../js/version.js';
 import { GROENT_TEKST } from '../js/groent.js';
 import { harTalportioner } from '../js/vis.js';
@@ -689,7 +689,8 @@ test('et talinterval i trinnets note brydes ikke ved bindestregen, og teksten er
   for (const [id, nr, note] of trin) {
     gaaTil('#/ret/' + id + '/trin/' + nr);
     await ventPaaHentning();
-    const p = rod.querySelector('.note');
+    // Har trinnet «goer» (v21), står noten i sin egen del af boksen (.voksen-noter) ved siden af punkterne
+    const p = rod.querySelector('.voksen-noter') ?? rod.querySelector('.note');
     const udelte = p.querySelectorAll('.udelt').map((s) => s.textContent);
     const intervaller = note.match(INTERVAL);
     if (p.textContent !== 'Til den voksne: ' + note || udelte.length !== intervaller.length || !intervaller.every((x, i) => udelte[i].startsWith(x))) {
@@ -2910,4 +2911,295 @@ test('vis-link: voksendelens lås lukker, og linket kræver den ikke', async () 
   assert.ok(!VoksenDel.erLaastOp(), 'låsen er lukket');
   assert.equal(location.hash, '#/ret/koedsovs/grund/n6');
   assert.ok(rod.querySelector('main.ret'), 'retten vises uden holdet');
+});
+
+// ---------- Mere forklaring på trinnene (v21, docs/v21-plan-26-12-2026.md): scenen, symbolerne og det store kort ----------
+// Reglerne for felterne og regningen prøves i test-brug.js, og mål, fokus og inert i WebKit (test/e2e-trinkort.js)
+
+const symboler = () => rod.querySelectorAll('.symbol');
+const maengder = () => symboler().map((s) => s.querySelector('.symbol-maengde')?.textContent ?? '');
+const kortet = () => rod.querySelector('.ting-kort');
+const tastPaaTrin = (key, ekstra = {}) => {
+  ur += 1000;
+  const e = { type: 'keydown', key, repeat: false, defaultPrevented: false, altKey: false, ctrlKey: false, metaKey: false, target: fokus ?? rod,
+    preventDefault() { this.defaultPrevented = true; }, ...ekstra };
+  for (const f of [...(dokLyttere.keydown || [])]) f(e);
+  return e;
+};
+const paaTrin = async (id, nr, valg) => { await start('#/ret/' + id + '/trin/' + nr, valg); };
+// Opskriften med andre felter på ét trin (svaret fra fetch), så testen ikke afhænger af indholdet
+const medTrin = (id, nr, felter) => (sti) => {
+  if (sti !== 'opskrifter/' + id + '.json') return undefined;
+  const d = structuredClone(JSONER.get(id));
+  Object.assign(d.recipeInstructions[nr - 1].tumbi, felter);
+  return d;
+};
+
+test('v21: trinnets ingredienser er knapper med mængden, og scenen lægger de tre første i karret', async () => {
+  await paaTrin('boller-i-karry', 6);
+  assert.deepEqual(symboler().map((s) => s.getAttribute('aria-label')), ['4 spsk hvedemel', '1 dl mælk', '1 tsk salt', '1 knivspids peber']);
+  assert.deepEqual(maengder(), ['4 spsk', '1 dl', '1 tsk', '1 knivspids']);
+  assert.ok(symboler().every((s) => s.tag === 'button' && s.getAttribute('aria-haspopup') === 'dialog'));
+  assert.equal(rod.querySelector('.trin-ikoner'), null, 'brug vises i stedet for ikoner');
+  const ramme = rod.querySelector('.verbum-ramme');
+  assert.ok(ramme.classList.contains('kar') && ramme.classList.contains('anim-haelde'));
+  const img = ramme.querySelector('.verbum-billede');
+  assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], ['grafik/trin-i-skaal.svg', 'ned i en skål']);
+  const ting = rod.querySelector('.kar-ting');
+  assert.deepEqual([ting.dataset.antal, ting.getAttribute('aria-hidden')], ['3', 'true']);
+  assert.deepEqual(ting.querySelectorAll('img').map((i) => [i.getAttribute('src'), i.getAttribute('alt')]),
+    [['grafik/ing-mel.svg', ''], ['grafik/ing-maelk.svg', ''], ['grafik/ing-salt.svg', '']]);
+});
+
+test('v21: ens billeder lægges én gang i karret, og kun de symboler får navnet på', async () => {
+  await paaTrin('honninghjerter', 8);
+  assert.equal(rod.querySelector('.kar-ting').dataset.antal, '2', 'kanel, ingefær og nelliker er samme billede');
+  assert.deepEqual(symboler().map((s) => s.querySelector('.symbol-navn')?.textContent.replace(/[\u00ad]/g, '').replace(/\u00a0/g, ' ') ?? null),
+    ['kanel', 'stødt ingefær', 'stødte nelliker', null]);
+});
+
+test('v21: et symbol uden mængde får navnet på, så det ikke er et billede alene', async () => {
+  const salt = JSONER.get('pandekager').recipeIngredient.length;
+  const hent = (sti) => {
+    const d = medTrin('pandekager', 3, { brug: [{ i: 0 }, { i: salt }] })(sti);
+    if (!d) return undefined;
+    d.recipeIngredient.push('salt og peber');
+    d.tumbi.ingredienser.push({ ikon: 'salt', maengde: '' });
+    return d;
+  };
+  await paaTrin('pandekager', 3, { hent });
+  assert.deepEqual(symboler().map((s) => [s.querySelector('.symbol-maengde')?.textContent ?? null, s.querySelector('.symbol-navn')?.textContent.replace(/\u00a0/g, ' ').replace(/\u00ad/g, '') ?? null]),
+    [[JSONER.get('pandekager').tumbi.ingredienser[0].maengde, null], [null, 'salt og peber']]);
+  tryk(symboler()[1]);
+  assert.equal(kortet().querySelector('.ting-kort-maengde'), null);
+  assert.equal(kortet().querySelector('.sr-kun').textContent, 'salt og peber');
+});
+
+test('v21: sætningen til barnet står under trinnet, og noten står før punkterne i boksen til den voksne', async () => {
+  await paaTrin('honninghjerter', 5);
+  const t = JSONER.get('honninghjerter').recipeInstructions[4].tumbi;
+  const dele = rod.querySelector('.trin-tekst').born;
+  assert.deepEqual([dele[0].tag, dele[1].className, dele[1].textContent], ['h1', 'sker', t.sker]);
+  const boks = rod.querySelector('.voksen-boks');
+  assert.deepEqual(boks.born.map((b) => b.className), ['voksen-noter', 'goer'], 'noten (ofte sikkerhed) først');
+  assert.equal(boks.querySelector('.voksen-noter').textContent, 'Til den voksne: ' + t.note);
+  assert.deepEqual(boks.querySelectorAll('.goer li').map((li) => li.textContent), t.goer);
+  assert.ok(rod.querySelector('.scene').classList.contains('med-goer'));
+  // Uden note står punkterne alene med «Til den voksne»
+  gaaTil('#/ret/honninghjerter/trin/7');
+  await ventPaaHentning();
+  assert.ok(rod.querySelector('.voksen-boks').classList.contains('kun-goer'));
+  assert.equal(rod.querySelector('.voksen-noter').textContent, 'Til den voksne: ');
+});
+
+test('v21: hver note i eksempelretterne og kødsovsen står på trinnet uden et tryk, også når trinnet har punkter', async () => {
+  await start('#/ret/koedsovs/trin/1');
+  const skjult = [];
+  for (const id of ['honninghjerter', 'boller-i-karry', 'koedsovs']) {
+    const trin = JSONER.get(id).recipeInstructions;
+    for (let i = 0; i < trin.length; i++) {
+      if (!trin[i].tumbi.note) continue;
+      gaaTil('#/ret/' + id + '/trin/' + (i + 1));
+      await ventPaaHentning();
+      const n = rod.querySelector('.note');
+      if (!n || n.hidden || !n.textContent.includes(trin[i].tumbi.note)) skjult.push(id + ' trin ' + (i + 1));
+    }
+  }
+  assert.deepEqual(skjult, []);
+});
+
+test('v21: et trin uden de nye felter er som før: ikoner, noten under teksten og ingen knapper', async () => {
+  await paaTrin('pandekager', 3);
+  assert.equal(symboler().length, 0);
+  for (const k of ['.sker', '.kar-ting', '.voksen-boks', '.med-goer', '.ting-kort']) assert.equal(rod.querySelector(k), null, k);
+  assert.ok(rod.querySelector('.trin-ikoner img'));
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.svg');
+});
+
+test('v21: skrald i felterne giver trinnet, som det var, og ikke en fejlskærm', async () => {
+  const ny = { brug: [{ i: 99 }, null, 'x'], goer: 'tekst', sker: 7, billede: 'findes-ikke' };
+  await paaTrin('pandekager', 3, { hent: medTrin('pandekager', 3, ny) });
+  assert.equal(overskrift(), JSONER.get('pandekager').recipeInstructions[2].text);
+  assert.ok(rod.querySelector('.trin-ikoner img') && !rod.querySelector('.sker') && !symboler().length);
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.svg');
+});
+
+test('v21: et kar uden ingredienser og en tegning, der ikke kan hentes, viser verbets billede', async () => {
+  await paaTrin('honninghjerter', 9, { hent: medTrin('honninghjerter', 9, { billede: 'i-skaal', ikoner: [], brug: undefined }) });
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-' + JSONER.get('honninghjerter').recipeInstructions[8].tumbi.verbum + '.svg');
+  assert.equal(rod.querySelector('.kar-ting'), null);
+  gaaTil('#/ret/honninghjerter/trin/8');
+  await ventPaaHentning();
+  const img = rod.querySelector('.verbum-billede');
+  assert.equal(img.getAttribute('src'), 'grafik/trin-i-skaal.svg');
+  for (const fn of img.lyt.error) fn();
+  assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], ['grafik/verbum-haelde.svg', 'hælde']);
+  assert.equal(rod.querySelector('.kar-ting'), null, 'ingredienserne svæver ikke over verbets billede');
+  assert.ok(!rod.querySelector('.verbum-ramme').classList.contains('kar'));
+  for (const fn of img.lyt.error) fn(); // også verbets billede fejler: ingen løkke
+  assert.equal(img.getAttribute('src'), 'grafik/verbum-haelde.svg');
+});
+
+test('v21: et tryk på et symbol åbner det store kort og læser linjen op, og alt bagved er slået fra', async () => {
+  await paaTrin('boller-i-karry', 6);
+  sagt = [];
+  tryk(symboler()[1]);
+  const k = kortet();
+  assert.deepEqual([k.getAttribute('role'), k.getAttribute('aria-modal'), k.getAttribute('aria-labelledby')], ['dialog', 'true', 'ting-kort-titel']);
+  assert.equal(k.querySelector('.ting-kort-maengde').textContent, '1 dl');
+  assert.equal(k.querySelector('.ting-kort-navn').textContent, 'mælk');
+  assert.equal(k.querySelector('.sr-kun').textContent, '1 dl mælk', 'skærmlæseren får hele linjen');
+  assert.equal(k.querySelector('img').getAttribute('src'), 'grafik/ing-maelk.svg');
+  assert.deepEqual(sagt.map((s) => s.tekst), [tilTale('1 dl mælk')]);
+  assert.equal(fokus, knapMed('Luk'), 'fokus går til krydset');
+  const skaerm = rod.querySelector('main.trin');
+  assert.deepEqual(skaerm.born.map((b) => b.inert === true), [true, true, true, false], 'top, scene og bund er inert, kortet er ikke');
+  tryk(k.querySelectorAll('button').find((b) => b.textContent === 'Læs op'));
+  assert.deepEqual(sagt.map((s) => s.tekst), [tilTale('1 dl mælk'), tilTale('1 dl mælk')], '«Læs op» i kortet siger ingrediensen og ikke trinnet');
+});
+
+test('v21: kortet lukkes med krydset, Escape og et tryk ved siden af, og fokus går tilbage til symbolet', async () => {
+  await paaTrin('boller-i-karry', 6);
+  const bund = () => rod.querySelector('.ting-kort-bag');
+  const maader = { krydset: () => tryk(knapMed('Luk')), Escape: () => assert.ok(tastPaaTrin('Escape').defaultPrevented), 'ved siden af': () => tryk(bund()) };
+  for (const [hvordan, luk] of Object.entries(maader)) {
+    const s = symboler()[2];
+    tryk(s);
+    assert.ok(kortet(), hvordan);
+    // Et tryk på selve kortet lukker ikke
+    ur += 1000;
+    for (const fn of bund().lyt.click) fn({ type: 'click', target: kortet(), preventDefault() {}, stopPropagation() {} });
+    assert.ok(kortet(), hvordan + ': et tryk på kortet lukker ikke');
+    luk();
+    assert.equal(kortet(), null, hvordan);
+    assert.equal(fokus, s, hvordan + ': fokus tilbage');
+    assert.deepEqual(fokus.fokusMed, { preventScroll: true });
+    assert.ok(rod.querySelector('main.trin').born.every((b) => !b.inert), hvordan + ': siden kan bruges igen');
+    assert.equal(location.hash, '#/ret/boller-i-karry/trin/6', hvordan);
+  }
+});
+
+test('v21: med kortet åbent skifter tasterne ikke trin, og Tab bliver i kortet', async () => {
+  await paaTrin('boller-i-karry', 6);
+  tryk(symboler()[0]);
+  for (const key of ['ArrowRight', 'ArrowLeft', ' ', 'Enter', 'a']) {
+    tastPaaTrin(key);
+    assert.equal(location.hash, '#/ret/boller-i-karry/trin/6', JSON.stringify(key));
+    assert.ok(kortet(), JSON.stringify(key) + ' lukker ikke kortet');
+  }
+  const [luk, laes] = kortet().querySelectorAll('button');
+  assert.equal(fokus, luk);
+  assert.equal(tastPaaTrin('Tab').defaultPrevented, false, 'fra krydset til «Læs op»: browserens egen vej');
+  fokus = laes;
+  assert.ok(tastPaaTrin('Tab').defaultPrevented);
+  assert.equal(fokus, luk, 'fra den sidste til den første');
+  assert.ok(tastPaaTrin('Tab', { shiftKey: true }).defaultPrevented);
+  assert.equal(fokus, laes, 'og tilbage');
+  fokus = null;
+  tastPaaTrin('Tab');
+  assert.equal(fokus, luk, 'er fokus røget ud, kommer det ind igen');
+  tastPaaTrin('Escape');
+  tastPaaTrin('ArrowRight');
+  assert.equal(location.hash, '#/ret/boller-i-karry/trin/7', 'når kortet er lukket, virker pilen igen');
+});
+
+test('v21: et dobbelttryk på symbolet lukker ikke kortet igen, og et dobbelttryk på krydset rammer ikke noget bagved', async () => {
+  await paaTrin('boller-i-karry', 6);
+  const s = symboler()[0];
+  tryk(s);
+  for (const fn of rod.querySelector('.ting-kort-bag').lyt.click) fn({ type: 'click', target: rod.querySelector('.ting-kort-bag'), preventDefault() {}, stopPropagation() {} });
+  assert.ok(kortet(), 'det andet tryk kom med det samme og tæller ikke');
+  tryk(knapMed('Luk'));
+  for (const fn of s.lyt.click) fn({ type: 'click', target: s, preventDefault() {}, stopPropagation() {} });
+  assert.equal(kortet(), null);
+});
+
+test('v21: et trinskift lukker kortet og stopper stemmen, og et nyt kort kan åbnes på næste trin', async () => {
+  await paaTrin('boller-i-karry', 7);
+  tryk(symboler()[0]);
+  let stoppet = 0;
+  const cancel = window.speechSynthesis.cancel;
+  window.speechSynthesis.cancel = () => { stoppet++; };
+  try {
+    gaaTil('#/ret/boller-i-karry/trin/6');
+    await ventPaaHentning();
+    assert.equal(kortet(), null);
+    assert.ok(stoppet > 0, 'oplæsningen er stoppet');
+    assert.equal(fokus, rod.querySelector('h1'), 'fokus står på det nye trin og ikke på det gamle symbol');
+    // Kortet er glemt, også når det var åbent: ellers slugte det tasterne på det nye trin
+    tastPaaTrin('ArrowRight');
+    assert.equal(location.hash, '#/ret/boller-i-karry/trin/7', 'pilen virker på det nye trin');
+    gaaTil('#/ret/boller-i-karry/trin/6');
+    await ventPaaHentning();
+    tryk(symboler()[3]);
+    assert.equal(kortet().querySelector('.ting-kort-navn').textContent, 'peber');
+    assert.ok(kortet().querySelector('.ting-kort-maengde').classList.contains('lang'), '«1 knivspids» får mindre skrift, så det bliver på kortet');
+    assert.equal(tastPaaTrin('Escape').defaultPrevented, true);
+    assert.equal(kortet(), null);
+  } finally { window.speechSynthesis.cancel = cancel; }
+});
+
+test('v21: «Læs op» siger trinnet og så sætningen til barnet, men et trin, der kommer frem, siger kun trinnet', async () => {
+  await paaTrin('honninghjerter', 9);
+  const t = (nr) => JSONER.get('honninghjerter').recipeInstructions[nr - 1];
+  sagt = [];
+  tryk(rod.querySelector('.naeste'));
+  assert.equal(location.hash, '#/ret/honninghjerter/trin/10');
+  gaaTil(location.hash);
+  await ventPaaHentning();
+  assert.deepEqual(sagt.map((s) => s.tekst).filter((x) => x === t(10).tumbi.sker), [], 'sætningen siges ikke af sig selv');
+  assert.ok(sagt.some((s) => s.tekst === t(10).text), 'trinnet siges');
+  const talt = [];
+  const { speak } = window.speechSynthesis;
+  window.speechSynthesis.speak = (u) => { talt.push(u.text); u.onend?.(); };
+  try {
+    tryk(rod.querySelector('.laes-op'));
+    await ventPaaHentning();
+    assert.deepEqual(talt, [t(10).text, t(10).tumbi.sker]);
+    // Verbets faste sætning, når trinnet ikke har sin egen: samme på skærmen og i lyden
+    gaaTil('#/ret/honninghjerter/trin/1');
+    await ventPaaHentning();
+    talt.length = 0;
+    tryk(rod.querySelector('.laes-op'));
+    await ventPaaHentning();
+    assert.deepEqual(talt.at(-1), 'Gnid med sæbe, til det skummer mellem alle fingrene.');
+    assert.equal(rod.querySelector('.sker').textContent, talt.at(-1));
+  } finally { window.speechSynthesis.speak = speak; }
+});
+
+test('v21: mængderne på symbolerne og i kortet følger portionerne, også en del af en linje, og den voksne får det at vide', async () => {
+  const del = medTrin('boller-i-karry', 16, { brug: [{ i: 10 }, { i: 12, maengde: '2 spsk' }] });
+  await start('#/ret/boller-i-karry/n6/trin/16', { hent: del });
+  assert.deepEqual(maengder(), ['40 g', '3 spsk'], '25 g × 1,5 og 2 spsk × 1,5');
+  assert.match(rod.querySelector('.voksen-noter').textContent, /^Til den voksne: Billederne viser mængden til 6 portioner\. Teksten er skrevet til 4\./);
+  sagt = [];
+  tryk(symboler()[1]);
+  assert.equal(kortet().querySelector('.ting-kort-maengde').textContent, '3 spsk');
+  assert.deepEqual(sagt.map((s) => s.tekst), [tilTale('3 spsk hvedemel til sovsen')], 'stemmen siger det, der står');
+  // Opskriftens egne portioner: ingen linje om portioner
+  await start('#/ret/boller-i-karry/trin/16', { hent: del });
+  assert.deepEqual(maengder(), ['25 g', '2 spsk']);
+  assert.ok(!/portioner/.test(rod.querySelector('.voksen-noter').textContent));
+});
+
+test('v21: på engelsk er sætninger, mængder og kort på engelsk, og uden oversættelse vises de danske felter ikke', async () => {
+  const id = 'pladepizza';
+  const felter = { brug: [{ i: 1, maengde: '1 dl' }, { i: 4 }], billede: 'i-skaal', goer: ['Dansk tekst.'], sker: 'Dansk sætning.' };
+  const dansk = medTrin(id, 5, felter);
+  const paaEngelsk = { hent: (sti) => (sti.startsWith('opskrifter/en/') ? laesJson(sti) : dansk(sti)), foer: () => lageret.set('kog-enhed-v1', JSON.stringify({ v: 2, voksen: false, hosBoern: false, sprog: 'en' })) };
+  try {
+    await paaTrin(id, 5, paaEngelsk);
+    const en = laesJson('opskrifter/en/' + id + '.json');
+    assert.equal(overskrift(), en.recipeInstructions[4].text);
+    assert.deepEqual(maengder(), ['100 ml', en.maengde[4]]);
+    assert.equal(rod.querySelector('.verbum-billede').getAttribute('alt'), 'into a bowl');
+    assert.equal(rod.querySelector('.sker'), null);
+    assert.equal(rod.querySelector('.goer'), null);
+    tryk(symboler()[0]);
+    assert.ok(knapMed('Close'));
+    assert.ok(!/[æøå]|Dansk/i.test(rod.querySelector('main').textContent), rod.querySelector('main').textContent);
+    gaaTil('#/ret/' + id + '/trin/1');
+    await ventPaaHentning();
+    assert.equal(rod.querySelector('.sker').textContent, 'Rub with soap until it foams between all your fingers.');
+  } finally { await start('#/'); }
 });

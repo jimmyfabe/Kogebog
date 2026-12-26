@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="i-glas" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="glass-back">
+      <path d="M80 142 L90 230 Q92 242 104 242 L152 242 Q164 242 166 230 L176 142 Z" fill="#D9EBF2"/>
+      <ellipse cx="128" cy="142" rx="48" ry="13" fill="#FFFFFF"/>
+    </g>
+    <g id="straw">
+      <path d="M142 222 L166 124 L196 116" fill="none" stroke-width="13"/>
+      <path d="M142 222 L166 124 L196 116" fill="none" stroke="#E2513B" stroke-width="6.5"/>
+    </g>
+    <g id="glass-front">
+      <path d="M91 226 Q128 236 165 226 L164 232 Q162 242 152 242 L104 242 Q93 242 92 232 Z" fill="#A9D3E3"/>
+      <path d="M96 166 L102 212" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+      <path d="M80 142 C84 159 172 159 176 142" fill="none"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M115 112 L129 112 L129 143 L141 143 L122 166 L103 143 L115 143 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="i-gryde" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="handles">
+      <path d="M48 158 L32 158 Q22 158 22 168 L22 181 Q22 191 33 191 L50 191 L50 180 L34 180 L34 169 L50 169 Z" fill="#8E9AA6"/>
+      <path d="M168 158 L184 158 Q194 158 194 168 L194 181 Q194 191 183 191 L166 191 L166 180 L182 180 L182 169 L166 169 Z" fill="#8E9AA6"/>
+    </g>
+    <g id="pot">
+      <path d="M44 150 L44 214 C44 231 70 240 108 240 C146 240 172 231 172 214 L172 150 Z" fill="#8E9AA6"/>
+      <path d="M155 164 L155 213 Q153 229 133 237 C157 234 172 226 172 214 L172 150 Z" fill="#6D7B8A"/>
+      <ellipse cx="108" cy="150" rx="64" ry="22" fill="#8E9AA6"/>
+      <ellipse cx="108" cy="152" rx="53" ry="15" fill="#6D7B8A"/>
+    </g>
+    <g id="lid" transform="translate(220 205) rotate(14)">
+      <ellipse cx="0" cy="0" rx="25" ry="34" fill="#6D7B8A"/>
+      <ellipse cx="-4" cy="0" rx="24" ry="33" fill="#8E9AA6"/>
+      <path d="M-18 -13 Q-11 -25 0 -25" fill="none" stroke="#FFFFFF"/>
+      <circle cx="-5" cy="1" r="8" fill="#E2513B"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M109 112 L123 112 L123 135 L135 135 L116 158 L97 135 L109 135 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

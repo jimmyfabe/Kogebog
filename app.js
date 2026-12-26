@@ -12,12 +12,13 @@ import * as Timer from './js/timer.js';
 import * as Lager from './js/lager.js';
 import * as Ugeplan from './js/ugeplan.js';
 import * as VoksenDel from './js/voksen-del.js';
-import { portionerFraHusstand, faktorFor, skaleretIngrediens, voksenNoter, portionerTekst } from './js/skaler.js';
+import * as Trinkort from './js/trinkort.js';
+import { portionerFraHusstand, faktorFor, skaleretIngrediens, brugLinje, voksenNoter, portionerTekst } from './js/skaler.js';
 import { holdKnap } from './js/hold.js';
 import { trekant, voksenNaeste } from './js/voksen.js';
 import { voksenFarer, erLynhurtig, harTid, LYN_MIN } from './js/model.js';
 import { valgt, GROENT_TEKST } from './js/groent.js';
-import { VERBER, INGREDIENSER, GRUPPER, DYR, grafikVerbum, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
+import { INGREDIENSER, GRUPPER, DYR, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
 import { formaterTid, varighed, varighedTale, idag, dagNavn } from './js/tid.js';
 import { minutterTekst, utenBloede, medBloede, kortNavn } from './js/tekst.js';
 import { holdSammen } from './js/indkoeb.js';
@@ -607,7 +608,7 @@ function retSkaerm(m) {
     : (m.portioner || tid ? ledLinje('p', { class: 'meta' }, [m.portioner, tid]) : null);
   const linjer = m.ingredienser.map((x, i) => (sk ? skaleretIngrediens(m, i, sk.faktor) : { maengde: x.maengde, navn: x.navn, tekst: x.tekst, skaleret: false }));
   // Linjerne til den voksne under titlen: at retten er med mere grønt, og hvad mængderne er regnet om til
-  const noter = [...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer) : [])];
+  const noter = [...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer, { billeder: m.trin.some((t) => t.brug.length > 0) }) : [])];
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
     const b = el('button', { type: 'button', class: 'ingr', 'aria-label': l.tekst },
@@ -680,8 +681,18 @@ function retSkaerm(m) {
 
 // ---------- Trinene ----------
 
+// Med «Læs op» (b, også mellemrum) siges trinnet og så barnets sætning (R.sker). Når et trin kommer frem af sig selv, kun
+// trinnet: ellers taler appen, mens de allerede er i gang
 function sigTrin(m, t, b) {
-  Tale.sig(R.trin(m, t), { knap: b || rod.querySelector('.laes-op') });
+  if (b) Tale.sig(R.trin(m, t), { knap: b, derefter: R.sker(m, t) });
+  else Tale.sig(R.trin(m, t), { knap: rod.querySelector('.laes-op') });
+}
+
+// En ingrediens på trinnet (brugLinje). Røst har kun lyd til hele linjer med opskriftens egen mængde: en del af en linje og
+// en mængde, der er regnet om, siges af iPad-stemmen
+function sigLinje(m, l, b) {
+  if (l.hel && !l.skaleret) Tale.sig(R.ingrediens(m, l.i), { knap: b });
+  else Tale.sig(R.ingrediensSkaleret(l.tekst, m.sprog), { knap: b });
 }
 
 function gaaTilTrin(m, nr) {
@@ -807,8 +818,28 @@ function timerBlok(m, t) {
   return blok;
 }
 
+// «Til den voksne»: noten først (ofte sikkerhed, så den står øverst på en lille skærm), og så «goer» som punkter. Uden
+// «goer» er det noten alene, som før v21. skala: portionerne, når symbolernes mængder er regnet om, for teksterne er skrevet
+// til opskriftens. Et interval i noten («5-10 min.») brydes ikke ved bindestregen (review V15)
+function voksenBoks(m, t, skala) {
+  if (!t.note && !t.goer.length && !skala) return null;
+  const hvem = el('span', { class: 'note-hvem', tekst: tx('Til den voksne: ') });
+  if (!t.goer.length && !skala) return el('p', { class: 'note' }, hvem, udeltInterval(t.note));
+  const linjer = [
+    skala ? [tx('Billederne viser mængden til {portioner}. Teksten er skrevet til {n}.', { portioner: portionerTekst(skala.n), n: m.uge.portioner })] : null,
+    t.note ? udeltInterval(t.note) : null,
+  ].filter(Boolean);
+  return el('div', { class: 'note voksen-boks' + (linjer.length ? '' : ' kun-goer') },
+    el('div', { class: 'voksen-noter' }, (linjer.length ? linjer : ['']).map((x, i) => el('p', {}, i ? null : hvem, x))),
+    t.goer.length ? el('ul', { class: 'goer', role: 'list' }, t.goer.map((x) => el('li', {}, udeltInterval(x)))) : null);
+}
+
 function trinSkaerm(m, nr) {
   const t = m.trin[nr - 1];
+  // Ingredienserne, der kommer i på dette trin («brug»), i de portioner, retten vises i
+  const sk = t.brug.length ? skalering(m) : null;
+  const linjer = t.brug.map((b) => brugLinje(m, b, sk ? sk.faktor : 1));
+  const sker = R.sker(m, t);
   const sidst = nr === m.trin.length;
   Lager.gem({ sidste: { ret: m.id, nr, tid: Date.now(), groen: m.erGroen === true } });
 
@@ -821,7 +852,9 @@ function trinSkaerm(m, nr) {
     ? trekant(t.voksenSlags, { klasse: 'voksen-trekant', label: t.voksenSlags === 'kniv' ? tx('En voksen hjælper: kniv.') : tx('En voksen hjælper: varme.') })
     : null;
 
-  const ikoner = t.ikoner.length
+  // Med «brug» er symbolerne knapper med mængden, ellers trinnets ikoner som før
+  const aabn = (l, b) => Trinkort.aabnKort(l, b, { skaerm, bagved, laesOp: (k) => sigLinje(m, l, k), stop: () => Tale.stop() });
+  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn) : t.ikoner.length
     ? el('ul', { class: 'trin-ikoner', 'aria-label': tx('Det skal bruges') },
       t.ikoner.map((ik) => el('li', {}, billede(grafikIngrediens(ik), INGREDIENSER[ik] ? tx(INGREDIENSER[ik]) : ik))))
     : null;
@@ -843,24 +876,30 @@ function trinSkaerm(m, nr) {
     ? voksenNaeste({ tekst: naesteTekst, trekant: advarsel, naarFaerdig: frem })
     : knap(naesteTekst, { klasse: 'primaer naeste', ikonNavn: sidst ? 'tjek' : 'naeste', ikonEfter: true, onclick: frem });
 
-  const skaerm = el('main', { class: 'skaerm trin', 'data-verbum': t.verbum },
+  // Med «goer» får boksen til den voksne hele bredden under billedet og teksten (app.css), ellers står noten under teksten
+  const boks = voksenBoks(m, t, linjer.some((l) => l.skaleret) ? sk : null);
+  const bred = t.goer.length > 0;
+  const bagved = [
     topbar(fremskridt(m, nr)),
-    el('section', { class: 'scene' + (t.voksen ? ' voksen' : ''), 'aria-labelledby': 'trin-tekst' },
+    el('section', { class: 'scene' + (t.voksen ? ' voksen' : '') + (bred ? ' med-goer' : ''), 'aria-labelledby': 'trin-tekst' },
       advarsel,
-      el('figure', { class: 'verbum-ramme anim-' + t.verbum },
-        billede(grafikVerbum(t.verbum), VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '', 'verbum-billede')),
+      Trinkort.sceneBillede(t, linjer),
       el('div', { class: 'trin-tekst' },
         el('h1', { id: 'trin-tekst', tabindex: '-1', tekst: t.tekst }),
+        sker ? el('p', { class: 'sker', tekst: sker.tekst }) : null,
         ikoner,
         el('div', { class: 'trin-knapper' }, laesOp, t.timerSek ? timerBlok(m, t) : null),
-        // Et interval i noten («5-10 min.») brydes ikke ved bindestregen (review V15)
-        t.note ? el('p', { class: 'note' }, el('span', { class: 'note-hvem', tekst: tx('Til den voksne: ') }), udeltInterval(t.note)) : null)),
+        bred ? null : boks),
+      bred ? boks : null),
     el('footer', { class: 'handlinger' },
       knap(tx('Tilbage'), { klasse: 'tilbage', ikonNavn: 'tilbage', label: tx('Tilbage'), onclick: tilbage }),
       el('span', { class: 'skub' }),
-      naeste));
+      naeste),
+  ];
+  const skaerm = el('main', { class: 'skaerm trin', 'data-verbum': t.verbum }, bagved);
   // En tast, der holdes inde (e.repeat), gør ikke noget igen — fx mellemrum, der stadig er nede efter et voksen-hold
   skaerm.tastatur = (e) => {
+    if (Trinkort.tast(e)) return; // det store kort er åbent
     if (e.key === 'ArrowRight' && !t.voksen) { e.preventDefault(); if (!e.repeat && performance.now() >= S.spaerTil) frem(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (!e.repeat && performance.now() >= S.spaerTil) tilbage(); }
     else if (e.key === ' ' && (document.activeElement === document.body || document.activeElement.tagName === 'H1')) { e.preventDefault(); if (!e.repeat) sigTrin(m, t, laesOp); }
@@ -1248,6 +1287,7 @@ if (startHash) history.replaceState(null, '', startHash);
 Ugeplan.init({ S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, huskFra,
   voksne: (hash) => VoksenDel.aabn(hash), fraVoksne: () => VoksenDel.fraVoksne() });
 VoksenDel.init({ S, knap, klik, billede, lynMaerke, lynTekst, topbar, statusSkaerm, naviger, annoncer, indlaes, vis, visSkaerm, huskFra });
+Trinkort.init({ S, knap, klik, billede, SPAERRE_MS });
 Timer.gendan();
 Tale.hentLydListe();
 indlaes();

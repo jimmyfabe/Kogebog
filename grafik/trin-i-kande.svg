@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="i-kande" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="jug-handle">
+      <path d="M168 152 C206 142 222 160 220 184 C218 208 200 220 174 220 L176 206 C194 206 205 199 206 184 C207 167 194 160 170 168 Z" fill="#D9EBF2"/>
+    </g>
+    <g id="jug">
+      <path d="M62 134 L172 140 C168 152 166 160 170 168 C186 184 186 214 174 230 Q168 242 154 242 L94 242 Q80 242 74 230 C62 212 62 184 78 168 C80 156 76 146 62 134 Z" fill="#D9EBF2"/>
+      <path d="M62 134 C78 124 104 124 122 125 C150 126 172 131 172 140 C170 150 146 153 122 153 C98 153 78 148 62 134 Z" fill="#FFFFFF"/>
+      <path d="M80 188 Q74 204 82 222" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M117 112 L131 112 L131 143 L143 143 L124 166 L105 143 L117 143 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="i-skaal" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="bowl">
+      <path d="M30 166 C34 210.1 67.2 239 128 242 C188.8 239 222 210.1 226 166 Z" fill="#FFF4E2"/>
+      <path d="M200 194.8 C192 213.1 179 228 151.5 237 C194.6 233 218 208.6 221 180.4 Z" fill="#EEDDBF"/>
+      <ellipse cx="128" cy="166" rx="98" ry="32" fill="#FFF4E2"/>
+      <ellipse cx="128" cy="168" rx="86" ry="24" fill="#EEDDBF"/>
+    </g>
+    <g id="down-into-arrow">
+      <path d="M121 112 L135 112 L135 135 L147 135 L128 158 L109 135 L121 135 Z" fill="#3E8FB0"/>
+    </g>
+  </g>
+</svg>

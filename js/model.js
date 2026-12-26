@@ -1,14 +1,17 @@
 // model.js — gør en opskrift (schema.org/Recipe + «tumbi») til det, skærmene og printet bruger. Ingen DOM.
 import { isoTilMinutter, delIngrediens } from './tekst.js';
 import { medMereGroent } from './groent.js';
+import { TRINBILLEDER } from './katalog.js';
 
 // ---------- Engelsk (v20, docs/engelsk-plan-08-12-2026.md) ----------
 // En oversættelse (opskrifter/en/<id>.json) har kun tekstfelterne, på samme pladser som i den danske ret:
-//   { id, name, description, recipeYield, tool: [], recipeIngredient: [], maengde: [], recipeInstructions: [{ text, note? }], kilde }
+//   { id, name, description, recipeYield, tool: [], recipeIngredient: [], maengde: [], recipeInstructions: [{ text, note?, goer?, sker? }], kilde }
 // maengde[i] er mængden i starten af recipeIngredient[i] («2 tins»), '' hvor den danske ret ingen mængde har. Tal, verber,
 // ikoner, timere, varer og ugeplanens felter kommer fra den danske ret. oversaet() giver den danske ret med de engelske
 // tekster og inLanguage 'en'; passer oversættelsen ikke til retten (andet antal, en tom tekst, en note for meget), kastes
-// en fejl, så retten aldrig vises halvt oversat. «Mere grønt» (tumbi.mere_groent) har ingen oversættelse endnu
+// en fejl, så retten aldrig vises halvt oversat. «Mere grønt» (tumbi.mere_groent) har ingen oversættelse endnu.
+// «goer» og «sker» (v21) er ekstra hjælp: mangler de i oversættelsen, eller passer de ikke, vises de ikke på engelsk (aldrig
+// den danske tekst). «brug» er fælles, og js/skaler.js oversætter dens mængder
 const erTekst = (x) => typeof x === 'string' && x.trim() !== '';
 function tjek(ok, hvad) {
   if (!ok) throw new Error('oversættelsen passer ikke: ' + hvad);
@@ -38,7 +41,14 @@ export function oversaet(json, en) {
     const e = trin[i] || {};
     const st = s.tumbi || {};
     tjek(erTekst(e.text) && (st.note ? erTekst(e.note) : e.note === undefined), 'trin ' + (i + 1));
-    return { ...s, text: e.text, tumbi: { ...st, ...(st.note ? { note: e.note } : {}) } };
+    const { goer, sker, ...faelles } = st;
+    const dansk = tekstListe(goer);
+    return { ...s, text: e.text, tumbi: {
+      ...faelles,
+      ...(st.note ? { note: e.note } : {}),
+      ...(dansk.length && tekstListe(e.goer).length === dansk.length ? { goer: e.goer } : {}),
+      ...(erTekst(sker) && erTekst(e.sker) ? { sker: e.sker } : {}),
+    } };
   });
   return {
     ...json,
@@ -55,6 +65,24 @@ export function oversaet(json, en) {
       ...(t.ingredienser ? { ingredienser: ekstra.map((x, i) => ({ ...x, maengde: en.maengde[i] })) } : {}),
     },
   };
+}
+
+// ---------- Mere forklaring (v21, docs/v21-plan-26-12-2026.md) ----------
+// Fire valgfri felter på et trin: brug (hvilke ingredienser, der kommer i nu), goer (sådan gør den voksne), sker (hvad
+// barnet kan se, høre eller dufte) og billede (en scene i stedet for verbets billede). En ugyldig værdi springes over, så
+// trinnet altid vises; vaerktoej/brug-regler.js siger, hvad der er galt (test/test-opskrifter.js og vaerktoej/tjek-ret.js)
+const tekstListe = (x) => (Array.isArray(x) ? x.filter(erTekst) : []);
+
+// [{ i, maengde }]: i er indekset i ingredienserne (0-baseret), maengde kun den del, der bruges nu («2 spsk»), eller null
+// for hele linjen. Hver ingrediens højst én gang pr. trin
+function laesBrug(brug, antal) {
+  const ud = [];
+  for (const b of Array.isArray(brug) ? brug : []) {
+    if (!b || typeof b !== 'object' || !Number.isInteger(b.i) || b.i < 0 || b.i >= antal || ud.some((x) => x.i === b.i)) continue;
+    if (b.maengde !== undefined && !erTekst(b.maengde)) continue;
+    ud.push({ i: b.i, maengde: b.maengde === undefined ? null : b.maengde.trim() });
+  }
+  return ud;
 }
 
 export function lavModel(json) {
@@ -76,6 +104,10 @@ export function lavModel(json) {
       timerSek: Number.isInteger(st.timer_sek) && st.timer_sek > 0 ? st.timer_sek : null,
       note: st.note || '',
       ikoner: st.ikoner || [],
+      brug: laesBrug(st.brug, ingredienser.length),
+      goer: tekstListe(st.goer),
+      sker: erTekst(st.sker) ? st.sker.trim() : '',
+      billede: typeof st.billede === 'string' && Object.hasOwn(TRINBILLEDER, st.billede) ? st.billede : null,
       lyd: st.lyd || null,
     };
   });

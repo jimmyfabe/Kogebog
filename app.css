@@ -114,7 +114,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 /* Med mus: knapper og kort løfter sig lidt, så man ser, hvad der kan trykkes på. Ikke mens de trykkes eller holdes */
 @media (hover: hover) {
   .knap:hover:not(:active):not(.holder):not([aria-disabled="true"]) { transform: translateY(-2px); box-shadow: 0 7px 0 var(--kakao); }
-  .ingr:hover:not(:active) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--kakao); }
+  .ingr:hover:not(:active), .symbol:hover:not(:active) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--kakao); }
   .kort:not(.tomt):hover:not(:active) { transform: translateY(-2px); box-shadow: 0 8px 0 var(--kakao); }
   .kort.valgt:hover:not(:active) { box-shadow: 0 8px 0 var(--kakao), 0 0 0 6px var(--sennep); }
   .knap.uge-ret.valgt:hover:not(:active) { box-shadow: 0 7px 0 var(--kakao), 0 0 0 6px var(--sennep); }
@@ -647,9 +647,10 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
    (frikadeller; 14 px endnu på 1024×800). Kan retten være der, står den faste bund samme sted som en almindelig og ses
    ikke. Stregen over bunden kun ved de lange lister: ellers ses den på alle retter.
    Bunden er 116 px høj (119 med stregen; én række knapper), plus samme safe-area som dens padding */
+/* Trinene også (v21): er der mange ingredienser og meget til den voksne, ruller indholdet, og «Næste» kan stadig ses */
 @media (min-width: 901px) and (min-height: 521px) {
-  .ret { --bund: calc(110px + max(22px, env(safe-area-inset-bottom))); }
-  .ret .handlinger {
+  .trin, .ret { --bund: calc(110px + max(22px, env(safe-area-inset-bottom))); }
+  .trin .handlinger, .ret .handlinger {
     position: sticky;
     bottom: 0;
     z-index: 2;
@@ -692,6 +693,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   border-radius: 50%;
   background: var(--hvid);
   overflow: hidden; /* billedet er firkantet: hjørnerne (fx skeen i «smage») må ikke stikke ud over den runde ramme */
+  position: relative;
 }
 /* Hele rammens bredde: tegningernes arme og redskaber går ud til kanten, og rammen klipper hjørnerne (før 86 %) */
 .verbum-billede { width: 100%; }
@@ -702,9 +704,103 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .trin-ikoner { display: flex; flex-wrap: wrap; gap: 10px; }
 .trin-ikoner img { width: 66px; height: 66px; padding: 5px; border: var(--kant); border-radius: 18px; background: var(--hvid); }
 .trin-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
+
+/* Scenen (v21): trinnets billede tegner kun karret, og ingredienserne lægges i den tomme zone over det. Målene er tegningens
+   (viewBox 256): zonen er x 28-228 og y 10-108, og en ingrediens er 96, 84 eller 64 enheder (1, 2 eller 3 stk.). De står på
+   zonens bund, så melet står på vægten og ikke svæver over den */
+.kar-ting { position: absolute; left: 10.94%; top: 3.9%; width: 78.12%; height: 38.28%; display: flex; align-items: flex-end; justify-content: center; gap: 2%; pointer-events: none; }
+.kar-ting img { flex: none; width: 48%; }
+.kar-ting[data-antal="2"] img { width: 42%; }
+.kar-ting[data-antal="3"] img { width: 32%; }
+
+/* Barnets sætning lige under trinnet: hvad sker der nu, og hvad skal du kigge efter */
+.sker { font-size: clamp(21px, 2.2vw, 27px); line-height: 1.25; font-weight: 600; text-wrap: balance; }
+
+/* Symbolerne på trinnet er ingredienserne fra retten i samme form (.ingr), med mængden så stor, at den kan læses fra
+   køkkenbordet. Et tryk åbner kortet nedenfor */
+.trin-symboler { display: flex; flex-wrap: wrap; gap: 12px; }
+.trin-symboler > li { display: flex; }
+.symbol {
+  min-width: 104px;
+  min-height: var(--tryk);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px 9px;
+  border: var(--kant);
+  border-radius: 20px;
+  background: var(--hvid);
+  box-shadow: 0 4px 0 var(--kakao);
+  cursor: pointer;
+}
+.symbol:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--kakao); }
+.symbol-billede { width: 72px; height: 72px; }
+.symbol-maengde { font-size: 30px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+/* Et langt mål («1 knivspids», «1 lille dåse») får mindre skrift og må brydes, så symbolet ikke bliver bredere end de andre */
+.symbol-maengde.lang { max-width: 6em; font-size: 21px; line-height: 1.05; white-space: normal; text-align: center; text-wrap: balance; }
+.symbol-navn { max-width: 7em; font-size: 17px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+/* Fire og fem symboler deler rækken: på en række mere skubbede de noten til den voksne under kanten på iPad'en */
+.mange { align-self: stretch; gap: 10px; }
+.mange > li { flex: 1 1 86px; max-width: 128px; }
+.mange .symbol { width: 100%; min-width: 0; padding: 6px 5px 7px; }
+.mange .symbol-billede { width: 60px; height: 60px; }
+.mange .symbol-maengde { font-size: 26px; }
+.mange .symbol-maengde.lang { font-size: 19px; }
+.mange .symbol-navn { font-size: 16px; }
+
+/* Det store kort: ingrediensen på en tallerken og mængden så stor, at barnet kan holde den op mod måleskeen */
+.ting-kort-bag {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgb(59 42 32 / .55);
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: pointer;
+}
+.ting-kort {
+  position: relative;
+  width: min(100%, 860px);
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 44px 48px;
+  border: var(--kant);
+  border-radius: 40px;
+  background: var(--creme);
+  box-shadow: 0 8px 0 var(--kakao);
+  cursor: auto;
+}
+.knap.kort-luk { position: absolute; top: 16px; right: 16px; width: 72px; min-height: 72px; }
+.kort-luk .ikon { width: 38px; height: 38px; stroke-width: 3; }
+.ting-kort-plade { flex: none; display: grid; place-items: center; width: min(44svh, 340px); aspect-ratio: 1; border: var(--kant); border-radius: 50%; background: var(--hvid); }
+.ting-kort-plade img { width: 74%; }
+.ting-kort-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 26px; padding-top: 24px; }
+.ting-kort-tekst h2 { display: flex; flex-direction: column; gap: 6px; }
+.ting-kort-maengde { font-size: clamp(60px, 9vw, 104px); font-weight: 850; line-height: 1; letter-spacing: -.02em; }
+.ting-kort-maengde.lang { font-size: clamp(48px, 6vw, 68px); } /* «2 knivspidser» gik ud over kortets kant */
+.ting-kort-navn { font-size: clamp(28px, 3.4vw, 38px); font-weight: 650; line-height: 1.15; overflow-wrap: break-word; }
+
 .note { font-size: 17px; color: var(--kakao-blid); max-width: 34em; padding-left: 12px; border-left: 4px solid var(--dej); text-wrap: pretty; }
 .voksen .note { border-left-color: var(--raev); }
 .note-hvem { font-weight: 750; }
+/* Med «goer» står boksen for sig under billedet og trinnet i hele bredden: noten til venstre og «sådan gør I» til højre.
+   Så har barnets del samme plads som før. Trekanten sidder på billedets hjørne i stedet for på sin egen række, og det er
+   samme sted på skærmen */
+.scene.med-goer { grid-template-areas: "billede tekst" "voksen voksen"; grid-template-rows: 1fr auto; }
+.med-goer .voksen-trekant { grid-area: billede; align-self: start; position: relative; z-index: 1; }
+.voksen-boks { grid-area: voksen; max-width: none; display: flex; flex-wrap: wrap; gap: 8px 36px; }
+.voksen-noter { flex: 1 1 20em; display: flex; flex-direction: column; gap: 6px; }
+.med-goer .voksen-noter { max-width: calc(50% - 29px); } /* så punkterne begynder under trinnets tekst */
+.kun-goer { column-gap: 14px; }
+.kun-goer .voksen-noter { flex: none; }
+.goer { flex: 1 1 22em; display: flex; flex-direction: column; gap: 4px; }
+.goer li { position: relative; padding-left: 20px; text-wrap: pretty; }
+.goer li::before { content: ""; position: absolute; left: 3px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--kakao-blid); }
 /* Et talinterval i noten («5-10 min.») brydes ikke ved bindestregen (udeltInterval i js/dom.js, review V15) */
 .udelt { white-space: nowrap; }
 
@@ -756,7 +852,20 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .anim-skylle .verbum-billede { animation-name: skyl; animation-duration: 1.6s; }
   .anim-vente .verbum-billede { animation-name: vip; animation-duration: 4s; }
   .anim-smage .verbum-billede { animation-name: sus; animation-duration: 2s; }
+  /* Scenen: ingredienserne falder ned én for én, og karret giver sig, når de lander. Så står det stille: verbets bevægelse
+     (fx en kande, der hælder) ville vippe karret under dem */
+  .kar .verbum-billede { animation: tag-imod .45s ease-out .5s 1; }
+  .kar-ting img { animation: fald .6s cubic-bezier(.3, 0, .4, 1) both; }
+  .kar-ting img:nth-child(2) { animation-delay: .12s; }
+  .kar-ting img:nth-child(3) { animation-delay: .24s; }
+  /* Kortet vokser ud af symbolet, der blev trykket på (--fra-x og --fra-y fra js/trinkort.js) */
+  .ting-kort-bag { animation: ton-frem .2s ease-out; }
+  .ting-kort { animation: kort-frem .28s cubic-bezier(.2, .9, .3, 1); }
 }
+@keyframes fald { 0% { transform: translateY(-120%); opacity: 0; } 30% { opacity: 1; } 70% { transform: translateY(0) scale(1.04, .94); } 100% { transform: none; } }
+@keyframes tag-imod { 40% { transform: scale(1.03, .96); } }
+@keyframes ton-frem { from { background-color: rgb(59 42 32 / 0); } }
+@keyframes kort-frem { from { transform: translate(var(--fra-x, 0), var(--fra-y, 0)) scale(.25); opacity: .4; } }
 @keyframes vrik { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes haeld { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
 @keyframes hak { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(6px); } }
@@ -1157,6 +1266,27 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-tekst { gap: 14px; }
   .trin-tekst h1 { font-size: 30px; }
   .trin-ikoner img { width: 56px; height: 56px; }
+  .sker { font-size: 21px; }
+  .trin-symboler { gap: 10px; }
+  .symbol { min-width: 76px; padding: 5px 9px 6px; border-radius: 18px; }
+  .symbol-billede { width: 50px; height: 50px; }
+  .symbol-maengde { font-size: 22px; }
+  .symbol-navn { font-size: 16px; }
+  .symbol-maengde.lang { font-size: 18px; }
+  .mange { gap: 8px; }
+  .mange > li { flex-basis: 70px; }
+  .mange .symbol { min-width: 0; padding: 5px 3px 6px; }
+  .mange .symbol-billede { width: 44px; height: 44px; }
+  .mange .symbol-maengde { font-size: 20px; }
+  .mange .symbol-maengde.lang { font-size: 15px; }
+  .mange .symbol-navn { font-size: 15px; }
+  .med-goer .voksen-trekant { position: absolute; }
+  .voksen-boks { margin-top: 14px; }
+  .med-goer .voksen-noter { max-width: none; }
+  .ting-kort { flex-direction: column; gap: 18px; padding: 28px 20px 26px; text-align: center; }
+  .ting-kort-plade { width: min(62vw, 34svh); }
+  .ting-kort-tekst { flex: none; align-items: center; gap: 20px; padding-top: 0; max-width: 100%; }
+  .knap.kort-luk { top: 12px; right: 12px; width: 64px; min-height: 64px; }
   /* Trin med timer: «Læs op» er en rund højttaler ved siden af timeren (.laes-op.ved-timer under (max-width: 700px)) */
   /* «Næste» og rettens «Start» skal kunne nås uden at rulle: bunden står fast, og et langt trin
      eller en lang ingrediensliste ruller ind under den. Også børnenes valg: på 360×740 lå «Vælg» næsten helt under
@@ -1270,7 +1400,22 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-tekst .laes-op > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .trin-ikoner { grid-column: 1; align-self: start; gap: 8px; }
   .trin-ikoner img { width: 52px; height: 52px; padding: 4px; border-radius: 14px; }
-  .trin-tekst .timer, .note { grid-column: 1 / -1; }
+  .trin-tekst .timer, .trin-tekst .note, .sker { grid-column: 1 / -1; }
+  .sker { font-size: 20px; }
+  .trin-symboler { grid-column: 1 / -1; gap: 8px; }
+  .symbol { min-width: 72px; padding: 4px 8px 5px; border-radius: 16px; }
+  .symbol-billede { width: 44px; height: 44px; }
+  .symbol-maengde, .mange .symbol-maengde { font-size: 21px; }
+  .mange > li { flex-basis: 74px; }
+  .mange .symbol { min-width: 0; }
+  .mange .symbol-billede { width: 40px; height: 40px; }
+  .scene.med-goer { grid-template-areas: "billede tekst" "voksen voksen"; grid-template-rows: 1fr auto; }
+  .ting-kort { gap: 28px; padding: 22px 32px; }
+  .ting-kort-plade { width: min(58svh, 240px); }
+  .ting-kort-tekst { gap: 14px; padding-top: 0; }
+  .ting-kort-maengde, .ting-kort-maengde.lang { font-size: 56px; }
+  .ting-kort-navn { font-size: 26px; }
+  .knap.kort-luk { top: 10px; right: 10px; width: 64px; min-height: 64px; }
   .trin-ikoner + .trin-knapper .timer { grid-column: 2 / -1; align-self: start; }
   /* Retten: billede og navn øverst (før stod navnet midt i den lange række og blev dækket af bunden).
      To lige brede kolonner: på 667 px fik navnet ellers tre linjer i den smalle venstre kolonne */

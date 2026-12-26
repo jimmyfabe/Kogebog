@@ -29,6 +29,7 @@ import { skaermfund } from './e2e-skaermfund.js';
 import { opdatering } from './e2e-opdatering.js';
 import { vis } from './e2e-vis.js';
 import { sprog } from './e2e-sprog.js';
+import { trinkort } from './e2e-trinkort.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8091').replace(/\/$/, '');
@@ -202,7 +203,7 @@ async function foto(side, navn, ekstra = {}) {
 }
 
 // Børnenes egne knapper skal være mindst 64 px (de voksnes, fx print og stop, mindst 48 px)
-const BOERNEKNAPPER = '.kort, .ingr, .start, .naeste, .tilbage, .laes-op, .timer-start, .stor-rund, .knap.primaer, .gruppe-knap, .forside-favoritter, .dag-brik, .uge-ret';
+const BOERNEKNAPPER = '.kort, .ingr, .symbol, .kort-luk, .start, .naeste, .tilbage, .laes-op, .timer-start, .stor-rund, .knap.primaer, .gruppe-knap, .forside-favoritter, .dag-brik, .uge-ret';
 const SKAERMKNAPPER = '.handlinger .knap'; // skal kunne ses uden at rulle på iPad og desktop
 
 // Ingen vandret rulning (heller ikke indhold, som body's overflow-x skjuler), knapper mindst 48/64 px, alle billeder indlæst
@@ -2902,10 +2903,10 @@ async function lynOgNavne(browser) {
   await ctx.close();
 }
 
-// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
+// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
 // «former» kører på sine egne skærme (FORMER) og ser bort fra E2E_SKAERME. «mindre» er kun tjekket for «mindre bevægelse»
 // ved timerstart (timerMindre), som også er med i «timer»
-const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering').split(',').map((x) => x.trim()).filter(Boolean);
+const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering').split(',').map((x) => x.trim()).filter(Boolean);
 const VALGTE = SKAERME.filter((s) => !process.env.E2E_SKAERME || process.env.E2E_SKAERME.split(',').includes(s.navn));
 const KOERSEL = [];
 for (const s of VALGTE) if (DELE.includes('hele')) KOERSEL.push(['hele vejen ' + s.navn, (b) => heleVejen(b, s)]);
@@ -2922,6 +2923,8 @@ if (DELE.includes('former')) KOERSEL.push(['skærmformer', (b) => former(b)]);
 if (DELE.includes('former')) KOERSEL.push(['forsidens top', (b) => forsideTop(b)]);
 if (DELE.includes('former')) KOERSEL.push(['forsidens ugebånd', (b) => forsideUge(b)]);
 if (DELE.includes('trinbund')) KOERSEL.push(['trinene over den faste bund', (b) => trinOverBund(b)]);
+// Scenen, symbolerne og det store kort (v21) står i test/e2e-trinkort.js
+if (DELE.includes('trinkort')) KOERSEL.push(['mere forklaring på trinnene', (b) => trinkort(b, { BASE, RETTER, SKAERME, nySide, tjek, tjekLayout, foto, tryk, vent })]);
 if (DELE.includes('titler')) KOERSEL.push(['rettens navn på højkant', (b) => titlerHoejkant(b)], ['trinets tekst uden ensomme ord', (b) => trinUdenEnsommeOrd(b)],
   ['ingrediensernes og kortenes navne', (b) => navneUdenBrud(b)], ['dagens navn på ugebåndet', (b) => ugeNavne(b)]);
 if (DELE.includes('lyn')) KOERSEL.push(['⚡ og navnene', (b) => lynOgNavne(b)]);

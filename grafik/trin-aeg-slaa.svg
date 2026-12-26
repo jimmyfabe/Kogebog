@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <g id="aeg-slaa" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <g id="bowl">
+      <path d="M40 194 C44 221.8 73.4 239 128 242 C182.6 239 212 221.8 216 194 Z" fill="#FFF4E2"/>
+      <path d="M190 215.6 C182 223.8 173.8 228 149.1 237 C187.8 233 208 220.9 211 204.8 Z" fill="#EEDDBF"/>
+      <ellipse cx="128" cy="194" rx="88" ry="24" fill="#FFF4E2"/>
+      <ellipse cx="128" cy="196" rx="76" ry="16" fill="#EEDDBF"/>
+    </g>
+    <g id="egg-in-bowl">
+      <ellipse cx="128" cy="197" rx="62" ry="12" fill="#FFFFFF"/>
+      <path d="M78 194 C78 180 114 180 114 194 Q96 201 78 194 Z" fill="#F2C14E"/>
+    </g>
+    <g id="falling-egg">
+      <path d="M125 74 C122 90 108 96 101 110 C92 128 98 150 114 154 C118 156 117 164 122 166 C128 167 127 158 133 157 C152 156 162 140 157 118 C152 98 134 92 132 74 Q128 68 125 74 Z" fill="#FFFFFF"/>
+      <circle cx="128" cy="127" r="20" fill="#F2C14E"/>
+      <path d="M117 123 Q119 115 127 113" fill="none" stroke="#FFFFFF"/>
+    </g>
+    <g id="shell-half" transform="translate(80 72) rotate(130) scale(1.12)">
+      <ellipse cx="0" cy="-1" rx="29" ry="9" fill="#EEDDBF"/>
+      <path d="M-30 0 L-20 -9 L-10 3 L0 -8 L10 3 L20 -9 L30 0 C31 24 18 42 0 42 C-18 42 -31 24 -30 0 Z" fill="#FFF4E2"/>
+      <path d="M29 4 C30 24 18 42 0 42 C12 34 18 20 18 -5 L20 -9 Z" fill="#EEDDBF" stroke="none"/>
+      <path d="M-30 0 L-20 -9 L-10 3 L0 -8 L10 3 L20 -9 L30 0 C31 24 18 42 0 42 C-18 42 -31 24 -30 0 Z" fill="none"/>
+    </g>
+    <g id="shell-half" transform="translate(176 72) rotate(-130) scale(1.12)">
+      <ellipse cx="0" cy="-1" rx="29" ry="9" fill="#EEDDBF"/>
+      <path d="M-30 0 L-20 -9 L-10 3 L0 -8 L10 3 L20 -9 L30 0 C31 24 18 42 0 42 C-18 42 -31 24 -30 0 Z" fill="#FFF4E2"/>
+      <path d="M29 4 C30 24 18 42 0 42 C12 34 18 20 18 -5 L20 -9 Z" fill="#EEDDBF" stroke="none"/>
+      <path d="M-30 0 L-20 -9 L-10 3 L0 -8 L10 3 L20 -9 L30 0 C31 24 18 42 0 42 C-18 42 -31 24 -30 0 Z" fill="none"/>
+    </g>
+    <g id="downward-motion">
+      <path d="M52 118 C46 128 46 141 52 151 L59 146 L57 169 Q57 172 54 170 L37 156 L44 155 C36 141 37 125 43 114 Q49 109 52 118 Z" fill="#3E8FB0"/>
+    </g>
+    <g id="rosa-pinching-hand" transform="translate(68 -24)">
+      <path d="M205 0 L300 -48 L300 -10 L246 0 C230 30 206 48 177 65 L153 45 C171 29 186 15 205 0 Z" fill="#F08A3C"/>
+      <path d="M166 39 C154 33 139 35 127 44 L115 54 C108 59 112 66 120 64 L132 58 L125 68 C122 75 130 79 135 72 C141 77 148 74 150 67 C158 73 167 67 165 59 C174 57 174 46 166 39 Z" fill="#F08A3C"/>
+      <path d="M145 43 Q135 41 126 50 L122 56 Q132 52 140 58 Q147 64 156 58 Q160 48 145 43 Z" fill="#FFF4E2"/>
+      <path d="M140 62 L138 68 M151 59 L150 64" fill="none"/>
+    </g>
+    <g id="rosa-pinching-hand" transform="translate(188 -24) scale(-1 1)">
+      <path d="M205 0 L300 -48 L300 -10 L246 0 C230 30 206 48 177 65 L153 45 C171 29 186 15 205 0 Z" fill="#F08A3C"/>
+      <path d="M166 39 C154 33 139 35 127 44 L115 54 C108 59 112 66 120 64 L132 58 L125 68 C122 75 130 79 135 72 C141 77 148 74 150 67 C158 73 167 67 165 59 C174 57 174 46 166 39 Z" fill="#F08A3C"/>
+      <path d="M145 43 Q135 41 126 50 L122 56 Q132 52 140 58 Q147 64 156 58 Q160 48 145 43 Z" fill="#FFF4E2"/>
+      <path d="M140 62 L138 68 M151 59 L150 64" fill="none"/>
+    </g>
+  </g>
+</svg>

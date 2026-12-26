@@ -416,3 +416,20 @@ export function delIngrediens(tekst, maengde) {
   if (m && tekst.startsWith(m)) return { maengde: m, navn: tekst.slice(m.length).trim() };
   return { maengde: '', navn: tekst };
 }
+
+// En stabil nøgle for en tekst: 12 hex-tegn (48 bit). To 32-bit-tal blandes tegn for tegn og med hinanden (cyrb53), så ens
+// tekster altid får samme nøgle, og en lille ændring en helt anden. Bruges til navnet på en lydfil, som flere trin deler
+// (sker i js/replikker.js). Ikke kryptering: crypto.subtle svarer først bagefter, og filnavnet skal bruges midt i et tryk.
+// To forskellige tekster med samme nøgle stopper vaerktoej/lav-taleliste.js
+export function noegleAf(tekst) {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (const tegn of String(tekst).normalize('NFC')) {
+    const k = tegn.codePointAt(0);
+    a = Math.imul(a ^ k, 2654435761);
+    b = Math.imul(b ^ k, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return [b, a].map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('').slice(0, 12);
+}

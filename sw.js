@@ -44,6 +44,7 @@ const FILER = [
   'js/plankode.js',
   'js/ugeplan.js',
   'js/skaler.js',
+  'js/trinkort.js',
   'js/maerker.js',
   'js/soeg.js',
   'js/grupper.js',
@@ -442,6 +443,12 @@ const FILER = [
   'opskrifter/pizzapasta-i-fad.json', 'grafik/ret-pizzapasta-i-fad.webp',
   'opskrifter/boller-i-karry.json', 'grafik/ret-boller-i-karry.webp',
   'grafik/verbum-si-daase.svg', 'grafik/verbum-skylle.svg', 'grafik/verbum-plukke.svg',
+  // Trinnenes egne billeder (v21): TRINBILLEDER i js/katalog.js
+  'grafik/trin-i-skaal.svg', 'grafik/trin-i-gryde.svg', 'grafik/trin-i-pande.svg', 'grafik/trin-i-kande.svg', 'grafik/trin-i-glas.svg',
+  'grafik/trin-i-form.svg', 'grafik/trin-paa-plade.svg', 'grafik/trin-paa-tallerken.svg', 'grafik/trin-drys-over.svg', 'grafik/trin-maal-vaegt.svg',
+  'grafik/trin-maal-dl.svg', 'grafik/trin-maal-ske.svg', 'grafik/trin-aeg-slaa.svg', 'grafik/trin-aeg-dele.svg', 'grafik/trin-haeld-vand-fra.svg',
+  'grafik/trin-i-koeleskab.svg', 'grafik/trin-i-fryser.svg', 'grafik/trin-koele-af.svg', 'grafik/trin-haeve.svg', 'grafik/trin-taend-ovn.svg',
+  'grafik/trin-hvile.svg',
   'opskrifter/sunde-boenneboller.json', 'grafik/ret-sunde-boenneboller.webp',
 ];
 
