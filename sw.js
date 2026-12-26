@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '55990fb7973e191f'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '9ceab8f446b0b398'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '768a6c332b2f2448'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -546,17 +546,16 @@ async function hashAf(f, svar) {
 }
 
 // En fil til den nye udgave, som enheden allerede har, eller null: fra den forrige cache, når filens hash er den samme i begge
-// udgaver, og ellers fra et tidligere forsøg (delvis). En opskrift i den forrige cache kan være en anden end dens hash
-// (netværk først gemmer nettets svar, også fra en udgave, der aldrig blev installeret), så en genbrugt opskrift (små
-// JSON-filer) tjekkes mod hashen, og afviger den, hentes den (code review L1, v13b). Alt i delvis tjekkes. Uden en hash i den nye
-// sw-indhold.json genbruges intet (h !== null): ellers gav null === null genbrug uden tjek (code review af v14, LAV)
+// udgaver, og ellers fra et tidligere forsøg (delvis). Alt, der genbruges, tjekkes mod hashen, og afviger det, hentes filen: en
+// opskrift kan være en anden (netværk først gemmer nettets svar, også fra en udgave, der aldrig blev installeret; code review
+// L1, v13b), og enhver fil kan være ødelagt (review af v20.1, M1). Kan en fil ikke læses, kaster den (se hentUdgave). Uden en
+// hash i den nye sw-indhold.json genbruges intet (h !== null): ellers gav null === null genbrug uden tjek (code review af v14, LAV)
 async function gemtFil(f, nyt, forrige, delvis) {
   const h = hashFor(nyt, f);
   if (h === null) return null;
   if (forrige && hashFor(forrige.m, f) === h) {
     const gemt = await forrige.cache.match(f);
-    const tjekkes = erOpskrift(new URL(f, self.registration.scope));
-    if (gemt && gemt.ok && (!tjekkes || (await hashAf(f, gemt)) === h)) return gemt;
+    if (gemt && gemt.ok && (await hashAf(f, gemt)) === h) return gemt;
   }
   const halv = await delvis.match(f);
   return halv && halv.ok && (await hashAf(f, halv)) === h ? halv : null;
@@ -592,7 +591,8 @@ async function hentUdgave(nyt) {
   const delvis = await caches.open(DELVIS);
   const filer = new Map();
   await Promise.all(FILER.map(async (f) => {
-    const gemt = await gemtFil(f, nyt, forrige, delvis);
+    // Kan filen ikke læses, hentes den på ny: ellers fejlede hvert forsøg for altid (review af v20.1, M1)
+    const gemt = await gemtFil(f, nyt, forrige, delvis).catch(() => null);
     if (gemt) filer.set(f, gemt);
   }));
   const fejl = { Mangler: [], 'Forkert indhold': [], 'Intet svar': [] };

@@ -643,6 +643,40 @@ test('selv-reparation: det gemte bruges kun, når det passer til den udgave, der
   await helUdgave(caches, nyere, FILER);
 });
 
+// Review af v20.1 (M1): én fil, enheden ikke kan læse, væltede hvert forsøg for altid, og en ødelagt fil, der ikke var en opskrift,
+// blev genbrugt uden tjek. Nu tjekkes alt, der genbruges, og en fil, der er ulæselig eller forkert, hentes på ny
+const BILLEDE = 'grafik/ret-pandekager.webp';
+const ulaeselig = () => new Response(new ReadableStream({ start(x) { x.error(new TypeError('kan ikke læses')); } }));
+for (const [hvad, navn, sti, daarlig] of [
+  ['et billede i den gamle udgave kan ikke læses', 'kog-' + FORRIGE, BILLEDE, ulaeselig],
+  ['et billede i den gamle udgave er ødelagt', 'kog-' + FORRIGE, BILLEDE, () => ok('ødelagt')],
+  ['en opskrift i den gamle udgave kan ikke læses', 'kog-' + FORRIGE, 'opskrifter/pandekager.json', ulaeselig],
+  ['en fil fra et tidligere forsøg kan ikke læses', DELVIS, 'js/tid.js', ulaeselig],
+]) {
+  test('selv-reparation: ' + hvad + ': den hentes på ny, og første forsøg lykkes', async () => {
+    const { FILER, caches, ny } = await medGammel();
+    await (await caches.open(navn)).put(sti, daarlig());
+    const { loefte, hentet, sw } = installation(caches, ny);
+    await loefte;
+    assert.deepEqual(unikke(hentet), unikke([...aendrede, sti]), 'kun de ændrede filer og den dårlige');
+    await helUdgave(caches, ny, FILER);
+    assert.equal(sw.kald.skipWaiting, 1);
+  });
+}
+test('selv-reparation: et opslag i den gamle cache, der fejler, vælter ikke installationen', async () => {
+  const { FILER, caches, ny } = await medGammel();
+  const aegteOpen = caches.open;
+  caches.open = async (navn) => {
+    const c = await aegteOpen(navn);
+    if (navn !== 'kog-' + FORRIGE) return c;
+    return { ...c, match: async (req, o) => { if (absolut(req).endsWith(BILLEDE)) throw new TypeError('kan ikke læses'); return c.match(req, o); } };
+  };
+  const { loefte, hentet } = installation(caches, ny);
+  await loefte;
+  assert.deepEqual(unikke(hentet), unikke([...aendrede, BILLEDE]));
+  await helUdgave(caches, ny, FILER);
+});
+
 // En ældre udgaves activate sletter alle andre «kog-»-cacher. Sker det midt i installationen, er cachen under navnet tom
 test('selv-reparation: er den nye udgaves cache forsvundet undervejs, tager den ikke over', async () => {
   const { FILER, caches, u1, ny } = await medGammel();
