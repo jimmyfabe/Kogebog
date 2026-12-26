@@ -47,3 +47,6 @@ export function tx(dansk, vaerdier = null, s = aktuelt) {
 
 // Mærket ved en ret, der vises på dansk i den engelske app (modellen m fra js/model.js): «Only in Danish». Ellers ''
 export const kunDansk = (m) => (aktuelt === 'en' && m.sprog !== 'en' ? tx('Kun på dansk') : '');
+// lang på elementer med en sådan rets egen tekst (navnet, en ingrediens, et trin), så skærmlæseren udtaler den på dansk
+// (WCAG 3.1.2). Ellers null: el() i js/dom.js sætter så intet
+export const retLang = (m) => (kunDansk(m) ? htmlLang('da') : null);

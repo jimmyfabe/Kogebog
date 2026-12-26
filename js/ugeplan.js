@@ -19,7 +19,7 @@ import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESK
 import { saml, grupper, tekst as listeTekst, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikIngrediens, grafikRet, grafikDyr } from './katalog.js';
 import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE, dagNavn, dagLille } from './tid.js';
-import { tx, dansk, kunDansk } from './sprog.js';
+import { tx, dansk, kunDansk, retLang } from './sprog.js';
 import { minutterTekst, utenBloede } from './tekst.js';
 import { holdKnap } from './hold.js';
 import { maerkerFor, MAERKER } from './maerker.js';
@@ -439,7 +439,7 @@ function listeSkaerm(liste) {
       return el('li', {}, el('a', { class: 'ret-link', href: '#/ret/' + m.id + (m.erGroen ? '/groen' : ''), tabindex: '0', onclick: () => K.huskFra(m.id) },
         K.billede(grafikRet(m.id), '', 'ret-link-billede'),
         el('span', { class: 'vare-tekst' },
-          el('span', { class: 'vare-navn', tekst: m.navn }),
+          el('span', { class: 'vare-navn', lang: retLang(m), tekst: m.navn }),
           ledLinje('span', { class: 'vare-maengde' }, [dagNavn(i) + ' ' + dagDato(r.uge, i), d.n + ' ' + tx('pers.'), kunDansk(m)]))));
     }).filter(Boolean);
     if (!links.length) return null;
@@ -781,7 +781,7 @@ function forsideDag(p, d, i) {
   }, hvornaar,
   kendt ? K.billede(grafikRet(m.id), '', 'voksen-dag-billede') : null,
   el('span', { class: 'voksen-dag-ret' },
-    el('span', { class: 'voksen-dag-ret-navn', tekst: m ? m.navn : tx('Ukendt ret') }),
+    el('span', { class: 'voksen-dag-ret-navn', lang: m && retLang(m), tekst: m ? m.navn : tx('Ukendt ret') }),
     el('span', { class: 'voksen-dag-under', tekst: under })),
   ikon('frem', 'ikon voksen-dag-pil')), 'dag-' + i);
   const li = el('li', { class: 'voksen-dag' + (kendt ? '' : ' voksen-dag-ukendt') + (aaben ? ' voksen-dag-aaben' : ''), 'data-dag': String(i), 'data-ret': d.ret },
@@ -1200,7 +1200,7 @@ function retValgSkaerm(p, dyr) {
       }),
     },
     el('span', { class: 'kort-billede' }, K.billede(grafikRet(m.id), ''), K.lynMaerke(m)),
-    retNavn(m.navn, 'kort-navn'), // skærmlæseren får navnet uden delingen (review K9)
+    retNavn(m.navn, 'kort-navn', retLang(m)), // skærmlæseren får navnet uden delingen (review K9)
     boerneMaerker(m, familie),
     // Retten står allerede på planen: dyret, der valgte den, i hjørnet (den kan godt vælges igen)
     af.has(m.id) ? el('span', { class: 'kort-dyr' }, K.billede(grafikDyr(af.get(m.id)), tx('valgt af {navn}', { navn: dyrNavn(af.get(m.id)) }))) : null,

@@ -561,3 +561,42 @@ test('14. en ingrediens regnet om til husstanden siges på rettens sprog, ikke p
     assert.deepEqual(A.sagt.map((s) => s.lang), [lang], id + ': ' + JSON.stringify(A.sagt));
   }
 });
+
+test('15. en ret, der kun findes på dansk, har lang="da" på navnet, ingredienserne og trinene; ellers står der intet', async () => {
+  const [a] = KUN_DANSK;
+  const [b] = OVERSAT_UGE;
+  const medNote = (id) => json('opskrifter/' + id + '.json').recipeInstructions.findIndex((s) => s.tumbi.note) + 1;
+  const plan = planA();
+  plan.dage[6] = { ret: b, af: 'bo', n: 4 };
+  const link = kod(planMandag(), plan.dage.map((d) => ({ ret: d.ret, n: d.n })));
+  const lang = (sel) => A.alle(sel).map((e) => e.getAttribute('lang'));
+  const seks = ['da', 'da', 'da', 'da', 'da', 'da', null]; // ugens seks danske dage og den oversatte søndag
+  await paaEngelsk('#/ret/' + a, { uge: plan });
+  assert.deepEqual(lang('h1 span'), ['da', 'da'], 'navnet, man ser, og navnet til skærmlæseren');
+  assert.ok(A.alle('.ingr').length > 3 && lang('.ingr').every((l) => l === 'da'), 'ingredienserne');
+  A.gaaTil('#/ret/' + a + '/trin/' + medNote(a));
+  assert.deepEqual([...lang('h1'), ...lang('.note'), ...lang('.note-hvem')], ['da', 'da', 'en-GB'], 'trinnet og noten, men ikke «For the grown-up»');
+  A.gaaTil('#/');
+  assert.deepEqual(lang('.uge-ret'), seks, 'ugebåndet');
+  assert.ok([...A.alle('.uge-dagnavn'), ...A.alle('.uge-naar')].filter((e) => e.getAttribute('lang') === 'en-GB').length >= 6, 'dagen er på engelsk');
+  A.gaaTil('#/voksen');
+  assert.deepEqual(lang('.voksen-dag-ret-navn'), seks, 'voksendelens forside');
+  A.gaaTil('#/voksen/brug/' + link);
+  assert.deepEqual(lang('.voksen-dag-ret-navn'), seks, 'ugen fra et link');
+  A.gaaTil('#/hent/' + link);
+  assert.deepEqual(lang('.ret-link .vare-navn'), seks, 'ugens retter under indkøbslisten');
+  A.gaaTil('#/voksen/udvalg');
+  for (const r of A.alle('.voksen-raekke')) {
+    assert.equal(r.querySelector('.voksen-raekke-navn').getAttribute('lang'), KUN_DANSK.includes(r.dataset.ret) ? 'da' : null, r.dataset.ret);
+  }
+  // En oversat ret på engelsk, og alt på dansk: intet lang
+  for (const hash of ['#/ret/' + b, '#/ret/' + b + '/trin/' + medNote(b)]) {
+    A.gaaTil(hash);
+    assert.equal(A.alle('[lang]').length, 0, hash);
+  }
+  await A.start('#/', { 'kog-enhed-v1': enhedA(), 'kog-uge-v1': plan, 'kog-familie-v1': familieA() });
+  for (const hash of ['#/', '#/voksen', '#/voksen/udvalg', '#/ret/' + a, '#/ret/' + a + '/trin/' + medNote(a)]) {
+    A.gaaTil(hash);
+    assert.equal(A.alle('[lang]').length, 0, 'dansk ' + hash);
+  }
+});

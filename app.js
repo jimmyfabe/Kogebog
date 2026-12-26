@@ -25,7 +25,7 @@ import { UDGAVE } from './js/version.js';
 import { soeg, soegeord } from './js/soeg.js';
 import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads, ugeBaandData } from './js/grupper.js';
 import { visRute, laesVisLink, portionerTil, udgaveDel, nDel, retDele, linkUdgave, printDel } from './js/vis.js';
-import { sprog, tx, saetSprog, htmlLang, kunDansk } from './js/sprog.js';
+import { sprog, tx, saetSprog, htmlLang, kunDansk, retLang } from './js/sprog.js';
 
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
@@ -236,7 +236,7 @@ function kortTil(id, gruppe, fejlede) {
     kendtGruppe ? el('span', { class: 'kort-gruppe', 'aria-hidden': 'true' }, billede(grafikGruppe(gruppe), '')) : null,
     el('span', { class: 'kort-billede' }, billede(grafikRet(id), ''), tidMaerke(u), lynMaerke(u)),
     // Intet kort ord alene på en linje (review V3, kortNavn i js/tekst.js), og skærmlæseren får navnet uden delingen (K9)
-    retNavn(m.navn, 'kort-navn'),
+    retNavn(m.navn, 'kort-navn', retLang(m)),
     el('span', { class: 'kort-aabn', 'aria-hidden': 'true' }, ikon('naeste'), el('span', { tekst: tx('Tryk igen') })),
     tidTekst(u),
     lynTekst(u));
@@ -373,15 +373,18 @@ function ugeBaand(data) {
         el('span', { class: 'uge-plade tom', 'aria-hidden': 'true' }),
         el('span', { class: 'sr-kun', tekst: dagNavn(d.i) + ': ' + (d.ret ? tx('retten kunne ikke hentes.') : tx('ingen ret.')) }));
     }
+    // aria-label kan kun have ét sprog: rettens navn vejer tungest. Dagen og mærket, man ser, er stadig på appens sprog
+    const lang = retLang(m);
+    const dagLang = lang && htmlLang();
     const b = el('button', {
-      type: 'button', class: 'knap uge-ret' + (iDag ? ' valgt' : ''), 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper),
+      type: 'button', class: 'knap uge-ret' + (iDag ? ' valgt' : ''), lang, 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper),
       'aria-label': (iDag ? tx('I dag laver vi {navn}', { navn: m.navn }) : dagNavn(d.i) + ': ' + m.navn + '.' + (d.lavet ? ' ' + tx('Lavet.') : ''))
         + (kunDansk(m) ? ' (' + kunDansk(m) + ')' : ''),
     },
-      iDag ? null : el('span', { class: 'uge-dagnavn', tekst: dagKort }),
+      iDag ? null : el('span', { class: 'uge-dagnavn', lang: dagLang, tekst: dagKort }),
       el('span', { class: 'uge-plade' }, billede(grafikRet(m.id), ''),
         d.lavet ? el('span', { class: 'uge-lavet', 'aria-hidden': 'true' }, ikon('tjek')) : null),
-      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', tekst: [tx('I dag'), kunDansk(m)].filter(Boolean).join(' · ') }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
+      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', lang: dagLang, tekst: [tx('I dag'), kunDansk(m)].filter(Boolean).join(' · ') }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
       iDag && Object.hasOwn(DYR, d.af) ? billede(grafikDyr(d.af), '', 'uge-dyr') : null);
     if (iDag) valgt = b;
     b.addEventListener('click', klik(() => tryk(b, m.id)));
@@ -615,7 +618,7 @@ function retSkaerm(m) {
   const noter = [...(kunDansk(m) ? [kunDansk(m)] : []), ...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer) : [])];
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
-    const b = el('button', { type: 'button', class: 'ingr', 'aria-label': l.tekst },
+    const b = el('button', { type: 'button', class: 'ingr', lang: retLang(m), 'aria-label': l.tekst },
       x.ikon ? billede(grafikIngrediens(x.ikon), '', 'ingr-ikon') : null,
       l.maengde ? el('span', { class: 'ingr-maengde' + (l.skaleret ? ' skaleret' : ''), tekst: l.maengde }) : null,
       // Navnet bøjes med mængden («1 gulerod», «2 gulerødder»), som i printet: begge fra skaleretIngrediens. Lange ord får
@@ -669,7 +672,7 @@ function retSkaerm(m) {
         el('div', { class: 'ret-billede' }, billede(grafikRet(m.id), '')),
         el('div', { class: 'ret-titel' },
           // Som på kortene: intet kort stykke alene til sidst, og skærmlæseren får navnet uden delingen (review V11 og K9)
-          el('h1', { tabindex: '-1' }, retNavn(m.navn, 'titel-navn')),
+          el('h1', { tabindex: '-1' }, retNavn(m.navn, 'titel-navn', retLang(m))),
           hoejttaler),
         meta,
         noter.length ? el('div', { class: 'voksen-linjer' }, noter.map((t) => el('p', { class: 'voksen-linje', tekst: t }))) : null),
@@ -855,11 +858,11 @@ function trinSkaerm(m, nr) {
       el('figure', { class: 'verbum-ramme anim-' + t.verbum },
         billede(grafikVerbum(t.verbum), VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '', 'verbum-billede')),
       el('div', { class: 'trin-tekst' },
-        el('h1', { id: 'trin-tekst', tabindex: '-1', tekst: t.tekst }),
+        el('h1', { id: 'trin-tekst', tabindex: '-1', lang: retLang(m), tekst: t.tekst }),
         ikoner,
         el('div', { class: 'trin-knapper' }, laesOp, t.timerSek ? timerBlok(m, t) : null),
         // Et interval i noten («5-10 min.») brydes ikke ved bindestregen (review V15)
-        t.note ? el('p', { class: 'note' }, el('span', { class: 'note-hvem', tekst: tx('Til den voksne: ') }), udeltInterval(t.note)) : null)),
+        t.note ? el('p', { class: 'note', lang: retLang(m) }, el('span', { class: 'note-hvem', lang: retLang(m) && htmlLang(), tekst: tx('Til den voksne: ') }), udeltInterval(t.note)) : null)),
     el('footer', { class: 'handlinger' },
       knap(tx('Tilbage'), { klasse: 'tilbage', ikonNavn: 'tilbage', label: tx('Tilbage'), onclick: tilbage }),
       el('span', { class: 'skub' }),

@@ -38,7 +38,7 @@ import { MAERKER, maerkerFor } from './maerker.js';
 import { kod, afkod } from './plankode.js';
 import { grafikRet, grafikGruppe, GRUPPER, AFTENSMAD, AFTENSMAD_NAVN, AFTENSMAD_GRUPPER, gruppeSoegeord } from './katalog.js';
 import { planMandag, idag, ugeNr, dagDato, dagNavn, dagLille } from './tid.js';
-import { tx, dansk, sprog, saetSprog, erSprog, htmlLang, kunDansk } from './sprog.js';
+import { tx, dansk, sprog, saetSprog, erSprog, htmlLang, kunDansk, retLang } from './sprog.js';
 import { soeg, soegeord } from './soeg.js';
 import { valgt } from './groent.js';
 import { blandet } from './grupper.js';
@@ -480,7 +480,7 @@ function raekke(m, { valgt = false, under = null, knap, lyn = false }) {
   const billede = K.billede(grafikRet(m.id), '', 'voksen-raekke-billede');
   return el('li', { class: 'voksen-raekke' + (valgt ? ' valgt' : ''), 'data-ret': m.id },
     lyn ? el('span', { class: 'voksen-raekke-ramme' }, billede, K.lynMaerke(m)) : billede,
-    el('div', { class: 'voksen-raekke-tekst' }, el('span', { class: 'voksen-raekke-navn', tekst: m.navn }), under,
+    el('div', { class: 'voksen-raekke-tekst' }, el('span', { class: 'voksen-raekke-navn', lang: retLang(m), tekst: m.navn }), under,
       kunDansk(m) ? el('span', { class: 'voksen-dag-under', tekst: kunDansk(m) }) : null),
     knap,
     besked && besked.ret === m.id ? beskedEl(besked) : null);
@@ -888,7 +888,7 @@ function brugDag(uge, d, i) {
     el('div', { class: 'brug-dag-raekke' }, hvornaar,
       K.billede(grafikRet(m.id), '', 'voksen-dag-billede'),
       el('span', { class: 'voksen-dag-ret' },
-        el('span', { class: 'voksen-dag-ret-navn', tekst: m.navn }),
+        el('span', { class: 'voksen-dag-ret-navn', lang: retLang(m), tekst: m.navn }),
         el('span', { class: 'voksen-dag-under', tekst: [d.n + '\u00a0' + (d.n === 1 ? tx('portion') : tx('portioner')), kunDansk(m)].filter(Boolean).join(' · ') }))));
 }
 
