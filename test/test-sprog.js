@@ -7,6 +7,8 @@
 //   6. Mængder på engelsk: skaleringen, navneordene, oplæsningen og indkøbslisten (ml, punktum, cloves, tins)
 //   7-13. Den rigtige app på engelsk (test/falsk-app.js): intet gemt forsvinder, retter kun på dansk, listen og printet,
 //      en oversættelse, der ikke passer, timeren, dansk tekst på skærmene og foden (reviewet af v20, 26-12-2026)
+//   14-21. Andet review af v20 (26-12-2026): stemmen og lang="da" på danske retter, opskrifter/en/index.json, der mangler,
+//      udvalget og ugeplanen med en ret, der er taget ud af kogebogen, og en oversættelse, der først kan hentes senere
 // Kør:  node test/test-sprog.js
 import { test } from 'node:test';
 import * as A from './falsk-app.js'; // først: den laver document og window, som app.js' filer bruger
@@ -540,4 +542,22 @@ test('13. L3 kun den danske fod tilskriver Røst stemmen', async () => {
   assert.equal(A.find('.forside-fod').textContent, 'The voice is a computer voice.');
   for (const [k, v] of Object.entries(EN)) if (/Røst/.test(k)) assert.doesNotMatch(v, /Røst|Alexandra/, k);
   saetSprog('da');
+});
+
+// ---------- Andet review af v20, 26-12-2026 ----------
+
+const TOM_UGE = [null, null, null, null, null, null, null];
+const VAEK = 'findes-ikke-mere'; // en ret, der er taget ud af kogebogen
+const EN_INDEX = 'opskrifter/en/index.json';
+
+test('14. en ingrediens regnet om til husstanden siges på rettens sprog, ikke på appens', async () => {
+  const valg = { uge: { ...planA(), dage: TOM_UGE }, familie: { ...familieA(), voksne: 4, boern: 2 } };
+  for (const [id, lang] of [['koedsovs', 'da-DK'], [OVERSAT_UGE.find((x) => json('opskrifter/' + x + '.json').tumbi.portioner), 'en-GB']]) {
+    await paaEngelsk('#/ret/' + id, valg);
+    const b = A.alle('.ingr').find((x) => x.querySelector('.skaleret'));
+    assert.ok(b, id + ' har ingen ingrediens, der er regnet om');
+    A.sagt.length = 0;
+    A.tryk(b);
+    assert.deepEqual(A.sagt.map((s) => s.lang), [lang], id + ': ' + JSON.stringify(A.sagt));
+  }
 });

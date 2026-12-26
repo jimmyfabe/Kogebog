@@ -622,9 +622,9 @@ function retSkaerm(m) {
       // bløde bindestreger, så den smalle kolonne ikke deler dem midt i ordet uden tegn (review V1), og et tal hænger sammen med
       // ordet efter («80 g», «15 %», «1 tsk», review V10). Knappens aria-label og stemmen (l.tekst) har ingen af delene
       el('span', { class: 'ingr-navn', tekst: medBloede(holdSammen(l.navn)) }));
-    // Røst har kun lyd til opskriftens egne mængder: en skaleret linje siges af iPad-stemmen (js/replikker.js)
+    // Røst har kun lyd til opskriftens egne mængder: en skaleret linje siges af iPad-stemmen (js/replikker.js) på rettens sprog
     b.addEventListener('click', klik(() => (l.skaleret
-      ? Tale.sig(R.ingrediensSkaleret(l.tekst), { knap: b })
+      ? Tale.sig(R.ingrediensSkaleret(l.tekst, m.sprog), { knap: b })
       : Tale.sig(R.ingrediens(m, i), { knap: b }))));
     return el('li', {}, b);
   });
