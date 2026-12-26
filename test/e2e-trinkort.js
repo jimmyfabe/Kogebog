@@ -1,7 +1,9 @@
 // e2e-trinkort.js — «Mere forklaring» på trinnene (v21, docs/v21-plan-26-12-2026.md) i en rigtig browser: scenen med
 // ingredienserne i karret, symbolerne med mængden og det store kort. Det, det falske DOM i test-forside.js ikke kan se:
 // mål, rulning, rigtigt fokus, inert og «mindre bevægelse». Køres af test/test-e2e.js (E2E_DELE=trinkort).
-const RETTER_MED = ['honninghjerter', 'boller-i-karry']; // eksemplerne fra v21
+// De ti retter med hele forklaringen (samme liste som EKSEMPLER i test-brug.js). E2E_TRINKORT_RETTER=a,b begrænser dem
+const RETTER_MED = process.env.E2E_TRINKORT_RETTER ? process.env.E2E_TRINKORT_RETTER.split(',').map((x) => x.trim())
+  : ['honninghjerter', 'boller-i-karry', 'koedsovs', 'frikadeller', 'pandekager', 'boller', 'kylling-i-karry', 'kartoffelmos', 'pladepizza', 'vanilje-cupcakes'];
 const KORT_TRIN = '#/ret/boller-i-karry/trin/6'; // fire symboler, det sidste med et langt mål
 const MAENGDE_MINDST = 48; // px på kortet, også for et langt mål: skal kunne læses fra bordet, en meter væk
 
