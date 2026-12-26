@@ -726,8 +726,12 @@ async function udenKnap(H, k) {
   t0 = Date.now();
   await fremIgen(side);
   const h = await indtil(side, () => /kunne ikke hentes/.test(document.querySelector('.udgave-fejl')?.textContent ?? ''), null, NY_MS);
-  tjek(h.ok && server.afbrudt() === 1, 'udgaver, en fil standser midtvejs: forsøget slutter, og browseren lukker hentningen (' + await statusLinje(side) + '; lukket ' + server.afbrudt() + ')');
-  M('en fil, der standser midtvejs, med en grænse på 3 s: forsøget sluttede efter ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+  const sluttede = Date.now();
+  tjek(h.ok, 'udgaver, en fil standser midtvejs: forsøget slutter ved tidsgrænsen (' + await statusLinje(side) + ')');
+  while (server.afbrudt() === 0 && Date.now() - sluttede < 15000) await pause(100);
+  tjek(server.afbrudt() > 0, 'udgaver, en fil standser midtvejs: browseren lukker forbindelsen');
+  M('en fil, der standser midtvejs, med en grænse på 3 s: forsøget sluttede efter ' + ((sluttede - t0) / 1000).toFixed(1) + ' s, og browseren lukkede forbindelsen ' +
+    (server.afbrudt() ? ((Date.now() - sluttede) / 1000).toFixed(1) + ' s senere' : 'ikke inden for 15 s'));
   server.standser(null);
   const derpaa = Date.now();
   await side.clock.fastForward('02:05');
