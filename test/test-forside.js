@@ -3591,7 +3591,7 @@ test('v21: på engelsk er sætninger, mængder og kort på engelsk, og uden over
   const dansk = medTrin(id, 5, felter);
   // Som en ret, hvor forklaringen til trin 5 ikke er oversat endnu.
   const uden = (en) => { delete en.recipeInstructions[4].goer; delete en.recipeInstructions[4].sker; return en; };
-  const paaEngelsk = { hent: (sti) => (sti.startsWith('opskrifter/en/') ? uden(laesJson(sti)) : dansk(sti)), foer: () => lageret.set('kog-enhed-v1', JSON.stringify({ v: 2, voksen: false, hosBoern: false, sprog: 'en' })) };
+  const paaEngelsk = { hent: (sti) => (sti === 'opskrifter/en/' + id + '.json' ? uden(laesJson(sti)) : sti.startsWith('opskrifter/en/') ? laesJson(sti) : dansk(sti)), foer: () => lageret.set('kog-enhed-v1', JSON.stringify({ v: 2, voksen: false, hosBoern: false, sprog: 'en' })) };
   try {
     await paaTrin(id, 5, paaEngelsk);
     const en = laesJson('opskrifter/en/' + id + '.json');
