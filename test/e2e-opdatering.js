@@ -432,6 +432,7 @@ async function underTimer(H, side, server) {
 // stadig har den gamle fil (Pages: max-age=600), hænge og være langsom. E2E_DELE=udgaver.
 //   Uden knap (én profil): v19 → v20 med en gammel fil på kanten (fejlen genskabt: alt hentes igen, og intet sker af sig selv)
 //   → denne udgave (den gamle kode i v20) → en opdigtet næste, hvor kanten er gammel, og appen selv prøver igen efter 2 min.
+//   → endnu en, hvor en fil standser midtvejs
 //   Med knap (en ny profil): v19 → denne udgave, hvor browseren lukkes midt i hentningen → knappen uden noget nyt, med en
 //   ny udgave, med en kørende timer, med to faner, uden net og i voksendelens «Mere».
 // Ugeplanen, familien, favoritterne, indkøbslisten og den gemte lyd er de samme efter hvert skift
@@ -466,7 +467,7 @@ function udgaveFraDisk(rod) {
   return { nr: nummerI(filer), filer };
 }
 // En opdigtet næste udgave: et nyt nummer, og js/version.js, app.css og js/tid.js er ændret
-function naesteUdgave(fra, nr) {
+function naesteUdgave(fra, nr, graenseMs = null) {
   const filer = new Map(fra.filer);
   const m = JSON.parse(filer.get('/' + INDHOLD_FIL));
   const saet = (sti, tekst) => { filer.set('/' + sti, Buffer.from(tekst)); if (Object.hasOwn(m.filer, sti)) m.filer[sti] = filHash(sti, tekst); };
@@ -475,7 +476,9 @@ function naesteUdgave(fra, nr) {
   saet('app.css', tekst('app.css') + '/* ' + nr + ' */\n');
   saet('js/tid.js', tekst('js/tid.js') + '// ' + nr + '\n');
   m.indhold = Buffer.from(nr.padEnd(8, '.')).toString('hex').slice(0, 16);
-  saet('sw.js', tekst('sw.js').replace(/const INDHOLD = '[^']*'/, "const INDHOLD = '" + m.indhold + "'"));
+  let sw = tekst('sw.js').replace(/const INDHOLD = '[^']*'/, "const INDHOLD = '" + m.indhold + "'");
+  if (graenseMs) sw = sw.replace(/const GRAENSE_MS = \d+;/, 'const GRAENSE_MS = ' + graenseMs + ';');
+  saet('sw.js', sw);
   saet(INDHOLD_FIL, manifestTekst(m));
   return { nr, filer };
 }
@@ -486,7 +489,8 @@ function aendredeFra(a, b) {
 }
 
 // Serveren. udgiv(u): alle filer skifter på én gang, og får en ny ETag. Derefter: kant(sti, n): de første n svar på stien er
-// den forrige udgaves fil (Infinity: til kant() igen); haeng(n): efter n filer svarer den ikke mere; langsom(ms): hver fil venter
+// den forrige udgaves fil (Infinity: til kant() igen); haeng(n): efter n filer svarer den ikke mere; langsom(ms): hver fil venter;
+// standser(sti): halvdelen af filen sendes, og så sker der ikke mere (null: som før). afbrudt() tæller dem, browseren selv lukkede
 async function udgivelsesServer(rod, port, foerste) {
   let nu = foerste;
   let forrige = foerste;
@@ -494,6 +498,8 @@ async function udgivelsesServer(rod, port, foerste) {
   let gammel = null;
   let tilbage = Infinity;
   let ventMs = 0;
+  let halv = null;
+  let afbrudt = 0;
   let log = [];
   const server = http.createServer(async (req, res) => {
     let sti = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
@@ -509,7 +515,10 @@ async function udgivelsesServer(rod, port, foerste) {
     log.push({ sti, status, byte: data ? data.length : 0, tid: Date.now() });
     if (!data) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'Content-Type': TYPER[path.extname(sti).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'max-age=600',
-      'Last-Modified': new Date(udgivet * 1000).toUTCString(), ETag: '"' + udgivet.toString(16) + '-' + data.length.toString(16) + '"' }).end(data);
+      'Last-Modified': new Date(udgivet * 1000).toUTCString(), ETag: '"' + udgivet.toString(16) + '-' + data.length.toString(16) + '"' });
+    if (sti !== halv) { res.end(data); return; }
+    res.once('close', () => { afbrudt++; });
+    res.write(data.subarray(0, data.length >> 1));
   });
   await new Promise((ok, fejl) => { server.once('error', fejl); server.listen(port, '127.0.0.1', ok); });
   return {
@@ -526,6 +535,8 @@ async function udgivelsesServer(rod, port, foerste) {
     haeng(n) { tilbage = n; },
     slipLoes() { tilbage = Infinity; server.closeAllConnections(); },
     langsom(ms) { ventMs = ms; },
+    standser(sti) { halv = sti; },
+    afbrudt: () => afbrudt,
     // De af filerne, der er hentet fra tidspunktet fra til før foer: { antal, kB, stier }
     hentet(filer, fra = 0, foer = Infinity) {
       const l = log.filter((x) => filer.has(x.sti) && x.tid >= fra && x.tid < foer);
@@ -705,6 +716,26 @@ async function udenKnap(H, k) {
   tjek(await indlaest(side) === foer + 1, 'udgaver, uden knap: præcis én genindlæsning (' + (await indlaest(side) - foer) + ')');
   tjek((await kogCacher(side)).length === 1, 'udgaver, uden knap: kun én cache bagefter (' + (await kogCacher(side)).join(', ') + ')');
   await ens(naeste.nr);
+
+  // 4. En fil standser midtvejs (review af v20.1, M2). Forsøget slutter ved tidsgrænsen (3 s her, 60 s i appen), og forbindelsen lukkes.
+  // Før blev installationen aldrig færdig, og browserens næste update() stod i kø bag den
+  const kort = naesteUdgave(naeste, 'v20.3', 3000);
+  const nyere = aendredeFra(naeste, kort);
+  server.udgiv(kort);
+  server.standser('/js/version.js');
+  t0 = Date.now();
+  await fremIgen(side);
+  const h = await indtil(side, () => /kunne ikke hentes/.test(document.querySelector('.udgave-fejl')?.textContent ?? ''), null, NY_MS);
+  tjek(h.ok && server.afbrudt() === 1, 'udgaver, en fil standser midtvejs: forsøget slutter, og browseren lukker hentningen (' + await statusLinje(side) + '; lukket ' + server.afbrudt() + ')');
+  M('en fil, der standser midtvejs, med en grænse på 3 s: forsøget sluttede efter ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+  server.standser(null);
+  const derpaa = Date.now();
+  await side.clock.fastForward('02:05');
+  const e = await visesNr(side, kort.nr);
+  const hentet = server.hentet(nyere, derpaa);
+  tjek(e.ok && hentet.stier.join() === '/js/version.js', 'udgaver, en fil standser midtvejs: næste forsøg lykkes og henter kun den (' + await nummer(side) + '; ' + hentet.stier.join(', ') + ')');
+  await pause(STILLE_MS);
+  await ens(kort.nr);
   tjek(side.fejl.length === 0, 'udgaver, uden knap: ' + side.fejl.join(' | '));
 }
 

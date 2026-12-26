@@ -240,8 +240,9 @@ const serverFor = (u, hentet) => async (req) => {
   if (u.manifest === null) return new Response('', { status: 404 });
   return ok(typeof u.manifest === 'string' ? u.manifest : JSON.stringify(u.manifest));
 };
-// Pauserne mellem to forsøg på samme fil går med det samme
-const UDEN_PAUSE = { setTimeout: (fn) => setTimeout(fn, 0), clearTimeout };
+// Pauserne mellem to forsøg på samme fil går med det samme. Tidsgrænsen på en hentning (GRAENSE_MS) er den rigtige
+const GRAENSE_MS = 60000;
+const UDEN_PAUSE = { setTimeout: (fn, ms) => setTimeout(fn, ms < GRAENSE_MS ? 0 : ms), clearTimeout };
 async function installer(caches, u, hentet = []) {
   const sw = lavSw({ caches, kilde: swI(u.indhold), fetch: serverFor(u, hentet), ur: UDEN_PAUSE });
   const h = haendelse(null);
@@ -468,18 +469,18 @@ const AENDRET = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ['js/' +
 const aendrede = Object.keys(AENDRET).sort();
 const FILER_NU = () => lavSw({ caches: falskeCaches(), fetch: async () => ok('') }).FILER;
 
-// En server, der kan svare forkert, og en installation, man kan se på undervejs. svar(sti, nr): svaret på det nr. kald til
-// stien (undefined: filen, som den er i udgaven). Svar: { loefte, hentet, sw }
+// En server, der kan svare forkert, og en installation, man kan se på undervejs. svar(sti, nr, signal): svaret på det nr. kald
+// til stien (undefined: filen, som den er i udgaven). Svar: { loefte, hentet, sw }
 function installation(caches, u, { svar = () => undefined, vinduer, ur = UDEN_PAUSE } = {}) {
   const hentet = [];
   const antal = new Map();
   const normal = serverFor(u, []);
-  const sw = lavSw({ caches, kilde: swI(u.indhold), vinduer, ur, fetch: async (req) => {
+  const sw = lavSw({ caches, kilde: swI(u.indhold), vinduer, ur, fetch: async (req, init = {}) => {
     const sti = absolut(req).slice(SCOPE.length) || './';
     const nr = (antal.get(sti) || 0) + 1;
     antal.set(sti, nr);
     if (sti !== INDHOLD_FIL) hentet.push(sti);
-    const r = svar(sti, nr);
+    const r = svar(sti, nr, init.signal);
     if (r instanceof Error) throw r;
     return r === undefined ? normal(req) : r;
   } });
@@ -676,6 +677,55 @@ test('selv-reparation: et opslag i den gamle cache, der fejler, vælter ikke ins
   assert.deepEqual(unikke(hentet), unikke([...aendrede, BILLEDE]));
   await helUdgave(caches, ny, FILER);
 });
+
+// Review af v20.1 (M2): hang én hentning, blev installationen aldrig færdig, og browserens næste update() stod i kø bag den. Nu
+// har hver hentning en grænse på 60 s over både svaret og indholdet. Uret her udløber først, når testen siger til (udloeb)
+function medGraense() {
+  const ure = new Map();
+  let nr = 0;
+  return {
+    ure,
+    ur: {
+      setTimeout: (fn, ms) => { if (ms < GRAENSE_MS) return setTimeout(fn, 0); ure.set('g' + ++nr, { fn, ms }); return 'g' + nr; },
+      clearTimeout: (id) => { if (!ure.delete(id)) clearTimeout(id); },
+    },
+    udloeb() { for (const [id, { fn }] of [...ure]) { ure.delete(id); fn(); } },
+  };
+}
+async function indtilSandt(fn, hvad) {
+  for (let i = 0; i < 400; i++) { if (fn()) return; await new Promise((r) => setTimeout(r, 5)); }
+  assert.fail(hvad);
+}
+const standserMidtvejs = () => new Response(new ReadableStream({ start(x) { x.enqueue(new TextEncoder().encode('{ "ind')); } }));
+for (const [hvad, sti, daarlig] of [
+  ['en fil, serveren aldrig svarer på', 'js/version.js', () => new Promise(() => {})],
+  ['en fil, der standser midtvejs', 'js/version.js', standserMidtvejs],
+  ['sw-indhold.json, serveren aldrig svarer på', INDHOLD_FIL, () => new Promise(() => {})],
+  ['sw-indhold.json, der standser midtvejs', INDHOLD_FIL, standserMidtvejs],
+]) {
+  test('selv-reparation: ' + hvad + ', stopper forsøget efter 60 s, og næste forsøg lykkes', async () => {
+    const { FILER, caches, u1, ny } = await medGammel();
+    const { ur, ure, udloeb } = medGraense();
+    const signaler = [];
+    const foerste = installation(caches, ny, { ur, svar: (x, nr, signal) => { if (x !== sti) return undefined; signaler.push(signal); return daarlig(); } });
+    let slut = null;
+    foerste.loefte.then(() => { slut = 'færdig'; }, () => { slut = 'fejlet'; });
+    const andre = sti === INDHOLD_FIL ? 0 : aendrede.length - 1;
+    await indtilSandt(() => signaler.length === 1 && ure.size === 1 && (caches.lagre.get(DELVIS)?.size ?? 0) === andre, 'der skal være én tidsgrænse, på den, der hænger (' + ure.size + ')');
+    assert.equal([...ure.values()][0].ms, GRAENSE_MS);
+    assert.equal(slut, null, 'der ventes, til grænsen er nået');
+    udloeb();
+    await assert.rejects(foerste.loefte, sti === INDHOLD_FIL ? /sw-indhold\.json/ : /Intet svar: js\/version\.js/);
+    assert.equal(signaler[0].aborted, true, 'hentningen er afbrudt, så forbindelsen er fri');
+    assert.equal(signaler.length, 1, 'den prøves ikke igen med det samme: så kunne et forsøg vare 3 minutter');
+    assert.equal(ure.size, 0, 'intet ur er tilbage');
+    await gammelUroert(caches, u1, FILER, NY, foerste.sw.kald);
+    const anden = installation(caches, ny);
+    await anden.loefte;
+    assert.deepEqual(unikke(anden.hentet), sti === INDHOLD_FIL ? aendrede : ['js/version.js'], 'kun resten hentes');
+    await helUdgave(caches, ny, FILER);
+  });
+}
 
 // En ældre udgaves activate sletter alle andre «kog-»-cacher. Sker det midt i installationen, er cachen under navnet tom
 test('selv-reparation: er den nye udgaves cache forsvundet undervejs, tager den ikke over', async () => {

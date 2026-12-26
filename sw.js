@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '9ceab8f446b0b398'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '7da3199fc02de069'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '768a6c332b2f2448'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -465,6 +465,7 @@ const komplet = (m) => FILER.every((f) => hashFor(m, f) !== null);
 // fil, der ikke kom, eller som en CDN-kant stadig havde i den gamle udgave (Pages har max-age=600, og hverken «no-cache»
 // eller en søgestreng går uden om kanten, målt med curl 26-12), smed alt det hentede væk. Nu
 //  - prøves hver fil PAUSER_MS.length gange til med en kort pause,
+//  - må en hentning højst vare GRAENSE_MS,
 //  - hentes højst SAMTIDIGE filer ad gangen (før alle på én gang på en svag forbindelse), og
 //  - gemmes hver hentet fil med den rigtige hash i DELVIS, så næste forsøg (js/opdater.js: efter 2, 5 og 12 minutter) kun
 //    henter resten. Den har aldrig et sw-indhold.json, så forrigeUdgave tager den ikke for en hel udgave, og activate
@@ -473,15 +474,35 @@ const komplet = (m) => FILER.every((f) => hashFor(m, f) !== null);
 const DELVIS = PRAEFIKS + 'delvis';
 const SAMTIDIGE = 8;
 const PAUSER_MS = [1000, 3000];
+const GRAENSE_MS = 60000;
 const pause = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
-// proev() giver et svar med { ok }. Er det ikke ok, prøves igen efter hver pause; det sidste svar gælder
-async function medForsoeg(proev) {
-  let r = await proev();
+// hent(signal) med en grænse over både svaret og indholdet, eller { forSent }. Hænger én hentning, blev installationen ellers
+// aldrig færdig, og browserens næste update() stod i kø bag den (review af v20.1, M2)
+async function medGraense(hent) {
+  const afbryd = new AbortController();
+  let ur;
+  const forSent = new Promise((ok) => {
+    ur = setTimeout(() => {
+      ok({ ok: false, forSent: true });
+      afbryd.abort();
+    }, GRAENSE_MS);
+  });
+  try {
+    return await Promise.race([hent(afbryd.signal), forSent]);
+  } finally {
+    clearTimeout(ur);
+  }
+}
+
+// hent(signal) giver { ok }. Er det ikke ok, prøves igen efter hver pause; det sidste svar gælder. Kom svaret for sent, venter
+// det til næste forsøg på hele udgaven: ellers kunne et net, der hænger, holde på installationen i flere minutter
+async function medForsoeg(hent) {
+  let r = await medGraense(hent);
   for (const ms of PAUSER_MS) {
-    if (r.ok) break;
+    if (r.ok || r.forSent) break;
     await pause(ms);
-    r = await proev();
+    r = await medGraense(hent);
   }
   return r;
 }
@@ -507,9 +528,9 @@ async function meld(data) {
 // Den nye udgaves sw-indhold.json, eller null, hvis den ikke kan hentes, ikke kan læses, hører til en anden sw.js eller
 // mangler en fils hash
 async function nytIndhold() {
-  const r = await medForsoeg(async () => {
+  const r = await medForsoeg(async (signal) => {
     try {
-      const svar = await fetch(new Request(INDHOLD_FIL, { cache: 'no-cache' }));
+      const svar = await fetch(new Request(INDHOLD_FIL, { cache: 'no-cache' }), { signal });
       const m = svar.ok ? await svar.json() : null;
       return passer(m, INDHOLD) && komplet(m) ? { ok: true, m } : { ok: false };
     } catch (err) {
@@ -563,16 +584,17 @@ async function gemtFil(f, nyt, forrige, delvis) {
 
 // En fil fra nettet, { svar, forkert }, med «no-cache»: inden for samme udgivelse kan en fil, browseren har, så komme som 304.
 // forkert: filen har ikke den hash, den nye sw-indhold.json siger (en CDN-kant eller et mellemled med den gamle udgave; code
-// review M1, v13b). svar er null, når nettet slet ikke svarede. Er filen rigtig, gemmes den i delvis til et senere forsøg
+// review M1, v13b). svar er null, når nettet slet ikke svarede, eller ikke i tide. Er filen rigtig, gemmes den i delvis
+// til et senere forsøg
 async function hentFil(f, nyt, delvis) {
   const h = hashFor(nyt, f);
-  const r = await medForsoeg(async () => {
+  const r = await medForsoeg(async (signal) => {
     try {
-      const svar = await fetch(new Request(f, { cache: 'no-cache' }));
+      const svar = await fetch(new Request(f, { cache: 'no-cache' }), { signal });
       const forkert = svar.ok && (await hashAf(f, svar)) !== h;
       return { ok: svar.ok && !forkert, svar, forkert };
     } catch (err) { // nettet svarede ikke, eller filen blev skåret over undervejs
-      return { ok: false, svar: null, forkert: false };
+      return { ok: false };
     }
   });
   if (r.ok) {
@@ -580,7 +602,7 @@ async function hentFil(f, nyt, delvis) {
       await delvis.put(f, r.svar.clone());
     } catch (err) { /* ingen plads: filen er stadig i svar, så dette forsøg kan godt lykkes */ }
   }
-  return { svar: r.svar, forkert: r.forkert };
+  return { svar: r.svar ?? null, forkert: Boolean(r.forkert) };
 }
 
 // Alle filer til den nye udgave (sti → svar), eller en fejl med dem, der mangler. Først dem, enheden har, og så resten fra
