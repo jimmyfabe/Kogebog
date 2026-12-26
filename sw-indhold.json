@@ -1,5 +1,5 @@
 {
- "indhold": "98d0c2df6cbab5c3",
+ "indhold": "d8e38a80faa960dc",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -37,7 +37,7 @@
   "js/voksen-del.js": "b32dc06b3ada9f2f",
   "js/sprog.js": "3f51a6d6e5e4b784",
   "js/en.js": "225c15d4bee1a4f5",
-  "js/version.js": "285f2c1a809b667e",
+  "js/version.js": "66314b7d50fb700a",
   "js/opdater.js": "4bc5ab3218a972ca",
   "opskrifter/index.json": "0be62e3ed7ab2581",
   "opskrifter/en/index.json": "555ac74ad12696d0",
@@ -47,7 +47,7 @@
   "opskrifter/en/one-pot-makaroni.json": "f5d26bb3570238a2",
   "opskrifter/en/poelse-boennegryde.json": "5a0ffc4d9823f3dc",
   "opskrifter/en/ovnpandekage.json": "53e98322efb41818",
-  "opskrifter/en/pladepizza.json": "4779ca9ec5e11c8a",
+  "opskrifter/en/pladepizza.json": "85d4c950f6f60dfa",
   "opskrifter/en/bradepandekylling.json": "820c4bd29492ad76",
   "opskrifter/en/tunfrikadeller.json": "881f93bed9587c2d",
   "opskrifter/en/pebernoedder.json": "9247622009d1a2d8",

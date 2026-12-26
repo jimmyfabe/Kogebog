@@ -141,6 +141,8 @@ test('5c. v21: goer og sker på engelsk har samme pladser som på dansk, og uden
   assert.deepEqual(fejl, []);
   const da = json('opskrifter/pladepizza.json');
   const en = json('opskrifter/en/pladepizza.json');
+  delete en.recipeInstructions[2].goer; // som en ret, hvor forklaringen ikke er oversat endnu
+  delete en.recipeInstructions[2].sker;
   Object.assign(da.recipeInstructions[2].tumbi, { goer: ['Rør godt.', 'Vent lidt.'], sker: 'Dejen bobler.', brug: [{ i: 0 }], billede: 'i-skaal' });
   const trin = (e) => lavModel(oversaet(da, e)).trin[2];
   const uden = trin(en);

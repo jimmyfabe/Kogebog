@@ -16,17 +16,17 @@
   "maengde": ["2 rolls", "300 g", "300 g", "300 g", "1 tsp", "200 g", "1"],
   "recipeInstructions": [
     { "text": "Wash your hands." },
-    { "text": "Heat the spinach and broccoli in a pan.", "note": "Turn the oven on to 225 °C fan first. Medium heat, with the lid on. Stir a few times until it has thawed." },
-    { "text": "Tip the vegetables into a sieve.", "note": "The grown-up pours. Press the water out with a spoon so the pizza does not get soggy. Let it cool a little." },
-    { "text": "Roll the pizza dough out on the trays.", "note": "The dough comes on its own baking paper. Put it on the tray with the paper underneath." },
-    { "text": "Spread the passata over the dough.", "note": "With the back of a spoon. Leave a small edge free." },
-    { "text": "Sprinkle oregano over it." },
-    { "text": "Spread spinach and broccoli on the pizzas.", "note": "Small blobs, so there is green all over." },
-    { "text": "Sprinkle the cheese over." },
-    { "text": "Bake the pizzas in the oven for 15 minutes.", "note": "225 °C fan. Both trays can bake at the same time. The base should be golden and the cheese melted." },
-    { "text": "Take the trays out of the oven.", "note": "The trays are very hot." },
-    { "text": "Cut the cucumber into sticks.", "note": "While the pizza cools a little." },
-    { "text": "Cut the pizza into squares.", "note": "With a pizza wheel or a big knife." }
+    { "text": "Heat the spinach and broccoli in a pan.", "note": "Turn the oven on to 225 °C fan first. Medium heat, with the lid on. Stir a few times until it has thawed.", "goer": ["Break up the big lumps of spinach with the spatula as you go.", "Lift the lid away from you, so the steam does not hit your face."], "sker": "The ice melts and the frozen food turns soft." },
+    { "text": "Tip the vegetables into a sieve.", "note": "The grown-up pours. Press the water out with a spoon so the pizza does not get soggy. Let it cool a little.", "goer": ["Put the sieve in the sink before you lift the pan.", "Pour away from yourself, and keep the child one step back."], "sker": "Green water drips into the sink." },
+    { "text": "Roll the pizza dough out on the trays.", "note": "The dough comes on its own baking paper. Put it on the tray with the paper underneath.", "goer": ["Unroll the dough slowly, and smooth the paper with your hands.", "If there is a hole, pinch the dough together with your fingers."], "sker": "The dough unfolds like a blanket." },
+    { "text": "Spread the passata over the dough.", "note": "With the back of a spoon. Leave a small edge free.", "goer": ["Share the passata between the pizzas before you spread it.", "Add a few spoonfuls at a time, and spread in circles."], "sker": "The white dough turns red as you spread." },
+    { "text": "Sprinkle oregano over it.", "goer": ["Hold your hand high above the pizza so it spreads out.", "Save a little for the last pizza."], "sker": "Rub the oregano between your fingers and smell it." },
+    { "text": "Spread spinach and broccoli on the pizzas.", "note": "Small blobs, so there is green all over.", "goer": ["Check that the vegetables have cooled down before the child picks them up.", "Take a little at a time, and let the child find the empty spots."], "sker": "Little green bushes are growing on the pizza." },
+    { "text": "Sprinkle the cheese over.", "goer": ["Put the cheese in small bowls, one for each pizza.", "Let the child sprinkle right out to the edge."], "sker": "The cheese falls like yellow snow." },
+    { "text": "Bake the pizzas in the oven for 15 minutes.", "note": "225 °C fan. Both trays can bake at the same time. The base should be golden and the cheese melted.", "goer": ["Close the door at once so the heat stays inside.", "Let the child look through the glass from a distance: the oven door gets hot."], "sker": "Look through the glass: the cheese melts and bubbles." },
+    { "text": "Take the trays out of the oven.", "note": "The trays are very hot.", "goer": ["Use oven gloves on both hands, and ask the child to take a step back.", "Put the trays where the child cannot reach them."], "sker": "Now the whole kitchen smells of pizza." },
+    { "text": "Cut the cucumber into sticks.", "note": "While the pizza cools a little.", "goer": ["Halve the cucumber lengthways and lay the flat side down so it does not roll.", "Let the child gather the sticks in a bowl once the knife is put away."], "sker": "The cucumber goes crunch when the knife cuts through." },
+    { "text": "Cut the pizza into squares.", "note": "With a pizza wheel or a big knife.", "goer": ["Slide the pizza onto a chopping board before you cut.", "Cut small squares for the child so they are easy to hold."], "sker": "The cheese pulls long strings between the pieces." }
   ],
   "kilde": "The amounts come from our research on cheap meals (22-10-2026). Idea from Coop Opskrifter, «Klimaglad pizza – tøm køleskabet». The steps are our own text. The time is an estimate (not measured)."
 }
