@@ -770,7 +770,7 @@ function forsideDag(p, d, i) {
   const kendt = Boolean(m && m.uge);
   const aaben = aabenDag === i;
   const arkId = 'dag-ark-' + i;
-  const under = kendt ? [d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner'), kunDansk(m)].filter(Boolean).join(' · ')
+  const under = kendt ? [d.n + '\u00a0' + (d.n === 1 ? tx('portion') : tx('portioner')), kunDansk(m)].filter(Boolean).join(' · ')
     : raa instanceof Error ? tx('Opskriften kunne ikke hentes. Tjek internetforbindelsen.') : tx('Retten er ikke længere i ugeplanen.');
   const knap = medFokus(el('button', {
     type: 'button',

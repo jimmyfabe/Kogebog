@@ -156,7 +156,7 @@ export function medMaerker(retter, valgte, maerkerAf) {
 // Hårdt mellemrum mellem tallet og ordet, så «2 voksne» ikke deles over to linjer
 const flertal = (n, en, flere) => n + ' ' + tx(n === 1 ? en : flere);
 const portionerTekst = (n) => flertal(n, 'portion', 'portioner');
-const andelTekst = (x) => String(x).replace('.', ',');
+const andelTekst = (x) => (sprog() === 'en' ? String(x) : String(x).replace('.', ','));
 
 // «2 voksne og 1 barn». Et antal på 0 eller null står ikke med; begge tomme giver ''
 export function husstandTekst(voksne, boern) {
@@ -989,8 +989,6 @@ function enhedKontakt() {
     fejl ? beskedEl(fejl) : null);
 }
 
-// Slået til: skærmen er de voksnes (og ikke givet til børnene). Slået fra: som andre enheder, og låsen lukker 10 minutter
-// fra nu, som efter et hold. Kan det ikke gemmes, siger en besked under kontakten det, og kontakten står, som den stod
 // ---------- Sprog (docs/engelsk-plan-08-12-2026.md) ----------
 // Dansk eller engelsk på denne enhed (kog-enhed-v1). Overskriften står på begge sprog og hver knap på sit eget, så man altid
 // kan finde tilbage. Skiftet sker på stedet: retterne hentes igen på det nye sprog, og voksendelen forbliver åben
@@ -1027,6 +1025,8 @@ function skiftSprog(nyt) {
   K.indlaes();
 }
 
+// Slået til: skærmen er de voksnes (og ikke givet til børnene). Slået fra: som andre enheder, og låsen lukker 10 minutter
+// fra nu, som efter et hold. Kan det ikke gemmes, siger en besked under kontakten det, og kontakten står, som den stod
 function skiftEnhed(til) {
   const ny = Lager.gemEnhed({ voksen: til, hosBoern: false });
   besked = ny ? null : { ...gemFejl(tx('Valget')), enhed: true };
@@ -1095,7 +1095,7 @@ function husstandSkaerm(f) {
     K.annoncer(kladdeTekst(k));
   };
   const andele = BARN_VALG.map((x) => {
-    const b = medFokus(K.knap(andelTekst(x), { klasse: 'lille valg', label: andelTekst(x) + ' voksen', onclick: () => {
+    const b = medFokus(K.knap(andelTekst(x), { klasse: 'lille valg', label: tx('{andel} voksen', { andel: andelTekst(x) }), onclick: () => {
       k.barnAndel = x;
       besked = null;
       tegnIgen('andel-' + x);
@@ -1122,7 +1122,7 @@ function husstandSkaerm(f) {
         stepper({ vaerdi: k.boern, navn: tx('børn'), tekst: flertal(k.boern, 'barn', 'børn'), fokus: 'boern', saet: saet('boern') })),
       el('div', { class: 'husstand-raekke' }, el('span', { class: 'husstand-navn', id: 'barn-andel', tekst: tx('Et barn spiser som') }),
         el('div', { class: 'valg-par', role: 'group', 'aria-labelledby': 'barn-andel' }, andele,
-          el('span', { class: 'husstand-enhed', 'aria-hidden': 'true', tekst: 'voksen' }))),
+          el('span', { class: 'husstand-enhed', 'aria-hidden': 'true', tekst: tx('voksen') }))),
       el('p', { class: 'husstand-sum', tekst: n ? '= ' + sumTekst(husstandSum(k.voksne, k.boern, k.barnAndel)) : tx('Vælg mindst én voksen eller ét barn.') })),
     el('div', { class: 'voksen-knapper' }, gem, heleUgen),
     forklaring ? el('p', { class: 'voksen-hjaelp', tekst: forklaring }) : null,

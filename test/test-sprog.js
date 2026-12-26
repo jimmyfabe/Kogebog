@@ -5,8 +5,8 @@
 //   4. Replikkerne på engelsk peger aldrig på en dansk lydfil (fil: null, sprog: 'en')
 //   5. De 10 oversatte retter (opskrifter/en) passer til de danske, og en oversættelse, der ikke passer, kastes
 //   6. Mængder på engelsk: skaleringen, navneordene, oplæsningen og indkøbslisten (ml, punktum, cloves, tins)
-//   7-11. Den rigtige app på engelsk (test/falsk-app.js): intet gemt forsvinder, retter kun på dansk, listen og printet,
-//      en oversættelse, der ikke passer, og timeren (reviewet af v20, 26-12-2026)
+//   7-13. Den rigtige app på engelsk (test/falsk-app.js): intet gemt forsvinder, retter kun på dansk, listen og printet,
+//      en oversættelse, der ikke passer, timeren, dansk tekst på skærmene og foden (reviewet af v20, 26-12-2026)
 // Kør:  node test/test-sprog.js
 import { test } from 'node:test';
 import * as A from './falsk-app.js'; // først: den laver document og window, som app.js' filer bruger
@@ -27,8 +27,6 @@ const ROD = new URL('../', import.meta.url);
 const json = (sti) => JSON.parse(readFileSync(new URL(sti, ROD), 'utf8'));
 const pladser = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 const NOEGLER = noegler();
-// Navne, der står på dansk i den engelske tekst
-const DANSKE_NAVNE = /Røst/g;
 
 test('1. hver tx-tekst i koden har en engelsk linje, og hver linje bruges', () => {
   const mangler = [...NOEGLER.keys()].filter((k) => !harOversaettelse(k));
@@ -52,7 +50,7 @@ test('2. de engelske tekster: samme pladsholdere, ikke tomme, ingen æ, ø eller
     assert.equal(typeof en, 'string', da);
     assert.ok(en.trim() !== '', 'tom: ' + da);
     assert.equal(pladser(en), pladser(da), 'pladsholdere: ' + da);
-    assert.doesNotMatch(en.replace(DANSKE_NAVNE, ''), /[æøåÆØÅ«»]/, 'dansk i den engelske tekst: ' + en);
+    assert.doesNotMatch(en, /[æøåÆØÅ«»]/, 'dansk i den engelske tekst: ' + en);
   }
 });
 
@@ -496,4 +494,50 @@ test('11. L1 en timer på en ret uden oversættelse kan stoppes på engelsk', as
   assert.equal(location.hash, '#/ret/' + id + '/trin/' + nr);
   A.tryk(A.alle('button').find((b) => b.getAttribute('aria-label') === 'Stop the timer'));
   assert.equal(A.gemt('kog-v1').timer, null);
+});
+
+// L2: hver skærm tegnes på engelsk, og ingen tekst (heller ikke navnene til skærmlæseren) må være dansk. Retternes egne
+// danske navne og de to sprogs navne er undtaget
+const TILLADT = /Sprog · Language|Dansk|Tumbi|Røst/g;
+const DANSK = /[æøåÆØÅ«»]|\d,\d|(?<![\p{L}-])(?:voksen|voksne|barn|portioner|retter|ret|vare|varer|uge|og|til|ikke|dag|hver|mad|højst|kun)(?![\p{L}-])/u;
+function danskeTekster(e) {
+  const navne = [...KUN_DANSK, ...OVERSAT].map((id) => rent(danskNavn(id))).sort((a, b) => b.length - a.length);
+  return A.tekster(e).map((t) => navne.reduce((s, n) => s.replaceAll(n, ''), rent(t)).replace(TILLADT, '')).filter((t) => DANSK.test(t));
+}
+
+test('12. L2 ingen dansk tekst på skærmene på engelsk', async () => {
+  assert.ok(DANSK.test('0,7 voksen') && DANSK.test('4 portioner') && !DANSK.test('0.7 grown-up') && !DANSK.test('1 portion'), 'testens eget mønster');
+  const uge7 = planA();
+  uge7.dage = uge7.dage.map((d, i) => (i === 6 ? null : i % 2 ? d : { ...d, ret: OVERSAT_UGE[i / 2] }));
+  const [a] = OVERSAT_UGE;
+  await paaEngelsk('#/voksen', { uge: uge7 });
+  for (const hash of ['#/', '#/soeg', '#/gruppe/kylling', '#/gruppe/favoritter', '#/ret/' + a, '#/ret/' + a + '/trin/1', '#/ret/' + a + '/faerdig', '#/voksen',
+    '#/voksen/mere', '#/voksen/husstand', '#/voksen/udvalg', '#/voksen/favoritter', '#/voksen/katalog', '#/voksen/dag/1', '#/voksen/dag/9', '#/voksen/brug/x',
+    '#/voksen/brug/' + kod(planMandag(), uge7.dage.map((d) => d && { ret: d.ret, n: 1 })), '#/uge/vaelg', '#/uge/vaelg/bo', '#/hent/x',
+    '#/hent/' + kod(planMandag(), uge7.dage.map((d) => d && { ret: d.ret, n: 2 })), '#/indkoeb', '#/ret/findes-ikke']) {
+    A.gaaTil(hash);
+    assert.deepEqual(danskeTekster(), [], hash);
+  }
+  A.gaaTil('#/voksen');
+  A.tryk(A.fokusKnap('dag-0'));
+  assert.deepEqual(danskeTekster(), [], 'arket under en dag');
+  assert.ok(A.tekster().some((t) => rent(t) === '2 portions'), 'portionerne på forsiden');
+  A.gaaTil('#/voksen/husstand');
+  assert.deepEqual(A.alle('.valg').map((b) => [b.textContent, b.getAttribute('aria-label')]), [['0.5', '0.5 grown-up'], ['0.7', '0.7 grown-up'], ['1', '1 grown-up']]);
+  assert.equal(A.find('.husstand-enhed').textContent, 'grown-up');
+});
+
+test('12b. husstanden på dansk er, som den var: «0,7 voksen»', async () => {
+  await A.start('#/voksen/husstand', { 'kog-enhed-v1': enhedA() });
+  assert.deepEqual(A.alle('.valg').map((b) => [b.textContent, b.getAttribute('aria-label')]), [['0,5', '0,5 voksen'], ['0,7', '0,7 voksen'], ['1', '1 voksen']]);
+  assert.equal(A.find('.husstand-enhed').textContent, 'voksen');
+});
+
+test('13. L3 kun den danske fod tilskriver Røst stemmen', async () => {
+  await A.start('#/', {});
+  assert.match(A.find('.forside-fod').textContent, /Røst/);
+  await paaEngelsk('#/');
+  assert.equal(A.find('.forside-fod').textContent, 'The voice is a computer voice.');
+  for (const [k, v] of Object.entries(EN)) if (/Røst/.test(k)) assert.doesNotMatch(v, /Røst|Alexandra/, k);
+  saetSprog('da');
 });
