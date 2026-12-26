@@ -783,8 +783,8 @@ async function medKnap(H, k) {
   // 2. Intet nyt
   await lytTilLinjen(side);
   await tryk(side, HENT);
-  let s = await indtil(side, (nr) => document.querySelector('.udgave-fejl').textContent === 'Du har den nyeste (' + nr + ')', denne.nr, 10000);
-  tjek(s.ok, 'udgaver, knappen uden noget nyt: «Du har den nyeste (' + denne.nr + ')» (står: ' + await statusLinje(side) + ')');
+  let s = await indtil(side, (nr) => document.querySelector('.udgave-fejl').textContent === 'Fandt ingen nyere (du har ' + nr + ')', denne.nr, 10000);
+  tjek(s.ok, 'udgaver, knappen uden noget nyt: «Fandt ingen nyere (du har ' + denne.nr + ')» (står: ' + await statusLinje(side) + ')');
   await foto(side, 'udgaver-ipad-nyeste');
 
   // 3. En ny udgave med et tryk. Serveren er langsom, så tallene kan ses

@@ -1187,7 +1187,7 @@ function spoergEfterNyUdgave(reg) {
 }
 
 // Siden kører én udgave, men service workeren giver filer fra en anden: den nye tog over, uden at siden fik det at vide (fx
-// mens den blev indlæst). Så ville «Du har den nyeste» være forkert, og siden blive på den gamle, til appen startes igen
+// mens den blev indlæst). Så ville «Fandt ingen nyere» være forkert, og siden blive på den gamle, til appen startes igen
 async function andenUdgaveStyrer() {
   if (!navigator.serviceWorker.controller) return false;
   try {
@@ -1208,14 +1208,14 @@ function planlaegSpoerg(ms) {
 
 // Et forsøg er slut: 'hentet' (den nye udgave er installeret), 'intet-nyt' eller 'fejl'. Efter en fejl prøves igen efter 2, 5
 // og 12 minutter, og det samme efter et tryk uden noget nyt: lige efter en udgivelse kan en CDN-kant give den gamle sw.js i
-// op til 10 minutter, så «Du har den nyeste» retter sig selv. sigDet: den voksne skal se fejlen, også når ingen har trykket
+// op til 10 minutter, så «Fandt ingen nyere» følges op af sig selv. sigDet: den voksne skal se fejlen, også når ingen har trykket
 function forsoegSlut(udfald, sigDet = false) {
   forsoegNr = udfald === 'fejl' || (udfald === 'intet-nyt' && trykket) ? forsoegNr + 1 : 0;
   planlaegSpoerg(Opdater.venteTid(forsoegNr));
   if (udfald !== 'fejl') saetUdgaveFejl(null);
   else if (sigDet) saetUdgaveFejl(klokken());
   if (Opdater.iGang()) {
-    if (udfald === 'intet-nyt') Opdater.vis('nyeste');
+    if (udfald === 'intet-nyt') Opdater.vis('ingenNyere');
     else if (udfald === 'fejl') Opdater.vis(!navigator.onLine ? 'net' : pladsMangler ? 'plads' : 'fejl');
   } else if (udfald !== 'hentet') Opdater.vis(null); // et gammelt svar på et tryk
   pladsMangler = false;

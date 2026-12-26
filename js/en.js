@@ -126,7 +126,7 @@ export const EN = Object.freeze({
   "Henter {faerdig} af {alle}": "Getting {faerdig} of {alle}",
   "Klar. Starter igen…": "Ready. Starting again…",
   "Klar. Starter igen, når timeren er stoppet": "Ready. Starts again when the timer is stopped",
-  "Du har den nyeste ({nr})": "You have the newest one ({nr})",
+  "Fandt ingen nyere (du har {nr})": "Found nothing newer (you have {nr})",
   "Intet net": "No internet",
   "Kunne ikke hente alt. Prøver igen om lidt": "Could not get everything. Trying again soon",
   "Der er ikke plads nok på enheden. Slet noget, og prøv igen": "There is not enough space on this device. Delete something and try again",

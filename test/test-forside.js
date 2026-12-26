@@ -1633,7 +1633,7 @@ const GEMT = () => {
   lageret.set('kog-familie-v1', JSON.stringify({ v: 1, favoritter: ['koedsovs'] }));
 };
 
-test('«Hent ny udgave»: intet nyt på serveren giver «Du har den nyeste», og intet gemt er ændret', async () => {
+test('«Hent ny udgave»: intet nyt på serveren giver «Fandt ingen nyere», og intet gemt er ændret', async () => {
   await medSW(true, async ({ sw, genindlaest, indlaest }) => {
     await start('#/', { foer: GEMT });
     await indlaest();
@@ -1647,7 +1647,8 @@ test('«Hent ny udgave»: intet nyt på serveren giver «Du har den nyeste», og
     tryk(hentKnap());
     await ventPaaHentning();
     assert.equal(sw.opdateringer, 1, 'et tryk mere imens spørger ikke igen');
-    assert.equal(linje(), 'Du har den nyeste (' + NUMMER + ')');
+    // Ikke «Du har den nyeste»: en CDN-kant kan have den gamle sw.js i op til 10 minutter (review af v20.1, L2)
+    assert.equal(linje(), 'Fandt ingen nyere (du har ' + NUMMER + ')');
     assert.equal(hentKnap().getAttribute('aria-disabled'), 'false');
     assert.equal(genindlaest(), 0);
     assert.equal(lagerNu(), foer);
@@ -1863,8 +1864,8 @@ test('«Hent ny udgave»: er lageret fuldt, siger linjen det', async () => {
   });
 });
 
-// Lige efter en udgivelse kan en CDN-kant give den gamle sw.js i op til 10 minutter: så er «Du har den nyeste» forkert
-test('«Hent ny udgave»: efter «Du har den nyeste» spørges der igen efter 2, 5 og 12 minutter, og en ny udgave kommer selv', async () => {
+// Lige efter en udgivelse kan en CDN-kant give den gamle sw.js i op til 10 minutter: så er der en nyere alligevel
+test('«Hent ny udgave»: efter «Fandt ingen nyere» spørges der igen efter 2, 5 og 12 minutter, og en ny udgave kommer selv', async () => {
   await medSW(true, async ({ sw, gaa, genindlaest, indlaest }) => {
     await start('#/');
     await indlaest();

@@ -20,7 +20,8 @@ const TEKST = {
   henter: (s) => tx('Henter {faerdig} af {alle}', { faerdig: s.faerdig, alle: s.alle }),
   klar: () => tx('Klar. Starter igen…'),
   timer: () => tx('Klar. Starter igen, når timeren er stoppet'),
-  nyeste: () => tx('Du har den nyeste ({nr})', { nr: UDGAVE.split(' ')[0] }),
+  // Ikke «Du har den nyeste»: lige efter en udgivelse kan en CDN-kant stadig have den gamle sw.js
+  ingenNyere: () => tx('Fandt ingen nyere (du har {nr})', { nr: UDGAVE.split(' ')[0] }),
   net: () => tx('Intet net'),
   fejl: () => tx('Kunne ikke hente alt. Prøver igen om lidt'),
   plads: () => tx('Der er ikke plads nok på enheden. Slet noget, og prøv igen'),
@@ -67,9 +68,9 @@ export function fremgang(faerdig, alle) {
   if (status && (status.slags === 'leder' || status.slags === 'henter')) vis('henter', { faerdig, alle });
 }
 
-// Linjen og knappen til den skærm, der tegnes nu. Et gammelt svar («Du har den nyeste», «Intet net») følger ikke med
+// Linjen og knappen til den skærm, der tegnes nu. Et gammelt svar («Fandt ingen nyere», «Intet net») følger ikke med
 export function nyLinje(tag, klasse) {
-  if (status && (status.slags === 'nyeste' || status.slags === 'net')) status = null;
+  if (status && (status.slags === 'ingenNyere' || status.slags === 'net')) status = null;
   linjen = el(tag, { class: klasse, tekst: tekst() });
   return linjen;
 }
