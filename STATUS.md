@@ -2,6 +2,17 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 26-12-2026 kl. 18:02: v20 «engelsk» er udgivet (pushet af Claude efter regel 7)
+
+- **Hvad:** appen kan skifte til engelsk (10 oversatte retter), og rettelserne fra UI-reviewet er med. Jimmy godkendte v20 og ændringen af den gemte sprogindstilling 08-12.
+- **Pushet** `7224fcc` til `main` (fast sha, uden `--force`). Pages viste `v20 · 22-12-2026` kl. 18:02. Den lokale `main` er spolet frem.
+- **Review:** code-reviewer 0 HØJ, 0 MELLEM, 3 LAV. ui-reviewer (WebKit) 0 HØJ.
+- **Tests:** node 653 grønne og 1 kendt fejl (test-lyd, de 3 gamle gruppe-mp3). E2E i WebKit: alle fire dele grønne (sprog/skærmfund/voksen · ugeplan/vis/opdatering · hele/tastatur/timer/mindre/fejl · print/berøring/former/trinbund/titler/lyn).
+- **LAV, tages i v21:** (1) `app.css` `.ret-billede img { width: 100%; aspect-ratio: 1; }` · (2) `js/voksen-del.js:606` drop «Børnene ser 0 nu» ved 0 · (3) `js/voksen-del.js:600` og `1438`: vis kun hjælpeteksten, når `t.vaek` er sat.
+- **Kan ikke ses herfra:** om den er prøvet på en rigtig iPad. Afventer Jimmy.
+- **Afventer Jimmy:** må de 12 mest brugte trin tegnes i den nye stil (Bo, Rosa og Pip)? Målt tid: 8-12 min. pr. billede.
+- **Næste:** v21 på `v21-forklaring-2612` (mere forklaring pr. trin, symboler med mængder). Flet v20 ind først; der ventes konflikter i app.js, js/en.js, js/data.js, sw.js og test/test-sprog.js.
+
 ## 08-12-2026 kl. 22:04: v19 «Sunde bønneboller» er udgivet (pushet af Claude efter regel 7)
 
 - **Hvad:** en ny ret, `sunde-boenneboller` i Brød og pizza: 22 trin, 8 ingredienser, 6 timere, `afproevet: false`. Retten er en grov udgave af Bønneklappere (kilde: `G:\Mit drev\Claude\Sunde-boenneboller.html`/`.pdf`). Billedet er lavet med FLUX (seed 7), og der er 38 Røst-replikker. Kikærter står som alternativ, fordi butterbeans i discount ikke er bekræftet (regel 11). Ingen ændring i gemte data.
