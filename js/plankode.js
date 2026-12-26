@@ -148,8 +148,10 @@ export const ukendtTekst = (n) => (n === 1 ? tx('1 ret kunne ikke findes') : tx(
 // «ukendte». Planens n og prBarn bliver; rettet = nu. Svar: { plan, mereGroent, groentSkifter, ukendte, samme, erstatter,
 // tom }, hvor «samme» er samme uge, samme ret og n hver dag og samme grønt-flag, og «erstatter» er en anden, ikke-tom plan.
 // Begge regnes ud fra den gemte plan, som den står, uden filteret «retter»: en gemt dag med en ret, der ikke kunne hentes,
-// forsvinder med linkets plan, så den plan er hverken tom eller den samme (review CR-L1/S-L1, 24-11)
-export function ugeFraLink(plan, afkodet, { retter = null, mereGroent = false, nu = Date.now() } = {}) {
+// forsvinder med linkets plan, så den plan er hverken tom eller den samme (review CR-L1/S-L1, 24-11). iBogen: id'erne på
+// retterne, der stadig findes, også dem, der ikke kunne hentes (null: alle). En gemt dag med en anden ret er en tom dag, når
+// «samme» regnes: linket kan ikke have den, så enhedens egen indkøbsliste fik ellers en anden ugeplan end enheden
+export function ugeFraLink(plan, afkodet, { retter = null, iBogen = null, mereGroent = false, nu = Date.now() } = {}) {
   if (!plan || !Array.isArray(plan.dage) || plan.dage.length !== 7) throw new TypeError('ugeFraLink: plan skal have 7 dage');
   if (!afkodet || afkodet.ok !== true || !erMandag(afkodet.uge) || !Array.isArray(afkodet.dage) || afkodet.dage.length !== 7) {
     throw new TypeError('ugeFraLink: afkodet skal være et godkendt link fra afkod()');
@@ -168,7 +170,7 @@ export function ugeFraLink(plan, afkodet, { retter = null, mereGroent = false, n
     return { ret: d.ret, n: d.n, af: plan.uge === afkodet.uge && gl && gl.ret === d.ret ? gl.af : 'bo' };
   });
   const sammeDage = plan.uge === afkodet.uge && dage.every((d, i) => {
-    const gl = gemt[i];
+    const gl = gemt[i] && (iBogen === null || iBogen.includes(gemt[i].ret)) ? gemt[i] : null;
     return d === null ? gl === null : gl !== null && gl.ret === d.ret && gl.n === d.n;
   });
   const groentSkifter = afkodet.mereGroent !== Boolean(mereGroent);

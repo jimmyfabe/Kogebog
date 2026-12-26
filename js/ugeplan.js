@@ -558,7 +558,12 @@ export function laesLink(kode) {
 // viser grundretterne). Så sammenlignes linkets flag ikke med noget: det skifter ikke, «samme» afhænger kun af dagene,
 // og intet skrives i familien (review CR-L3, 24-11)
 const familieLaast = () => Lager.hentFamilie(K.S.ids).laast;
-const linkValg = (r) => ({ retter: ugeplanIds(r.mereGroent), mereGroent: familieLaast() ? r.mereGroent : mereGroent() });
+// iBogen: også retterne, der ikke kunne hentes, så kun dem, der er taget ud af kogebogen eller ugeplanen, tæller som tomme dage
+const linkValg = (r) => ({
+  retter: ugeplanIds(r.mereGroent),
+  iBogen: K.S.ids.filter((id) => K.S.retter.get(id) instanceof Error || model(id, r.mereGroent)?.uge),
+  mereGroent: familieLaast() ? r.mereGroent : mereGroent(),
+});
 
 // «Brug ugeplanen»: linkets uge bliver planen (gemPlan læser hele planen lige før), og linkets «Mere grønt i maden» gemmes
 // i familien, når det skifter. Svar: { ok: true, groent: null | true | false, groentFejl, groentLaast } (groent: null =

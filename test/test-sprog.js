@@ -626,6 +626,25 @@ test('17. udvalget: en ret, der er taget ud af kogebogen, bliver stående ved «
   assert.deepEqual(familie().udvalg.ids, fuldt);
 });
 
+test('18. enhedens egen indkøbsliste har ikke «en anden ugeplan», når planen har en ret, der er taget ud af kogebogen', async () => {
+  const plan = planA();
+  plan.dage[1] = { ret: VAEK, af: 'rosa', n: 3 };
+  for (const s of ['da', 'en']) {
+    await A.start('#/voksen', { 'kog-enhed-v1': { ...enhedA(), sprog: s }, 'kog-uge-v1': plan, 'kog-familie-v1': familieA() });
+    A.tryk(A.fokusKnap('indkoeb'));
+    assert.equal(A.alle('.ret-link').length, 6, s);
+    A.gaaTil('#/');
+    A.gaaTil('#/indkoeb');
+    assert.equal(A.find('.brug-kort'), null, s + ': listen er fra enhedens egen plan');
+    // En anden plan får stadig kortet
+    A.gaaTil('#/voksen');
+    A.tryk(A.fokusKnap('dag-2'));
+    A.tryk(A.fokusKnap('dag-2-fjern'));
+    A.gaaTil('#/indkoeb');
+    assert.ok(A.find('.brug-kort'), s + ': planen er ændret, siden listen blev hentet');
+  }
+});
+
 test('21. «Brug på hele ugen» med en ret, der er taget ud af kogebogen: kun antallet skifter, også på den dag', async () => {
   const foer = planA();
   foer.dage[1] = { ret: VAEK, af: 'rosa', n: 3 };
