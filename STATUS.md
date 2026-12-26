@@ -2,6 +2,19 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 26-12-2026 kl. 20:43: v20.1 «iPad'en opdaterer sig selv» er udgivet (pushet af Claude efter regel 7)
+
+- **Hvorfor:** Jimmys iPad blev hængende på en gammel udgave. Årsag: én ødelagt eller gammel fil i cachen standsede hentningen, og appen prøvede først igen, når den kom frem på skærmen.
+- **Nyt:** appen prøver selv igen (2 min.), spørger 12 min. efter start, henter kun de ændrede filer, og der er en knap «Hent ny udgave» nederst på forsiden og under «Mere».
+- **Pushet** `1e190a4` til `main` (fast sha, uden `--force`). 11 ændrede filer kontrolleret mod Pages kl. 20:43: alle ens.
+- **Review:** code-reviewer 2 MELLEM + 3 LAV, alle rettet med test. ui-reviewer (WebKit) 0 HØJ, 0 MELLEM, 3 LAV (rettet i v21).
+- **Afventer Jimmy:** er iPad'en kommet på v20.1? Ikke prøvet på en rigtig iPad.
+
+## v21 (gren `v21-forklaring-2612`, ikke udgivet)
+
+- v20.1 er flettet ind. 563 trinbilleder rettet, symboler med mængder, mere forklaring på 10 retter. Afgørelser til Jimmy: `docs/trinfejl-26-12-2026.md`.
+- **Mangler:** code-reviewer og ui-reviewer, lyd til de nye forklaringer, engelsk forklaring til pladepizza. De 12 nye trinbilleder tegnes nu; Jimmy skal se dem, før resten tegnes.
+
 ## 26-12-2026 kl. 18:02: v20 «engelsk» er udgivet (pushet af Claude efter regel 7)
 
 - **Hvad:** appen kan skifte til engelsk (10 oversatte retter), og rettelserne fra UI-reviewet er med. Jimmy godkendte v20 og ændringen af den gemte sprogindstilling 08-12.
@@ -10,7 +23,7 @@
 - **Tests:** node 653 grønne og 1 kendt fejl (test-lyd, de 3 gamle gruppe-mp3). E2E i WebKit: alle fire dele grønne (sprog/skærmfund/voksen · ugeplan/vis/opdatering · hele/tastatur/timer/mindre/fejl · print/berøring/former/trinbund/titler/lyn).
 - **LAV, tages i v21:** (1) `app.css` `.ret-billede img { width: 100%; aspect-ratio: 1; }` · (2) `js/voksen-del.js:606` drop «Børnene ser 0 nu» ved 0 · (3) `js/voksen-del.js:600` og `1438`: vis kun hjælpeteksten, når `t.vaek` er sat.
 - **Kan ikke ses herfra:** om den er prøvet på en rigtig iPad. Afventer Jimmy.
-- **Afventer Jimmy:** må de 12 mest brugte trin tegnes i den nye stil (Bo, Rosa og Pip)? Målt tid: 8-12 min. pr. billede.
+- (26-12) Jimmy sagde ja til at tegne de 12 mest brugte trin i den nye stil.
 - **Næste:** v21 på `v21-forklaring-2612` (mere forklaring pr. trin, symboler med mængder). Flet v20 ind først; der ventes konflikter i app.js, js/en.js, js/data.js, sw.js og test/test-sprog.js.
 
 ## 08-12-2026 kl. 22:04: v19 «Sunde bønneboller» er udgivet (pushet af Claude efter regel 7)
