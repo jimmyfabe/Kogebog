@@ -1,11 +1,11 @@
 {
- "indhold": "9139dfc95032db7f",
+ "indhold": "16b288976275c2b2",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
   "print.html": "fb87c246772bd390",
   "app.js": "2efd4cecc404e897",
-  "app.css": "48beaf66d64905ac",
+  "app.css": "32cd29328fc78c59",
   "familie.css": "f4b2708cd78daa86",
   "print.css": "ade7f72d081f45bd",
   "manifest.webmanifest": "b83a39235c7a118e",
@@ -37,7 +37,7 @@
   "js/voksen-del.js": "b32dc06b3ada9f2f",
   "js/sprog.js": "3f51a6d6e5e4b784",
   "js/en.js": "7d8d125cff9c1c85",
-  "js/version.js": "7333d9d377aa0480",
+  "js/version.js": "0e99ab76699dffeb",
   "js/opdater.js": "4bc5ab3218a972ca",
   "opskrifter/index.json": "0be62e3ed7ab2581",
   "opskrifter/en/index.json": "555ac74ad12696d0",

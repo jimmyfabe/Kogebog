@@ -681,9 +681,10 @@ async function udenKnap(H, k) {
   await fremIgen(side);
   const r = await visesNr(side, denne.nr);
   tjek(r.ok, 'udgaver, uden knap: v20 → ' + denne.nr + ' (står: ' + await nummer(side) + ', ' + await statusLinje(side) + ')');
-  const c = server.hentet(new Set([...til].filter((s) => !/^\/opskrifter\//.test(s))));
-  M('v20 → ' + denne.nr + ' med v20\'s kode på skærmen (heraf 4 s pauser): ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s, ' + c.antal + ' hentninger af ' + til.size + ' ændrede filer (' + c.kB + ' kB), js/version.js tre gange');
-  tjek(c.stier.filter((s) => s === '/js/version.js').length === 3 && c.antal === til.size + 2, 'udgaver, uden knap: kun de ændrede filer hentes, og den gamle prøves to gange til (' + c.stier.join(', ') + ')');
+  const kode = new Set([...til].filter((s) => !/^\/opskrifter\//.test(s))); // opskrifterne henter appen også selv, så de tælles ikke
+  const c = server.hentet(kode);
+  M('v20 → ' + denne.nr + ' med v20\'s kode på skærmen (heraf 4 s pauser): ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s, ' + c.antal + ' hentninger af ' + kode.size + ' ændrede filer (' + c.kB + ' kB), js/version.js tre gange');
+  tjek(c.stier.filter((s) => s === '/js/version.js').length === 3 && c.antal === kode.size + 2, 'udgaver, uden knap: kun de ændrede filer hentes, og den gamle prøves to gange til (' + c.stier.join(', ') + ')');
   await ens(denne.nr);
   tjek((await kogCacher(side)).length === 1, 'udgaver, uden knap: kun ' + denne.nr + '\'s cache er tilbage (' + (await kogCacher(side)).join(', ') + ')');
   await side.waitForSelector('.gruppe-knap');

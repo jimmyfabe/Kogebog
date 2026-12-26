@@ -507,6 +507,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .forside-udgave .forside-version { text-align: center; padding: 0 24px; }
   .udgave-knap { padding: 0 20px; font-size: 15px; }
 }
+@media (max-width: 380px) { .udgave-fejl { font-size: 13px; line-height: 1.56; } } /* «Der er ikke plads nok …» på én linje */
 
 /* Gruppeskærmen (#/gruppe/<id>) og søgningen (#/soeg): overskriften er et billede på gruppens farve og et ord, og kortenes
    cirkel har samme farve, så børnene kan kende billedet igen uden at læse */
@@ -1418,8 +1419,11 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-ikoner { grid-column: 1; align-self: start; gap: 8px; }
   .trin-ikoner img { width: 52px; height: 52px; padding: 4px; border-radius: 14px; }
   .trin-tekst .timer, .trin-tekst .note, .sker { grid-column: 1 / -1; }
-  /* Efter timeren: «Start timer» lå ellers under bunden, når trinnet har en forklaring (kødsovs trin 10, 667×375, e2e 26-12-2026) */
+  /* Timeren står lige under teksten, før symboler og forklaring: ellers lå «Start timer» under bunden på 7 af 560 trin
+     (frikadeller trin 14: 71 px på 667×375, e2e 26-12-2026) */
+  .trin-symboler + .trin-knapper .timer { order: -1; }
   .sker { font-size: 20px; order: 1; }
+  .trin-tekst > .note { order: 2; }
   .trin-symboler { grid-column: 1 / -1; gap: 8px; }
   .symbol { min-width: 72px; padding: 4px 8px 5px; border-radius: 16px; }
   .symbol-billede { width: 44px; height: 44px; }
