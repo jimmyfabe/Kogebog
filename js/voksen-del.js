@@ -588,8 +588,13 @@ function hjerteKnap(m, f) {
   return b;
 }
 
+// Id'erne i udvalget, som det er gemt, også en ret, der er taget ud af kogebogen: ændringen regnes ud fra dem, så den ret
+// bliver stående (som skiftFavorit i js/lager.js), og den tæller med i de højst UDVALG_MAKS
+const gemtUdvalg = () => Lager.hentFamilie(null).udvalg?.ids ?? [];
+
 // Retten ind i eller ud af udvalget. Er det fuldt, siges grænsen i rækken med retten
-function skiftUdvalg(m, ids) {
+function skiftUdvalg(m) {
+  const ids = gemtUdvalg();
   const ny = skiftIUdvalg(ids, m.id);
   if (!ny) {
     besked = { fejl: true, ret: m.id, tekst: tx('Udvalget er fuldt: højst {n} retter. Fjern en ret først.', { n: UDVALG_MAKS }) };
@@ -604,7 +609,7 @@ function skiftUdvalg(m, ids) {
 // kataloget står den i venstre side af knaprækken på telefonen (review U7)
 function medKnap(m, ids, fuldt, { lang = false } = {}) {
   const valgt = ids.includes(m.id);
-  const b = medFokus(K.knap(lang ? '' : tx('Med'), { klasse: 'lille valg' + (lang ? ' voksen-med' : ''), ikonNavn: valgt ? 'tjek' : 'plus', label: tx('Med i udvalget: {navn}', { navn: m.navn }), onclick: () => skiftUdvalg(m, ids) }), 'ret-' + m.id);
+  const b = medFokus(K.knap(lang ? '' : tx('Med'), { klasse: 'lille valg' + (lang ? ' voksen-med' : ''), ikonNavn: valgt ? 'tjek' : 'plus', label: tx('Med i udvalget: {navn}', { navn: m.navn }), onclick: () => skiftUdvalg(m) }), 'ret-' + m.id);
   if (lang) b.append(el('span', {}, tx('Med'), el('span', { class: 'kun-bred', tekst: tx(' i udvalget') })));
   b.setAttribute('aria-pressed', String(valgt));
   if (!valgt && fuldt) b.setAttribute('aria-disabled', 'true');
@@ -1195,7 +1200,7 @@ function maerkeLinje(noegler, gruppe = null) {
 }
 
 function udvalgSkaerm(f) {
-  const ids = f.udvalg ? f.udvalg.ids : [];
+  const ids = gemtUdvalg();
   const alle = poster(iPlanen(ids), f);
   const fuldt = ids.length >= UDVALG_MAKS;
   // Læses ved hvert tryk og hvert tegn: søgefeltet tegner kun listen om, ikke skærmen
@@ -1205,6 +1210,7 @@ function udvalgSkaerm(f) {
   // ikke kun bliver pasta: selve listen på skærmen står efter gruppe
   const fyld = () => {
     const kandidater = blandet(passer(soegeTekstFor('udvalg')), K.S.grupper, (p) => p.m.id).map((p) => p.m.id);
+    const ids = gemtUdvalg();
     const ny = fyldOp(ids, kandidater, f.lavet, { antal: f.udvalg ? FYLD_OP : UDVALG_STANDARD });
     const flere = ny.length - ids.length;
     if (!flere) {
@@ -1386,7 +1392,7 @@ function katalogRaekke(p, f, ids, fuldt) {
 
 function katalogSkaerm(f) {
   const alle = poster(alleRetter(), f);
-  const ids = f.udvalg ? f.udvalg.ids : [];
+  const ids = gemtUdvalg();
   const fuldt = ids.length >= UDVALG_MAKS;
   const v = katalogValg;
   const fjernFiltre = () => {

@@ -282,11 +282,13 @@ function aendrFamilie(retter, aendring) {
   return rensFamilie(ny, (id) => retter.includes(id));
 }
 
-// retter: id'erne på de retter, appen kender. Svaret har altid «laast» (true: en nyere udgave har skrevet familien)
+// retter: id'erne på de retter, appen kender, eller null: familien, som den er gemt (som hentUge). Skal udvalget skrives igen,
+// læses det med null, så en ret, listen ikke kender, ikke bliver slettet. Svaret har altid «laast» (true: en nyere udgave har
+// skrevet familien)
 export function hentFamilie(retter) {
-  tjekRetter(retter);
+  if (retter !== null) tjekRetter(retter);
   const { j, laast } = laesMedVagt(FAMILIE, FAMILIE_V, MIGRER_FAMILIE);
-  return { ...rensFamilie(j, (id) => retter.includes(id)), laast };
+  return { ...rensFamilie(j, (id) => retter === null || retter.includes(id)), laast };
 }
 
 // Er «Mere grønt i maden» slået til på denne enhed? Kun et gemt true tæller (retter: som hentFamilie)

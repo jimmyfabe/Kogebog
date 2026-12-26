@@ -600,3 +600,42 @@ test('15. en ret, der kun findes på dansk, har lang="da" på navnet, ingrediens
     assert.equal(A.alle('[lang]').length, 0, 'dansk ' + hash);
   }
 });
+
+test('17. udvalget: en ret, der er taget ud af kogebogen, bliver stående ved «Med», «Fyld op» og et fuldt udvalg', async () => {
+  const med = (ids) => ({ ...familieA(), udvalg: { ids, rettet: '2026-12-01' } });
+  const start = (s, side, ids) => A.start('#/voksen/' + side, { 'kog-enhed-v1': { ...enhedA(), sprog: s }, 'kog-familie-v1': med(ids) });
+  const [a] = OVERSAT_UGE;
+  const [k] = KUN_DANSK;
+  for (const s of ['da', 'en']) {
+    for (const side of ['udvalg', 'katalog']) {
+      await start(s, side, [VAEK, k]);
+      A.tryk(A.fokusKnap('ret-' + a));
+      assert.deepEqual(familie().udvalg.ids, [VAEK, k, a], s + ' ' + side + ': én med');
+      A.tryk(A.fokusKnap('ret-' + a));
+      assert.deepEqual(familie().udvalg.ids, [VAEK, k], s + ' ' + side + ': og ud igen');
+    }
+    await start(s, 'udvalg', [VAEK, k]);
+    A.tryk(A.fokusKnap('fyld-op'));
+    assert.deepEqual(familie().udvalg.ids.slice(0, 2), [VAEK, k], s + ': fyld op');
+    assert.equal(familie().udvalg.ids.length, 6, s + ': 2 + 4 nye');
+  }
+  // Fuldt med den ukendte: «Med» gemmer intet i stedet for at skubbe en ret ud
+  const fuldt = [...UGE_RETTER.filter((id) => id !== a).slice(0, 23), VAEK];
+  await start('da', 'udvalg', fuldt);
+  A.tryk(A.fokusKnap('ret-' + a));
+  assert.deepEqual(familie().udvalg.ids, fuldt);
+});
+
+test('21. «Brug på hele ugen» med en ret, der er taget ud af kogebogen: kun antallet skifter, også på den dag', async () => {
+  const foer = planA();
+  foer.dage[1] = { ret: VAEK, af: 'rosa', n: 3 };
+  foer.dage[4] = null;
+  for (const s of ['da', 'en']) {
+    await A.start('#/voksen', { 'kog-enhed-v1': { ...enhedA(), sprog: s }, 'kog-uge-v1': foer, 'kog-familie-v1': familieA() });
+    A.gaaTil('#/voksen/husstand');
+    A.tryk(A.fokusKnap('voksne-plus'));
+    A.tryk(A.fokusKnap('hele-ugen'));
+    assert.deepEqual(uge().dage, foer.dage.map((d) => d && { ...d, n: 4 }), s);
+  }
+  saetSprog('da');
+});
