@@ -291,7 +291,7 @@ function lavEl(tag) {
     removeAttribute(k) { delete this.attr[k]; },
     append(...b) { for (const x of b) { x.mor = this; this.born.push(x); } },
     prepend(...b) { for (const x of b) x.mor = this; this.born.unshift(...b); },
-    replaceChildren(...b) { this.born = []; this.append(...b); },
+    replaceChildren(...b) { for (const x of this.born) if (x.tag) x.mor = null; this.born = []; this.append(...b); },
     remove() { if (this.mor) this.mor.born = this.mor.born.filter((x) => x !== this); },
     addEventListener(type, fn) { (this.lyt[type] ??= []).push(fn); },
     removeEventListener(type, fn) { this.lyt[type] = (this.lyt[type] || []).filter((x) => x !== fn); },
@@ -386,7 +386,7 @@ globalThis.fetch = async (sti) => {
   try {
     const svar = hentFra ? hentFra(sti) : undefined;
     if (svar instanceof Error) throw svar;
-    if (svar !== undefined) return { ok: true, status: 200, json: async () => svar };
+    if (svar !== undefined) return { ok: true, status: 200, json: async () => svar, text: async () => String(svar) };
     if (sti === 'opskrifter/index.json') return { ok: true, status: 200, json: async () => INDEX };
     const m = /^opskrifter\/(.+)\.json$/.exec(sti);
     if (m && JSONER.has(m[1])) return { ok: true, status: 200, json: async () => JSONER.get(m[1]) };
@@ -906,9 +906,12 @@ test('grupper i listen, koden ikke kender, forsvinder ikke i stilhed: uden servi
 
 function falskSW(styret) {
   const lyttere = [];
+  const beskedLyttere = [];
   const fundet = [];
   const reg = {
     installing: null,
+    waiting: null,
+    get active() { return sw.controller; },
     // sw.afvis: sw.js kan ikke hentes (som browserens TypeError, når serveren ikke svarer, eller svaret ikke er sw.js)
     update: async () => {
       sw.opdateringer++;
@@ -920,8 +923,15 @@ function falskSW(styret) {
     controller: styret ? { udgave: 'gammel' } : null,
     opdateringer: 0,
     ready: Promise.resolve(reg),
-    addEventListener: (type, fn) => { if (type === 'controllerchange') lyttere.push(fn); },
-    register: async () => reg,
+    tilmeldinger: 0,
+    reg,
+    addEventListener: (type, fn) => {
+      if (type === 'controllerchange') lyttere.push(fn);
+      if (type === 'message') beskedLyttere.push(fn);
+    },
+    register: async () => { sw.tilmeldinger++; return reg; },
+    // En besked fra den service worker, der installerer (meld i sw.js)
+    besked(data) { for (const fn of beskedLyttere) fn({ data: { type: 'kog-opdatering', ...data } }); },
     skift() {
       sw.controller = { udgave: 'ny' };
       for (const fn of lyttere) fn();
@@ -1606,6 +1616,399 @@ test('en ny udgave, der ikke kan hentes: afviser reg.update() med net, siger fod
     });
   } finally {
     navigator.onLine = true;
+  }
+});
+
+// ---------- «Hent ny udgave» og forsøg af sig selv (v20.1, 26-12-2026) ----------
+// Før spurgte appen kun ved indlæsning, og når den kom frem igen: en hentning, der fejlede, blev ikke prøvet igen, før nogen
+// lukkede og åbnede appen, og der var ingen knap. Uret er falsk (gaa), og service workeren er falskSW
+const MINUT = 60000;
+const NUMMER = UDGAVE.split(' ')[0];
+const linje = () => rod.querySelector('.udgave-fejl').textContent;
+const hentKnap = () => rod.querySelector('.udgave-knap');
+const vent = async (gaa, ms) => { gaa(ms); await ventPaaHentning(); };
+// Alt i localStorage, som det står: intet tryk må ændre det
+const lagerNu = () => JSON.stringify([...lageret].sort());
+const GEMT = () => {
+  lageret.set('kog-uge-v1', JSON.stringify({ v: 1, uge: '2026-12-21', dage: [null, null, { ret: 'koedsovs', af: 'bo', n: 4 }, null, null, null, null], n: 4, prBarn: 1, rettet: null }));
+  lageret.set('kog-familie-v1', JSON.stringify({ v: 1, favoritter: ['koedsovs'] }));
+};
+
+test('«Hent ny udgave»: intet nyt på serveren giver «Fandt ingen nyere», og intet gemt er ændret', async () => {
+  await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+    await start('#/', { foer: GEMT });
+    await indlaest();
+    const foer = lagerNu();
+    assert.equal(hentKnap().tag, 'button');
+    assert.equal(hentKnap().textContent, 'Hent ny udgave');
+    assert.equal(linje(), '', 'stille, før nogen trykker');
+    tryk(hentKnap());
+    assert.equal(linje(), 'Leder…', 'svaret kommer med det samme');
+    assert.equal(hentKnap().getAttribute('aria-disabled'), 'true');
+    tryk(hentKnap());
+    await ventPaaHentning();
+    assert.equal(sw.opdateringer, 1, 'et tryk mere imens spørger ikke igen');
+    // Ikke «Du har den nyeste»: en CDN-kant kan have den gamle sw.js i op til 10 minutter (review af v20.1, L2)
+    assert.equal(linje(), 'Fandt ingen nyere (du har ' + NUMMER + ')');
+    assert.equal(hentKnap().getAttribute('aria-disabled'), 'false');
+    assert.equal(genindlaest(), 0);
+    assert.equal(lagerNu(), foer);
+    // Svaret er gammelt, næste gang forsiden vises
+    gaaTil('#/gruppe/fisk');
+    gaaTil('#/');
+    assert.equal(linje(), '');
+  });
+});
+
+test('«Hent ny udgave»: linjen tæller filerne, og siden genindlæses med det samme, når den nye udgave har taget over', async () => {
+  await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+    await start('#/', { foer: GEMT });
+    await indlaest();
+    const foer = lagerNu();
+    tryk(hentKnap());
+    const ny = sw.nyInstallation();
+    await ventPaaHentning();
+    assert.equal(linje(), 'Leder…');
+    sw.besked({ faerdig: 120, alle: 735 });
+    assert.equal(linje(), 'Henter 120 af 735');
+    ny.til('installed');
+    assert.equal(genindlaest(), 0, 'først når den har taget over');
+    ny.til('activated');
+    sw.skift();
+    assert.equal(linje(), 'Klar. Starter igen…');
+    assert.equal(genindlaest(), 1);
+    assert.equal(lagerNu(), foer);
+  });
+  // Uden et tryk hentes der i stilhed
+  await medSW(true, async ({ sw, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    sw.nyInstallation();
+    sw.besked({ faerdig: 120, alle: 735 });
+    assert.equal(linje(), '');
+  });
+});
+
+test('«Hent ny udgave»: en hentning, der fejler, siger det og prøves igen efter 2, 5 og 12 minutter og så hver 30. minut', async () => {
+  await medSW(true, async ({ sw, gaa, genindlaest, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    tryk(hentKnap());
+    let ny = sw.nyInstallation();
+    await ventPaaHentning();
+    sw.besked({ faerdig: 700, alle: 735 });
+    ny.til('redundant');
+    assert.equal(linje(), 'Kunne ikke hente alt. Prøver igen om lidt');
+    let n = sw.opdateringer;
+    for (const min of [2, 3, 7, 30, 30]) { // 2, 5 og 12 minutter efter den første fejl
+      await vent(gaa, min * MINUT - 1);
+      assert.equal(sw.opdateringer, n, 'ikke før tiden (' + min + ')');
+      ny = sw.nyInstallation();
+      await vent(gaa, 1);
+      assert.equal(sw.opdateringer, ++n, 'efter ' + min + ' minutter mere');
+      ny.til('redundant');
+      assert.match(linje(), FEJL_LINJE, 'et forsøg af sig selv siger klokkeslættet');
+    }
+    assert.equal(genindlaest(), 0);
+    // Det næste lykkes: forsiden genindlæses af sig selv
+    ny = sw.nyInstallation();
+    await vent(gaa, 30 * MINUT);
+    ny.til('installed');
+    assert.equal(linje(), '');
+    sw.skift();
+    assert.equal(genindlaest(), 1);
+  });
+});
+
+test('forsøg af sig selv: uden et tryk prøves en fejlet hentning også igen, men ikke mens appen er skjult', async () => {
+  await medSW(true, async ({ sw, gaa, indlaest, synlighed }) => {
+    await start('#/ret/koedsovs/trin/2');
+    await indlaest();
+    sw.nyInstallation().til('redundant');
+    await vent(gaa, 2 * MINUT);
+    assert.equal(sw.opdateringer, 1, 'også midt i en ret: der hentes i stilhed');
+    await synlighed('hidden');
+    await vent(gaa, 60 * MINUT);
+    assert.equal(sw.opdateringer, 1, 'ikke mens den er skjult');
+    await synlighed('visible');
+    assert.equal(sw.opdateringer, 2);
+    await vent(gaa, 30 * MINUT);
+    assert.equal(sw.opdateringer, 3, 'og så hver 30. minut, når appen står åben');
+  });
+});
+
+test('«Hent ny udgave» uden net siger det, og når nettet kommer igen, spørger appen af sig selv', async () => {
+  try {
+    await medSW(true, async ({ sw, indlaest }) => {
+      await start('#/');
+      await indlaest();
+      navigator.onLine = false;
+      tryk(hentKnap());
+      await ventPaaHentning();
+      assert.equal(linje(), 'Intet net');
+      assert.equal(sw.opdateringer, 0);
+      // Nettet forsvinder midt i hentningen
+      navigator.onLine = true;
+      tryk(hentKnap());
+      const ny = sw.nyInstallation();
+      await ventPaaHentning();
+      navigator.onLine = false;
+      ny.til('redundant');
+      assert.equal(linje(), 'Intet net');
+      const n = sw.opdateringer;
+      navigator.onLine = true;
+      for (const f of vinduesLyttere.online || []) f();
+      await ventPaaHentning();
+      assert.equal(sw.opdateringer, n + 1);
+    });
+  } finally {
+    navigator.onLine = true;
+  }
+});
+
+test('«Hent ny udgave»: venter den nye udgave allerede, genindlæses med det samme, også i voksendelens «Mere»', async () => {
+  // «Mere» på de voksnes skærm: dér genindlæses der ikke af sig selv
+  await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+    await start('#/voksen/mere', { foer: () => lageret.set('kog-enhed-v1', JSON.stringify({ v: 1, voksen: true })) });
+    await indlaest();
+    sw.skift();
+    assert.equal(genindlaest(), 0);
+    tryk(knapMedTekst('Hent ny udgave'));
+    assert.equal(rod.querySelector('.udgave-status').textContent, 'Klar. Starter igen…');
+    assert.equal(genindlaest(), 1);
+    assert.equal(sw.opdateringer, 0, 'der skal ikke hentes noget først');
+  });
+  // Forsidens genindlæsning blev opgivet (location.reload() skete ikke inden for 10 s): et tryk prøver igen
+  await medSW(true, async ({ sw, gaa, genindlaest, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    sw.skift();
+    gaa(10000);
+    assert.equal(genindlaest(), 1);
+    gaaTil('#/gruppe/fisk');
+    gaaTil('#/');
+    assert.equal(genindlaest(), 1, 'ikke af sig selv');
+    tryk(hentKnap());
+    assert.equal(genindlaest(), 2);
+  });
+});
+
+test('«Hent ny udgave» med en kørende timer: linjen siger det, timeren står, og efter «Stop» genindlæses der', async () => {
+  const Timer = await import('../js/timer.js');
+  try {
+    await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+      await start('#/', { foer: gemtTimer(Date.now() + 600000) });
+      await indlaest();
+      tryk(hentKnap());
+      const ny = sw.nyInstallation();
+      await ventPaaHentning();
+      ny.til('installed');
+      sw.skift();
+      assert.equal(linje(), 'Klar. Starter igen, når timeren er stoppet');
+      assert.equal(genindlaest(), 0);
+      tryk(hentKnap());
+      assert.equal(genindlaest(), 0, 'heller ikke med et tryk mere');
+      assert.ok(Timer.aktuel(), 'timeren kører stadig');
+      Timer.stop();
+      gaaTil('#/gruppe/fisk');
+      gaaTil('#/');
+      assert.equal(genindlaest(), 1);
+    });
+  } finally {
+    Timer.stop();
+  }
+});
+
+test('«Hent ny udgave»: går den, der trykkede, ind i en ret, genindlæses der ikke midt i den', async () => {
+  await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    tryk(hentKnap());
+    const ny = sw.nyInstallation();
+    await ventPaaHentning();
+    gaaTil('#/ret/koedsovs/trin/2');
+    const foer = overskrift();
+    ny.til('installed');
+    sw.skift();
+    assert.equal(genindlaest(), 0);
+    assert.equal(overskrift(), foer);
+    gaaTil('#/');
+    assert.equal(genindlaest(), 1);
+  });
+});
+
+test('«Hent ny udgave»: hænger nettet, siger linjen det efter 90 s, og knappen kan bruges igen', async () => {
+  await medSW(true, async ({ sw, gaa, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    sw.reg.update = () => { sw.opdateringer++; return new Promise(() => {}); };
+    tryk(hentKnap());
+    await vent(gaa, 89000);
+    assert.equal(linje(), 'Leder…');
+    await vent(gaa, 1000);
+    assert.equal(linje(), 'Kunne ikke hente alt. Prøver igen om lidt');
+    tryk(hentKnap());
+    assert.equal(sw.opdateringer, 2);
+  });
+});
+
+test('«Hent ny udgave»: er lageret fuldt, siger linjen det', async () => {
+  await medSW(true, async ({ sw, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    tryk(hentKnap());
+    const ny = sw.nyInstallation();
+    await ventPaaHentning();
+    sw.besked({ fejl: 'plads' });
+    ny.til('redundant');
+    assert.equal(linje(), 'Der er ikke plads nok på enheden. Slet noget, og prøv igen');
+  });
+});
+
+// Lige efter en udgivelse kan en CDN-kant give den gamle sw.js i op til 10 minutter: så er der en nyere alligevel
+test('«Hent ny udgave»: efter «Fandt ingen nyere» spørges der igen efter 2, 5 og 12 minutter, og en ny udgave kommer selv', async () => {
+  await medSW(true, async ({ sw, gaa, genindlaest, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    tryk(hentKnap());
+    await ventPaaHentning();
+    assert.equal(sw.opdateringer, 1);
+    await vent(gaa, 2 * MINUT);
+    assert.equal(sw.opdateringer, 2);
+    assert.equal(linje(), '', 'svaret på trykket er væk');
+    await vent(gaa, 3 * MINUT);
+    const ny = sw.nyInstallation();
+    await vent(gaa, 7 * MINUT);
+    assert.equal(sw.opdateringer, 4);
+    ny.til('installed');
+    sw.skift();
+    assert.equal(genindlaest(), 1);
+  });
+});
+
+// Review af v20.1 (L3): startes appen lige efter en udgivelse, kan kanten give den gamle sw.js, og så gik der 30 minutter
+test('uden et tryk spørges der én gang 12 minutter efter start og så hver 30. minut', async () => {
+  await medSW(true, async ({ sw, gaa, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    await vent(gaa, 12 * MINUT - 1);
+    assert.equal(sw.opdateringer, 0);
+    await vent(gaa, 1);
+    assert.equal(sw.opdateringer, 1);
+    for (const n of [2, 3]) {
+      await vent(gaa, 30 * MINUT - 1);
+      assert.equal(sw.opdateringer, n - 1);
+      await vent(gaa, 1);
+      assert.equal(sw.opdateringer, n);
+    }
+  });
+  // Også når appen har været skjult og er kommet frem igen inden da, men ikke mens den er skjult
+  await medSW(true, async ({ sw, gaa, indlaest, synlighed }) => {
+    await start('#/');
+    await indlaest();
+    await vent(gaa, 5 * MINUT);
+    await synlighed('hidden');
+    await synlighed('visible');
+    assert.equal(sw.opdateringer, 1);
+    await vent(gaa, 7 * MINUT);
+    assert.equal(sw.opdateringer, 2, '12 minutter efter start');
+  });
+  await medSW(true, async ({ sw, gaa, indlaest, synlighed }) => {
+    await start('#/');
+    await indlaest();
+    await synlighed('hidden');
+    await vent(gaa, 12 * MINUT);
+    assert.equal(sw.opdateringer, 0);
+  });
+});
+
+test('en ny udgave, der tog over, uden at siden fik det at vide: et tryk opdager det og genindlæser', async () => {
+  await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+    await start('#/', { hent: (sti) => (sti === 'js/version.js' ? "export const UDGAVE = 'v99 · 01-01-2027';\nexport const UDGAVE_INDHOLD = 'v99:x';" : undefined) });
+    await indlaest();
+    tryk(hentKnap());
+    await ventPaaHentning();
+    assert.equal(sw.opdateringer, 1);
+    assert.equal(linje(), 'Klar. Starter igen…');
+    assert.equal(genindlaest(), 1);
+  });
+});
+
+test('en ny udgave, der er installeret og venter, bliver bedt om at tage over', async () => {
+  await medSW(true, async ({ sw, genindlaest, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    const sendt = [];
+    sw.reg.waiting = { postMessage: (b) => { sendt.push(b.type); sw.reg.waiting = null; sw.skift(); } };
+    tryk(hentKnap());
+    await ventPaaHentning();
+    assert.deepEqual(sendt, ['kog-tag-over']);
+    assert.equal(genindlaest(), 1);
+  });
+});
+
+test('fejlede den allerførste installation, registreres sw.js igen ved næste forsøg', async () => {
+  await medSW(false, async ({ sw, gaa, indlaest }) => {
+    await start('#/');
+    await indlaest();
+    assert.equal(sw.tilmeldinger, 1);
+    sw.nyInstallation().til('redundant');
+    assert.equal(linje(), '', 'tavst: siden har den nyeste kode');
+    await vent(gaa, 2 * MINUT);
+    assert.equal(sw.tilmeldinger, 2);
+    assert.equal(sw.opdateringer, 0);
+  });
+});
+
+test('«Hent ny udgave» uden service worker genindlæser siden', async () => {
+  let n = 0;
+  lokation.reload = () => { n++; };
+  try {
+    await start('#/');
+    await medUr(async () => {
+      tryk(hentKnap());
+      assert.equal(n, 1);
+    });
+  } finally {
+    delete lokation.reload;
+  }
+});
+
+// Review af v20.1 (L1): uden service worker og uden net ville en genindlæsning give browserens fejlside i stedet for appen
+test('«Hent ny udgave» uden service worker og uden net genindlæser ikke, heller ikke når en timer stoppes bagefter', async () => {
+  const Timer = await import('../js/timer.js');
+  let n = 0;
+  lokation.reload = () => { n++; };
+  try {
+    await start('#/');
+    await medUr(async () => {
+      navigator.onLine = false;
+      tryk(hentKnap());
+      assert.equal(linje(), 'Intet net');
+      assert.equal(n, 0);
+    });
+    // Trykket med net og en kørende timer: siden venter på «Stop», men nettet er væk til den tid
+    navigator.onLine = true;
+    await start('#/', { foer: gemtTimer(Date.now() + 600000) });
+    await medUr(async () => {
+      tryk(hentKnap());
+      assert.equal(linje(), 'Klar. Starter igen, når timeren er stoppet');
+      navigator.onLine = false;
+      Timer.stop();
+      gaaTil('#/gruppe/fisk');
+      gaaTil('#/');
+      assert.equal(n, 0, 'uden net: ingen genindlæsning');
+      tryk(hentKnap());
+      assert.equal(linje(), 'Intet net');
+      assert.equal(n, 0);
+      navigator.onLine = true;
+      tryk(hentKnap());
+      assert.equal(n, 1, 'med net igen');
+    });
+  } finally {
+    Timer.stop();
+    navigator.onLine = true;
+    delete lokation.reload;
   }
 });
 
