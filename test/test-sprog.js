@@ -5,8 +5,11 @@
 //   4. Replikkerne på engelsk peger aldrig på en dansk lydfil (fil: null, sprog: 'en')
 //   5. De 10 oversatte retter (opskrifter/en) passer til de danske, og en oversættelse, der ikke passer, kastes
 //   6. Mængder på engelsk: skaleringen, navneordene, oplæsningen og indkøbslisten (ml, punktum, cloves, tins)
+//   7-11. Den rigtige app på engelsk (test/falsk-app.js): intet gemt forsvinder, retter kun på dansk, listen og printet,
+//      en oversættelse, der ikke passer, og timeren (reviewet af v20, 26-12-2026)
 // Kør:  node test/test-sprog.js
 import { test } from 'node:test';
+import * as A from './falsk-app.js'; // først: den laver document og window, som app.js' filer bruger
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { EN } from '../js/en.js';
@@ -15,8 +18,9 @@ import { noegler } from './sprog-noegler.js';
 import { oversaet, lavModel } from '../js/model.js';
 import { skaleretIngrediens, boejNavnEn } from '../js/skaler.js';
 import { tilTaleEn } from '../js/tekst.js';
-import { visMaengde, manglerTekst } from '../js/indkoeb.js';
-import { dagNavn, dagLille } from '../js/tid.js';
+import { visMaengde, manglerTekst, saml, grupper } from '../js/indkoeb.js';
+import { dagNavn, dagLille, planMandag } from '../js/tid.js';
+import { kod } from '../js/plankode.js';
 import * as R from '../js/replikker.js';
 
 const ROD = new URL('../', import.meta.url);
@@ -157,4 +161,339 @@ test('6. mængder på engelsk: skalering, navneord, oplæsning og indkøbslisten
   assert.equal(visMaengde(2, 'fed'), '2 fed');
   assert.equal(visMaengde(700, 'g', [400, 'dåse', 'dåser']), '2 dåser (800 g)');
   assert.equal(manglerTekst(1, 3), 'Én dag mangler på listen, fordi opskriften ikke kunne hentes. 3 dage mangler på listen, fordi retterne ikke længere er i ugeplanen.');
+});
+
+// ---------- Den rigtige app på engelsk (test/falsk-app.js), reviewet af v20 26-12-2026 ----------
+// H1: på engelsk kendte S.ids kun de oversatte retter. Lageret blev læst med den korte liste og skrevet tilbage, så én
+// ændring slettede de andre dage, udvalget og favoritterne. Hver vej, der skriver, prøves her: dansk plan → engelsk → én
+// ændring → alt andet i lageret er, som det var
+
+const UGE_RETTER = json('opskrifter/index.json').grupper.flatMap((g) => g.retter).filter((id) => json('opskrifter/' + id + '.json').tumbi.ugeplan === true);
+const OVERSAT_UGE = UGE_RETTER.filter((id) => OVERSAT.includes(id));
+const KUN_DANSK = UGE_RETTER.filter((id) => !OVERSAT.includes(id));
+const danskNavn = (id) => json('opskrifter/' + id + '.json').name;
+const rent = (s) => s.replace(/\u00ad/g, '').replace(/\u00a0/g, ' ');
+
+// Syv dage med retter, der kun findes på dansk, med forskellige dyr og portioner. En familie med udvalg, favoritter og «lavet»
+const planA = () => ({ v: 1, uge: planMandag(), dage: KUN_DANSK.slice(0, 7).map((ret, i) => ({ ret, af: ['bo', 'rosa', 'pip'][i % 3], n: 2 + i })), n: 4, prBarn: 1, rettet: 1 });
+const familieA = () => ({ v: 1, voksne: 2, boern: 1, barnAndel: 0.7, udvalg: { ids: KUN_DANSK.slice(0, 3), rettet: '2026-12-01' }, favoritter: KUN_DANSK.slice(2, 5),
+  lavet: { [KUN_DANSK[0]]: { gange: 2, sidst: '2026-12-01' } }, mereGroent: false });
+const enhedA = () => ({ v: 2, voksen: true, hosBoern: false, sprog: 'da' });
+
+// Starter på dansk, skifter til engelsk med knappen under «Mere» og går til hash
+async function paaEngelsk(hash, { uge = planA(), familie = familieA(), mere = {}, hent = null } = {}) {
+  await A.start('#/voksen', { 'kog-enhed-v1': enhedA(), 'kog-uge-v1': uge, 'kog-familie-v1': familie, ...mere }, { hent });
+  await A.skiftSprog('en');
+  assert.equal(sprog(), 'en');
+  if (hash) A.gaaTil(hash);
+}
+const uge = () => A.gemt('kog-uge-v1');
+const familie = () => A.gemt('kog-familie-v1');
+// Dagene, undtagen dem i «rørt», er byte for byte, som de var i «foer»
+function urort(foer, roert = []) {
+  const nu = uge();
+  assert.equal(nu.uge, foer.uge);
+  foer.dage.forEach((d, i) => { if (!roert.includes(i)) assert.deepEqual(nu.dage[i], d, 'dag ' + (i + 1) + ' er ændret eller væk'); });
+  return nu;
+}
+const familieUrort = (undtagen = []) => {
+  const [foer, nu] = [familieA(), familie()];
+  for (const k of Object.keys(foer)) if (!undtagen.includes(k)) assert.deepEqual(nu[k], foer[k], 'familiens «' + k + '» er ændret');
+};
+
+test('7a. testens retter: 7 kun på dansk og mindst 3 oversatte i ugeplanen', () => {
+  assert.ok(KUN_DANSK.length > 20 && OVERSAT_UGE.length >= 3);
+});
+
+test('7b. sprogskiftet alene ændrer hverken planen, familien, listen eller «Fortsæt»', async () => {
+  const mere = { 'kog-v1': { v: 1, sidste: { ret: KUN_DANSK[0], nr: 3, tid: Date.now() }, timer: null },
+    'kog-liste-v1': { v: 1, kode: null, uge: planMandag(), varer: [{ id: 'maelk', m: 500 }], koebt: ['maelk'], harVi: [], hentet: 1 } };
+  await paaEngelsk('#/voksen', { mere });
+  for (const [k, v] of Object.entries({ 'kog-uge-v1': planA(), 'kog-familie-v1': familieA(), ...mere })) assert.deepEqual(A.gemt(k), v, k);
+});
+
+test('7c. H1 byt: en ny ret på onsdag, og de andre 6 dage står uændret', async () => {
+  await paaEngelsk('#/voksen/dag/3');
+  A.tryk(A.fokusKnap('vaelg-' + OVERSAT_UGE[0]));
+  const nu = urort(planA(), [2]);
+  assert.deepEqual(nu.dage[2], { ret: OVERSAT_UGE[0], af: planA().dage[2].af, n: planA().dage[2].n });
+  familieUrort();
+});
+
+test('7d. H1 fjern: onsdag tømmes, og de andre 6 dage står uændret', async () => {
+  await paaEngelsk('#/voksen');
+  A.tryk(A.fokusKnap('dag-2'));
+  A.tryk(A.fokusKnap('dag-2-fjern'));
+  assert.equal(urort(planA(), [2]).dage[2], null);
+});
+
+test('7e. H1 portioner: fredag får én mere, også når retten kun findes på dansk, og de andre 6 dage står uændret', async () => {
+  await paaEngelsk('#/voksen');
+  A.tryk(A.fokusKnap('dag-4'));
+  A.tryk(A.fokusKnap('dag-4-plus'));
+  const foer = planA();
+  assert.deepEqual(urort(foer, [4]).dage[4], { ...foer.dage[4], n: foer.dage[4].n + 1 });
+});
+
+test('7f. H1 husstanden: «Gem» rører ingen dag, og «Brug på hele ugen» skifter kun antallet på alle 7', async () => {
+  await paaEngelsk('#/voksen/husstand');
+  A.tryk(A.fokusKnap('voksne-plus'));
+  A.tryk(A.fokusKnap('gem'));
+  urort(planA());
+  familieUrort(['voksne']);
+  await paaEngelsk('#/voksen/husstand');
+  A.tryk(A.fokusKnap('voksne-plus'));
+  A.tryk(A.fokusKnap('hele-ugen'));
+  assert.deepEqual(uge().dage, planA().dage.map((d) => ({ ...d, n: 4 })), '3 voksne og 1 barn er 4 portioner');
+  familieUrort(['voksne']);
+});
+
+test('7g. H1 «Mere»: portioner til nye retter og retter pr. barn rører ingen dag', async () => {
+  await paaEngelsk('#/voksen/mere');
+  A.tryk(A.fokusKnap('plan-n-plus'));
+  A.tryk(A.fokusKnap('pr-barn-2'));
+  const nu = urort(planA());
+  assert.deepEqual([nu.n, nu.prBarn], [5, 2]);
+});
+
+test('7h. H1 børnenes valg: retten kommer på den frie dag, og de andre 6 dage og udvalget står uændret', async () => {
+  const foer = planA();
+  foer.dage = foer.dage.map((d, i) => (i === 5 ? null : { ...d, af: 'bo' }));
+  await paaEngelsk('#/uge/vaelg/rosa', { uge: foer });
+  const ret = A.find('.ret-kort').dataset.ret;
+  assert.ok(OVERSAT.includes(ret), 'børnene vælger mellem de oversatte retter på engelsk: ' + ret);
+  A.tryk('.ret-kort');
+  A.tryk('.naeste');
+  // De optagede dage er optaget for børnene, også når retten kun findes på dansk
+  assert.equal(A.alle('.dag-brik.optaget').length, 6);
+  A.tryk(A.fokusKnap('dag-5'));
+  A.tryk('.naeste');
+  assert.deepEqual(urort(foer, [5]).dage[5], { ret, af: 'rosa', n: 4 });
+  familieUrort();
+});
+
+test('7i. H1 udvalget: ét «Med» lægger én ret til, og de 3 danske bliver (i udvalget, kataloget og «Fyld op»)', async () => {
+  const [a] = OVERSAT_UGE;
+  for (const side of ['udvalg', 'katalog']) {
+    await paaEngelsk('#/voksen/' + side);
+    A.tryk(A.fokusKnap('ret-' + a));
+    assert.deepEqual(familie().udvalg.ids, [...familieA().udvalg.ids, a], side);
+    familieUrort(['udvalg']);
+    urort(planA());
+  }
+  await paaEngelsk('#/voksen/udvalg');
+  A.tryk(A.fokusKnap('fyld-op'));
+  assert.deepEqual(familie().udvalg.ids.slice(0, 3), familieA().udvalg.ids);
+  assert.equal(familie().udvalg.ids.length, 7, '3 + 4 nye');
+  assert.ok(familie().udvalg.ids.slice(3).every((id) => OVERSAT.includes(id)), 'kun retter, man kan se, fyldes op');
+});
+
+test('7j. udvalget på engelsk: de danske retter i det kan ses og tages ud igen, og et fuldt udvalg er fuldt', async () => {
+  await paaEngelsk('#/voksen/udvalg');
+  assert.ok(A.tekster().some((t) => t.includes('3 of 24 picked')));
+  A.tryk(A.fokusKnap('ret-' + KUN_DANSK[1]));
+  assert.deepEqual(familie().udvalg.ids, [KUN_DANSK[0], KUN_DANSK[2]]);
+  const fuld = { ...familieA(), udvalg: { ids: KUN_DANSK.slice(0, 24), rettet: '2026-12-01' } };
+  await paaEngelsk('#/voksen/katalog', { familie: fuld });
+  A.tryk(A.fokusKnap('ret-' + OVERSAT_UGE[0]));
+  assert.deepEqual(familie(), fuld, 'intet gemt: udvalget er fuldt');
+});
+
+test('7k. H1 favoritter og «lavet»: et hjerte og en færdig ret lægges til, og resten bliver', async () => {
+  const [a] = OVERSAT_UGE;
+  await paaEngelsk('#/voksen/favoritter');
+  A.tryk(A.fokusKnap('fav-' + a));
+  assert.deepEqual(familie().favoritter, [...familieA().favoritter, a]);
+  familieUrort(['favoritter']);
+  A.tryk(A.fokusKnap('fav-' + KUN_DANSK[2]));
+  assert.deepEqual(familie().favoritter, [KUN_DANSK[3], KUN_DANSK[4], a], 'en dansk favorit kan også fjernes på engelsk');
+  // Færdig-skærmen: «lavet» og hjertet
+  // (fra det sidste trin: først da tæller retten som lavet)
+  const trin = (id) => json('opskrifter/' + id + '.json').recipeInstructions;
+  const b = OVERSAT.find((id) => !trin(id).at(-1).tumbi.voksen);
+  await paaEngelsk('#/ret/' + b + '/trin/' + trin(b).length);
+  A.tryk('.naeste');
+  A.tryk('.hjerte-knap');
+  assert.deepEqual(Object.keys(familie().lavet).sort(), [b, KUN_DANSK[0]].sort());
+  assert.deepEqual(familie().favoritter, [...familieA().favoritter, b]);
+  familieUrort(['favoritter', 'lavet']);
+});
+
+test('7l. H1 «Mere grønt i maden» og et ugelink gemmer uden at tabe noget', async () => {
+  await paaEngelsk('#/voksen/mere');
+  A.tryk(A.fokusKnap('groent'));
+  assert.equal(familie().mereGroent, true);
+  familieUrort(['mereGroent']);
+  urort(planA());
+  // Et link med 7 danske retter bliver til 7 dage
+  const dage = KUN_DANSK.slice(7, 14).map((ret) => ({ ret, n: 3 }));
+  await paaEngelsk('#/voksen/brug/' + kod(planMandag(), dage));
+  A.tryk(A.fokusKnap('brug'));
+  assert.deepEqual(uge().dage, dage.map((d) => ({ ret: d.ret, af: 'bo', n: 3 })));
+  familieUrort();
+});
+
+test('7m. H1 en ret, der er taget ud af kogebogen: dagen bliver stående på begge sprog, og skærmene kan stadig vises', async () => {
+  const foer = planA();
+  foer.dage[0] = { ret: 'findes-ikke-mere', af: 'bo', n: 3 };
+  foer.dage[4] = null;
+  for (const s of ['da', 'en']) {
+    await A.start('#/voksen', { 'kog-enhed-v1': { ...enhedA(), sprog: s }, 'kog-uge-v1': foer, 'kog-familie-v1': familieA() });
+    for (const hash of ['#/voksen', '#/', '#/voksen/dag/1', '#/voksen/mere', '#/uge/vaelg', '#/uge/vaelg/bo', '#/indkoeb', '#/voksen/husstand']) {
+      A.gaaTil(hash);
+      assert.ok(A.find('h1'), s + ' ' + hash);
+    }
+    A.gaaTil('#/voksen');
+    A.tryk(A.fokusKnap('dag-2'));
+    A.tryk(A.fokusKnap('dag-2-fjern'));
+    assert.equal(urort(foer, [2]).dage[2], null, s);
+  }
+});
+
+test('8a. en planlagt ret uden engelsk udgave står med sit danske navn og «Only in Danish», og pladsen er optaget', async () => {
+  const uge7 = planA();
+  uge7.dage[6] = { ret: OVERSAT_UGE[0], af: 'bo', n: 4 };
+  await paaEngelsk('#/voksen', { uge: uge7 });
+  const dage = A.alle('.voksen-dag');
+  assert.equal(dage.length, 7);
+  assert.equal(A.alle('.voksen-dag-tom').length, 0);
+  dage.slice(0, 6).forEach((d, i) => {
+    assert.equal(d.querySelector('.voksen-dag-ret-navn').textContent, danskNavn(KUN_DANSK[i]));
+    assert.match(d.textContent, /Only in Danish/, 'dag ' + (i + 1));
+  });
+  assert.doesNotMatch(dage[6].textContent, /Only in Danish/, 'en oversat ret har intet mærke');
+  // Børnenes forside: ugebåndet har alle dage (næste eller denne uge)
+  A.gaaTil('#/');
+  assert.equal(A.alle('.uge-ret').length, 7);
+  assert.equal(A.alle('.uge-ret').filter((b) => /Only in Danish/.test(b.getAttribute('aria-label'))).length, 6);
+});
+
+test('8b. på dansk står «Kun på dansk» ingen steder', async () => {
+  await A.start('#/voksen', { 'kog-enhed-v1': enhedA(), 'kog-uge-v1': planA(), 'kog-familie-v1': familieA() });
+  for (const hash of ['#/voksen', '#/', '#/voksen/udvalg', '#/voksen/favoritter', '#/ret/' + KUN_DANSK[0]]) {
+    A.gaaTil(hash);
+    assert.ok(!A.tekster().some((t) => /Kun på dansk|Only in Danish/.test(t)), hash);
+  }
+});
+
+test('8c. listerne på engelsk viser stadig kun de oversatte retter: grupperne, søgningen, kataloget og vælg-tilstanden', async () => {
+  await paaEngelsk('#/voksen/katalog', { familie: { v: 1 } });
+  const raekker = () => A.alle('.voksen-raekke').map((r) => r.dataset.ret).sort();
+  assert.deepEqual(raekker(), [...OVERSAT].sort());
+  A.gaaTil('#/voksen/dag/1');
+  assert.deepEqual(raekker(), [...OVERSAT_UGE].sort());
+  A.gaaTil('#/voksen/udvalg');
+  assert.deepEqual(raekker(), [...OVERSAT_UGE].sort());
+  A.gaaTil('#/voksen/favoritter');
+  assert.deepEqual(raekker(), [...OVERSAT].sort());
+});
+
+test('8d. retten åbnes på dansk med linjen «Only in Danish», og stemmen er dansk', async () => {
+  const [a] = KUN_DANSK;
+  await paaEngelsk('#/ret/' + a);
+  assert.equal(A.find('h1 .sr-kun').textContent, rent(danskNavn(a)));
+  assert.ok(A.tekster(A.find('.voksen-linjer')).some((t) => t.includes('Only in Danish')));
+  A.gaaTil('#/ret/' + a + '/trin/1');
+  assert.equal(A.find('h1').textContent, json('opskrifter/' + a + '.json').recipeInstructions[0].text);
+  A.sagt.length = 0;
+  A.tryk('.laes-op');
+  assert.equal(A.sagt.length, 1);
+  assert.ok(A.sagt[0].fil === a + '/1.mp3' || A.sagt[0].lang === 'da-DK', JSON.stringify(A.sagt[0]));
+  A.gaaTil('#/ret/' + OVERSAT[0]);
+  assert.ok(!A.tekster().some((t) => t.includes('Only in Danish')));
+});
+
+test('9a. M1 indkøbslisten på engelsk har alle dages varer, som på dansk, og de hedder noget på engelsk', async () => {
+  await A.start('#/voksen', { 'kog-enhed-v1': enhedA(), 'kog-uge-v1': planA(), 'kog-familie-v1': familieA() });
+  A.tryk(A.fokusKnap('indkoeb'));
+  const dansk = A.gemt('kog-liste-v1');
+  assert.ok(dansk.varer.length > 20);
+  await paaEngelsk('#/voksen');
+  assert.ok(!A.tekster().some((t) => /missing from the list/.test(t)));
+  A.tryk(A.fokusKnap('indkoeb'));
+  const engelsk = A.gemt('kog-liste-v1');
+  assert.deepEqual(engelsk.varer, dansk.varer);
+  assert.equal(engelsk.kode, dansk.kode);
+  assert.equal(A.alle('.ret-link').length, 7, 'ugens retter står alle under listen');
+  for (const e of A.alle('.vare .vare-navn')) assert.doesNotMatch(e.textContent, /[æøåÆØÅ]/);
+});
+
+test('9b. M1 ugeprintet på engelsk har alle 7 retter og ingen «Free evening»; en tom dag er fri', async () => {
+  const { printUge } = await import('../js/print-uge.js');
+  const print = async (plan, hent = null) => {
+    await paaEngelsk('#/voksen', { uge: plan, hent });
+    const ark = A.lavEl('main');
+    await printUge({ ark, printKnap: A.lavEl('button'), tilbage: A.lavEl('a'), besked() {} });
+    return ark;
+  };
+  let ark = await print(planA());
+  assert.deepEqual(ark.querySelectorAll('.uge-ret-navn').map((e) => e.textContent), planA().dage.map((d) => danskNavn(d.ret)));
+  assert.equal(ark.querySelectorAll('.uge-ret').filter((e) => /Only in Danish/.test(e.textContent)).length, 7);
+  assert.doesNotMatch(ark.textContent, /Free evening|missing from the list/);
+  const antal = grupper(saml(planA().dage.map((d) => ({ ret: json('opskrifter/' + d.ret + '.json'), n: d.n })))).reduce((s, g) => s + g.varer.length, 0);
+  assert.equal(ark.querySelectorAll('.vare-navn').length, antal, 'alle varer fra de 7 dage');
+  const medFri = planA();
+  medFri.dage[3] = null;
+  ark = await print(medFri);
+  assert.equal(ark.querySelectorAll('.uge-ret-navn').filter((e) => e.textContent === 'Free evening').length, 1);
+  // Retten findes ikke i kogebogen længere: dagen er ikke fri, og advarslen tæller den
+  const ukendt = planA();
+  ukendt.dage[1] = { ret: 'findes-ikke-mere', af: 'bo', n: 2 };
+  ukendt.dage[2] = { ret: 'heller-ikke', af: 'bo', n: 2 };
+  ark = await print(ukendt);
+  assert.doesNotMatch(ark.textContent, /Free evening/);
+  assert.match(ark.querySelector('.liste-note').textContent, /^2 days are missing from the list/);
+});
+
+test('9c. M1 et ugelink med retter, der kun findes på dansk, vises med dem og meldes kun som «den samme», når det er det', async () => {
+  const dage = planA().dage.map((d) => ({ ret: d.ret, n: d.n }));
+  await paaEngelsk('#/voksen/brug/' + kod(planMandag(), dage));
+  assert.equal(A.find('h1').textContent, 'The meal plan is already the same');
+  const andre = KUN_DANSK.slice(7, 14).map((ret) => ({ ret, n: 4 }));
+  A.gaaTil('#/voksen/brug/' + kod(planMandag(), andre));
+  assert.equal(A.find('h1').textContent, 'Use as meal plan?');
+  assert.deepEqual(A.alle('.voksen-dag-ret-navn').map((e) => e.textContent), andre.map((d) => danskNavn(d.ret)));
+  assert.equal(A.alle('.brug-dag').filter((e) => /Only in Danish/.test(e.textContent)).length, 7);
+  // En tom plan er ikke «den samme» som et link med danske retter
+  const tom = { ...planA(), dage: [null, null, null, null, null, null, null] };
+  await paaEngelsk('#/voksen/brug/' + kod(planMandag(), andre), { uge: tom });
+  assert.equal(A.find('h1').textContent, 'Use as meal plan?');
+});
+
+test('10a. M2 en oversættelse med et andet antal trin (eller en, der ikke kan hentes): retten åbnes på dansk', async () => {
+  const [a, b] = OVERSAT_UGE;
+  const en = json('opskrifter/en/' + a + '.json');
+  const hent = (sti) => {
+    if (sti === 'opskrifter/en/' + a + '.json') return { ...en, recipeInstructions: en.recipeInstructions.slice(1) };
+    if (sti === 'opskrifter/en/' + b + '.json') return new Error('ingen forbindelse');
+    return undefined;
+  };
+  await paaEngelsk('#/ret/' + a, { hent });
+  for (const id of [a, b]) {
+    A.gaaTil('#/ret/' + id);
+    assert.equal(A.find('h1 .sr-kun').textContent, rent(danskNavn(id)));
+    assert.ok(A.tekster(A.find('.voksen-linjer')).some((t) => t.includes('Only in Danish')), id);
+    A.gaaTil('#/ret/' + id + '/trin/1');
+    assert.equal(A.find('h1').textContent, json('opskrifter/' + id + '.json').recipeInstructions[0].text);
+  }
+  // Kan den danske ret selv ikke hentes, er det stadig en fejl med «Prøv igen»
+  await paaEngelsk('#/ret/' + a, { hent: (sti) => (sti === 'opskrifter/' + a + '.json' ? new Error('ingen forbindelse') : undefined) });
+  assert.equal(A.find('h1').textContent, 'The recipe could not be loaded');
+});
+
+test('10b. på engelsk spørges der ikke efter oversættelser, der ikke findes', async () => {
+  await paaEngelsk();
+  const engelske = A.hentet.filter((s) => s.startsWith('opskrifter/en/')).map((s) => s.slice('opskrifter/en/'.length, -'.json'.length));
+  assert.deepEqual(engelske.sort(), ['index', ...OVERSAT].sort());
+});
+
+test('11. L1 en timer på en ret uden oversættelse kan stoppes på engelsk', async () => {
+  const id = KUN_DANSK.find((x) => json('opskrifter/' + x + '.json').recipeInstructions.some((s) => s.tumbi.timer_sek));
+  const nr = json('opskrifter/' + id + '.json').recipeInstructions.findIndex((s) => s.tumbi.timer_sek) + 1;
+  const nu = Date.now();
+  await paaEngelsk('#/', { mere: { 'kog-v1': { v: 1, sidste: null, timer: { ret: id, nr, start: nu, slut: nu + 600000, sek: 600 } } } });
+  A.tryk('.pille');
+  assert.equal(location.hash, '#/ret/' + id + '/trin/' + nr);
+  A.tryk(A.alle('button').find((b) => b.getAttribute('aria-label') === 'Stop the timer'));
+  assert.equal(A.gemt('kog-v1').timer, null);
 });

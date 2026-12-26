@@ -38,12 +38,12 @@ import { MAERKER, maerkerFor } from './maerker.js';
 import { kod, afkod } from './plankode.js';
 import { grafikRet, grafikGruppe, GRUPPER, AFTENSMAD, AFTENSMAD_NAVN, AFTENSMAD_GRUPPER, gruppeSoegeord } from './katalog.js';
 import { planMandag, idag, ugeNr, dagDato, dagNavn, dagLille } from './tid.js';
-import { tx, dansk, sprog, saetSprog, erSprog, htmlLang } from './sprog.js';
+import { tx, dansk, sprog, saetSprog, erSprog, htmlLang, kunDansk } from './sprog.js';
 import { soeg, soegeord } from './soeg.js';
 import { valgt } from './groent.js';
 import { blandet } from './grupper.js';
 import { rute as ugeRute, retterTilBoern, BOERN_KORT, glemVisning, ugeIndhold, ugeHandlinger, antalVarer, saetDag, metaLinje, sorterValg,
-  laastPlanSkaerm, laesLink, brugLink, kopierLink, beskedBoks, planForm } from './ugeplan.js';
+  laastPlanSkaerm, laesLink, brugLink, kopierLink, beskedBoks, planForm, hentPlan } from './ugeplan.js';
 import { ukendtTekst, GAMMEL_TEKST } from './plankode.js';
 import { UDGAVE } from './version.js';
 
@@ -407,15 +407,19 @@ const model = (id) => {
   const m = K.S.retter.get(id);
   return m && !(m instanceof Error) ? m : null;
 };
-// Grundretterne, som opskrifterne står. alleRetter() er dem i den udgave, retten vises i: med mere grønt, når kontakten er
+// Grundretterne i grupperne, som opskrifterne står (på engelsk kun de oversatte; K.S.ids er alle).
+// alleRetter() er dem i den udgave, retten vises i: med mere grønt, når kontakten er
 // slået til, og retten har en (js/groent.js). Så finder søgningen linserne i retten med mere grønt, og pris og tid er dem,
-// ugeplanen regner med (code review kode-4)
-const grundRetter = () => K.S.ids.map(model).filter(Boolean);
-const alleRetter = () => {
+// ugeplanen regner med (code review kode-4). valgte: familiens egne id'er (udvalget eller favoritterne). Dem af dem, der
+// kun findes på dansk, står sidst i listen på engelsk, så tallene passer, og de kan tages ud igen
+const grundRetter = () => K.S.grupper.flatMap((g) => g.retter).map(model).filter(Boolean);
+const alleRetter = (valgte = []) => {
   const mereGroent = Lager.mereGroentPaa(K.S.ids);
-  return grundRetter().map((m) => valgt(m, mereGroent));
+  const retter = grundRetter();
+  const danske = valgte.map(model).filter((m) => m && kunDansk(m) && !retter.includes(m));
+  return [...retter, ...danske].map((m) => valgt(m, mereGroent));
 };
-const iPlanen = () => alleRetter().filter((m) => m.uge);
+const iPlanen = (valgte = []) => alleRetter(valgte).filter((m) => m.uge);
 const fejlede = () => K.S.ids.filter((id) => K.S.retter.get(id) instanceof Error).length;
 
 function medFokus(b, noegle) {
@@ -476,7 +480,8 @@ function raekke(m, { valgt = false, under = null, knap, lyn = false }) {
   const billede = K.billede(grafikRet(m.id), '', 'voksen-raekke-billede');
   return el('li', { class: 'voksen-raekke' + (valgt ? ' valgt' : ''), 'data-ret': m.id },
     lyn ? el('span', { class: 'voksen-raekke-ramme' }, billede, K.lynMaerke(m)) : billede,
-    el('div', { class: 'voksen-raekke-tekst' }, el('span', { class: 'voksen-raekke-navn', tekst: m.navn }), under),
+    el('div', { class: 'voksen-raekke-tekst' }, el('span', { class: 'voksen-raekke-navn', tekst: m.navn }), under,
+      kunDansk(m) ? el('span', { class: 'voksen-dag-under', tekst: kunDansk(m) }) : null),
     knap,
     besked && besked.ret === m.id ? beskedEl(besked) : null);
 }
@@ -674,7 +679,7 @@ function laastSkaerm() {
 // Indkøbslisten til ugens plan (#/hent/<kode>), som boblen «Indkøbsliste» åbner. Uden en plan, eller når linket
 // ikke kan læses (ugen er mere end 8 uger væk), den gemte liste
 function listeHash() {
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   if (p.laast || !p.dage.some(Boolean)) return '#/indkoeb';
   const mereGroent = Lager.mereGroentPaa(K.S.ids);
   const kode = kod(p.uge || planMandag(), p.dage.map((d) => (d ? { ret: d.ret, n: d.n } : null)), { mereGroent });
@@ -743,7 +748,7 @@ function husstandStatus(f, p) {
 // andre, og et tryk siger, hvad man gør, i stedet for at åbne telefonens tomme liste «Sæt linket ind» (review U3, 16-11)
 const TOM_LISTE = dansk('Der er ingen varer endnu. Vælg en ret til en dag, så kommer varerne på listen.');
 function bobler() {
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   const tom = !p.laast && !p.dage.some(Boolean);
   const n = !tom && listeHash().startsWith('#/hent/') ? antalVarer() : 0;
   const tilListe = () => {
@@ -766,7 +771,7 @@ function bobler() {
 
 function forsideSkaerm() {
   if (besked !== vist.besked) vist = { besked, kl: Date.now() };
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   const uge = (!p.laast && p.uge) || planMandag();
   return voksenSkaerm('voksen-forside', tx('Ugeplan'), tx('Uge\u00a0{nr}', { nr: ugeNr(uge) }) + ' · ' + dagDato(uge, 0) + '–' + dagDato(uge, 6),
     ...bobler(),
@@ -809,7 +814,7 @@ function forsideBund() {
 
 // Ugeplanens handlinger (js/ugeplan.js) og familien: det, man sætter én gang og sjældent ændrer
 function mereSkaerm(f) {
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   const alle = iPlanen();
   const valgt = f.udvalg ? alle.filter((m) => f.udvalg.ids.includes(m.id)).length : 0;
   // Familien er gemt med en nyere udgave: husstand, udvalg og favoritter kan ikke åbnes, ugeplanens handlinger kan
@@ -817,7 +822,7 @@ function mereSkaerm(f) {
   const familie = [
     { navn: tx('Husstand'), ikonEl: stregIkon(PERSONER), til: '#/voksen/husstand', fokus: 'husstand', status: husstandStatus(f, p), ...nyere },
     { navn: tx('Ugens udvalg'), ikonEl: ikon('liste'), til: '#/voksen/udvalg', fokus: 'udvalg',
-      status: f.udvalg ? tx('{retter} at vælge mellem', { retter: flertal(valgt, 'ret', 'retter') })
+      status: f.udvalg ? tx('{retter} at vælge mellem', { retter: flertal(valgt || retterTilBoern(alle, f, K.S.grupper).length, 'ret', 'retter') })
         : tx('Ikke sat: børnene vælger mellem {retter}', { retter: flertal(retterTilBoern(alle, f, K.S.grupper).length, 'ret', 'retter') }), ...nyere },
     { navn: tx('Favoritter'), ikonEl: hjerteIkon(), til: '#/voksen/favoritter', fokus: 'favoritter',
       status: f.favoritter.length ? flertal(f.favoritter.length, 'ret', 'retter') : tx('Ingen endnu'), ...nyere },
@@ -884,7 +889,7 @@ function brugDag(uge, d, i) {
       K.billede(grafikRet(m.id), '', 'voksen-dag-billede'),
       el('span', { class: 'voksen-dag-ret' },
         el('span', { class: 'voksen-dag-ret-navn', tekst: m.navn }),
-        el('span', { class: 'voksen-dag-under', tekst: d.n + '\u00a0' + (d.n === 1 ? tx('portion') : tx('portioner')) }))));
+        el('span', { class: 'voksen-dag-under', tekst: [d.n + '\u00a0' + (d.n === 1 ? tx('portion') : tx('portioner')), kunDansk(m)].filter(Boolean).join(' · ') }))));
 }
 
 // iOS i en Safari-fane (navigator.standalone er false; undefined uden for iOS, true på hjemmeskærmen): Tumbi på
@@ -1063,7 +1068,7 @@ function gemHusstand(helUge) {
     return;
   }
   kladde = null;
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   const aendring = { n, rettet: Date.now() };
   if (helUge) aendring.dage = p.dage.map((d) => (d ? { ...d, n } : null));
   if (Lager.gemUge(aendring, K.S.ids)) {
@@ -1081,7 +1086,7 @@ function husstandSkaerm(f) {
   if (!kladde) kladde = { voksne: f.voksne ?? 0, boern: f.boern ?? 0, barnAndel: f.barnAndel };
   const k = kladde;
   const n = kladdePortioner(k);
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   const saet = (felt) => (vaerdi, fokus) => {
     if (vaerdi < 0 || vaerdi > MAKS_PERSONER) return;
     k[felt] = vaerdi;
@@ -1190,8 +1195,8 @@ function maerkeLinje(noegler, gruppe = null) {
 }
 
 function udvalgSkaerm(f) {
-  const alle = poster(iPlanen(), f);
   const ids = f.udvalg ? f.udvalg.ids : [];
+  const alle = poster(iPlanen(ids), f);
   const fuldt = ids.length >= UDVALG_MAKS;
   // Læses ved hvert tryk og hvert tegn: søgefeltet tegner kun listen om, ikke skærmen
   const passer = (tekst) => filtrer(alle, { maerker: [...filtre], tekst });
@@ -1255,7 +1260,7 @@ function udvalgSkaerm(f) {
 // ---------- #/voksen/favoritter ----------
 
 function favoritSkaerm(f) {
-  const alle = poster(alleRetter(), f);
+  const alle = poster(alleRetter(f.favoritter), f);
   const s = soegeListe('favoritter', alle, {
     passer: (tekst) => filtrer(alle, { tekst }),
     ingen: (tekst, ryd) => ingenTraef(tekst, { ryd }),
@@ -1428,7 +1433,7 @@ function vaelgRet(m, i) {
   if (!saetDag(i, m.id)) {
     // Er planen låst af en nyere udgave imens, bliver skærmen til ugeLaastSkaerm, og den siger det. Ellers står beskeden
     // ved retten (review F6, 16-11: før stod en tredje udgave af teksten her, som skærmen aldrig viste)
-    if (!Lager.hentUge(K.S.ids).laast) besked = gemFejl(tx('Planen'), m.id);
+    if (!hentPlan().laast) besked = gemFejl(tx('Planen'), m.id);
     tegnIgen('vaelg-' + m.id);
     return;
   }
@@ -1456,7 +1461,7 @@ function vaelgRaekke(p, i, nu, n) {
 }
 
 function vaelgSkaerm(f, i) {
-  const p = Lager.hentUge(K.S.ids);
+  const p = hentPlan();
   if (p.laast) return ugeLaastSkaerm();
   const nu = p.dage[i];
   const n = nu ? nu.n : p.n;

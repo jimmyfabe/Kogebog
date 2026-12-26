@@ -19,7 +19,7 @@ import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESK
 import { saml, grupper, tekst as listeTekst, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikIngrediens, grafikRet, grafikDyr } from './katalog.js';
 import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE, dagNavn, dagLille } from './tid.js';
-import { tx, dansk } from './sprog.js';
+import { tx, dansk, kunDansk } from './sprog.js';
 import { minutterTekst, utenBloede } from './tekst.js';
 import { holdKnap } from './hold.js';
 import { maerkerFor, MAERKER } from './maerker.js';
@@ -440,7 +440,7 @@ function listeSkaerm(liste) {
         K.billede(grafikRet(m.id), '', 'ret-link-billede'),
         el('span', { class: 'vare-tekst' },
           el('span', { class: 'vare-navn', tekst: m.navn }),
-          ledLinje('span', { class: 'vare-maengde' }, [dagNavn(i) + ' ' + dagDato(r.uge, i), d.n + ' ' + tx('pers.')]))));
+          ledLinje('span', { class: 'vare-maengde' }, [dagNavn(i) + ' ' + dagDato(r.uge, i), d.n + ' ' + tx('pers.'), kunDansk(m)]))));
     }).filter(Boolean);
     if (!links.length) return null;
     return el('section', { class: 'afd', 'aria-labelledby': 'afd-retter' },
@@ -493,9 +493,10 @@ function brugKort(liste) {
 // ---------- Ugeplanen: fælles for den voksne og barnet ----------
 
 const dyrNavn = (af) => (Object.hasOwn(DYR, af) ? DYR[af].split(',')[0] : '');
+// Børnenes valg: retterne i grupperne (på engelsk kun de oversatte). K.S.ids er alle retter, også dem uden en oversættelse
 const iPlanen = () => {
   const groen = mereGroent();
-  return K.S.ids.map((id) => model(id, groen)).filter((m) => m && m.uge);
+  return K.S.grupper.flatMap((g) => g.retter).map((id) => model(id, groen)).filter((m) => m && m.uge);
 };
 // Prisen for de valgte portioner (opskriftens pris er for hele retten)
 const prisFor = (m, n) => (m.uge.prisKr * n) / m.uge.portioner;
@@ -528,9 +529,9 @@ export function metaLinje(m, n) {
   ].filter(Boolean).map((led) => led.replace(/ /g, '\u00a0')), SKILLE_HEL);
 }
 
-// Planen, som skærmen viser den. Den læses med alle id'erne fra index.json, så en dag, hvis opskrift ikke kunne hentes,
-// stadig står der
-const hentPlan = () => Lager.hentUge(K.S.ids);
+// Planen, som den er gemt, uden et filter (null): den skrives igen af gemPlan, så en dag, hvis ret ikke kunne hentes, ikke
+// er oversat eller ikke længere findes, skal stå der og ikke blive til en tom dag (review H1, 26-12). Også voksen-del.js
+export const hentPlan = () => Lager.hentUge(null);
 
 // ---------- #/voksen/brug/<kode>: et link bliver ugeplanen (docs/v16-to-skaerme.md, bud 3) ----------
 // js/voksen-del.js tegner skærmen; her står læsningen og gemningen, så linket kun læses ét sted (afkod)
@@ -579,8 +580,8 @@ export function brugLink(kode) {
   return { ok: true, groent: l.afkodet.mereGroent, groentFejl: !Lager.gemFamilie({ mereGroent: l.afkodet.mereGroent }, K.S.ids) };
 }
 
-// Ændrer planen: læser altid hele planen lige før (alle id'er fra index.json, ikke kun de hentede retter), så en dag,
-// der ikke er vist, aldrig gemmes tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
+// Ændrer planen: læser altid hele planen lige før (som den er gemt, hentPlan), så en dag, der ikke er vist, aldrig gemmes
+// tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
 // Svar: den gemte plan eller null (låst af en nyere udgave, eller lageret fejler)
 // oversigtBesked: { tekst, fejl?, felt?, feltNavn?, dag?, ipad? } under oversigtens knapper (dag: i den dags ark; ipad:
 // fra «Vis på iPad'en», glemmes, når dagens portioner ændres)
@@ -769,7 +770,7 @@ function forsideDag(p, d, i) {
   const kendt = Boolean(m && m.uge);
   const aaben = aabenDag === i;
   const arkId = 'dag-ark-' + i;
-  const under = kendt ? d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner')
+  const under = kendt ? [d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner'), kunDansk(m)].filter(Boolean).join(' · ')
     : raa instanceof Error ? tx('Opskriften kunne ikke hentes. Tjek internetforbindelsen.') : tx('Retten er ikke længere i ugeplanen.');
   const knap = medFokus(el('button', {
     type: 'button',

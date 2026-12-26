@@ -44,3 +44,6 @@ export function tx(dansk, vaerdier = null, s = aktuelt) {
   const tekst = s === 'en' && harOversaettelse(dansk) ? EN[dansk] : dansk;
   return indsaet(String(tekst), vaerdier);
 }
+
+// Mærket ved en ret, der vises på dansk i den engelske app (modellen m fra js/model.js): «Only in Danish». Ellers ''
+export const kunDansk = (m) => (aktuelt === 'en' && m.sprog !== 'en' ? tx('Kun på dansk') : '');

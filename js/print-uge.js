@@ -9,7 +9,7 @@ import * as Lager from './lager.js';
 import { saml, grupper, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikRet, grafikDyr } from './katalog.js';
 import { dagNavn, ugeNr, dagDato, planMandag } from './tid.js';
-import { tx } from './sprog.js';
+import { tx, kunDansk } from './sprog.js';
 import { minutterTekst } from './tekst.js';
 import { UDGAVE } from './version.js';
 import { valgt } from './groent.js';
@@ -30,7 +30,8 @@ export async function printUge({ ark, printKnap, tilbage, besked }) {
     besked(tx('Ugeplanen kunne ikke hentes'), tx('Tjek, at enheden er på nettet, og genindlæs siden.'));
     return;
   }
-  const p = Lager.hentUge(ids);
+  // null: planen, som den er gemt. En dag med en ret, kogebogen ikke har længere, er ikke en fri aften (review M1, 26-12)
+  const p = Lager.hentUge(null);
   if (p.laast) {
     besked(tx('Ugeplanen er lavet med en nyere udgave'), tx('Genindlæs siden, så hentes den nye udgave af Tumbi Køkken.'));
     return;
@@ -39,8 +40,9 @@ export async function printUge({ ark, printKnap, tilbage, besked }) {
     besked(tx('Ugeplanen er tom'), tx('Vælg retter i ugeplanen, og åbn så printet igen.'));
     return;
   }
-  // Hver ret hentes én gang. En ret, der ikke kan hentes, står som en fejl på sin dag og mangler på listen (det står der)
-  const unikke = [...new Set(p.dage.filter(Boolean).map((d) => d.ret))];
+  // Hver ret hentes én gang. En ret, der ikke kan hentes (null i hentet), står som en fejl på sin dag og mangler på listen
+  // (det står der). En ret, der ikke står i index.json længere, hentes ikke (undefined i hentet)
+  const unikke = [...new Set(p.dage.filter(Boolean).map((d) => d.ret))].filter((id) => ids.includes(id));
   const mereGroent = Lager.mereGroentPaa(ids);
   const hentet = new Map(await Promise.all(unikke.map((id) => hentRet(id).then((m) => [id, valgt(m, mereGroent)], () => [id, null]))));
   tegn(ark, p, hentet);
@@ -55,10 +57,10 @@ function tegn(ark, p, hentet) {
 
   const dage = p.dage.map((d, i) => {
     const m = d ? hentet.get(d.ret) : null;
-    const navn = !d ? tx('Fri aften') : m ? m.navn : tx('Opskriften kunne ikke hentes');
+    const navn = !d ? tx('Fri aften') : m ? m.navn : m === null ? tx('Opskriften kunne ikke hentes') : tx('Ukendt ret');
     // En ret uden for ugeplanen står som på voksendelens forside: intet billede og grunden under navnet (review U14)
     const kendt = Boolean(m && m.uge);
-    const meta = !m ? null : kendt ? [m.minutter ? minutterTekst(m.minutter) : '', d.n + ' ' + tx('pers.'), m.erGroen ? tx('mere grønt') : ''].filter(Boolean).join(' · ')
+    const meta = !d || m === null ? null : kendt ? [m.minutter ? minutterTekst(m.minutter) : '', d.n + ' ' + tx('pers.'), m.erGroen ? tx('mere grønt') : '', kunDansk(m)].filter(Boolean).join(' · ')
       : tx('Retten er ikke længere i ugeplanen.');
     return el('li', { class: 'uge-dag' + (d ? '' : ' fri') },
       el('p', { class: 'uge-dag-navn' }, el('span', { tekst: dagNavn(i) }), el('span', { class: 'uge-dato', tekst: dagDato(uge, i) })),
@@ -75,9 +77,9 @@ function tegn(ark, p, hentet) {
   const valg = p.dage.filter(Boolean).map((d) => ({ m: hentet.get(d.ret), n: d.n })).filter((x) => x.m && x.m.uge)
     .map((x) => ({ ret: { tumbi: x.m.uge.tumbi }, n: x.n }));
   // Dagene, der ikke kom på listen, med grunden: opskriften kunne ikke hentes (null), eller retten er ikke længere i
-  // ugeplanen. Kun det første kan genindlæsning hjælpe på (code review U6, 23-10)
-  const ikkeHentet = p.dage.filter((d) => d && !hentet.get(d.ret)).length;
-  const ikkeIPlanen = p.dage.filter((d) => d && hentet.get(d.ret) && !hentet.get(d.ret).uge).length;
+  // ugeplanen (eller i kogebogen, undefined). Kun det første kan genindlæsning hjælpe på (code review U6, 23-10)
+  const ikkeHentet = p.dage.filter((d) => d && hentet.get(d.ret) === null).length;
+  const ikkeIPlanen = p.dage.filter((d) => d && hentet.get(d.ret) !== null && !hentet.get(d.ret)?.uge).length;
   // «Genindlæs siden» står lige efter sætningen om opskrifterne, der ikke kunne hentes (code review F5, 23-10)
   const mangler = [manglerTekst(ikkeHentet, 0) + (ikkeHentet ? ' ' + tx('Genindlæs siden for at prøve igen.') : ''), manglerTekst(0, ikkeIPlanen)]
     .filter(Boolean).join(' ');

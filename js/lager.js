@@ -130,11 +130,13 @@ function tjekRetter(retter) {
   if (!Array.isArray(retter)) throw new TypeError('retter skal være en liste med id\'erne fra index.json');
 }
 
-// retter: id'erne på de retter, der må stå i planen. Svaret har altid «laast» (true: en nyere udgave har skrevet planen)
+// retter: id'erne på de retter, der må stå i planen, eller null: planen, som den er gemt (kun renset for form og grænser).
+// Skal planen skrives igen eller printes, læses den med null, så en dag, listen ikke kender, ikke bliver til en tom dag.
+// Svaret har altid «laast» (true: en nyere udgave har skrevet planen)
 export function hentUge(retter) {
-  tjekRetter(retter);
+  if (retter !== null) tjekRetter(retter);
   const { j, laast } = laesMedVagt(UGE, UGE_V, MIGRER_UGE);
-  return { ...rensUge(j, (id) => retter.includes(id)), laast };
+  return { ...rensUge(j, (id) => retter === null || retter.includes(id)), laast };
 }
 
 // Gemmer ændringen oven på den gemte plan og returnerer planen, som hentUge(retter) viser den (uden «laast»), eller

@@ -29,6 +29,7 @@ export const EN = Object.freeze({
   "ingen ret.": "no dish.",
   "I dag laver vi {navn}": "Today we are making {navn}",
   "Lavet.": "Made.",
+  "Kun på dansk": "Only in Danish",
   "Næste uge · uge {nr}": "Next week · week {nr}",
   "Denne uge · uge {nr}": "This week · week {nr}",
   "Der er ingen opskrifter endnu": "There are no recipes yet",

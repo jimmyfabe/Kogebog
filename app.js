@@ -25,7 +25,7 @@ import { UDGAVE } from './js/version.js';
 import { soeg, soegeord } from './js/soeg.js';
 import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads, ugeBaandData } from './js/grupper.js';
 import { visRute, laesVisLink, portionerTil, udgaveDel, nDel, retDele, linkUdgave, printDel } from './js/vis.js';
-import { sprog, tx, saetSprog, htmlLang } from './js/sprog.js';
+import { sprog, tx, saetSprog, htmlLang, kunDansk } from './js/sprog.js';
 
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
@@ -37,8 +37,8 @@ const rod = document.getElementById('app');
 const meddelelse = document.getElementById('meddelelse');
 
 const S = {
-  ids: null,          // rækkefølgen fra index.json
-  grupper: [],        // forsidens grupper fra index.json: [{ id, retter }]
+  ids: null,          // alle retter i rækkefølgen fra index.json, også dem uden en oversættelse: lageret skal kende dem alle
+  grupper: [],        // forsidens grupper fra index.json: [{ id, retter }], på engelsk kun med de oversatte retter
   indexFejl: null,
   retter: new Map(),  // id → model eller HentFejl
   valgtKort: null,    // gruppeskærmen og søgningen: første tryk siger navnet, andet åbner
@@ -328,6 +328,9 @@ function visLinkSkaerm(rest) {
 
 // ---------- Forsiden ----------
 
+// Favoritterne, børnene ser: dem, der står i en gruppe (på engelsk kun de oversatte, som resten af listerne)
+const visteFavoritter = (familie) => familie.favoritter.filter((id) => S.grupper.some((g) => g.retter.includes(id)));
+
 // En billedknap: et tryk åbner gruppen og siger navnet. Skærmen skifter først, så en stemme, der ikke kommer, ikke kan
 // holde navigationen tilbage. Tallerkenen er hvid på gruppens farve; billedet er pynt, for knappens navn står på den
 function gruppeKnap(id) {
@@ -372,12 +375,13 @@ function ugeBaand(data) {
     }
     const b = el('button', {
       type: 'button', class: 'knap uge-ret' + (iDag ? ' valgt' : ''), 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper),
-      'aria-label': iDag ? tx('I dag laver vi {navn}', { navn: m.navn }) : dagNavn(d.i) + ': ' + m.navn + '.' + (d.lavet ? ' ' + tx('Lavet.') : ''),
+      'aria-label': (iDag ? tx('I dag laver vi {navn}', { navn: m.navn }) : dagNavn(d.i) + ': ' + m.navn + '.' + (d.lavet ? ' ' + tx('Lavet.') : ''))
+        + (kunDansk(m) ? ' (' + kunDansk(m) + ')' : ''),
     },
       iDag ? null : el('span', { class: 'uge-dagnavn', tekst: dagKort }),
       el('span', { class: 'uge-plade' }, billede(grafikRet(m.id), ''),
         d.lavet ? el('span', { class: 'uge-lavet', 'aria-hidden': 'true' }, ikon('tjek')) : null),
-      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', tekst: tx('I dag') }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
+      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', tekst: [tx('I dag'), kunDansk(m)].filter(Boolean).join(' · ') }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
       iDag && Object.hasOwn(DYR, d.af) ? billede(grafikDyr(d.af), '', 'uge-dyr') : null);
     if (iDag) valgt = b;
     b.addEventListener('click', klik(() => tryk(b, m.id)));
@@ -448,7 +452,7 @@ function forside() {
   // en nyere udgave: den findes, men kan ikke læses her
   const ingenPlan = plan && !plan.laast && !uge ? el('p', { class: 'forside-uge-tom', id: 'forside-uge-tom', tekst: tx('Ingen ugeplan endnu') }) : null;
   if (ingenPlan) voksne.setAttribute('aria-describedby', 'forside-uge-tom');
-  const bund = harRetter ? el('div', { class: 'forside-voksen' }, familie.favoritter.length ? favoritKnap() : null, voksne, ingenPlan) : null;
+  const bund = harRetter ? el('div', { class: 'forside-voksen' }, visteFavoritter(familie).length ? favoritKnap() : null, voksne, ingenPlan) : null;
   // Timeren og ugebåndet i én beholder: over hinanden, på skærme på langs ved siden af hinanden (app.css, review U6)
   const nu = el('div', { class: 'forside-nu' }, el('div', { class: 'forside-timer' }, timerPille()), uge ? ugeBaand(uge) : null);
   // Røsts licens kræver, at man får at vide, at stemmen er en computerstemme, før den taler (sikkerhedsreview 20-10).
@@ -477,7 +481,7 @@ function gruppeSkaerm(id) {
         knap(tx('Genindlæs siden'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => location.reload() }), tilForsiden()),
     });
   }
-  const retter = gruppeRetter(id, S.grupper, familie ? familie.favoritter : []);
+  const retter = gruppeRetter(id, S.grupper, familie ? visteFavoritter(familie) : []);
   if (!retter) return statusSkaerm({ titel: tx('Den gruppe findes ikke'), tekst: tx('Måske er den blevet omdøbt. Vælg en gruppe på forsiden.'), handling: tilForsiden() });
   if (!retter.length) return statusSkaerm({ titel: tx('Der er ingen favoritter endnu'), tekst: tx('Når en ret er færdig, kan I trykke på hjertet. Så står den her.'), handling: tilForsiden() });
   const fejlede = [];
@@ -606,8 +610,9 @@ function retSkaerm(m) {
     ? ledLinje('p', { class: 'meta' }, [el('span', { class: 'skaleret', tekst: tx('Til {portioner}', { portioner: portionerTekst(sk.n) }) }), tid])
     : (m.portioner || tid ? ledLinje('p', { class: 'meta' }, [m.portioner, tid]) : null);
   const linjer = m.ingredienser.map((x, i) => (sk ? skaleretIngrediens(m, i, sk.faktor) : { maengde: x.maengde, navn: x.navn, tekst: x.tekst, skaleret: false }));
-  // Linjerne til den voksne under titlen: at retten er med mere grønt, og hvad mængderne er regnet om til
-  const noter = [...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer) : [])];
+  // Linjerne til den voksne under titlen: at retten kun findes på dansk (i den engelske app), at den er med mere grønt, og
+  // hvad mængderne er regnet om til
+  const noter = [...(kunDansk(m) ? [kunDansk(m)] : []), ...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer) : [])];
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
     const b = el('button', { type: 'button', class: 'ingr', 'aria-label': l.tekst },
