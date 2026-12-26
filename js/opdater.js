@@ -26,7 +26,7 @@ const TEKST = {
   ingenNyere: () => tx('Fandt ingen nyere (du har {nr})', { nr: UDGAVE.split(' ')[0] }),
   net: () => tx('Intet net'),
   fejl: () => tx('Kunne ikke hente alt. Prøver igen om lidt'),
-  plads: () => tx('Der er ikke plads nok på enheden. Slet noget, og prøv igen'),
+  plads: () => tx('Der er ikke plads nok. Slet noget, og prøv igen'),
 };
 const I_GANG = new Set(['leder', 'henter', 'klar']);
 const STILSTAND_MS = 90000; // sker der intet så længe, er forsøget slut (K.stilstand), og knappen kan bruges igen

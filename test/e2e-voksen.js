@@ -36,6 +36,7 @@ const LISTE = 'kog-liste-v1';
 const RET = 'one-pot-tomatpasta'; // «300 g penne» bliver «450 g» ved 6 portioner (opskriften er til 4)
 const BAGNING = 'boller';         // ingen talportioner: altid som i opskriften
 const TRIN_LINJE = 'Mængderne i trinene er til 4 — se ingredienslisten';
+const BILLED_LINJE = 'Trinenes tekst er til 4. Billederne viser jeres mængder'; // en ret med symboler i trinene (v21)
 const TO_FADE = 'Brug to fade — tiden kan blive længere';
 const HOLD_OEJE = 'Hold øje med tiden';
 const TAERTE = 'kyllingetaerte-med-butterdej'; // «1 rulle færdig butterdej» rundes op til hele
@@ -319,7 +320,7 @@ async function forloeb(browser, H, skaerm) {
     n + ': mandagens mængder er regnet om × 0,75 (' + mandagVist.slice(0, 4).join(' | ') + ')');
   // «revet ost til servering» har ingen mængde, så der er intet at regne om: kun linjen om trinene (01-11)
   const mandagNoter = await side.evaluate(() => [...document.querySelectorAll('.ret .voksen-linje')].map((e) => e.textContent));
-  tjek(JSON.stringify(mandagNoter) === JSON.stringify([TRIN_LINJE]),
+  tjek(JSON.stringify(mandagNoter) === JSON.stringify([BILLED_LINJE]),
     n + ': mandagens ret har kun linjen om trinene, ingen om en mængde uden tal (' + JSON.stringify(mandagNoter) + ')');
 
   // 4. Retten ved 6 portioner: «Til 6», mængderne regnet om og markeret, én voksen-linje, og iPad-stemmen læser op

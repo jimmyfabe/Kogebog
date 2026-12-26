@@ -1861,7 +1861,7 @@ test('«Hent ny udgave»: er lageret fuldt, siger linjen det', async () => {
     await ventPaaHentning();
     sw.besked({ fejl: 'plads' });
     ny.til('redundant');
-    assert.equal(linje(), 'Der er ikke plads nok på enheden. Slet noget, og prøv igen');
+    assert.equal(linje(), 'Der er ikke plads nok. Slet noget, og prøv igen');
   });
 });
 

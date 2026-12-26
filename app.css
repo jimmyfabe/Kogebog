@@ -487,11 +487,11 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 /* Til den voksne: lille og blid nederst på forsiden */
 .forside-fod { text-align: center; color: var(--kakao-blid); font-size: 15px; padding: 0 24px 4px; }
 /* Versionsnummeret (js/version.js) under linjen om stemmen: til den voksne, mindre end resten af foden */
-.forside-version { font-size: 13px; line-height: 1.35; padding-bottom: 10px; }
+.forside-version { font-size: 13px; line-height: 1.35; padding-bottom: 7px; }
 /* «Ny udgave kunne ikke hentes kl. …» (code review M1): sin egen linje under versionsnummeret. Linjens plads er sat af,
    også uden fejl: før rykkede «Voksne: hold» 17 px op på iPad, når fejlen kom (UI-review v13b, LAV; e2e skaermfund 10).
    Samme højde som linjen (line-height 1.35 ovenfor), så en anden skrift på iPad'en ikke gør linjen højere end pladsen */
-.udgave-fejl { display: block; min-height: 1.35em; }
+.udgave-fejl { display: block; min-height: 1.35em; font-size: 15px; }
 /* «Hent ny udgave» (js/opdater.js) ved nummeret: til den voksne. Fladen er stor nok til en finger (48 px), men den er kun blid,
    understreget tekst uden kant, farve og billede, så den ikke ligner børnenes knapper. Nummeret og knappen mødes midt på
    siden, og svaret under nummeret vokser væk fra knappen: så flytter den sig ikke under fingeren. På samme linje som
@@ -499,6 +499,8 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .forside-udgave { display: grid; grid-template-columns: 1fr 1fr; align-items: first baseline; margin-top: -8px; }
 .forside-udgave .forside-version { text-align: right; padding: 0 0 0 24px; }
 .udgave-knap { justify-self: start; min-height: 48px; padding: 0 20px 0 14px; border: 0; background: none; color: var(--kakao-blid); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Rammen inden i fladen: uden på gik den tværs gennem svaret og nummeret (UI-review v20.1, LAV) */
+.udgave-knap:focus-visible { outline-offset: -6px; }
 .udgave-knap[aria-disabled="true"] { text-decoration: none; cursor: default; }
 @media (max-width: 700px) {
   .forside-udgave { display: block; margin: 0; text-align: center; }
@@ -1416,7 +1418,8 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-ikoner { grid-column: 1; align-self: start; gap: 8px; }
   .trin-ikoner img { width: 52px; height: 52px; padding: 4px; border-radius: 14px; }
   .trin-tekst .timer, .trin-tekst .note, .sker { grid-column: 1 / -1; }
-  .sker { font-size: 20px; }
+  /* Efter timeren: «Start timer» lå ellers under bunden, når trinnet har en forklaring (kødsovs trin 10, 667×375, e2e 26-12-2026) */
+  .sker { font-size: 20px; order: 1; }
   .trin-symboler { grid-column: 1 / -1; gap: 8px; }
   .symbol { min-width: 72px; padding: 4px 8px 5px; border-radius: 16px; }
   .symbol-billede { width: 44px; height: 44px; }
