@@ -56,6 +56,23 @@ test('2. de engelske tekster: samme pladsholdere, ikke tomme, ingen æ, ø eller
   }
 });
 
+// Review M4 (26-12): «For the grown-up:Turn the oven on». En tekst, der sættes sammen med noget, har mellemrummet med i
+// teksten, så det skal stå i begge ender på begge sprog, og et kolon står aldrig klos op ad det næste
+test('2b. mellemrummene i enderne og efter kolon følger med i de engelske tekster', () => {
+  const ender = (s) => [/^\s*/.exec(s)[0].length, /\s*$/.exec(s)[0].length];
+  for (const [da, en] of Object.entries(EN)) {
+    assert.deepEqual(ender(en), ender(da), 'mellemrum i enderne: ' + JSON.stringify([da, en]));
+    assert.doesNotMatch(en, /:[^\s\d]/, 'intet mellemrum efter kolon: ' + en);
+  }
+});
+
+// Review L3 (26-12): på 390 px stod prikkerne i «Getting the recipes …» alene på linje 2
+test('2c. prikkerne sidst i en engelsk tekst hænger sammen med ordet før (hårdt mellemrum)', () => {
+  const prikker = Object.values(EN).filter((en) => en.endsWith('…'));
+  assert.ok(prikker.length >= 5);
+  for (const en of prikker) assert.doesNotMatch(en, / …$/, en);
+});
+
 test('3. tx(): dansk uændret, engelsk fra EN, ukendt forbliver dansk', () => {
   saetSprog('da');
   for (const k of NOEGLER.keys()) assert.equal(tx(k), k);
@@ -542,6 +559,23 @@ test('13. L3 kun den danske fod tilskriver Røst stemmen', async () => {
   assert.equal(A.find('.forside-fod').textContent, 'The voice is a computer voice.');
   for (const [k, v] of Object.entries(EN)) if (/Røst/.test(k)) assert.doesNotMatch(v, /Røst|Alexandra/, k);
   saetSprog('da');
+});
+
+// ---------- UI-reviewet af v20, 26-12-2026 ----------
+
+test('13b. M4 et kolon står aldrig klos op ad det næste på de engelske skærme, heller ikke i trinnets note', async () => {
+  const klos = () => [...A.alle('p'), ...A.alle('h1'), ...A.alle('h2'), ...A.alle('button'), ...A.alle('li')]
+    .flatMap((e) => [e.textContent, e.getAttribute('aria-label') ?? '']).filter((t) => /[A-Za-z]:[^\s\d]/.test(t));
+  const [b] = OVERSAT_UGE;
+  const trin = json('opskrifter/' + b + '.json').recipeInstructions;
+  const nr = trin.findIndex((s) => s.tumbi.note) + 1;
+  await paaEngelsk('#/ret/' + b + '/trin/' + nr);
+  assert.match(A.find('.note').textContent, /^For the grown-up: \S/);
+  for (const hash of ['#/', '#/ret/' + b, ...trin.map((s, i) => '#/ret/' + b + '/trin/' + (i + 1)), '#/voksen', '#/voksen/mere', '#/voksen/udvalg', '#/voksen/katalog', '#/voksen/husstand',
+    '#/voksen/favoritter', '#/voksen/dag/3', '#/uge/vaelg', '#/uge/vaelg/bo', '#/hent/' + kod(planMandag(), planA().dage.map((d) => ({ ret: d.ret, n: d.n }))), '#/indkoeb']) {
+    A.gaaTil(hash);
+    assert.deepEqual(klos(), [], hash);
+  }
 });
 
 // ---------- Andet review af v20, 26-12-2026 ----------
