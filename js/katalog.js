@@ -254,7 +254,7 @@ export const TRINBILLEDER = {
 // til alle trin med verbet: hænder før maden og efter råt kød, og en smagsprøve på både sovs, kage og smoothie
 export const SKER_STANDARD = {
   'vaske-haender': 'Gnid med sæbe, til det skummer mellem alle fingrene.',
-  'smage': 'Tag en lille smule, og mærk smagen på tungen.',
+  'smage': 'Pust først, hvis det er varmt, og mærk så smagen på tungen.',
 };
 
 // Ikoner for råt kød og råt æg: efter dem skal der komme et trin med «vaske-haender».

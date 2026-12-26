@@ -3606,3 +3606,43 @@ test('v21: på engelsk er sætninger, mængder og kort på engelsk, og uden over
     assert.equal(rod.querySelector('.sker').textContent, 'Rub with soap until it foams between all your fingers.');
   } finally { await start('#/'); }
 });
+
+// ---------- Fund fra kodegennemgangen af v21 (26-12-2026) ----------
+
+test('trinnet: en ingrediens, som mængderne ikke dækker, står stadig som billede (kogevandet i boller i karry)', async () => {
+  // Før var kogevandet, det revne løg og æblet væk fra trinnet, og barnet følger billederne
+  for (const [nr, navn, knapper] of [[6, 'løg', 4], [17, 'vand', 1], [19, 'æble', 1]]) {
+    await paaTrin('boller-i-karry', nr);
+    const rest = rod.querySelectorAll('.symbol-rest');
+    assert.equal(symboler().length, knapper, 'trin ' + nr);
+    assert.deepEqual(rest.map((li) => li.querySelector('img').getAttribute('alt')), [navn], 'trin ' + nr);
+    assert.equal(rest[0].querySelector('button'), null, 'intet at trykke på: der er ingen mængde at vise');
+  }
+  await paaTrin('boller-i-karry', 18);
+  assert.equal(rod.querySelectorAll('.symbol-rest').length, 0);
+});
+
+test('timeren ringer, mens det store kort er åbent: kortet lukker, så «Ok» kan ses, og et nyt kort bliver stående', async () => {
+  const Timer = await import('../js/timer.js');
+  const rigtigNu = Date.now;
+  try {
+    const slut = Date.now() + 600000;
+    await start('#/ret/koedsovs/trin/4', { foer: gemtTimer(slut) });
+    ur += 1000;
+    tryk(symboler()[0]);
+    assert.ok(kortet());
+    await ventTil(() => Timer.aktuel() !== null);
+    assert.ok(kortet(), 'en timer, der bare kører, lukker ikke kortet');
+    Date.now = () => slut + 1000;
+    await ventTil(() => Timer.aktuel()?.faerdig === true);
+    await ventTil(() => kortet() === null);
+    assert.equal(kortet(), null);
+    ur += 1000;
+    tryk(symboler()[0]);
+    await new Promise((r) => setTimeout(r, 1200));
+    assert.ok(kortet(), 'timeren ringede, før dette kort blev åbnet');
+  } finally {
+    Date.now = rigtigNu;
+    Timer.stop();
+  }
+});

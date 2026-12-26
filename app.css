@@ -507,7 +507,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .forside-udgave .forside-version { text-align: center; padding: 0 24px; }
   .udgave-knap { padding: 0 20px; font-size: 15px; }
 }
-@media (max-width: 380px) { .udgave-fejl { font-size: 13px; line-height: 1.56; } } /* «Der er ikke plads nok …» på én linje */
+@media (max-width: 380px) { .udgave-fejl { font-size: 13px; } } /* «Der er ikke plads nok …» på én linje */
 
 /* Gruppeskærmen (#/gruppe/<id>) og søgningen (#/soeg): overskriften er et billede på gruppens farve og et ord, og kortenes
    cirkel har samme farve, så børnene kan kende billedet igen uden at læse */
@@ -738,6 +738,8 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
    køkkenbordet. Et tryk åbner kortet nedenfor */
 .trin-symboler { display: flex; flex-wrap: wrap; gap: 12px; }
 .trin-symboler > li { display: flex; }
+/* En ingrediens uden mængde på listen (kogevand, det revne løg): kun billedet, uden kant og skygge, så det ikke ligner en knap */
+.symbol-rest { align-items: center; }
 .symbol {
   min-width: 104px;
   min-height: var(--tryk);

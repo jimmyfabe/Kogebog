@@ -868,10 +868,20 @@ function trinSkaerm(m, nr) {
 
   // Med «brug» er symbolerne knapper med mængden, ellers trinnets ikoner som før
   const aabn = (l, b) => Trinkort.aabnKort(l, b, { skaerm, bagved, lang: retLang(m), laesOp: (k) => sigLinje(m, l, k), stop: () => Tale.stop() });
-  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn, retLang(m)) : t.ikoner.length
+  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn, retLang(m), t.ikoner) : t.ikoner.length
     ? el('ul', { class: 'trin-ikoner', 'aria-label': tx('Det skal bruges') },
       t.ikoner.map((ik) => el('li', {}, billede(grafikIngrediens(ik), INGREDIENSER[ik] ? tx(INGREDIENSER[ik]) : ik))))
     : null;
+
+  // Ringer timeren, mens kortet er åbent, lukker kortet, så «Ok» kan ses. Et kort, der åbnes bagefter, bliver stående
+  if (linjer.length) {
+    let ringet = Boolean(Timer.status()?.faerdig);
+    S.oprydning.push(Timer.lyt(() => {
+      const nu = Boolean(Timer.status()?.faerdig);
+      if (nu && !ringet) Trinkort.luk();
+      ringet = nu;
+    }));
+  }
 
   const frem = () => {
     if (sidst) {

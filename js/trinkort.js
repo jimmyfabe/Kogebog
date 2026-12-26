@@ -3,7 +3,7 @@
 // app.js giver sine hjælpere med init() (som til js/ugeplan.js) og læser selv op: her er kun laesOp og stop som kald.
 // En linje er svaret fra brugLinje i js/skaler.js: { i, ikon, maengde, navn, tekst, hel, skaleret }
 import { el, attr } from './dom.js';
-import { VERBER, TRINBILLEDER, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
+import { VERBER, INGREDIENSER, TRINBILLEDER, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
 import { medBloede } from './tekst.js';
 import { holdSammen } from './indkoeb.js';
 import { tx } from './sprog.js';
@@ -52,10 +52,12 @@ const kortTingNavn = (navn) => navn.split(/\s*[,(]/)[0];
 
 // Et symbol pr. ingrediens i trinnet: billedet og mængden, og et tryk åbner kortet. Navnet står kun, når to symboler har
 // samme billede (kanel og nelliker), for ellers kan den voksne ikke se forskel, og når der ingen mængde er («salt»).
-// Skærmlæseren får hele linjen. lang er rettens sprog, når den kun findes på dansk (retLang i js/sprog.js)
-export function symboler(linjer, aabn, lang = null) {
+// Skærmlæseren får hele linjen. lang er rettens sprog, når den kun findes på dansk (retLang i js/sprog.js). ikoner er trinnets
+// egne: dem, ingen linje viser (kogevandet, det revne løg), står efter symbolerne uden mængde og kan ikke trykkes på
+export function symboler(linjer, aabn, lang = null, ikoner = []) {
   const ens = (l) => linjer.filter((x) => x.ikon === l.ikon).length > 1;
-  return el('ul', { class: 'trin-symboler' + (linjer.length > MANGE ? ' mange' : ''), role: 'list', 'aria-label': tx('Det skal bruges') },
+  const rest = ikoner.filter((ik) => !linjer.some((l) => l.ikon === ik));
+  return el('ul', { class: 'trin-symboler' + (linjer.length + rest.length > MANGE ? ' mange' : ''), role: 'list', 'aria-label': tx('Det skal bruges') },
     linjer.map((l) => {
       const b = el('button', { type: 'button', class: 'symbol', lang, 'aria-label': l.tekst, 'aria-haspopup': 'dialog' },
         l.ikon ? H.billede(grafikIngrediens(l.ikon), '', 'symbol-billede') : null,
@@ -63,7 +65,8 @@ export function symboler(linjer, aabn, lang = null) {
         ens(l) || !l.maengde ? el('span', { class: 'symbol-navn', tekst: medBloede(holdSammen(kortTingNavn(l.navn))) }) : null);
       b.addEventListener('click', H.klik(() => aabn(l, b)));
       return el('li', {}, b);
-    }));
+    }),
+    rest.map((ik) => el('li', { class: 'symbol-rest' }, H.billede(grafikIngrediens(ik), INGREDIENSER[ik] ? tx(INGREDIENSER[ik]) : ik, 'symbol-billede'))));
 }
 
 // ---------- Det store kort ----------
@@ -114,6 +117,9 @@ export function aabnKort(l, fra, { skaerm, bagved, laesOp, stop, lang = null }) 
   H.S.spaerTil = performance.now() + H.SPAERRE_MS; // et dobbelttryk på symbolet må ikke lukke kortet igen
   laesOp(laes);
 }
+
+// Lukker kortet, hvis det er åbent (når timeren ringer: ellers ligger «Tiden er gået!» og «Ok» bag kortet)
+export function luk() { aabent?.luk(); }
 
 // Tasterne, mens kortet er åbent: Escape lukker, Tab bliver i kortet (også uden inert, iOS under 15.5), og pilene skifter
 // ikke trin. Svaret er true, når kortet har taget tasten

@@ -618,7 +618,7 @@ export const EN = Object.freeze({
   "tænde ovnen": "turn on the oven",
   "lade maden hvile under låg": "let the food rest under a lid",
   "Gnid med sæbe, til det skummer mellem alle fingrene.": "Rub with soap until it foams between all your fingers.",
-  "Tag en lille smule, og mærk smagen på tungen.": "Take a tiny bit and feel the taste on your tongue.",
+  "Pust først, hvis det er varmt, og mærk så smagen på tungen.": "Blow on it first if it is hot, then feel the taste on your tongue.",
   // INGREDIENSER
   "mel": "flour",
   "sukker": "sugar",
