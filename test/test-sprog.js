@@ -655,6 +655,53 @@ test('22b. L1 en ret, der ikke findes mere, tæller ikke med i «x af 24», men 
   saetSprog('da');
 });
 
+// Den danske ret åbnes, fordi oversættelsen ikke kunne hentes, og tegnes om, når den kommer. Det falske DOM har intet layout:
+// ingredienserne får her tre pr. række à 192 px fra 577 (dansk, med linjen «Only in Danish») eller 547 px (engelsk)
+test('23. M2 når retten tegnes om med oversættelsen, bliver fokus og den ingrediens, man ser på, hvor de er', async () => {
+  const [b] = OVERSAT_UGE;
+  const antal = json('opskrifter/' + b + '.json').recipeIngredient.length;
+  const top = (e) => {
+    const i = A.alle('.ingr').indexOf(e);
+    return i < 0 ? 0 : (A.find('h1 .sr-kun').textContent === rent(danskNavn(b)) ? 577 : 547) + 192 * Math.floor(i / 3) - window.scrollY;
+  };
+  const { createElement } = document;
+  const { scrollTo } = window;
+  document.createElement = (tag) => Object.assign(createElement(tag), { getBoundingClientRect() { return { top: top(this) }; } });
+  window.scrollTo = (x, y) => { window.scrollY = y; };
+  window.innerHeight = 844;
+  // Åbner retten på dansk, gør noget og venter på oversættelsen
+  const omtegn = async (goer) => {
+    let nede = true;
+    await paaEngelsk('#/', { hent: (sti) => (nede && sti === 'opskrifter/en/' + b + '.json' ? new Error('ingen forbindelse') : undefined) });
+    nede = false;
+    A.gaaTil('#/ret/' + b);
+    goer();
+    await A.ventPaaHentning();
+    assert.equal(A.find('h1 .sr-kun').textContent, rent(json('opskrifter/en/' + b + '.json').name), 'tegnet om på engelsk');
+  };
+  const nr = antal - 1;
+  try {
+    let foer;
+    await omtegn(() => { window.scrollY = 300; A.alle('.ingr')[nr].focus(); foer = top(A.alle('.ingr')[nr]); });
+    assert.equal(A.alle('.ingr').indexOf(document.activeElement), nr, 'fokus er på den samme ingrediens');
+    assert.equal(top(A.alle('.ingr')[nr]), foer, 'og den står, hvor den stod');
+    assert.equal(window.scrollY, 270);
+    // Fokus på overskriften, som når retten lige er åbnet: den øverste ingrediens, man ser, bliver stående
+    await omtegn(() => { window.scrollY = 600; });
+    assert.equal(document.activeElement, A.find('h1'));
+    assert.equal(window.scrollY, 570);
+    // Ikke rullet: retten står stadig øverst
+    await omtegn(() => {});
+    assert.equal(window.scrollY, 0);
+  } finally {
+    document.createElement = createElement;
+    window.scrollTo = scrollTo;
+    window.scrollY = 0;
+    delete window.innerHeight;
+    saetSprog('da');
+  }
+});
+
 // ---------- Andet review af v20, 26-12-2026 ----------
 
 const TOM_UGE = [null, null, null, null, null, null, null];

@@ -983,9 +983,26 @@ async function proevOversaettelse(m) {
   const her = r.id === m.id;
   if (her && (r.side === 'trin' || r.side === 'faerdig')) return;
   S.retter.set(m.id, ny);
-  if (!her || r.side !== 'ret') return;
-  S.vistHash = null; // tegn igen, og flyt fokus til overskriften (som i indlaes)
+  // Er adressen lige skiftet, tegner hashchange skærmen
+  if (her && r.side === 'ret' && location.hash === S.vistHash) tegnPaaStedet();
+}
+
+// Tegner den åbne ret om uden at flytte noget for den, der er i gang med den (review M2, 26-12): fokus bliver på den samme
+// knap, og ingrediensen med fokus, ellers den øverste, man kan se, bliver på samme sted på skærmen. Pladsen måles før og
+// efter: linjen «Kun på dansk» er væk, så ingredienserne er rykket, og browserens eget rulleanker kender ikke de nye elementer.
+// Er der ikke rullet, bliver retten stående øverst
+function tegnPaaStedet() {
+  const dele = () => [...rod.querySelectorAll('h1, button')];
+  const top = (e) => e.getBoundingClientRect().top;
+  const ses = (e) => Boolean(e) && e.classList.contains('ingr') && top(e) >= 0 && top(e) < window.innerHeight;
+  const foer = dele();
+  const fokus = foer.indexOf(document.activeElement);
+  const anker = window.scrollY > 0 ? (ses(foer[fokus]) ? fokus : foer.findIndex(ses)) : -1;
+  const plads = anker < 0 ? 0 : top(foer[anker]);
   vis();
+  const efter = dele();
+  if (efter[anker]) window.scrollTo(0, window.scrollY + top(efter[anker]) - plads);
+  efter[fokus]?.focus({ preventScroll: true });
 }
 
 // Tilbage fra en ret: skærmen, retten blev åbnet fra, står, hvor den stod, og fokus er på kortet. Én gang: bagefter gælder
