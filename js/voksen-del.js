@@ -602,8 +602,9 @@ function udvalgTal(ids = gemtUdvalg()) {
 }
 const valgtTekst = (t) => tx('{n} af {maks} valgt', { n: t.valgt, maks: UDVALG_MAKS });
 const danskeTekst = (t) => (t.danske ? tx('Kun på dansk') + ': ' + t.danske : '');
-// Leddene i linjen med tallet: foerst, og på engelsk (eller når en ret ikke kunne hentes), hvor mange børnene ser nu
-const udvalgLed = (t, foerst) => [foerst, t.ser < t.valgt ? tx('Børnene ser {n} nu', { n: t.ser }) : '', danskeTekst(t)].filter(Boolean);
+// Leddene i linjen med tallet: foerst, og på engelsk (eller når en ret ikke kunne hentes), hvor mange børnene ser nu. Ser de
+// ingen af dem, siger ANDRE_RETTER det i stedet, så «Børnene ser 0 nu» ikke står der også
+const udvalgLed = (t, foerst) => [foerst, t.ser && t.ser < t.valgt ? tx('Børnene ser {n} nu', { n: t.ser }) : '', danskeTekst(t)].filter(Boolean);
 const vaekTekst = (n) => (n === 1 ? tx('1 ret findes ikke mere') : tx('{n} retter findes ikke mere', { n }));
 // Et udvalg, børnene ingen retter ser fra: de får favoritterne og nye retter (retterTilBoern), på engelsk kun oversatte
 const ANDRE_RETTER = dansk('Børnene får andre retter imens.');
@@ -1440,6 +1441,8 @@ function katalogSkaerm(f) {
     el('p', { class: 'voksen-hjaelp', tekst: tx('Hjertet gør en ret til favorit. «Med» sætter en ret til ugeplanen i ugens udvalg.') + ' ' + (ids.length
       ? tx(t.ser ? dansk('Børnene vælger kun mellem de retter, der er med.') : ANDRE_RETTER)
       : tx('Nu vælger børnene mellem favoritterne og nye retter, højst {n}. Efter det første «Med» vælger de kun mellem dem, der er med.', { n: BOERN_KORT })) }),
+    // Tallet i titlen tæller dem ikke med, så her siges hvorfor (som på «Ugens udvalg»)
+    t.vaek ? el('p', { class: 'voksen-hjaelp', tekst: vaekTekst(t.vaek) }) : null,
     el('div', { class: 'voksen-knapper' }, tilbage()),
     s.form,
     filtreEl,

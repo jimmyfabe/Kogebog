@@ -441,6 +441,17 @@ test('forsidens dyr har deres højde, før billedet er hentet (aspect-ratio), p�
   }
 });
 
+// LAV fra reviewet af v20 (26-12): rettens billede havde kun en bredde på rammen, så navnet og tiden hoppede ned, når det kom
+test('rettens billede har sin højde, før det er hentet (aspect-ratio), på alle skærme', () => {
+  const rod = blokke(CSS);
+  for (const [b, h] of [[1180, 820], [820, 1180], [1280, 800], [390, 844], [667, 375]]) {
+    const d = gaeldende(rod, '.ret-billede img', b, h);
+    assert.equal(ens(d['aspect-ratio'] || ''), '1/1', b + '×' + h + ': retternes billeder er kvadratiske (640 × 640)');
+    assert.equal(d.width, '100%', b + '×' + h);
+    assert.ok(gaeldende(rod, '.ret-billede', b, h).width, b + '×' + h + ': rammen har en bredde');
+  }
+});
+
 test('hovedknappen på statusskærmene (.knap.primaer) er mindst 48 px på alle skærme (regel 9)', () => {
   const rod = blokke(CSS);
   for (const [b, h] of [[1180, 820], [820, 1180], [390, 844], [360, 640], [844, 390], [667, 375]]) {

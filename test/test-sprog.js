@@ -617,11 +617,11 @@ test('22. M1 på engelsk siger udvalget, hvor mange af de valgte børnene ser nu
   const [a] = OVERSAT_UGE;
   const valgte = [KUN_DANSK[0], KUN_DANSK[1], VAEK];
   await medUdvalg('en', 'udvalg', valgte);
-  assert.equal(A.find('.udvalg-tal').textContent, '2 of 24 picked · The children see 0 now · Only in Danish: 2');
+  assert.equal(A.find('.udvalg-tal').textContent, '2 of 24 picked · Only in Danish: 2', 'ikke «see 0 now»: linjen under siger, at de får andre retter');
   assert.equal(A.alle('.voksen-raekke.valgt').length, 2, 'tallet er de rækker, der er valgt');
   assert.ok(linjer().includes(ANDRE.en));
   A.gaaTil('#/voksen/katalog');
-  assert.equal(A.find('.voksen-undertitel').textContent, 'This week’s selection: 2 of 24 · The children see 0 now · Only in Danish: 2');
+  assert.equal(A.find('.voksen-undertitel').textContent, 'This week’s selection: 2 of 24 · Only in Danish: 2');
   assert.ok(linjer().some((t) => t.endsWith(ANDRE.en)) && !linjer().some((t) => t.includes('only choose from')));
   A.gaaTil('#/voksen/mere');
   assert.equal(mereStatus(), '2 of 24 picked · Only in Danish: 2. ' + ANDRE.en);
@@ -661,6 +661,7 @@ test('22b. L1 en ret, der ikke findes mere, tæller ikke med i «x af 24», men 
     assert.equal(mereStatus(), mere + ANDRE[s]);
     A.gaaTil('#/voksen/katalog');
     assert.ok(A.find('.voksen-undertitel').textContent.includes(nul.replace(/ (valgt|picked)$/, '')), s + ': kataloget');
+    assert.ok(linjer().includes(VAEK_LINJE[s]), s + ': kataloget siger, hvorfor tallet er lavere');
     A.gaaTil('#/voksen/udvalg');
     A.tryk(A.fokusKnap('ret-' + a));
     assert.equal(A.find('.udvalg-tal').textContent, en);
@@ -674,6 +675,11 @@ test('22b. L1 en ret, der ikke findes mere, tæller ikke med i «x af 24», men 
   // Fuldt med to, der ikke findes mere: tallet er 22, og beskeden siger, hvorfor der ikke er plads
   await medUdvalg('da', 'udvalg', [...UGE_RETTER.filter((id) => id !== a).slice(0, 22), VAEK, VAEK + '-2']);
   assert.equal(A.find('.udvalg-tal').textContent, '22 af 24 valgt');
+  A.gaaTil('#/voksen/katalog');
+  assert.ok(linjer().includes('2 retter findes ikke mere'));
+  await medUdvalg('da', 'katalog', [a]);
+  assert.ok(!linjer().some((t) => t.includes('findes ikke mere')), 'linjen står kun, når en ret er væk');
+  await medUdvalg('da', 'udvalg', [...UGE_RETTER.filter((id) => id !== a).slice(0, 22), VAEK, VAEK + '-2']);
   A.tryk(A.fokusKnap('ret-' + a));
   assert.equal(A.find('.voksen-raekke .uge-besked').textContent, 'Udvalget er fuldt: højst 24 retter. Fjern en ret først. 2 retter findes ikke mere (tæller stadig med).');
   A.tryk(A.fokusKnap('fyld-op'));

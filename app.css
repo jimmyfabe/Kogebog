@@ -592,6 +592,8 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .ret-hoved { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .ret-billede { width: min(100%, 42svh, 340px); }
+/* Billederne er kvadratiske: pladsen er sat af, så teksten under ikke hopper, når billedet kommer sent */
+.ret-billede img { width: 100%; aspect-ratio: 1 / 1; }
 .ret-titel { display: flex; align-items: center; gap: 14px; }
 /* Lange sammensatte ord deles med bindestreg som på forsidens kort; overflow-wrap bryder kun, hvis der ingen deling findes.
    text-wrap: balance som på kortene, så et kort ord ikke står alene på sidste linje (review V4 17-11: «ris») */
