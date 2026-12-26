@@ -578,10 +578,86 @@ test('13b. M4 et kolon står aldrig klos op ad det næste på de engelske skærm
   }
 });
 
+// Udvalgets tal på alle skærme, og de korte linjer under dem
+const VAEK = 'findes-ikke-mere'; // en ret, der er taget ud af kogebogen
+const udvalgMed = (ids) => ({ ...familieA(), udvalg: { ids, rettet: '2026-12-01' } });
+const medUdvalg = (s, side, ids) => A.start('#/voksen/' + side, { 'kog-enhed-v1': { ...enhedA(), sprog: s }, 'kog-familie-v1': udvalgMed(ids) });
+const mereStatus = () => rent(A.find(A.fokusKnap('udvalg')).querySelector('.voksen-punkt-status').textContent);
+const linjer = () => A.alle('.voksen-hjaelp').map((e) => rent(e.textContent));
+const ANDRE = { da: 'Børnene får andre retter imens.', en: 'The children get other English dishes for now.' };
+const VAEK_LINJE = { da: '1 ret findes ikke mere', en: '1 dish no longer exists' };
+
+test('22. M1 på engelsk siger udvalget, hvor mange af de valgte børnene ser nu, og hvor mange der kun er på dansk', async () => {
+  const [a] = OVERSAT_UGE;
+  const valgte = [KUN_DANSK[0], KUN_DANSK[1], VAEK];
+  await medUdvalg('en', 'udvalg', valgte);
+  assert.equal(A.find('.udvalg-tal').textContent, '2 of 24 picked · The children see 0 now · Only in Danish: 2');
+  assert.equal(A.alle('.voksen-raekke.valgt').length, 2, 'tallet er de rækker, der er valgt');
+  assert.ok(linjer().includes(ANDRE.en));
+  A.gaaTil('#/voksen/katalog');
+  assert.equal(A.find('.voksen-undertitel').textContent, 'This week’s selection: 2 of 24 · The children see 0 now · Only in Danish: 2');
+  assert.ok(linjer().some((t) => t.endsWith(ANDRE.en)) && !linjer().some((t) => t.includes('only choose from')));
+  A.gaaTil('#/voksen/mere');
+  assert.equal(mereStatus(), '2 of 24 picked · Only in Danish: 2. ' + ANDRE.en);
+  A.gaaTil('#/uge/vaelg/bo');
+  assert.ok(A.alle('.ret-kort').length > 0 && A.alle('.ret-kort').every((k) => OVERSAT.includes(k.dataset.ret)), 'børnene får andre retter på engelsk');
+  // Én oversat ret mere: den, og kun den, ser børnene
+  A.gaaTil('#/voksen/udvalg');
+  A.tryk(A.fokusKnap('ret-' + a));
+  assert.equal(A.find('.udvalg-tal').textContent, '3 of 24 picked · The children see 1 now · Only in Danish: 2');
+  assert.ok(!linjer().includes(ANDRE.en));
+  A.gaaTil('#/voksen/mere');
+  assert.equal(mereStatus(), '1 dish to choose from · Only in Danish: 2');
+  A.gaaTil('#/uge/vaelg/bo');
+  assert.deepEqual(A.alle('.ret-kort').map((k) => k.dataset.ret), [a]);
+  assert.deepEqual(familie().udvalg.ids, [...valgte, a], 'intet er slettet');
+  // Kun oversatte retter: tallet alene
+  await medUdvalg('en', 'udvalg', OVERSAT_UGE.slice(0, 2));
+  assert.equal(A.find('.udvalg-tal').textContent, '2 of 24 picked');
+  // På dansk ser børnene alle de valgte
+  await medUdvalg('da', 'udvalg', [...valgte, a]);
+  assert.equal(A.find('.udvalg-tal').textContent, '3 af 24 valgt');
+  assert.ok(!linjer().includes(ANDRE.da));
+  A.gaaTil('#/voksen/katalog');
+  assert.equal(A.find('.voksen-undertitel').textContent, 'Ugens udvalg: 3 af 24');
+  A.gaaTil('#/voksen/mere');
+  assert.equal(mereStatus(), '3 retter at vælge mellem');
+});
+
+test('22b. L1 en ret, der ikke findes mere, tæller ikke med i «x af 24», men siges og bliver gemt, og udvalget kan fjernes', async () => {
+  const [a] = OVERSAT_UGE;
+  for (const [s, nul, en, mere] of [['da', '0 af 24 valgt', '1 af 24 valgt', '0 af 24 valgt. '], ['en', '0 of 24 picked', '1 of 24 picked', '0 of 24 picked. ']]) {
+    await medUdvalg(s, 'udvalg', [VAEK]);
+    assert.equal(A.find('.udvalg-tal').textContent, nul);
+    assert.deepEqual(linjer().slice(1), [VAEK_LINJE[s], ANDRE[s]], s + ': begge linjer under tallet');
+    assert.ok(A.find(A.fokusKnap('alle-retter')), s + ': «Fjern udvalget» står der');
+    A.gaaTil('#/voksen/mere');
+    assert.equal(mereStatus(), mere + ANDRE[s]);
+    A.gaaTil('#/voksen/katalog');
+    assert.ok(A.find('.voksen-undertitel').textContent.includes(nul.replace(/ (valgt|picked)$/, '')), s + ': kataloget');
+    A.gaaTil('#/voksen/udvalg');
+    A.tryk(A.fokusKnap('ret-' + a));
+    assert.equal(A.find('.udvalg-tal').textContent, en);
+    assert.deepEqual(linjer().slice(1), [VAEK_LINJE[s]]);
+    assert.deepEqual(familie().udvalg.ids, [VAEK, a], s + ': stadig gemt');
+  }
+  // Uden udvalg: hverken knappen eller linjerne
+  await A.start('#/voksen/udvalg', { 'kog-enhed-v1': enhedA(), 'kog-familie-v1': { ...familieA(), udvalg: null } });
+  assert.equal(A.find(A.fokusKnap('alle-retter')), null);
+  assert.equal(linjer().length, 1);
+  // Fuldt med to, der ikke findes mere: tallet er 22, og beskeden siger, hvorfor der ikke er plads
+  await medUdvalg('da', 'udvalg', [...UGE_RETTER.filter((id) => id !== a).slice(0, 22), VAEK, VAEK + '-2']);
+  assert.equal(A.find('.udvalg-tal').textContent, '22 af 24 valgt');
+  A.tryk(A.fokusKnap('ret-' + a));
+  assert.equal(A.find('.voksen-raekke .uge-besked').textContent, 'Udvalget er fuldt: højst 24 retter. Fjern en ret først. 2 retter findes ikke mere (tæller stadig med).');
+  A.tryk(A.fokusKnap('fyld-op'));
+  assert.equal(A.find('.uge-besked').textContent, 'Udvalget er fuldt: højst 24 retter. 2 retter findes ikke mere (tæller stadig med).');
+  saetSprog('da');
+});
+
 // ---------- Andet review af v20, 26-12-2026 ----------
 
 const TOM_UGE = [null, null, null, null, null, null, null];
-const VAEK = 'findes-ikke-mere'; // en ret, der er taget ud af kogebogen
 const EN_INDEX = 'opskrifter/en/index.json';
 
 test('14. en ingrediens regnet om til husstanden siges på rettens sprog, ikke på appens', async () => {

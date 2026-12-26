@@ -29,7 +29,7 @@
 // forsiden her (startAdresse), og «Luk» hedder «Børnenes køkken». Den giver skærmen til børnene. Givet til børnene
 // opfører appen sig som på enhver anden enhed (et hold giver 10 minutter), men voksendelens forside har knappen «Gør
 // skærmen til de voksnes igen» (review S-L3, 24-11).
-import { el, ikon, svgEl, printLink as printLinkDom, sideSprog } from './dom.js';
+import { el, ikon, svgEl, ledLinje, printLink as printLinkDom, sideSprog } from './dom.js';
 import * as Lager from './lager.js';
 import { MAKS_PERSONER, MAKS_PORTIONER, MAKS_UDVALG as UDVALG_MAKS } from './lager.js';
 import { holdKnap } from './hold.js';
@@ -592,16 +592,40 @@ function hjerteKnap(m, f) {
 // bliver stående (som skiftFavorit i js/lager.js), og den tæller med i de højst UDVALG_MAKS
 const gemtUdvalg = () => Lager.hentFamilie(null).udvalg?.ids ?? [];
 
+// Udvalget i tal, regnet ét sted, så alle skærme siger det samme (review M1 og L1, 26-12). valgt: retterne, der findes i
+// kogebogen; vaek: dem, der ikke gør mere (de bliver gemt); ser: dem, børnene kan vælge nu; danske: dem, børnene ikke ser
+// på engelsk, fordi retten kun er på dansk (de står i listen med kunDansk)
+function udvalgTal(ids = gemtUdvalg()) {
+  const boern = iPlanen();
+  const valgt = ids.filter((id) => K.S.ids.includes(id)).length;
+  return { valgt, vaek: ids.length - valgt, ser: boern.filter((m) => ids.includes(m.id)).length, danske: iPlanen(ids).length - boern.length };
+}
+const valgtTekst = (t) => tx('{n} af {maks} valgt', { n: t.valgt, maks: UDVALG_MAKS });
+const danskeTekst = (t) => (t.danske ? tx('Kun på dansk') + ': ' + t.danske : '');
+// Leddene i linjen med tallet: foerst, og på engelsk (eller når en ret ikke kunne hentes), hvor mange børnene ser nu
+const udvalgLed = (t, foerst) => [foerst, t.ser < t.valgt ? tx('Børnene ser {n} nu', { n: t.ser }) : '', danskeTekst(t)].filter(Boolean);
+const vaekTekst = (n) => (n === 1 ? tx('1 ret findes ikke mere') : tx('{n} retter findes ikke mere', { n }));
+// Et udvalg, børnene ingen retter ser fra: de får favoritterne og nye retter (retterTilBoern), på engelsk kun oversatte
+const ANDRE_RETTER = dansk('Børnene får andre retter imens.');
+// Linjen ved «Ugens udvalg» på «Mere»: hvor mange retter i udvalget børnene vælger mellem nu
+const udvalgStatus = (t) => [t.ser ? tx('{retter} at vælge mellem', { retter: flertal(t.ser, 'ret', 'retter') }) : valgtTekst(t), danskeTekst(t)]
+  .filter(Boolean).join(' · ') + (t.ser ? '' : '. ' + tx(ANDRE_RETTER));
+// Udvalget er fuldt (tekst). De retter, der ikke findes mere, fylder også, og så siges det: tallet er under UDVALG_MAKS
+function fuldtTekst(tekst) {
+  const { vaek } = udvalgTal();
+  return tx(tekst, { n: UDVALG_MAKS }) + (vaek ? ' ' + vaekTekst(vaek) + tx(' (tæller stadig med)') + '.' : '');
+}
+
 // Retten ind i eller ud af udvalget. Er det fuldt, siges grænsen i rækken med retten
 function skiftUdvalg(m) {
   const ids = gemtUdvalg();
   const ny = skiftIUdvalg(ids, m.id);
   if (!ny) {
-    besked = { fejl: true, ret: m.id, tekst: tx('Udvalget er fuldt: højst {n} retter. Fjern en ret først.', { n: UDVALG_MAKS }) };
+    besked = { fejl: true, ret: m.id, tekst: fuldtTekst(dansk('Udvalget er fuldt: højst {n} retter. Fjern en ret først.')) };
     tegnIgen('ret-' + m.id);
     return;
   }
-  gemUdvalg(ny, (ny.length > ids.length ? tx('Med i udvalget: {navn}.', { navn: m.navn }) : tx('Ikke med: {navn}.', { navn: m.navn })) + ' ' + valgtTekst(ny.length) + '.', 'ret-' + m.id, m.id);
+  gemUdvalg(ny, (ny.length > ids.length ? tx('Med i udvalget: {navn}.', { navn: m.navn }) : tx('Ikke med: {navn}.', { navn: m.navn })) + ' ' + valgtTekst(udvalgTal(ny)) + '.', 'ret-' + m.id, m.id);
 }
 
 // «Med» i udvalget. Fuldt: aria-disabled, ikke disabled, så fokus bliver, og et tryk siger grænsen. lang: «Med i udvalget»
@@ -821,13 +845,13 @@ function forsideBund() {
 function mereSkaerm(f) {
   const p = hentPlan();
   const alle = iPlanen();
-  const valgt = f.udvalg ? alle.filter((m) => f.udvalg.ids.includes(m.id)).length : 0;
+  const ids = gemtUdvalg();
   // Familien er gemt med en nyere udgave: husstand, udvalg og favoritter kan ikke åbnes, ugeplanens handlinger kan
   const nyere = f.laast ? { status: tx(NYERE), laast: true } : {};
   const familie = [
     { navn: tx('Husstand'), ikonEl: stregIkon(PERSONER), til: '#/voksen/husstand', fokus: 'husstand', status: husstandStatus(f, p), ...nyere },
     { navn: tx('Ugens udvalg'), ikonEl: ikon('liste'), til: '#/voksen/udvalg', fokus: 'udvalg',
-      status: f.udvalg ? tx('{retter} at vælge mellem', { retter: flertal(valgt || retterTilBoern(alle, f, K.S.grupper).length, 'ret', 'retter') })
+      status: ids.length ? udvalgStatus(udvalgTal(ids))
         : tx('Ikke sat: børnene vælger mellem {retter}', { retter: flertal(retterTilBoern(alle, f, K.S.grupper).length, 'ret', 'retter') }), ...nyere },
     { navn: tx('Favoritter'), ikonEl: hjerteIkon(), til: '#/voksen/favoritter', fokus: 'favoritter',
       status: f.favoritter.length ? flertal(f.favoritter.length, 'ret', 'retter') : tx('Ingen endnu'), ...nyere },
@@ -1136,8 +1160,6 @@ function husstandSkaerm(f) {
 
 // ---------- #/voksen/udvalg ----------
 
-const valgtTekst = (n) => tx('{n} af {maks} valgt', { n, maks: UDVALG_MAKS });
-
 // Gemmer udvalget (ingen id'er = intet udvalg: børnene ser favoritterne og nye retter, retterTilBoern). ret: afkrydsningen i rækken med den ret. Den
 // siges kun; et tryk på «Fyld op» eller «Fjern udvalget» får også beskeden under knapperne
 function gemUdvalg(ids, tekst, fokus, ret) {
@@ -1201,6 +1223,7 @@ function maerkeLinje(noegler, gruppe = null) {
 
 function udvalgSkaerm(f) {
   const ids = gemtUdvalg();
+  const t = udvalgTal(ids);
   const alle = poster(iPlanen(ids), f);
   const fuldt = ids.length >= UDVALG_MAKS;
   // Læses ved hvert tryk og hvert tegn: søgefeltet tegner kun listen om, ikke skærmen
@@ -1215,16 +1238,17 @@ function udvalgSkaerm(f) {
     const flere = ny.length - ids.length;
     if (!flere) {
       besked = { tekst: fuldt
-        ? tx('Udvalget er fuldt: højst {n} retter.', { n: UDVALG_MAKS })
+        ? fuldtTekst(dansk('Udvalget er fuldt: højst {n} retter.'))
         : filtre.size || soegeTekstFor('udvalg').trim() ? tx('Der er ingen nye retter at fylde op med blandt de viste: de er lavet før eller allerede valgt.')
           : tx('Der er ingen nye retter at fylde op med: de er lavet før eller allerede valgt.') };
       tegnIgen('fyld-op');
       return;
     }
-    gemUdvalg(ny, tx('{retter} er med i udvalget.', { retter: flertal(flere, 'ny ret', 'nye retter') }) + ' ' + valgtTekst(ny.length) + '.', 'fyld-op');
+    gemUdvalg(ny, tx('{retter} er med i udvalget.', { retter: flertal(flere, 'ny ret', 'nye retter') }) + ' ' + valgtTekst(udvalgTal(ny)) + '.', 'fyld-op');
   };
 
-  const alleKnap = f.udvalg ? medFokus(holdKnap({
+  // Også når udvalget kun har retter, der ikke findes mere: så er f.udvalg null, men de er stadig gemt
+  const alleKnap = ids.length ? medFokus(holdKnap({
     klasse: 'lille voksen-hold',
     label: tx('Fjern udvalget, så børnene vælger mellem favoritterne og nye retter. Hold knappen inde i 2 sekunder.'),
     indhold: [ikon('igen'), el('span', { tekst: tx('Fjern udvalget: hold') })],
@@ -1258,7 +1282,9 @@ function udvalgSkaerm(f) {
     s.form,
     filtreEl,
     s.tal,
-    el('p', { class: 'udvalg-tal', tekst: f.udvalg ? valgtTekst(ids.length) : tx('Intet udvalg: børnene ser favoritterne og nye retter') }),
+    ledLinje('p', { class: 'udvalg-tal' }, ids.length ? udvalgLed(t, valgtTekst(t)) : [tx('Intet udvalg: børnene ser favoritterne og nye retter')]),
+    t.vaek ? el('p', { class: 'voksen-hjaelp', tekst: vaekTekst(t.vaek) }) : null,
+    ids.length && !t.ser ? el('p', { class: 'voksen-hjaelp', tekst: tx(ANDRE_RETTER) }) : null,
     s.boks,
     fejlLinje());
 }
@@ -1393,6 +1419,7 @@ function katalogRaekke(p, f, ids, fuldt) {
 function katalogSkaerm(f) {
   const alle = poster(alleRetter(), f);
   const ids = gemtUdvalg();
+  const t = udvalgTal(ids);
   const fuldt = ids.length >= UDVALG_MAKS;
   const v = katalogValg;
   const fjernFiltre = () => {
@@ -1408,10 +1435,10 @@ function katalogSkaerm(f) {
     liste: (vist) => el('div', { class: 'voksen-liste-boks' }, printFlere(vist, alle.length, f),
       el('ul', { class: 'voksen-liste', 'aria-label': tx('Retter') }, vist.map((p) => katalogRaekke(p, f, ids, fuldt)))),
   });
-  return voksenSkaerm('voksen-katalog', tx('Retter'), f.udvalg ? tx('Ugens udvalg: {n} af {maks}', { n: ids.length, maks: UDVALG_MAKS }) : tx('Ugens udvalg: ingen valgt'),
+  return voksenSkaerm('voksen-katalog', tx('Retter'), ids.length ? udvalgLed(t, tx('Ugens udvalg: {n} af {maks}', { n: t.valgt, maks: UDVALG_MAKS })).join(' · ') : tx('Ugens udvalg: ingen valgt'),
     // Uden et udvalg gør det første «Med» børnenes valg mindre: fra favoritterne og nye retter til én (review-fund 5)
-    el('p', { class: 'voksen-hjaelp', tekst: tx('Hjertet gør en ret til favorit. «Med» sætter en ret til ugeplanen i ugens udvalg.') + ' ' + (f.udvalg
-      ? tx('Børnene vælger kun mellem de retter, der er med.')
+    el('p', { class: 'voksen-hjaelp', tekst: tx('Hjertet gør en ret til favorit. «Med» sætter en ret til ugeplanen i ugens udvalg.') + ' ' + (ids.length
+      ? tx(t.ser ? dansk('Børnene vælger kun mellem de retter, der er med.') : ANDRE_RETTER)
       : tx('Nu vælger børnene mellem favoritterne og nye retter, højst {n}. Efter det første «Med» vælger de kun mellem dem, der er med.', { n: BOERN_KORT })) }),
     el('div', { class: 'voksen-knapper' }, tilbage()),
     s.form,
