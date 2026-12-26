@@ -281,9 +281,12 @@
   .voksen-bobler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .knap.voksen-boble-liste { grid-column: 1 / -1; }
   .knap.voksen-boble { padding: 0 16px; }
-  /* Dagene: smallere kolonne til dagens navn og mindre billede, så rettens navn har plads på 360 px */
-  .voksen-dag-knap { grid-template-columns: 5.8rem 52px minmax(0, 1fr) 20px; gap: 0 10px; min-height: 72px; padding-right: 10px; }
-  .voksen-dag-tom .voksen-dag-knap { grid-template-columns: 5.8rem minmax(0, 1fr); min-height: 64px; }
+  /* Dagene: smallere kolonne til dagens navn og mindre billede, så rettens navn har plads på 360 px. «Wednesday» er længere
+     end de danske dage og stak ud af farvefeltet (review M3, 26-12) */
+  .voksen-indhold { --dag-bredde: 5.8rem; }
+  .voksen-indhold:lang(en) { --dag-bredde: 7.2rem; }
+  .voksen-dag-knap { grid-template-columns: var(--dag-bredde) 52px minmax(0, 1fr) 20px; gap: 0 10px; min-height: 72px; padding-right: 10px; }
+  .voksen-dag-tom .voksen-dag-knap { grid-template-columns: var(--dag-bredde) minmax(0, 1fr); min-height: 64px; }
   .voksen-dag-hvornaar { padding: 8px 8px 8px 10px; }
   .voksen-dag-ugedag { font-size: 17px; }
   .voksen-dag-dato { font-size: 15px; }
@@ -298,8 +301,8 @@
   .voksen-dag-handlinger { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; }
   .voksen-dag-handlinger > .voksen-dag-hel { grid-column: 1 / -1; }
   .voksen-dag-bund { align-self: stretch; }
-  .brug-dag-raekke { grid-template-columns: 5.8rem 52px minmax(0, 1fr); gap: 0 10px; min-height: 68px; padding-right: 10px; }
-  .brug-dag-tom .brug-dag-raekke { grid-template-columns: 5.8rem minmax(0, 1fr); min-height: 56px; }
+  .brug-dag-raekke { grid-template-columns: var(--dag-bredde) 52px minmax(0, 1fr); gap: 0 10px; min-height: 68px; padding-right: 10px; }
+  .brug-dag-tom .brug-dag-raekke { grid-template-columns: var(--dag-bredde) minmax(0, 1fr); min-height: 56px; }
   .brug-dag-ingen { font-size: 17px; }
   .brug-note { font-size: 18px; }
 }

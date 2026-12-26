@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GRUPPER } from '../js/katalog.js';
+import { saetSprog } from '../js/sprog.js';
+import { dagNavn } from '../js/tid.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CSS = fs.readFileSync(path.join(ROD, 'app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -585,6 +587,35 @@ test('katalogets knaprække på telefonen: «Med» i venstre side, de andre til 
     assert.equal(gaeldende(rod, '.voksen-raekke-knapper', b, 844)['justify-content'], 'flex-end', b + ' px: de andre står til højre');
   }
   assert.equal(gaeldende(rod, MED, 1180, 820)['margin-right'], undefined, 'ved navnet (iPad, desktop): som før');
+});
+
+// Review M3 (26-12): på 390 px stak «Wednesday» 7 px ud af dagens farvefelt (målt i WebKit). Der skal være plads til det
+// længste dagnavn på begge sprog med 0,62 em pr. bogstav: WebKit på pc'en bruger 0,59, og iPhonens skrift er lidt bredere
+test('ugens dage på telefonen: det længste dagnavn kan stå i farvefeltet på dansk og engelsk (familie.css)', () => {
+  const rod = blokke(fs.readFileSync(path.join(ROD, 'familie.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  const px = (s) => parseFloat(s) * (s.endsWith('rem') ? 16 : 1);
+  const RAEKKER = ['.voksen-dag-knap', '.voksen-dag-tom .voksen-dag-knap', '.brug-dag-raekke', '.brug-dag-tom .brug-dag-raekke'];
+  // Den første kolonne, med værdien af var(--dag-bredde) på det sprog
+  const kolonne = (raekke, sprog, b, h) => {
+    const bredde = { ...gaeldende(rod, '.voksen-indhold', b, h), ...(sprog === 'en' ? gaeldende(rod, '.voksen-indhold:lang(en)', b, h) : {}) }['--dag-bredde'];
+    return gaeldende(rod, raekke, b, h)['grid-template-columns'].replace('var(--dag-bredde)', bredde).split(' ')[0];
+  };
+  for (const sprog of ['da', 'en']) {
+    saetSprog(sprog);
+    const laengst = Math.max(...[0, 1, 2, 3, 4, 5, 6].map((i) => dagNavn(i).length));
+    saetSprog('da');
+    for (const raekke of RAEKKER) {
+      for (const b of [360, 390, 430]) {
+        const [, hoejre, , venstre] = gaeldende(rod, '.voksen-dag-hvornaar', b, 844).padding.split(' ').map(px);
+        const plads = px(kolonne(raekke, sprog, b, 844)) - hoejre - venstre;
+        const navn = laengst * 0.62 * px(gaeldende(rod, '.voksen-dag-ugedag', b, 844)['font-size']);
+        assert.ok(plads >= navn, sprog + ' ' + b + ' px ' + raekke + ': ' + plads.toFixed(1) + ' px til et navn på ' + navn.toFixed(1) + ' px');
+      }
+      // Dansk på telefonen og begge sprog på iPad'en er, som de var
+      if (sprog === 'da') assert.equal(kolonne(raekke, sprog, 390, 844), '5.8rem');
+      assert.equal(kolonne(raekke, sprog, 1180, 820), '8.5rem', 'iPad ' + sprog);
+    }
+  }
 });
 
 // Review F5 (15-11): på iPhone var de tre øverst (84 px) lavere end «Mere» (87 px med to linjer status), Favoritter 72 px

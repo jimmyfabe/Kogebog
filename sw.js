@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '47d04b46449d1027'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '8a6df52b224a1172'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '768a6c332b2f2448'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -453,7 +453,8 @@ const FILER = [
 ];
 
 const iScope = (url) => url.href.startsWith(self.registration.scope);
-const erOpskrift = (url) => /\/opskrifter\/[a-z0-9-]+\.json$/.test(url.pathname) || /\/lyd\/liste\.json$/.test(url.pathname);
+// Også oversættelsen (opskrifter/en/<id>.json, review M2, 26-12): var den cache først, passede den ikke til en nyere dansk ret
+const erOpskrift = (url) => /\/opskrifter\/(?:en\/)?[a-z0-9-]+\.json$/.test(url.pathname) || /\/lyd\/liste\.json$/.test(url.pathname);
 
 // sw-indhold.json: hver fils sha256 (16 tegn) i denne udgave, { indhold: INDHOLD, filer: { <sti i FILER>: <hash> } }, skrevet
 // af vaerktoej/sw-indhold.js (test/test-sw.js tjekker, at den passer). Den gemmes i udgavens cache, så den næste udgave kan se,

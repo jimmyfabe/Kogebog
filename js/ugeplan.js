@@ -19,7 +19,7 @@ import { afkod, kod, kodeFraTekst, ukendtTekst, ugeFraLink, BESKED_UGYLDIG, BESK
 import { saml, grupper, tekst as listeTekst, manglerTekst, holdSammen } from './indkoeb.js';
 import { DYR, grafikIngrediens, grafikRet, grafikDyr } from './katalog.js';
 import { ugeNr, dagDato, planMandag, ugenErGaaet, DAGE, dagNavn, dagLille } from './tid.js';
-import { tx, dansk } from './sprog.js';
+import { tx, dansk, kunDansk, retLang } from './sprog.js';
 import { minutterTekst, utenBloede } from './tekst.js';
 import { holdKnap } from './hold.js';
 import { maerkerFor, MAERKER } from './maerker.js';
@@ -439,8 +439,8 @@ function listeSkaerm(liste) {
       return el('li', {}, el('a', { class: 'ret-link', href: '#/ret/' + m.id + (m.erGroen ? '/groen' : ''), tabindex: '0', onclick: () => K.huskFra(m.id) },
         K.billede(grafikRet(m.id), '', 'ret-link-billede'),
         el('span', { class: 'vare-tekst' },
-          el('span', { class: 'vare-navn', tekst: m.navn }),
-          ledLinje('span', { class: 'vare-maengde' }, [dagNavn(i) + ' ' + dagDato(r.uge, i), d.n + ' ' + tx('pers.')]))));
+          el('span', { class: 'vare-navn', lang: retLang(m), tekst: m.navn }),
+          ledLinje('span', { class: 'vare-maengde' }, [dagNavn(i) + ' ' + dagDato(r.uge, i), d.n + ' ' + tx('pers.'), kunDansk(m)]))));
     }).filter(Boolean);
     if (!links.length) return null;
     return el('section', { class: 'afd', 'aria-labelledby': 'afd-retter' },
@@ -493,9 +493,10 @@ function brugKort(liste) {
 // ---------- Ugeplanen: fælles for den voksne og barnet ----------
 
 const dyrNavn = (af) => (Object.hasOwn(DYR, af) ? DYR[af].split(',')[0] : '');
+// Børnenes valg: retterne i grupperne (på engelsk kun de oversatte). K.S.ids er alle retter, også dem uden en oversættelse
 const iPlanen = () => {
   const groen = mereGroent();
-  return K.S.ids.map((id) => model(id, groen)).filter((m) => m && m.uge);
+  return K.S.grupper.flatMap((g) => g.retter).map((id) => model(id, groen)).filter((m) => m && m.uge);
 };
 // Prisen for de valgte portioner (opskriftens pris er for hele retten)
 const prisFor = (m, n) => (m.uge.prisKr * n) / m.uge.portioner;
@@ -528,9 +529,9 @@ export function metaLinje(m, n) {
   ].filter(Boolean).map((led) => led.replace(/ /g, '\u00a0')), SKILLE_HEL);
 }
 
-// Planen, som skærmen viser den. Den læses med alle id'erne fra index.json, så en dag, hvis opskrift ikke kunne hentes,
-// stadig står der
-const hentPlan = () => Lager.hentUge(K.S.ids);
+// Planen, som den er gemt, uden et filter (null): den skrives igen af gemPlan, så en dag, hvis ret ikke kunne hentes, ikke
+// er oversat eller ikke længere findes, skal stå der og ikke blive til en tom dag (review H1, 26-12). Også voksen-del.js
+export const hentPlan = () => Lager.hentUge(null);
 
 // ---------- #/voksen/brug/<kode>: et link bliver ugeplanen (docs/v16-to-skaerme.md, bud 3) ----------
 // js/voksen-del.js tegner skærmen; her står læsningen og gemningen, så linket kun læses ét sted (afkod)
@@ -557,7 +558,12 @@ export function laesLink(kode) {
 // viser grundretterne). Så sammenlignes linkets flag ikke med noget: det skifter ikke, «samme» afhænger kun af dagene,
 // og intet skrives i familien (review CR-L3, 24-11)
 const familieLaast = () => Lager.hentFamilie(K.S.ids).laast;
-const linkValg = (r) => ({ retter: ugeplanIds(r.mereGroent), mereGroent: familieLaast() ? r.mereGroent : mereGroent() });
+// iBogen: også retterne, der ikke kunne hentes, så kun dem, der er taget ud af kogebogen eller ugeplanen, tæller som tomme dage
+const linkValg = (r) => ({
+  retter: ugeplanIds(r.mereGroent),
+  iBogen: K.S.ids.filter((id) => K.S.retter.get(id) instanceof Error || model(id, r.mereGroent)?.uge),
+  mereGroent: familieLaast() ? r.mereGroent : mereGroent(),
+});
 
 // «Brug ugeplanen»: linkets uge bliver planen (gemPlan læser hele planen lige før), og linkets «Mere grønt i maden» gemmes
 // i familien, når det skifter. Svar: { ok: true, groent: null | true | false, groentFejl, groentLaast } (groent: null =
@@ -579,8 +585,8 @@ export function brugLink(kode) {
   return { ok: true, groent: l.afkodet.mereGroent, groentFejl: !Lager.gemFamilie({ mereGroent: l.afkodet.mereGroent }, K.S.ids) };
 }
 
-// Ændrer planen: læser altid hele planen lige før (alle id'er fra index.json, ikke kun de hentede retter), så en dag,
-// der ikke er vist, aldrig gemmes tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
+// Ændrer planen: læser altid hele planen lige før (som den er gemt, hentPlan), så en dag, der ikke er vist, aldrig gemmes
+// tom (code review af trin 1-5). fn får en kopi og returnerer ændringen.
 // Svar: den gemte plan eller null (låst af en nyere udgave, eller lageret fejler)
 // oversigtBesked: { tekst, fejl?, felt?, feltNavn?, dag?, ipad? } under oversigtens knapper (dag: i den dags ark; ipad:
 // fra «Vis på iPad'en», glemmes, når dagens portioner ændres)
@@ -769,7 +775,7 @@ function forsideDag(p, d, i) {
   const kendt = Boolean(m && m.uge);
   const aaben = aabenDag === i;
   const arkId = 'dag-ark-' + i;
-  const under = kendt ? d.n + '\u00a0' + (d.n === 1 ? 'portion' : 'portioner')
+  const under = kendt ? [d.n + '\u00a0' + (d.n === 1 ? tx('portion') : tx('portioner')), kunDansk(m)].filter(Boolean).join(' · ')
     : raa instanceof Error ? tx('Opskriften kunne ikke hentes. Tjek internetforbindelsen.') : tx('Retten er ikke længere i ugeplanen.');
   const knap = medFokus(el('button', {
     type: 'button',
@@ -780,7 +786,7 @@ function forsideDag(p, d, i) {
   }, hvornaar,
   kendt ? K.billede(grafikRet(m.id), '', 'voksen-dag-billede') : null,
   el('span', { class: 'voksen-dag-ret' },
-    el('span', { class: 'voksen-dag-ret-navn', tekst: m ? m.navn : tx('Ukendt ret') }),
+    el('span', { class: 'voksen-dag-ret-navn', lang: m && retLang(m), tekst: m ? m.navn : tx('Ukendt ret') }),
     el('span', { class: 'voksen-dag-under', tekst: under })),
   ikon('frem', 'ikon voksen-dag-pil')), 'dag-' + i);
   const li = el('li', { class: 'voksen-dag' + (kendt ? '' : ' voksen-dag-ukendt') + (aaben ? ' voksen-dag-aaben' : ''), 'data-dag': String(i), 'data-ret': d.ret },
@@ -1199,7 +1205,7 @@ function retValgSkaerm(p, dyr) {
       }),
     },
     el('span', { class: 'kort-billede' }, K.billede(grafikRet(m.id), ''), K.lynMaerke(m)),
-    retNavn(m.navn, 'kort-navn'), // skærmlæseren får navnet uden delingen (review K9)
+    retNavn(m.navn, 'kort-navn', retLang(m)), // skærmlæseren får navnet uden delingen (review K9)
     boerneMaerker(m, familie),
     // Retten står allerede på planen: dyret, der valgte den, i hjørnet (den kan godt vælges igen)
     af.has(m.id) ? el('span', { class: 'kort-dyr' }, K.billede(grafikDyr(af.get(m.id)), tx('valgt af {navn}', { navn: dyrNavn(af.get(m.id)) }))) : null,

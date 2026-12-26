@@ -8,7 +8,7 @@
 // print.html?retter=<id>,<id> og print.html?alle er flere retter, hver på en ny side (js/print-flere.js), også med n og groen.
 import { el, ikon, sideTitel, sideSprog } from './dom.js';
 import * as Lager from './lager.js';
-import { saetSprog, htmlLang, tx } from './sprog.js';
+import { saetSprog, htmlLang, tx, kunDansk } from './sprog.js';
 import { hentRet, ID_RE } from './data.js';
 import { VERBER, grafikVerbum } from './katalog.js';
 import { varighedKort } from './tid.js';
@@ -87,6 +87,7 @@ function retArk(m, nr = 0) {
         el('h1', { tekst: m.navn }),
         meta ? el('p', { class: 'meta', tekst: meta }) : null,
         m.erGroen ? el('p', { class: 'meta', tekst: tx(GROENT_TEKST) }) : null,
+        kunDansk(m) ? el('p', { class: 'meta', tekst: kunDansk(m) }) : null,
         m.beskrivelse ? el('p', { class: 'beskrivelse', tekst: m.beskrivelse }) : null),
       m.afproevet ? null : el('p', { class: 'ikke-afproevet', tekst: tx('Ikke afprøvet') })),
     el('div', { class: 'spalter' },

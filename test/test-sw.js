@@ -491,6 +491,23 @@ test('opskrifterne hentes netværk først og falder tilbage til cachen', async (
   assert.equal(await (await h.svar).text(), 'ny');
 });
 
+// Review M2 (26-12-2026): oversættelsen var cache først og den danske ret netværk først, så de to kunne have hver sit antal trin
+test('oversættelserne (opskrifter/en/) hentes som de danske retter: netværk først, cachen uden net', async () => {
+  for (const sti of ['opskrifter/en/pandekager.json', 'opskrifter/en/index.json']) {
+    const caches = falskeCaches();
+    let net = 'ny';
+    const sw = lavSw({ caches, fetch: async () => { if (net === null) throw new TypeError('offline'); return ok(net); } });
+    await (await caches.open(sw.VERSION)).put(SCOPE + sti, ok('gammel'));
+    for (const gang of ['med net', 'uden net']) {
+      const h = haendelse(new SwRequest(sti));
+      sw.haendelser.fetch(h);
+      assert.equal(await (await h.svar).text(), 'ny', sti + ' ' + gang);
+      await Promise.all(h.ventet);
+      net = null;
+    }
+  }
+});
+
 test('resten er cache først (også med ?hurtig=1)', async () => {
   const caches = falskeCaches();
   let kald = 0;

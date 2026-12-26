@@ -52,12 +52,12 @@ const kortTingNavn = (navn) => navn.split(/\s*[,(]/)[0];
 
 // Et symbol pr. ingrediens i trinnet: billedet og mængden, og et tryk åbner kortet. Navnet står kun, når to symboler har
 // samme billede (kanel og nelliker), for ellers kan den voksne ikke se forskel, og når der ingen mængde er («salt»).
-// Skærmlæseren får hele linjen
-export function symboler(linjer, aabn) {
+// Skærmlæseren får hele linjen. lang er rettens sprog, når den kun findes på dansk (retLang i js/sprog.js)
+export function symboler(linjer, aabn, lang = null) {
   const ens = (l) => linjer.filter((x) => x.ikon === l.ikon).length > 1;
   return el('ul', { class: 'trin-symboler' + (linjer.length > MANGE ? ' mange' : ''), role: 'list', 'aria-label': tx('Det skal bruges') },
     linjer.map((l) => {
-      const b = el('button', { type: 'button', class: 'symbol', 'aria-label': l.tekst, 'aria-haspopup': 'dialog' },
+      const b = el('button', { type: 'button', class: 'symbol', lang, 'aria-label': l.tekst, 'aria-haspopup': 'dialog' },
         l.ikon ? H.billede(grafikIngrediens(l.ikon), '', 'symbol-billede') : null,
         l.maengde ? el('span', { class: maalKlasse('symbol-maengde', l.maengde), tekst: l.maengde }) : null,
         ens(l) || !l.maengde ? el('span', { class: 'symbol-navn', tekst: medBloede(holdSammen(kortTingNavn(l.navn))) }) : null);
@@ -72,7 +72,7 @@ let aabent = null; // { luk, boks, foerste, sidste } for det åbne kort: højst 
 
 // Åbner kortet for linjen l. fra er symbolet, der blev trykket på: kortet vokser ud af det, og fokus går tilbage til det.
 // bagved er resten af skærmen (inert, mens kortet er åbent). laesOp(knap) siger linjen, stop() stopper oplæsningen
-export function aabnKort(l, fra, { skaerm, bagved, laesOp, stop }) {
+export function aabnKort(l, fra, { skaerm, bagved, laesOp, stop, lang = null }) {
   if (aabent) aabent.luk({ fokus: false });
   const kryds = H.knap('', { klasse: 'rund kort-luk', ikonNavn: 'kryds', label: tx('Luk'), onclick: () => dette.luk() });
   const laes = H.knap(tx('Læs op'), { ikonNavn: 'hoejttaler', onclick: () => laesOp(laes) });
@@ -81,7 +81,7 @@ export function aabnKort(l, fra, { skaerm, bagved, laesOp, stop }) {
     l.ikon ? el('div', { class: 'ting-kort-plade' }, H.billede(grafikIngrediens(l.ikon), '')) : null,
     el('div', { class: 'ting-kort-tekst' },
       // Skærmlæseren får linjen hel og uden bløde bindestreger (som retNavn i js/dom.js)
-      el('h2', { id: 'ting-kort-titel' },
+      el('h2', { id: 'ting-kort-titel', lang },
         l.maengde ? el('span', { class: maalKlasse('ting-kort-maengde', l.maengde), 'aria-hidden': 'true', tekst: l.maengde }) : null,
         el('span', { class: 'ting-kort-navn', 'aria-hidden': 'true', tekst: medBloede(holdSammen(l.navn)) }),
         el('span', { class: 'sr-kun', tekst: l.tekst })),

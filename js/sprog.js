@@ -33,14 +33,20 @@ export function vedSkift(fn) {
 
 const indsaet = (tekst, v) => (v ? tekst.replace(/\{(\w+)\}/g, (hel, k) => (Object.hasOwn(v, k) ? String(v[k]) : hel)) : tekst);
 
-// Er der en oversættelse af den danske tekst (til test/test-sprog.js og js/model.js)
 // En dansk tekst, der står i en konstant og oversættes, hvor den vises: KONST = dansk('…') og tx(KONST). Gør intet; den
 // markerer teksten for test/test-sprog.js (som gettexts N_)
 export const dansk = (tekst) => tekst;
 
+// Er der en oversættelse af den danske tekst (til test/test-sprog.js og tx)
 export const harOversaettelse = (dansk) => typeof dansk === 'string' && Object.hasOwn(EN, dansk);
 
 export function tx(dansk, vaerdier = null, s = aktuelt) {
   const tekst = s === 'en' && harOversaettelse(dansk) ? EN[dansk] : dansk;
   return indsaet(String(tekst), vaerdier);
 }
+
+// Mærket ved en ret, der vises på dansk i den engelske app (modellen m fra js/model.js): «Only in Danish». Ellers ''
+export const kunDansk = (m) => (aktuelt === 'en' && m.sprog !== 'en' ? tx('Kun på dansk') : '');
+// lang på elementer med en sådan rets egen tekst (navnet, en ingrediens, et trin), så skærmlæseren udtaler den på dansk
+// (WCAG 3.1.2). Ellers null: el() i js/dom.js sætter så intet
+export const retLang = (m) => (kunDansk(m) ? htmlLang('da') : null);

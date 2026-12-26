@@ -44,7 +44,9 @@ export async function printFlere({ ark, printKnap, tilbage, besked, params, retA
   besked(tx('Retter til print'), tx('Henter opskrifterne …'));
   let kendte;
   try {
-    kendte = (await hentIndex()).ids;
+    // Hele kogebogen er grupperne, som «Retter» viser dem (på engelsk kun de oversatte). Et link med id'er kender alle retter
+    const ix = await hentIndex();
+    kendte = params.has('alle') ? ix.grupper.flatMap((g) => g.retter) : ix.ids;
   } catch {
     besked(tx('Opskrifterne kunne ikke hentes'), tx('Tjek, at enheden er på nettet, og genindlæs siden.'));
     return;

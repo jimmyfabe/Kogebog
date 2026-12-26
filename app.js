@@ -26,7 +26,7 @@ import { UDGAVE } from './js/version.js';
 import { soeg, soegeord } from './js/soeg.js';
 import { FAVORITTER, HASH_SOEG, hashGruppe, gruppeRute, forsideGrupper, gruppeRetter, gruppeAf, tilbageFraRet, rulleplads, ugeBaandData } from './js/grupper.js';
 import { visRute, laesVisLink, portionerTil, udgaveDel, nDel, retDele, linkUdgave, printDel } from './js/vis.js';
-import { sprog, tx, saetSprog, htmlLang } from './js/sprog.js';
+import { sprog, tx, saetSprog, htmlLang, kunDansk, retLang } from './js/sprog.js';
 
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
@@ -38,8 +38,8 @@ const rod = document.getElementById('app');
 const meddelelse = document.getElementById('meddelelse');
 
 const S = {
-  ids: null,          // rækkefølgen fra index.json
-  grupper: [],        // forsidens grupper fra index.json: [{ id, retter }]
+  ids: null,          // alle retter i rækkefølgen fra index.json, også dem uden en oversættelse: lageret skal kende dem alle
+  grupper: [],        // forsidens grupper fra index.json: [{ id, retter }], på engelsk kun med de oversatte retter
   indexFejl: null,
   retter: new Map(),  // id → model eller HentFejl
   valgtKort: null,    // gruppeskærmen og søgningen: første tryk siger navnet, andet åbner
@@ -237,7 +237,8 @@ function kortTil(id, gruppe, fejlede) {
     kendtGruppe ? el('span', { class: 'kort-gruppe', 'aria-hidden': 'true' }, billede(grafikGruppe(gruppe), '')) : null,
     el('span', { class: 'kort-billede' }, billede(grafikRet(id), ''), tidMaerke(u), lynMaerke(u)),
     // Intet kort ord alene på en linje (review V3, kortNavn i js/tekst.js), og skærmlæseren får navnet uden delingen (K9)
-    retNavn(m.navn, 'kort-navn'),
+    retNavn(m.navn, 'kort-navn', retLang(m)),
+    kunDansk(m) ? el('span', { class: 'voksen-dag-under', tekst: kunDansk(m) }) : null,
     el('span', { class: 'kort-aabn', 'aria-hidden': 'true' }, ikon('naeste'), el('span', { tekst: tx('Tryk igen') })),
     tidTekst(u),
     lynTekst(u));
@@ -329,6 +330,9 @@ function visLinkSkaerm(rest) {
 
 // ---------- Forsiden ----------
 
+// Favoritterne, børnene ser: dem, der står i en gruppe (på engelsk kun de oversatte, som resten af listerne)
+const visteFavoritter = (familie) => familie.favoritter.filter((id) => S.grupper.some((g) => g.retter.includes(id)));
+
 // En billedknap: et tryk åbner gruppen og siger navnet. Skærmen skifter først, så en stemme, der ikke kommer, ikke kan
 // holde navigationen tilbage. Tallerkenen er hvid på gruppens farve; billedet er pynt, for knappens navn står på den
 function gruppeKnap(id) {
@@ -371,14 +375,18 @@ function ugeBaand(data) {
         el('span', { class: 'uge-plade tom', 'aria-hidden': 'true' }),
         el('span', { class: 'sr-kun', tekst: dagNavn(d.i) + ': ' + (d.ret ? tx('retten kunne ikke hentes.') : tx('ingen ret.')) }));
     }
+    // aria-label kan kun have ét sprog: rettens navn vejer tungest. Dagen og mærket, man ser, er stadig på appens sprog
+    const lang = retLang(m);
+    const dagLang = lang && htmlLang();
     const b = el('button', {
-      type: 'button', class: 'knap uge-ret' + (iDag ? ' valgt' : ''), 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper),
-      'aria-label': iDag ? tx('I dag laver vi {navn}', { navn: m.navn }) : dagNavn(d.i) + ': ' + m.navn + '.' + (d.lavet ? ' ' + tx('Lavet.') : ''),
+      type: 'button', class: 'knap uge-ret' + (iDag ? ' valgt' : ''), lang, 'data-ret': m.id, 'data-gruppe': gruppeAf(m.id, S.grupper),
+      'aria-label': (iDag ? tx('I dag laver vi {navn}', { navn: m.navn }) : dagNavn(d.i) + ': ' + m.navn + '.' + (d.lavet ? ' ' + tx('Lavet.') : ''))
+        + (kunDansk(m) ? ' (' + kunDansk(m) + ')' : ''),
     },
-      iDag ? null : el('span', { class: 'uge-dagnavn', tekst: dagKort }),
+      iDag ? null : el('span', { class: 'uge-dagnavn', lang: dagLang, tekst: dagKort }),
       el('span', { class: 'uge-plade' }, billede(grafikRet(m.id), ''),
         d.lavet ? el('span', { class: 'uge-lavet', 'aria-hidden': 'true' }, ikon('tjek')) : null),
-      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', tekst: tx('I dag') }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
+      iDag ? el('span', { class: 'uge-tekst' }, el('span', { class: 'uge-naar', lang: dagLang, tekst: [tx('I dag'), kunDansk(m)].filter(Boolean).join(' · ') }), el('span', { class: 'uge-navn', tekst: kortNavn(m.navn) })) : null,
       iDag && Object.hasOwn(DYR, d.af) ? billede(grafikDyr(d.af), '', 'uge-dyr') : null);
     if (iDag) valgt = b;
     b.addEventListener('click', klik(() => tryk(b, m.id)));
@@ -449,7 +457,7 @@ function forside() {
   // en nyere udgave: den findes, men kan ikke læses her
   const ingenPlan = plan && !plan.laast && !uge ? el('p', { class: 'forside-uge-tom', id: 'forside-uge-tom', tekst: tx('Ingen ugeplan endnu') }) : null;
   if (ingenPlan) voksne.setAttribute('aria-describedby', 'forside-uge-tom');
-  const bund = harRetter ? el('div', { class: 'forside-voksen' }, familie.favoritter.length ? favoritKnap() : null, voksne, ingenPlan) : null;
+  const bund = harRetter ? el('div', { class: 'forside-voksen' }, visteFavoritter(familie).length ? favoritKnap() : null, voksne, ingenPlan) : null;
   // Timeren og ugebåndet i én beholder: over hinanden, på skærme på langs ved siden af hinanden (app.css, review U6)
   const nu = el('div', { class: 'forside-nu' }, el('div', { class: 'forside-timer' }, timerPille()), uge ? ugeBaand(uge) : null);
   // Røsts licens kræver, at man får at vide, at stemmen er en computerstemme, før den taler (sikkerhedsreview 20-10).
@@ -478,7 +486,7 @@ function gruppeSkaerm(id) {
         knap(tx('Genindlæs siden'), { klasse: 'primaer', ikonNavn: 'igen', onclick: () => location.reload() }), tilForsiden()),
     });
   }
-  const retter = gruppeRetter(id, S.grupper, familie ? familie.favoritter : []);
+  const retter = gruppeRetter(id, S.grupper, familie ? visteFavoritter(familie) : []);
   if (!retter) return statusSkaerm({ titel: tx('Den gruppe findes ikke'), tekst: tx('Måske er den blevet omdøbt. Vælg en gruppe på forsiden.'), handling: tilForsiden() });
   if (!retter.length) return statusSkaerm({ titel: tx('Der er ingen favoritter endnu'), tekst: tx('Når en ret er færdig, kan I trykke på hjertet. Så står den her.'), handling: tilForsiden() });
   const fejlede = [];
@@ -607,20 +615,21 @@ function retSkaerm(m) {
     ? ledLinje('p', { class: 'meta' }, [el('span', { class: 'skaleret', tekst: tx('Til {portioner}', { portioner: portionerTekst(sk.n) }) }), tid])
     : (m.portioner || tid ? ledLinje('p', { class: 'meta' }, [m.portioner, tid]) : null);
   const linjer = m.ingredienser.map((x, i) => (sk ? skaleretIngrediens(m, i, sk.faktor) : { maengde: x.maengde, navn: x.navn, tekst: x.tekst, skaleret: false }));
-  // Linjerne til den voksne under titlen: at retten er med mere grønt, og hvad mængderne er regnet om til
-  const noter = [...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer, { billeder: m.trin.some((t) => t.brug.length > 0) }) : [])];
+  // Linjerne til den voksne under titlen: at retten kun findes på dansk (i den engelske app), at den er med mere grønt, og
+  // hvad mængderne er regnet om til
+  const noter = [...(kunDansk(m) ? [kunDansk(m)] : []), ...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer, { billeder: m.trin.some((t) => t.brug.length > 0) }) : [])];
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
-    const b = el('button', { type: 'button', class: 'ingr', 'aria-label': l.tekst },
+    const b = el('button', { type: 'button', class: 'ingr', lang: retLang(m), 'aria-label': l.tekst },
       x.ikon ? billede(grafikIngrediens(x.ikon), '', 'ingr-ikon') : null,
       l.maengde ? el('span', { class: 'ingr-maengde' + (l.skaleret ? ' skaleret' : ''), tekst: l.maengde }) : null,
       // Navnet bøjes med mængden («1 gulerod», «2 gulerødder»), som i printet: begge fra skaleretIngrediens. Lange ord får
       // bløde bindestreger, så den smalle kolonne ikke deler dem midt i ordet uden tegn (review V1), og et tal hænger sammen med
       // ordet efter («80 g», «15 %», «1 tsk», review V10). Knappens aria-label og stemmen (l.tekst) har ingen af delene
       el('span', { class: 'ingr-navn', tekst: medBloede(holdSammen(l.navn)) }));
-    // Røst har kun lyd til opskriftens egne mængder: en skaleret linje siges af iPad-stemmen (js/replikker.js)
+    // Røst har kun lyd til opskriftens egne mængder: en skaleret linje siges af iPad-stemmen (js/replikker.js) på rettens sprog
     b.addEventListener('click', klik(() => (l.skaleret
-      ? Tale.sig(R.ingrediensSkaleret(l.tekst), { knap: b })
+      ? Tale.sig(R.ingrediensSkaleret(l.tekst, m.sprog), { knap: b })
       : Tale.sig(R.ingrediens(m, i), { knap: b }))));
     return el('li', {}, b);
   });
@@ -665,7 +674,7 @@ function retSkaerm(m) {
         el('div', { class: 'ret-billede' }, billede(grafikRet(m.id), '')),
         el('div', { class: 'ret-titel' },
           // Som på kortene: intet kort stykke alene til sidst, og skærmlæseren får navnet uden delingen (review V11 og K9)
-          el('h1', { tabindex: '-1' }, retNavn(m.navn, 'titel-navn')),
+          el('h1', { tabindex: '-1' }, retNavn(m.navn, 'titel-navn', retLang(m))),
           hoejttaler),
         meta,
         noter.length ? el('div', { class: 'voksen-linjer' }, noter.map((t) => el('p', { class: 'voksen-linje', tekst: t }))) : null),
@@ -823,15 +832,17 @@ function timerBlok(m, t) {
 // til opskriftens. Et interval i noten («5-10 min.») brydes ikke ved bindestregen (review V15)
 function voksenBoks(m, t, skala) {
   if (!t.note && !t.goer.length && !skala) return null;
-  const hvem = el('span', { class: 'note-hvem', tekst: tx('Til den voksne: ') });
-  if (!t.goer.length && !skala) return el('p', { class: 'note' }, hvem, udeltInterval(t.note));
+  // Rettens egne tekster er danske på en ret, der kun findes på dansk (retLang); resten følger appen
+  const lang = retLang(m);
+  const hvem = el('span', { class: 'note-hvem', lang: lang && htmlLang(), tekst: tx('Til den voksne: ') });
+  if (!t.goer.length && !skala) return el('p', { class: 'note', lang }, hvem, udeltInterval(t.note));
   const linjer = [
-    skala ? [tx('Billederne viser mængden til {portioner}. Teksten er skrevet til {n}.', { portioner: portionerTekst(skala.n), n: m.uge.portioner })] : null,
-    t.note ? udeltInterval(t.note) : null,
+    skala ? { x: [tx('Billederne viser mængden til {portioner}. Teksten er skrevet til {n}.', { portioner: portionerTekst(skala.n), n: m.uge.portioner })], lang: null } : null,
+    t.note ? { x: udeltInterval(t.note), lang } : null,
   ].filter(Boolean);
   return el('div', { class: 'note voksen-boks' + (linjer.length ? '' : ' kun-goer') },
-    el('div', { class: 'voksen-noter' }, (linjer.length ? linjer : ['']).map((x, i) => el('p', {}, i ? null : hvem, x))),
-    t.goer.length ? el('ul', { class: 'goer', role: 'list' }, t.goer.map((x) => el('li', {}, udeltInterval(x)))) : null);
+    el('div', { class: 'voksen-noter' }, (linjer.length ? linjer : [{ x: '', lang: null }]).map((l, i) => el('p', { lang: l.lang }, i ? null : hvem, l.x))),
+    t.goer.length ? el('ul', { class: 'goer', role: 'list', lang }, t.goer.map((x) => el('li', {}, udeltInterval(x)))) : null);
 }
 
 function trinSkaerm(m, nr) {
@@ -853,8 +864,8 @@ function trinSkaerm(m, nr) {
     : null;
 
   // Med «brug» er symbolerne knapper med mængden, ellers trinnets ikoner som før
-  const aabn = (l, b) => Trinkort.aabnKort(l, b, { skaerm, bagved, laesOp: (k) => sigLinje(m, l, k), stop: () => Tale.stop() });
-  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn) : t.ikoner.length
+  const aabn = (l, b) => Trinkort.aabnKort(l, b, { skaerm, bagved, lang: retLang(m), laesOp: (k) => sigLinje(m, l, k), stop: () => Tale.stop() });
+  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn, retLang(m)) : t.ikoner.length
     ? el('ul', { class: 'trin-ikoner', 'aria-label': tx('Det skal bruges') },
       t.ikoner.map((ik) => el('li', {}, billede(grafikIngrediens(ik), INGREDIENSER[ik] ? tx(INGREDIENSER[ik]) : ik))))
     : null;
@@ -885,8 +896,8 @@ function trinSkaerm(m, nr) {
       advarsel,
       Trinkort.sceneBillede(t, linjer),
       el('div', { class: 'trin-tekst' },
-        el('h1', { id: 'trin-tekst', tabindex: '-1', tekst: t.tekst }),
-        sker ? el('p', { class: 'sker', tekst: sker.tekst }) : null,
+        el('h1', { id: 'trin-tekst', tabindex: '-1', lang: retLang(m), tekst: t.tekst }),
+        sker ? el('p', { class: 'sker', lang: retLang(m), tekst: sker.tekst }) : null,
         ikoner,
         el('div', { class: 'trin-knapper' }, laesOp, t.timerSek ? timerBlok(m, t) : null),
         bred ? null : boks),
@@ -992,11 +1003,47 @@ function vis() {
     else if (m instanceof Error) skaerm = fejlSkaermRet(r.id, m);
     // «/groen» i adressen vælger retten med mere grønt; «/grund» grundretten, når ingen timer på retten står i den anden
     // udgave; ellers kontakten, en timer eller et link på retten (udgave()). «/grund» på en ret uden mere grønt er retten
-    else skaerm = retternesSkaerm(r, r.groen ? valgt(m, true) : udgave(m, r.grund));
+    else {
+      skaerm = retternesSkaerm(r, r.groen ? valgt(m, true) : udgave(m, r.grund));
+      if (r.side === 'ret' && m.proevIgen && location.hash !== S.vistHash) proevOversaettelse(m);
+    }
   }
   if (r.side !== 'gruppe' && r.side !== 'soeg') S.valgtKort = null;
   visSkaerm(skaerm);
   gendanPlads();
+}
+
+// Retten er åbnet på dansk, fordi oversættelsen ikke kunne hentes (proevIgen i js/data.js): prøv igen, hver gang den åbnes, og
+// tegn den om, når oversættelsen er her. Er barnet gået i gang med trinene imens, venter det til næste gang, så skærmen og
+// stemmen ikke skifter sprog midt i retten
+async function proevOversaettelse(m) {
+  const sp = sprog();
+  const ny = await hentRet(m.id, sp).catch(() => null);
+  if (!ny || ny.proevIgen || sp !== sprog() || S.retter.get(m.id) !== m) return;
+  const r = rute();
+  const her = r.id === m.id;
+  if (her && (r.side === 'trin' || r.side === 'faerdig')) return;
+  S.retter.set(m.id, ny);
+  // Er adressen lige skiftet, tegner hashchange skærmen
+  if (her && r.side === 'ret' && location.hash === S.vistHash) tegnPaaStedet();
+}
+
+// Tegner den åbne ret om uden at flytte noget for den, der er i gang med den (review M2, 26-12): fokus bliver på den samme
+// knap, og ingrediensen med fokus, ellers den øverste, man kan se, bliver på samme sted på skærmen. Pladsen måles før og
+// efter: linjen «Kun på dansk» er væk, så ingredienserne er rykket, og browserens eget rulleanker kender ikke de nye elementer.
+// Er der ikke rullet, bliver retten stående øverst
+function tegnPaaStedet() {
+  const dele = () => [...rod.querySelectorAll('h1, button')];
+  const top = (e) => e.getBoundingClientRect().top;
+  const ses = (e) => Boolean(e) && e.classList.contains('ingr') && top(e) >= 0 && top(e) < window.innerHeight;
+  const foer = dele();
+  const fokus = foer.indexOf(document.activeElement);
+  const anker = window.scrollY > 0 ? (ses(foer[fokus]) ? fokus : foer.findIndex(ses)) : -1;
+  const plads = anker < 0 ? 0 : top(foer[anker]);
+  vis();
+  const efter = dele();
+  if (efter[anker]) window.scrollTo(0, window.scrollY + top(efter[anker]) - plads);
+  efter[fokus]?.focus({ preventScroll: true });
 }
 
 // Tilbage fra en ret: skærmen, retten blev åbnet fra, står, hvor den stod, og fokus er på kortet. Én gang: bagefter gælder

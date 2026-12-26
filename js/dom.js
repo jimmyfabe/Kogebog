@@ -31,10 +31,10 @@ export function attr(e, k, v) {
 
 // Rettens navn delt til skærmen (kortNavn i js/tekst.js: bløde bindestreger og et hårdt mellemrum før et kort sidste ord)
 // og hele til skærmlæseren, som ellers får elementets navn med dem (review K9, 17-11: 97 af 255 kort). Den viste tekst er
-// aria-hidden, og navnet står helt i en skjult .sr-kun lige efter. Bruges på kortene og i rettens titel
-export const retNavn = (navn, klasse) => [
-  el('span', { class: klasse, 'aria-hidden': 'true', tekst: kortNavn(navn) }),
-  el('span', { class: 'sr-kun', tekst: utenBloede(navn).replace(/\u00a0/g, ' ') }),
+// aria-hidden, og navnet står helt i en skjult .sr-kun lige efter. Bruges på kortene og i rettens titel. lang: retLang(m)
+export const retNavn = (navn, klasse, lang = null) => [
+  el('span', { class: klasse, lang, 'aria-hidden': 'true', tekst: kortNavn(navn) }),
+  el('span', { class: 'sr-kun', lang, tekst: utenBloede(navn).replace(/\u00a0/g, ' ') }),
 ];
 
 // En tekst, hvor et talinterval («5-10 min.», «1,5-2 dl») ikke brydes ved bindestregen (review V15, 17-11: «5-/10 min.» i
