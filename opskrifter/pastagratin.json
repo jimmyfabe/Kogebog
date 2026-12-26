@@ -28,8 +28,8 @@
     { "@type": "HowToStep", "text": "Læg kødet i gryden.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "Tænd ovnen på 220 °C varmluft først. Olie i en gryde ved høj varme. Timeren startes efter håndvasken." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter råt kød." } },
     { "@type": "HowToStep", "text": "Brun kødet, og del det i små stykker.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Den voksne rører og deler kødet med grydeskeen." } },
-    { "@type": "HowToStep", "text": "Hæld tomater og spinat i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tomat", "spinat"], "note": "Gryden er varm. Den voksne åbner dåserne: kanten er skarp. Spinaten kommer direkte fra frost." } },
-    { "@type": "HowToStep", "text": "Drys oregano, salt og peber i.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["krydderurt", "salt", "peber"], "note": "Gryden er varm: barnet drysser fra kanten." } },
+    { "@type": "HowToStep", "text": "Hæld tomater og spinat i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tomat", "spinat"], "note": "Gryden er varm. Den voksne åbner dåserne: kanten er skarp. Spinaten kommer direkte fra frost.", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Drys oregano, salt og peber i.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["krydderurt", "salt", "peber"], "note": "Gryden er varm: barnet drysser fra kanten.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Lad kødsovsen småkoge i 8 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 480, "note": "Rør af og til, til spinaten er tøet." } },
     { "@type": "HowToStep", "text": "Kom pastaen i vandet.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 480, "ikoner": ["spaghetti"], "note": "Kog den kun 8 min: den bliver færdig i ovnen. Rør lidt i starten." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra pastaen.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Den voksne hælder gennem dørslaget i vasken. Pas på dampen." } },
@@ -73,7 +73,7 @@
         { "i": 7, "@type": "HowToStep", "text": "Lad kødsovsen småkoge i 15 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 900, "note": "Rør af og til, så linserne ikke sætter sig. De skal være helt bløde, og spinaten tøet." } }
       ],
       "nye_trin": [
-        { "efter": 6, "@type": "HowToStep", "text": "Hæld linser og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["linser", "vand"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten. Rør godt rundt, så linserne ikke sætter sig." } }
+        { "efter": 6, "@type": "HowToStep", "text": "Hæld linser og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["linser", "vand"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten. Rør godt rundt, så linserne ikke sætter sig.", "billede": "i-gryde" } }
       ],
       "pris_kr": 55,
       "groent_g": 1100

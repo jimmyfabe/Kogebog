@@ -19,10 +19,10 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk. Stil pærerne, yoghurten og mælken på køl i forvejen, så smoothien bliver kold." } },
     { "@type": "HowToStep", "text": "Skær pærerne i både.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["paere"], "note": "Skær kernehuset og stilken væk. Skrællen må gerne blive på, når pærerne er bløde." } },
-    { "@type": "HowToStep", "text": "Kom pærerne i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["paere"], "note": "Kanden står på bordet, og blenderens stik er ude. Knivene sidder i bunden: ingen fingre i kanden." } },
-    { "@type": "HowToStep", "text": "Hæld 2½ dl yoghurt i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["yoghurt"] } },
-    { "@type": "HowToStep", "text": "Hæld 1 dl mælk i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"] } },
-    { "@type": "HowToStep", "text": "Mål sukker og vaniljesukker i kanden.", "tumbi": { "verbum": "maale", "ikoner": ["sukker"], "note": "1 spsk sukker og 2 tsk vaniljesukker." } },
+    { "@type": "HowToStep", "text": "Kom pærerne i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["paere"], "note": "Kanden står på bordet, og blenderens stik er ude. Knivene sidder i bunden: ingen fingre i kanden.", "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Hæld 2½ dl yoghurt i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["yoghurt"], "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Hæld 1 dl mælk i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Mål sukker og vaniljesukker i kanden.", "tumbi": { "verbum": "maale", "ikoner": ["sukker"], "note": "1 spsk sukker og 2 tsk vaniljesukker.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Blend, til det hele er glat.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["paere", "yoghurt"], "note": "Sæt låget på, og hold hånden på det. Blend ca. 1 minut. Barnet står et skridt tilbage. Kun kolde ting i blenderen. Tag stikket ud, før nogen rører kanden." } },
     { "@type": "HowToStep", "text": "Hæld smoothien i glassene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
     { "@type": "HowToStep", "text": "Smag, og luk øjnene imens!", "tumbi": { "verbum": "smage", "note": "Drik den med det samme: pærer bliver hurtigt lidt brune." } }

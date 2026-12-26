@@ -30,7 +30,7 @@
     { "@type": "HowToStep", "text": "Hæld ærterne i vandet.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["aerter"], "note": "Direkte fra frost. Den voksne hælder: vandet koger og kan sprøjte." } },
     { "@type": "HowToStep", "text": "Kog spaghetti og ærter i 3 minutter mere.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180 } },
     { "@type": "HowToStep", "text": "Hæld vandet fra spaghettien.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti", "aerter"], "note": "Den voksne hælder gennem dørslaget i vasken. Pas på dampen." } },
-    { "@type": "HowToStep", "text": "Hæld spaghetti og ærter tilbage i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti", "aerter"], "note": "Den voksne hælder. Gryden er varm." } },
+    { "@type": "HowToStep", "text": "Hæld spaghetti og ærter tilbage i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti", "aerter"], "note": "Den voksne hælder. Gryden er varm.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Vend tun, majs, tomater og creme fraiche i.", "tumbi": { "verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tun", "majs", "tomat", "yoghurt"], "note": "Lav varme. Den voksne åbner dåserne: kanten er skarp. Den voksne vender, til det hele er lunt." } },
     { "@type": "HowToStep", "text": "Smag til med salt og peber.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "note": "Pust på skeen først." } }
   ],

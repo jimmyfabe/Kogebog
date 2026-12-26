@@ -31,9 +31,9 @@
     {"@type": "HowToStep", "text": "Læg kødet på panden.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "1 spsk olie i en stor pande ved høj varme. Timeren startes efter håndvasken."}},
     {"@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": {"verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde."}},
     {"@type": "HowToStep", "text": "Brun kødet, og del det i små stykker.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Den voksne rører og deler kødet med grydeskeen."}},
-    {"@type": "HowToStep", "text": "Hæld majs og gulerødder på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["majs", "gulerod"], "note": "Den voksne hælder: fedtet kan sprøjte."}},
+    {"@type": "HowToStep", "text": "Hæld majs og gulerødder på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["majs", "gulerod"], "note": "Den voksne hælder: fedtet kan sprøjte.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Steg det hele i 2 minutter.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 120}},
-    {"@type": "HowToStep", "text": "Ryst sovsen, og hæld den på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja", "honning"], "note": "Den voksne hælder."}},
+    {"@type": "HowToStep", "text": "Ryst sovsen, og hæld den på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja", "honning"], "note": "Den voksne hælder.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Lad det boble i 1 minut.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 60, "note": "Kødet skal være gennemstegt uden noget lyserødt. Hæld fyldet i en skål."}},
     {"@type": "HowToStep", "text": "Fyld et salatblad med ris og kylling.", "tumbi": {"verbum": "pynte", "ikoner": ["ris", "kaal"], "note": "Ved bordet fylder hver sine egne både. Lad fyldet køle lidt først."}},
     {"@type": "HowToStep", "text": "Fold bladet om, og spis med hænderne.", "tumbi": {"verbum": "pakke-ind", "note": "Det drypper lidt: hav en serviet klar."}}

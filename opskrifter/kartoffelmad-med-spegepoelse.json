@@ -22,7 +22,7 @@
   "tool": ["gryde med låg", "si", "skål", "gaffel", "smørekniv", "saks", "kniv", "skærebræt", "madkasser"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
-    { "@type": "HowToStep", "text": "Læg kartoflerne i en gryde med koldt vand.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel"], "note": "Skrub dem først. Vandet skal lige dække dem. Har I kolde, kogte kartofler fra i går, så spring frem til «Pil kartoflerne»." } },
+    { "@type": "HowToStep", "text": "Læg kartoflerne i en gryde med koldt vand.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel"], "note": "Skrub dem først. Vandet skal lige dække dem. Har I kolde, kogte kartofler fra i går, så spring frem til «Pil kartoflerne».", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog kartoflerne i 15 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 900, "note": "Fra vandet koger, med låg på. De er færdige, når en gaffel glider let ind." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra kartoflerne.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "note": "Pas på dampen." } },
     { "@type": "HowToStep", "text": "Lad kartoflerne køle helt af.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Gerne aftenen før: kolde kartofler fra køleskabet er nemmest." } },

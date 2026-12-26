@@ -18,9 +18,9 @@
   "tool": ["lille gryde", "grydeske", "skål", "gaffel", "ske", "bøtte med låg", "si", "isske", "4 skåle"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk." } },
-    { "@type": "HowToStep", "text": "Hæld de frosne bær i en lille gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["baer"], "note": "300 g. Gryden er kold endnu, så barnet kan selv." } },
+    { "@type": "HowToStep", "text": "Hæld de frosne bær i en lille gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["baer"], "note": "300 g. Gryden er kold endnu, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog bærrene i 1 minut.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 60, "ikoner": ["baer"], "note": "Varm dem op ved middel varme, og rør. Start timeren, når det bobler: frosne bær fra butikken skal boble i mindst 1 minut, før de spises kolde." } },
-    { "@type": "HowToStep", "text": "Hæld bærrene i en skål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["baer"], "note": "Den voksne hælder: bærrene er meget varme." } },
+    { "@type": "HowToStep", "text": "Hæld bærrene i en skål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["baer"], "note": "Den voksne hælder: bærrene er meget varme.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Lad bærrene køle af i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "I køleskabet. Den voksne mærker efter: de skal være kolde, før barnet moser dem." } },
     { "@type": "HowToStep", "text": "Mos bærrene med en gaffel.", "tumbi": { "verbum": "mose", "ikoner": ["baer"], "note": "Små stykker må gerne blive tilbage." } },
     { "@type": "HowToStep", "text": "Rør honningen i bærmosen.", "tumbi": { "verbum": "roere", "ikoner": ["honning"] } },

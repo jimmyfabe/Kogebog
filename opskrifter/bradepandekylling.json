@@ -24,7 +24,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Ryst kartofler og grønt med olie i en pose.", "tumbi": { "verbum": "roere", "ikoner": ["kartoffel", "gulerod", "olie"], "note": "Tænd ovnen på 210 °C varmluft først. Skyl kartofler og gulerødder: de skal ikke skrælles eller skæres. Rodfrugterne kommer direkte fra frost." } },
-    { "@type": "HowToStep", "text": "Hæld det hele ud i bradepanden.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel", "gulerod"] } },
+    { "@type": "HowToStep", "text": "Hæld det hele ud i bradepanden.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel", "gulerod"], "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Rør yoghurt og hvidløgspulver sammen.", "tumbi": { "verbum": "roere", "ikoner": ["yoghurt", "hvidloeg"], "note": "I en lille skål. Det er dip til maden. Stil den i køleskabet." } },
     { "@type": "HowToStep", "text": "Læg kyllingelårene oven på grøntsagerne.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Med skindet opad." } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde." } },

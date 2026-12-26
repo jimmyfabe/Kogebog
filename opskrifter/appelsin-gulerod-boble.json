@@ -17,11 +17,11 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Sæt appelsinjuice og danskvand på køl i god tid. Skyl gulerødderne. Har I 2 dl gulerodsjuice, kan den bruges i stedet for gulerødderne: så hældes den direkte i kanden sammen med appelsinjuicen, og I kan springe rivejernet, ventetiden og sien over." } },
     { "@type": "HowToStep", "text": "Riv gulerødderne fint.", "tumbi": { "verbum": "rive", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["gulerod"], "note": "Skræl dem først. Den voksne står for rivejernet." } },
-    { "@type": "HowToStep", "text": "Kom gulerødderne i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod"] } },
+    { "@type": "HowToStep", "text": "Kom gulerødderne i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Hæld appelsinjuicen over gulerødderne.", "tumbi": { "verbum": "haelde", "ikoner": ["appelsin"], "note": "5 dl." } },
     { "@type": "HowToStep", "text": "Lad det trække i 10 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 600, "note": "Så kommer gulerodens smag og farve ud i juicen." } },
-    { "@type": "HowToStep", "text": "Hæld saften gennem en si ned i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["appelsin"], "note": "Tryk med bagsiden af en ske, så al saften kommer med. De revne gulerødder kan bruges i en salat." } },
-    { "@type": "HowToStep", "text": "Hæld danskvanden langsomt i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["danskvand"], "note": "3 dl, og lige før I skal drikke, så boblerne ikke forsvinder. Rør kun en enkelt gang." } },
+    { "@type": "HowToStep", "text": "Hæld saften gennem en si ned i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["appelsin"], "note": "Tryk med bagsiden af en ske, så al saften kommer med. De revne gulerødder kan bruges i en salat.", "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Hæld danskvanden langsomt i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["danskvand"], "note": "3 dl, og lige før I skal drikke, så boblerne ikke forsvinder. Rør kun en enkelt gang.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Hæld boblerne i glassene.", "tumbi": { "verbum": "haelde", "note": "Hæld langsomt ned ad siden af glasset, så det ikke skummer over." } },
     { "@type": "HowToStep", "text": "Smag appelsin-gulerod-boblen!", "tumbi": { "verbum": "smage" } }
   ],

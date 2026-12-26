@@ -21,10 +21,10 @@
   "tool": ["gryde med låg, der kan tåle ovnen", "dl-mål", "køkkenvægt", "grydeske", "grydelapper", "kop", "teske", "spiseske", "4 skåle"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk." } },
-    { "@type": "HowToStep", "text": "Mål 3 dl vand i gryden.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "En gryde med låg, der kan tåle ovnen. Tænd ovnen på 125 °C varmluft (ca. 145 °C almindelig ovn)." } },
-    { "@type": "HowToStep", "text": "Hæld 180 g grødris i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["ris"], "note": "Gryden er kold endnu, så barnet kan selv." } },
+    { "@type": "HowToStep", "text": "Mål 3 dl vand i gryden.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "En gryde med låg, der kan tåle ovnen. Tænd ovnen på 125 °C varmluft (ca. 145 °C almindelig ovn).", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Hæld 180 g grødris i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["ris"], "note": "Gryden er kold endnu, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog ris og vand i to minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 120, "note": "Rør hele tiden. Start timeren, når det koger." } },
-    { "@type": "HowToStep", "text": "Hæld mælken i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["maelk"], "note": "1 l sødmælk. Gryden er varm, så den voksne hælder." } },
+    { "@type": "HowToStep", "text": "Hæld mælken i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["maelk"], "note": "1 l sødmælk. Gryden er varm, så den voksne hælder.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog grøden op, og rør i ti minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "Middel varme. Rør hele tiden i bunden, så grøden ikke brænder på." } },
     { "@type": "HowToStep", "text": "Sæt gryden i ovnen i 35 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 2100, "note": "Med låg på, 125 °C varmluft. Er grøden for tynd, så 10 minutter mere." } },
     { "@type": "HowToStep", "text": "Tag gryden ud af ovnen.", "tumbi": { "verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme", "note": "Gryden og låget er meget varme. Brug grydelapper." } },

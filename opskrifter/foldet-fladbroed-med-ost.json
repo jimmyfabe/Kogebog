@@ -37,7 +37,7 @@
     { "@type": "HowToStep", "text": "Rist dem i 2 minutter.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 120, "note": "Til undersiden er gylden." } },
     { "@type": "HowToStep", "text": "Vend dem, og rist 1½ minut mere.", "tumbi": { "verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 90, "note": "Osten skal være smeltet. Læg dem på fadet, og sluk for panden." } },
     { "@type": "HowToStep", "text": "Skær brødene i trekanter.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne skærer hvert brød i to eller tre stykker. Osten indeni er meget varm." } },
-    { "@type": "HowToStep", "text": "Læg stavene ved siden af på tallerkenen.", "tumbi": { "verbum": "pynte", "ikoner": ["gulerod", "agurk"], "note": "Barnet kan selv." } }
+    { "@type": "HowToStep", "text": "Læg stavene ved siden af på tallerkenen.", "tumbi": { "verbum": "pynte", "ikoner": ["gulerod", "agurk"], "note": "Barnet kan selv.", "billede": "paa-tallerken" } }
   ],
   "tumbi": {
     "id": "foldet-fladbroed-med-ost",

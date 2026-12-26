@@ -24,7 +24,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder fisk, gluten og mælk." } },
     { "@type": "HowToStep", "text": "Kog vand til spaghettien.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["vand"], "note": "3 l vand og 1 tsk salt i en stor gryde på en bagerste plade, med håndtagene ind. Med låg på koger det hurtigere." } },
-    { "@type": "HowToStep", "text": "Hæld fløde og spinat i en gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["flode", "spinat"], "note": "En mellemstor gryde med låg. Spinaten direkte fra frost. Gryden er kold endnu, så barnet kan selv." } },
+    { "@type": "HowToStep", "text": "Hæld fløde og spinat i en gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["flode", "spinat"], "note": "En mellemstor gryde med låg. Spinaten direkte fra frost. Gryden er kold endnu, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Lad spinaten smelte i fløden under låg.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 360, "note": "Middel varme. Rør af og til, til spinaten er tøet op." } },
     { "@type": "HowToStep", "text": "Læg laksen ned i sovsen.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "Direkte fra frost, ved siden af hinanden. Den voksne lægger stykkerne i: sovsen er varm." } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå fisk kan give maveonde." } },
@@ -33,7 +33,7 @@
     { "@type": "HowToStep", "text": "Skær citronen i både.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["citron"], "note": "Mens spaghettien koger. Skyl citronen først." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra spaghettien.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Når timeren ringer. Den voksne hælder gennem dørslaget i vasken. Pas på dampen." } },
     { "@type": "HowToStep", "text": "Del laksen i stykker med en gaffel.", "tumbi": { "verbum": "smuldre", "voksen": true, "voksen_hjaelp": "varme", "note": "I gryden. Laksen skal være lys og fast hele vejen igennem. Er den blank og mørk i midten, så 3-5 min mere med låg. Den voksne fisker skind og ben op." } },
-    { "@type": "HowToStep", "text": "Hæld spaghettien tilbage i den store gryde.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Den voksne hælder. Gryden er varm." } },
+    { "@type": "HowToStep", "text": "Hæld spaghettien tilbage i den store gryde.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Den voksne hælder. Gryden er varm.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Hæld laksesovsen over, og vend forsigtigt.", "tumbi": { "verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "note": "Den voksne vender, så laksen ikke går helt i stykker." } },
     { "@type": "HowToStep", "text": "Smag til med citron, salt og peber.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["citron", "salt", "peber"], "note": "Pres saften af to både over. Pust på skeen først. Resten af bådene kommer på bordet." } }
   ],

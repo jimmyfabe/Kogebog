@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Smuldr gæren ned i en stor skål.", "tumbi": { "verbum": "smuldre", "ikoner": ["gaer"], "note": "25 g gær er en halv pakke." } },
     { "@type": "HowToStep", "text": "Mål 2½ dl lunkent vand.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "Lunkent er som en finger i badevand: hverken koldt eller varmt." } },
     { "@type": "HowToStep", "text": "Hæld vand og ymer over gæren, og rør.", "tumbi": { "verbum": "roere", "ikoner": ["vand", "yoghurt", "gaer"], "note": "2 dl ymer. Rør, til gæren er opløst." } },
-    { "@type": "HowToStep", "text": "Hæld gulerod, havregryn, olie og salt i.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod", "havregryn", "olie", "salt"], "note": "2 dl havregryn, 1 spsk olie og 1 tsk salt." } },
+    { "@type": "HowToStep", "text": "Hæld gulerod, havregryn, olie og salt i.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod", "havregryn", "olie", "salt"], "note": "2 dl havregryn, 1 spsk olie og 1 tsk salt.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør fuldkornsmelet i.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "400 g fuldkornshvedemel eller durummel. Brug køkkenvægten." } },
     { "@type": "HowToStep", "text": "Rør hvedemelet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Ca. 300 g. Stop, når dejen slipper skålen. Den må gerne være lidt klistret." } },
     { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "note": "På bordet med lidt mel. Tryk, fold og drej." } },

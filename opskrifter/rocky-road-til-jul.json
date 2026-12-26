@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Del skumfiduserne i små stykker med fingrene.", "tumbi": { "verbum": "smuldre", "ikoner": ["sukker"], "note": "Kom dem i samme skål. Skumfiduser indeholder gelatine, ofte fra svin. Spiser I ikke svinekød, så tag flere rosiner i stedet." } },
     { "@type": "HowToStep", "text": "Hæld nødder og pebernødder i en frysepose.", "tumbi": { "verbum": "haelde", "ikoner": ["noedder", "pebernoedder"], "note": "Luk posen godt." } },
     { "@type": "HowToStep", "text": "Knus dem groft med kagerullen.", "tumbi": { "verbum": "kagerulle", "ikoner": ["noedder", "pebernoedder"], "note": "Små stykker, ikke pulver." } },
-    { "@type": "HowToStep", "text": "Hæld krummerne og rosinerne i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["noedder", "pebernoedder", "rosiner"] } },
+    { "@type": "HowToStep", "text": "Hæld krummerne og rosinerne i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["noedder", "pebernoedder", "rosiner"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Bræk chokoladen i stykker i en anden skål.", "tumbi": { "verbum": "smuldre", "ikoner": ["chokolade"], "note": "En skål, der tåler mikroovn. Læg bagepapir i formen." } },
     { "@type": "HowToStep", "text": "Smelt chokoladen i mikroovnen i korte ryk.", "tumbi": { "verbum": "smelte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["chokolade"], "note": "20-30 sekunder ad gangen, og rør imellem, til den lige er smeltet. Skålen bliver varm. Eller i en skål over en gryde med varmt vand." } },
     { "@type": "HowToStep", "text": "Lad chokoladen køle lidt af.", "tumbi": { "verbum": "vente", "timer_sek": 180, "note": "Chokoladen skal være lun, ikke varm, før barnet hælder og rører." } },

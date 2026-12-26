@@ -18,10 +18,10 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Læg melonen på køl i god tid. Skyl melonen, inden den skæres, og skyl limen. Isterningerne skal være lavet i forvejen, ellers springer I dem over." } },
     { "@type": "HowToStep", "text": "Skær melonen i stykker og limen over.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["vandmelon", "lime"], "note": "Skær skallen af melonen, og skær det røde i små stykker. Limen over på midten." } },
     { "@type": "HowToStep", "text": "Mos melonen i en stor skål.", "tumbi": { "verbum": "mose", "ikoner": ["vandmelon"], "note": "Med en kartoffelmoser eller en gaffel, til det hele er saft og små stykker." } },
-    { "@type": "HowToStep", "text": "Hæld mosen gennem en si ned i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["vandmelon"], "note": "Tryk med bagsiden af en ske, så al saften kommer med. Kernerne bliver i sien." } },
+    { "@type": "HowToStep", "text": "Hæld mosen gennem en si ned i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["vandmelon"], "note": "Tryk med bagsiden af en ske, så al saften kommer med. Kernerne bliver i sien.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Klem limen ud i kanden.", "tumbi": { "verbum": "klemme", "ikoner": ["lime"], "note": "Begge halvdele. Fisk kernerne op." } },
     { "@type": "HowToStep", "text": "Rør drikken godt rundt.", "tumbi": { "verbum": "roere", "note": "Med en lang ske." } },
-    { "@type": "HowToStep", "text": "Læg to isterninger i hvert glas.", "tumbi": { "verbum": "pynte", "ikoner": ["isterninger"] } },
+    { "@type": "HowToStep", "text": "Læg to isterninger i hvert glas.", "tumbi": { "verbum": "pynte", "ikoner": ["isterninger"], "billede": "i-glas" } },
     { "@type": "HowToStep", "text": "Hæld drikken i glassene.", "tumbi": { "verbum": "haelde" } },
     { "@type": "HowToStep", "text": "Smag vandmelon-køleren!", "tumbi": { "verbum": "smage", "note": "Melonens egen sødme er som regel nok. Er den ikke så sød, så rør 1 spsk sukker i." } }
   ],

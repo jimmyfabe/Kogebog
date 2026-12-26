@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Skær abrikoserne i små stykker.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["fersken"], "note": "50 g. En køkkensaks kan også bruges." } },
     { "@type": "HowToStep", "text": "Pisk skyr, honning og olie sammen.", "tumbi": { "verbum": "piske", "ikoner": ["yoghurt", "honning", "olie"], "note": "I den store skål: 2 dl skyr, 2 spsk honning og ½ dl olie." } },
     { "@type": "HowToStep", "text": "Rør æble og abrikos i.", "tumbi": { "verbum": "roere", "ikoner": ["aeble", "fersken"] } },
-    { "@type": "HowToStep", "text": "Hæld mel, bagepulver og salt i.", "tumbi": { "verbum": "haelde", "ikoner": ["mel", "bagepulver", "salt"], "note": "150 g hvedemel, 100 g grahamsmel, 2 tsk bagepulver og en knivspids salt." } },
+    { "@type": "HowToStep", "text": "Hæld mel, bagepulver og salt i.", "tumbi": { "verbum": "haelde", "ikoner": ["mel", "bagepulver", "salt"], "note": "150 g hvedemel, 100 g grahamsmel, 2 tsk bagepulver og en knivspids salt.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør forsigtigt, til melet er væk.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Ikke mere end det: så bliver muffinsene bløde." } },
     { "@type": "HowToStep", "text": "Rør æggene forsigtigt i.", "tumbi": { "verbum": "roere", "ikoner": ["aeg"], "note": "Slå æggene ud i en kop, og pisk dem let med en gaffel først. Så er det let at fiske skaller op, og de blander sig hurtigt." } },
     { "@type": "HowToStep", "text": "Fyld dejen i de 12 forme.", "tumbi": { "verbum": "haelde", "note": "Med to skeer. Fyld dem næsten op." } },

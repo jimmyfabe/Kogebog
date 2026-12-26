@@ -22,8 +22,8 @@
   "tool": ["køkkenvægt", "stor skål", "teske", "husholdningsfilm", "bageplade", "bagepapir", "lille skål", "ske", "smørekniv", "skarp kniv", "skærebræt", "dåse med låg"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
-    { "@type": "HowToStep", "text": "Mål 200 g mel i en stor skål.", "tumbi": { "verbum": "maale", "ikoner": ["mel"] } },
-    { "@type": "HowToStep", "text": "Hæld kokosmel, sukker og hjortetakssalt i.", "tumbi": { "verbum": "haelde", "ikoner": ["kokos", "sukker", "bagepulver"], "note": "100 g kokosmel og 100 g sukker. Den voksne måler ½ tsk hjortetakssalt: det lugter skarpt af ammoniak, så barnet skal ikke snuse til det. Det kan byttes med 1 tsk bagepulver." } },
+    { "@type": "HowToStep", "text": "Mål 200 g mel i en stor skål.", "tumbi": { "verbum": "maale", "ikoner": ["mel"], "billede": "maal-vaegt" } },
+    { "@type": "HowToStep", "text": "Hæld kokosmel, sukker og hjortetakssalt i.", "tumbi": { "verbum": "haelde", "ikoner": ["kokos", "sukker", "bagepulver"], "note": "100 g kokosmel og 100 g sukker. Den voksne måler ½ tsk hjortetakssalt: det lugter skarpt af ammoniak, så barnet skal ikke snuse til det. Det kan byttes med 1 tsk bagepulver.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt det bløde smør ind i melet.", "tumbi": { "verbum": "aelte", "ikoner": ["smoer"], "note": "200 g smør, der har stået fremme. Ælt, til dejen hænger sammen." } },
     { "@type": "HowToStep", "text": "Stil dejen i køleskabet i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Pakket ind i film. Tænd ovnen på 200 °C (almindelig ovn), når der er 10 minutter tilbage." } },
     { "@type": "HowToStep", "text": "Rul dejen til fire lange pølser.", "tumbi": { "verbum": "rulle", "note": "Del dejen i 4 stykker først. Læg pølserne på en bageplade med bagepapir med god afstand: de flyder lidt ud." } },

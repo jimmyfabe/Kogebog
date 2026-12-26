@@ -23,10 +23,10 @@
     { "@type": "HowToStep", "text": "Hæld sukkeret i citronsaften.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker"], "note": "1 dl." } },
     { "@type": "HowToStep", "text": "Rør i 2 minutter, til sukkeret er væk.", "tumbi": { "verbum": "roere", "timer_sek": 120, "ikoner": ["sukker", "citron"], "note": "Det er sukkerlagen, og den er lavet uden varme. Rør helt nede i bunden med en lang ske. Lidt sukker, der bliver tilbage, går væk, når vandet kommer i." } },
     { "@type": "HowToStep", "text": "Mos hindbærrene i en skål med en gaffel.", "tumbi": { "verbum": "mose", "ikoner": ["baer"], "note": "125 g, det er en lille bakke." } },
-    { "@type": "HowToStep", "text": "Hæld mosen gennem en si ned i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["baer"], "note": "Tryk mosen igennem med bagsiden af en ske. Kernerne bliver i sien." } },
-    { "@type": "HowToStep", "text": "Hæld det kolde vand i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["vand"], "note": "6 dl." } },
+    { "@type": "HowToStep", "text": "Hæld mosen gennem en si ned i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["baer"], "note": "Tryk mosen igennem med bagsiden af en ske. Kernerne bliver i sien.", "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Hæld det kolde vand i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["vand"], "note": "6 dl.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Rør limonaden godt rundt.", "tumbi": { "verbum": "roere" } },
-    { "@type": "HowToStep", "text": "Læg to isterninger i hvert glas.", "tumbi": { "verbum": "pynte", "ikoner": ["isterninger"] } },
+    { "@type": "HowToStep", "text": "Læg to isterninger i hvert glas.", "tumbi": { "verbum": "pynte", "ikoner": ["isterninger"], "billede": "i-glas" } },
     { "@type": "HowToStep", "text": "Hæld limonaden i glassene.", "tumbi": { "verbum": "haelde" } },
     { "@type": "HowToStep", "text": "Smag den lyserøde limonade!", "tumbi": { "verbum": "smage", "note": "For surt? Så rør lidt mere sukker i. For sødt? Så lidt mere koldt vand." } }
   ],

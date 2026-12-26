@@ -29,9 +29,9 @@
     {"@type": "HowToStep", "text": "Læg kødet på panden.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "1 spsk olie i en stor pande ved høj varme. Timeren startes efter håndvasken."}},
     {"@type": "HowToStep", "text": "Vask hænderne.", "tumbi": {"verbum": "vaske-haender", "note": "Med sæbe: efter råt kød."}},
     {"@type": "HowToStep", "text": "Brun kødet, og del det i små stykker.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Den voksne rører og deler kødet med grydeskeen."}},
-    {"@type": "HowToStep", "text": "Hæld ærterne på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["aerter"], "note": "Direkte fra frost. Den voksne hælder: fedtet kan sprøjte."}},
+    {"@type": "HowToStep", "text": "Hæld ærterne på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["aerter"], "note": "Direkte fra frost. Den voksne hælder: fedtet kan sprøjte.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Steg ærterne med i 3 minutter.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180}},
-    {"@type": "HowToStep", "text": "Hæld sovsen på panden, og rør rundt.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja"], "note": "Den voksne hælder."}},
+    {"@type": "HowToStep", "text": "Hæld sovsen på panden, og rør rundt.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja"], "note": "Den voksne hælder.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Lad det boble i 2 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 120, "note": "Til sovsen er tyk og blank. Kødet skal være gennemstegt uden noget lyserødt."}},
     {"@type": "HowToStep", "text": "Drys gulerødder og agurk på toppen.", "tumbi": {"verbum": "drysse", "ikoner": ["gulerod", "agurk"], "note": "Hver bygger sin egen skål: ris i bunden, så kød og grønt."}}
   ],

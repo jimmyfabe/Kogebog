@@ -20,8 +20,8 @@
   "tool": ["køkkenvægt", "skål", "skærebræt", "kniv", "kop", "gaffel", "pensel", "bageplade", "bagepapir", "rist"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
-    { "@type": "HowToStep", "text": "Mål 375 g mel i en skål.", "tumbi": { "verbum": "maale", "ikoner": ["mel"] } },
-    { "@type": "HowToStep", "text": "Hæld sukkeret i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker"], "note": "100 g sukker." } },
+    { "@type": "HowToStep", "text": "Mål 375 g mel i en skål.", "tumbi": { "verbum": "maale", "ikoner": ["mel"], "billede": "maal-vaegt" } },
+    { "@type": "HowToStep", "text": "Hæld sukkeret i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker"], "note": "100 g sukker.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Smuldr det kolde smør ud i melet.", "tumbi": { "verbum": "smuldre", "ikoner": ["smoer"], "note": "250 g smør, lige fra køleskabet. Gnid det mellem fingrene, til det ligner groft sand." } },
     { "@type": "HowToStep", "text": "Ælt dejen sammen med hænderne.", "tumbi": { "verbum": "aelte", "note": "Kun til den hænger sammen, så smørret ikke bliver for blødt." } },
     { "@type": "HowToStep", "text": "Stil dejen i køleskabet i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Pak den ind i film eller en pose." } },

@@ -18,10 +18,10 @@
   "tool": ["gryde", "målebæger", "spiseske", "grydeske", "4 kopper med hank"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk. Skumfiduser kan sætte sig fast i halsen: ikke til små søskende under ca. 3 år. Brug ren kakao fra bageafdelingen, ikke kakaopulver med sukker i. Tjek allergener på pakken med skumfiduser." } },
-    { "@type": "HowToStep", "text": "Mål kakao og sukker i gryden.", "tumbi": { "verbum": "maale", "ikoner": ["kakao", "sukker"], "note": "4 spsk af hver. Gryden er kold endnu, så barnet kan selv." } },
-    { "@type": "HowToStep", "text": "Hæld lidt mælk i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "note": "1 dl af mælken." } },
+    { "@type": "HowToStep", "text": "Mål kakao og sukker i gryden.", "tumbi": { "verbum": "maale", "ikoner": ["kakao", "sukker"], "note": "4 spsk af hver. Gryden er kold endnu, så barnet kan selv.", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Hæld lidt mælk i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "note": "1 dl af mælken.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Rør, til der ikke er flere klumper.", "tumbi": { "verbum": "roere", "ikoner": ["kakao", "maelk"], "note": "Kakaoen skal røres ud i lidt mælk først, så bliver den glat." } },
-    { "@type": "HowToStep", "text": "Hæld resten af mælken i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "note": "7 dl. Rør rundt." } },
+    { "@type": "HowToStep", "text": "Hæld resten af mælken i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "note": "7 dl. Rør rundt.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Varm kakaoen, til den damper.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["maelk"], "note": "Ved middel varme, og rør i bunden med en grydeske. Den må ikke koge: tag gryden af varmen, når den damper." } },
     { "@type": "HowToStep", "text": "Hæld kakaoen i kopperne.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "note": "Den voksne hælder: kakaoen er varm." } },
     { "@type": "HowToStep", "text": "Vent, til kakaoen er lun.", "tumbi": { "verbum": "vente", "timer_sek": 600, "note": "Kopperne bliver hos den voksne. Barnet får først kakaoen, når den er lun. Mærk efter først, og vent lidt længere, hvis den stadig er varm." } },

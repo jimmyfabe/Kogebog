@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Smelt smør og chokolade i en gryde.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["smoer", "chokolade"], "note": "Lav varme, og rør hele tiden. Tænd ovnen på 160 °C varmluft (175 °C almindelig ovn)." } },
     { "@type": "HowToStep", "text": "Lad chokoladen køle lidt af.", "tumbi": { "verbum": "vente", "timer_sek": 300, "note": "Er den for varm, bliver æggene kogte, når den kommer i." } },
     { "@type": "HowToStep", "text": "Mål 1,5 dl sukker.", "tumbi": { "verbum": "maale", "ikoner": ["sukker"], "note": "Hæld det i en stor skål." } },
-    { "@type": "HowToStep", "text": "Pisk æggene og sukkeret sammen.", "tumbi": { "verbum": "piske", "ikoner": ["aeg"], "note": "Slå æggene ud i en kop først, så er det let at fiske skaller op. Pisk, til det er lyst." } },
+    { "@type": "HowToStep", "text": "Pisk æggene og sukkeret sammen.", "tumbi": { "verbum": "piske", "ikoner": ["aeg", "sukker"], "note": "Slå æggene ud i en kop først, så er det let at fiske skaller op. Pisk, til det er lyst." } },
     { "@type": "HowToStep", "text": "Vask hænderne igen.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt æg på fingrene." } },
     { "@type": "HowToStep", "text": "Rør chokoladen i.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["chokolade"], "note": "Den voksne hælder fra gryden, og barnet rører." } },
     { "@type": "HowToStep", "text": "Mål 1 dl mel.", "tumbi": { "verbum": "maale", "ikoner": ["mel"] } },

@@ -3009,11 +3009,11 @@ test('v21: hver note i eksempelretterne og kødsovsen står på trinnet uden et 
 });
 
 test('v21: et trin uden de nye felter er som før: ikoner, noten under teksten og ingen knapper', async () => {
-  await paaTrin('pandekager', 3);
+  await paaTrin('pandekager', 5);
   assert.equal(symboler().length, 0);
   for (const k of ['.sker', '.kar-ting', '.voksen-boks', '.med-goer', '.ting-kort']) assert.equal(rod.querySelector(k), null, k);
   assert.ok(rod.querySelector('.trin-ikoner img'));
-  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.svg');
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-piske.svg');
 });
 
 test('v21: skrald i felterne giver trinnet, som det var, og ikke en fejlskærm', async () => {

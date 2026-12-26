@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Rør den kolde mælk i.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["maelk"], "note": "1 dl. Grøden er stadig meget varm. Med mælken bliver den hurtigere lun." } },
     { "@type": "HowToStep", "text": "Lad grøden køle, til den er lun.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Er grøden for varm, dør gæren. Den skal føles lun på en finger, ikke varm." } },
     { "@type": "HowToStep", "text": "Smuldr gæren ned i grøden, og rør.", "tumbi": { "verbum": "smuldre", "ikoner": ["gaer"], "note": "25 g, en halv pakke. Rør, til gæren er væk." } },
-    { "@type": "HowToStep", "text": "Hæld salt, olie og grahamsmel i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "olie", "mel"], "note": "1 tsk salt, 1 spsk olie og 100 g grahamsmel." } },
+    { "@type": "HowToStep", "text": "Hæld salt, olie og grahamsmel i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "olie", "mel"], "note": "1 tsk salt, 1 spsk olie og 100 g grahamsmel.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør hvedemelet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Ca. 350 g. Dejen er klistret, og sådan skal den være." } },
     { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "note": "Med lidt mel på bordet og på hænderne." } },
     { "@type": "HowToStep", "text": "Lad dejen hæve i 45 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 2700, "note": "I skålen under et viskestykke et lunt sted." } },

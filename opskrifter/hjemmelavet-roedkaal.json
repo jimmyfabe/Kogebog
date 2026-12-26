@@ -25,13 +25,13 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Rødkålen kan laves dagene før og holder sig i køleskabet. Den indeholder mælk (smør)." } },
     { "@type": "HowToStep", "text": "Snit rødkålen i fine strimler.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["kaal"], "note": "Fjern de yderste blade og stokken først." } },
-    { "@type": "HowToStep", "text": "Hæld kålen i den kolde gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["kaal"], "note": "En stor gryde med låg. Den er kold, så barnet kan selv." } },
+    { "@type": "HowToStep", "text": "Hæld kålen i den kolde gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["kaal"], "note": "En stor gryde med låg. Den er kold, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Mål sukker, eddike og ribsgelé.", "tumbi": { "verbum": "maale", "ikoner": ["sukker", "eddike", "syltetoej"], "note": "3 spsk af hver. Med lagereddike kun 2 spsk: den er stærkere." } },
     { "@type": "HowToStep", "text": "Hæld det hele over kålen.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker", "eddike", "syltetoej"] } },
     { "@type": "HowToStep", "text": "Drys salt og peber over kålen.", "tumbi": { "verbum": "drysse", "ikoner": ["salt", "peber"], "note": "1 tsk groft salt og en knivspids peber." } },
     { "@type": "HowToStep", "text": "Riv skallen af appelsinen, og skær den over.", "tumbi": { "verbum": "rive", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["appelsin"], "note": "Riv skallen fint direkte ned i gryden, kun det orange: det hvide er bittert." } },
     { "@type": "HowToStep", "text": "Pres saften ud over kålen.", "tumbi": { "verbum": "haelde", "ikoner": ["appelsin"], "note": "Med hænderne eller en citronpresser. Fisk kernerne op." } },
-    { "@type": "HowToStep", "text": "Læg laurbærblade, kanel og smør i gryden.", "tumbi": { "verbum": "pynte", "ikoner": ["krydderi", "smoer"] } },
+    { "@type": "HowToStep", "text": "Læg laurbærblade, kanel og smør i gryden.", "tumbi": { "verbum": "pynte", "ikoner": ["krydderi", "smoer"], "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog kålen under låg i 45 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 2700, "note": "Tænd først nu, ved svag varme. Rør af og til, og hæld lidt vand i, hvis den brænder på. Fisk laurbærblade og kanelstang op til sidst." } },
     { "@type": "HowToStep", "text": "Smag på rødkålen.", "tumbi": { "verbum": "smage", "note": "Pust først. Smag til med mere sukker, eddike eller salt." } }
   ],

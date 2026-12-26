@@ -20,7 +20,7 @@
     { "@type": "HowToStep", "text": "Bræk chokoladen i stykker i en frysepose.", "tumbi": { "verbum": "smuldre", "ikoner": ["chokolade"], "note": "100 g. Luk posen godt." } },
     { "@type": "HowToStep", "text": "Knus chokoladen med kagerullen.", "tumbi": { "verbum": "kagerulle", "ikoner": ["chokolade"], "note": "Bank forsigtigt på posen, til stykkerne er små som ærter." } },
     { "@type": "HowToStep", "text": "Pisk fløden til let skum i en stor skål.", "tumbi": { "verbum": "piske", "ikoner": ["flode"], "note": "5 dl. Med elpisker. Stop, når skummet lige kan stå: for stift skum bliver til smør." } },
-    { "@type": "HowToStep", "text": "Hæld den kondenserede mælk i en anden skål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["maelk"], "note": "Den voksne åbner dåsen: kanten er skarp. Den voksne skraber også dåsen ren med en dejskraber." } },
+    { "@type": "HowToStep", "text": "Hæld den kondenserede mælk i en anden skål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["maelk"], "note": "Den voksne åbner dåsen: kanten er skarp. Den voksne skraber også dåsen ren med en dejskraber.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør vaniljesukkeret i mælken.", "tumbi": { "verbum": "roere", "ikoner": ["sukker"], "note": "2 tsk." } },
     { "@type": "HowToStep", "text": "Vend flødeskummet forsigtigt i mælken.", "tumbi": { "verbum": "roere", "ikoner": ["flode"], "note": "Lidt ad gangen, med en dejskraber. Rør ikke for meget: luften i skummet gør isen blød." } },
     { "@type": "HowToStep", "text": "Rør det meste af chokoladen i.", "tumbi": { "verbum": "roere", "ikoner": ["chokolade"], "note": "Gem en håndfuld til toppen." } },

@@ -22,8 +22,8 @@
   "tool": ["stor pande med låg (ca. 28 cm)", "dåseåbner", "grydeske"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder gluten og mælk. Tjek gnocchi-posen for æg." } },
-    { "@type": "HowToStep", "text": "Hæld olie, tomater og vand på en kold pande.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["olie", "tomat", "vand"], "note": "En stor, dyb pande med låg. 1 dl vand: så er der sovs nok til, at gnocchierne kan koge i den. Den voksne åbner dåserne: kanten er skarp. Panden er ikke tændt endnu." } },
-    { "@type": "HowToStep", "text": "Kom spinatklumperne på panden.", "tumbi": { "verbum": "haelde", "ikoner": ["spinat"], "note": "Direkte fra frost." } },
+    { "@type": "HowToStep", "text": "Hæld olie, tomater og vand på en kold pande.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["olie", "tomat", "vand"], "note": "En stor, dyb pande med låg. 1 dl vand: så er der sovs nok til, at gnocchierne kan koge i den. Den voksne åbner dåserne: kanten er skarp. Panden er ikke tændt endnu.", "billede": "i-pande" } },
+    { "@type": "HowToStep", "text": "Kom spinatklumperne på panden.", "tumbi": { "verbum": "haelde", "ikoner": ["spinat"], "note": "Direkte fra frost.", "billede": "i-pande" } },
     { "@type": "HowToStep", "text": "Drys hvidløgspulver og salt over.", "tumbi": { "verbum": "drysse", "ikoner": ["hvidloeg", "salt"] } },
     { "@type": "HowToStep", "text": "Lad sovsen småkoge under låg i 6 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 360, "note": "Middel varme. Rør af og til, til spinaten er tøet og rørt ud i sovsen." } },
     { "@type": "HowToStep", "text": "Hæld gnocchierne i sovsen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["kartoffel"], "note": "Direkte fra posen. Panden er varm: den voksne hælder, og barnet vender dem forsigtigt med grydeskeen." } },

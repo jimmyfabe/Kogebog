@@ -29,7 +29,7 @@
     { "@type": "HowToStep", "text": "Kom nudlerne i gryden.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 240, "ikoner": ["spaghetti"], "note": "Kog som anvist på posen. Grøntsagerne koger med." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra nudlerne.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "note": "Gennem dørslaget i vasken. Dampen er meget varm: barnet står på afstand." } },
     { "@type": "HowToStep", "text": "Vend nudlerne med soja.", "tumbi": { "verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja"], "note": "1 spsk soja. Tilbage i gryden. Vend med en tang." } },
-    { "@type": "HowToStep", "text": "Læg gyoza, nudler og agurk på tallerkenen.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["gyoza", "spaghetti", "agurk"], "note": "Sovsen fra posen er salt: dyp kun lidt, eller spring den over. De er meget varme indeni: skær dem over for de mindste, og lad dem køle lidt." } }
+    { "@type": "HowToStep", "text": "Læg gyoza, nudler og agurk på tallerkenen.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["gyoza", "spaghetti", "agurk"], "note": "Sovsen fra posen er salt: dyp kun lidt, eller spring den over. De er meget varme indeni: skær dem over for de mindste, og lad dem køle lidt.", "billede": "paa-tallerken" } }
   ],
   "tumbi": {
     "id": "gyoza-med-noedler-og-groent",

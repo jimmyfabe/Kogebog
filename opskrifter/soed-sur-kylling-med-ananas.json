@@ -32,9 +32,9 @@
     {"@type": "HowToStep", "text": "Læg kyllingen på panden.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "1 spsk olie i en stor pande ved høj varme. Timeren startes efter håndvasken."}},
     {"@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": {"verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde. Vask også skærebrættet og kniven."}},
     {"@type": "HowToStep", "text": "Steg kyllingen i 5 minutter.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Den voksne rører, til kyllingen er hvid udenpå."}},
-    {"@type": "HowToStep", "text": "Kom peberfrugterne på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["peberfrugt"], "note": "Den voksne hælder: olien kan sprøjte."}},
+    {"@type": "HowToStep", "text": "Kom peberfrugterne på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["peberfrugt"], "note": "Den voksne hælder: olien kan sprøjte.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Steg det hele i 3 minutter mere.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180}},
-    {"@type": "HowToStep", "text": "Hæld sovsen og ananassen på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ketchup", "ananas"], "note": "Den voksne hælder: det kan sprøjte."}},
+    {"@type": "HowToStep", "text": "Hæld sovsen og ananassen på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ketchup", "ananas"], "note": "Den voksne hælder: det kan sprøjte.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Lad det småkoge i 3 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180, "note": "Rør af og til, til sovsen er tyk og blank. Melet skal koge med i alle 3 minutter. Den voksne skærer et stykke kylling over: det skal være hvidt hele vejen igennem."}},
     {"@type": "HowToStep", "text": "Smag på sovsen.", "tumbi": {"verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "note": "Pust på skeen først. Server med risene."}}
   ],

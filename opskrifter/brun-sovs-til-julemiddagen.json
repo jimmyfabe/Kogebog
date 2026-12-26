@@ -22,8 +22,8 @@
   "tool": ["gryde", "målebæger", "spiseske", "glas med låg", "piskeris", "teske", "sovseskål"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Sovsen laves, mens stegen hviler, og tager ca. 15 min. Retten indeholder gluten (hvedemel) og mælk (fløde). Nogle fonde indeholder selleri: tjek pakken." } },
-    { "@type": "HowToStep", "text": "Mål 4 dl vand i en gryde.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "Har I sky fra stegen, hælder den voksne den gennem en si og skummer fedtet af. Brug skyen i stedet for noget af vandet." } },
-    { "@type": "HowToStep", "text": "Mål fonden i gryden.", "tumbi": { "verbum": "maale", "ikoner": ["bouillon"], "note": "Se på pakken, hvor meget fond der skal til 4 dl. Med sky fra stegen er 1 spsk tit nok." } },
+    { "@type": "HowToStep", "text": "Mål 4 dl vand i en gryde.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "Har I sky fra stegen, hælder den voksne den gennem en si og skummer fedtet af. Brug skyen i stedet for noget af vandet.", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Mål fonden i gryden.", "tumbi": { "verbum": "maale", "ikoner": ["bouillon"], "note": "Se på pakken, hvor meget fond der skal til 4 dl. Med sky fra stegen er 1 spsk tit nok.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Ryst mel og fløde sammen i et glas.", "tumbi": { "verbum": "roere", "ikoner": ["mel", "flode"], "note": "Skru låget godt på, og ryst, til der ingen klumper er. Det er jævningen." } },
     { "@type": "HowToStep", "text": "Varm fonden, til den koger.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["bouillon"] } },
     { "@type": "HowToStep", "text": "Pisk jævningen i gryden.", "tumbi": { "verbum": "piske", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["mel", "flode"], "note": "Hæld i en tynd stråle, og pisk hele tiden, så der ikke kommer klumper. Barnet kan holde glasset, mens den voksne pisker." } },

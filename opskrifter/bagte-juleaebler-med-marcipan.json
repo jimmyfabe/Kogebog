@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Drys rosiner og kanel i skålen.", "tumbi": { "verbum": "drysse-skaal", "ikoner": ["rosiner", "krydderi"], "note": "2 spsk rosiner og ½ tsk kanel. Gem resten af kanelen." } },
     { "@type": "HowToStep", "text": "Ælt fyldet sammen med hænderne.", "tumbi": { "verbum": "aelte", "ikoner": ["marcipan"] } },
     { "@type": "HowToStep", "text": "Form fyldet til fire kugler.", "tumbi": { "verbum": "forme", "ikoner": ["marcipan"] } },
-    { "@type": "HowToStep", "text": "Stil æblerne i et fad.", "tumbi": { "verbum": "pynte", "ikoner": ["aeble"], "note": "Et ovnfast fad." } },
+    { "@type": "HowToStep", "text": "Stil æblerne i et fad.", "tumbi": { "verbum": "pynte", "ikoner": ["aeble"], "note": "Et ovnfast fad.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Tryk en kugle ned i hvert æble.", "tumbi": { "verbum": "pynte", "ikoner": ["marcipan"], "note": "Det, der ikke kan være i hullet, må gerne ligge ovenpå som et låg." } },
     { "@type": "HowToStep", "text": "Drys kanel på æblerne.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderi"], "note": "Resten af kanelen, ca. ½ tsk." } },
     { "@type": "HowToStep", "text": "Bag æblerne i ovnen i 25 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1500, "note": "200 °C almindelig ovn (ca. 180 °C varmluft). De er færdige, når en gaffel glider let ind. Store æbler kan tage 5-10 minutter mere." } },

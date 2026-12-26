@@ -16,8 +16,8 @@
   "tool": ["spiseske", "målebæger", "4 høje glas", "lang ske"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Sæt appelsinjuicen på køl i god tid. Høje glas viser farverne bedst. Saften er koncentrat og skal ikke blandes op først. Isterningerne skal være lavet i forvejen, ellers springer I dem over." } },
-    { "@type": "HowToStep", "text": "Hæld 1 spsk saft i hvert glas.", "tumbi": { "verbum": "maale", "ikoner": ["saft"], "note": "Den røde saft, lige ned i bunden." } },
-    { "@type": "HowToStep", "text": "Læg to isterninger i hvert glas.", "tumbi": { "verbum": "pynte", "ikoner": ["isterninger"], "note": "Læg dem forsigtigt ned, så saften bliver i bunden." } },
+    { "@type": "HowToStep", "text": "Hæld 1 spsk saft i hvert glas.", "tumbi": { "verbum": "maale", "ikoner": ["saft"], "note": "Den røde saft, lige ned i bunden.", "billede": "i-glas" } },
+    { "@type": "HowToStep", "text": "Læg to isterninger i hvert glas.", "tumbi": { "verbum": "pynte", "ikoner": ["isterninger"], "note": "Læg dem forsigtigt ned, så saften bliver i bunden.", "billede": "i-glas" } },
     { "@type": "HowToStep", "text": "Hæld juicen langsomt ned over isen.", "tumbi": { "verbum": "haelde", "ikoner": ["appelsin"], "note": "1½ dl i hvert glas. Isen bremser juicen, så saften bliver i bunden, og farverne lægger sig i lag." } },
     { "@type": "HowToStep", "text": "Se solen stå op i glasset.", "tumbi": { "verbum": "vente", "note": "Hold glasset op mod lyset. Den røde farve stiger langsomt op i den orange." } },
     { "@type": "HowToStep", "text": "Rør rundt, og smag din solopgang!", "tumbi": { "verbum": "smage", "note": "Rør først, så saften kommer med i hele glasset." } }

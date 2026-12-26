@@ -29,7 +29,7 @@
     { "@type": "HowToStep", "text": "Skær agurken i små tern.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["agurk"], "note": "Den voksne skærer agurken i skiver. Barnet kan skære skiverne i tern med en smørekniv." } },
     { "@type": "HowToStep", "text": "Riv gulerødderne groft.", "tumbi": { "verbum": "rive", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["gulerod"], "note": "Skræl dem først. Rivejernet er skarpt, så den voksne river." } },
     { "@type": "HowToStep", "text": "Rør mayonnaise og soja sammen til en dressing.", "tumbi": { "verbum": "roere", "ikoner": ["mayonnaise", "soja"], "note": "4 spsk mayonnaise og 2 spsk soja i en lille skål." } },
-    { "@type": "HowToStep", "text": "Fordel risene i fire skåle.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ris"], "note": "Gryden er varm: den voksne fordeler risene. Lad dem køle lidt, så de er lune." } },
+    { "@type": "HowToStep", "text": "Fordel risene i fire skåle.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ris"], "note": "Gryden er varm: den voksne fordeler risene. Lad dem køle lidt, så de er lune.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Læg tun, agurk, gulerod og majs ovenpå.", "tumbi": { "verbum": "pynte", "ikoner": ["tun", "agurk", "gulerod", "majs"], "note": "Hver bygger sin egen skål. Læg det i små bunker, så alle kan vælge." } },
     { "@type": "HowToStep", "text": "Kom en klat dressing på.", "tumbi": { "verbum": "pynte", "ikoner": ["mayonnaise", "soja"], "note": "Spis med ske eller gaffel." } }
   ],

@@ -22,7 +22,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Smuldr gæren ned i en skål.", "tumbi": { "verbum": "smuldre", "ikoner": ["gaer"], "note": "15 g gær er lidt under en tredjedel af en pakke." } },
     { "@type": "HowToStep", "text": "Hæld det lunkne vand over, og rør.", "tumbi": { "verbum": "roere", "ikoner": ["vand", "gaer"], "note": "2½ dl. Rør, til gæren er opløst." } },
-    { "@type": "HowToStep", "text": "Hæld salt, olie og rugmel i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "olie", "mel"], "note": "1 tsk salt, 1 spsk olie og 100 g rugmel." } },
+    { "@type": "HowToStep", "text": "Hæld salt, olie og rugmel i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "olie", "mel"], "note": "1 tsk salt, 1 spsk olie og 100 g rugmel.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør hvedemelet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Ca. 250 g, til dejen slipper skålen." } },
     { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "note": "Med lidt mel på bordet, til dejen er glat." } },
     { "@type": "HowToStep", "text": "Lad dejen hæve i 45 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 2700, "note": "Under et viskestykke. Den voksne tænder ovnen på 250 °C til sidst og sætter en tom bageplade ind, så den bliver meget varm." } },

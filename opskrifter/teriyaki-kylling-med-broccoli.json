@@ -31,9 +31,9 @@
     {"@type": "HowToStep", "text": "Læg kyllingen på panden.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "1 spsk olie i en stor pande eller wok ved høj varme. Timeren startes efter håndvasken."}},
     {"@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": {"verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde. Vask også skærebrættet og kniven."}},
     {"@type": "HowToStep", "text": "Steg kyllingen i 5 minutter.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Den voksne rører, til kyllingen er hvid udenpå."}},
-    {"@type": "HowToStep", "text": "Hæld gulerødder og broccoli på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["gulerod", "broccoli"], "note": "Broccolien direkte fra frost. Den voksne hælder: olien kan sprøjte."}},
+    {"@type": "HowToStep", "text": "Hæld gulerødder og broccoli på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["gulerod", "broccoli"], "note": "Broccolien direkte fra frost. Den voksne hælder: olien kan sprøjte.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Steg grøntsagerne med i 5 minutter.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Rør tit. Broccolien skal være varm hele vejen igennem."}},
-    {"@type": "HowToStep", "text": "Ryst sovsen, og hæld den på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja", "honning"], "note": "Melet synker til bunds, så ryst godt. Den voksne hælder."}},
+    {"@type": "HowToStep", "text": "Ryst sovsen, og hæld den på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja", "honning"], "note": "Melet synker til bunds, så ryst godt. Den voksne hælder.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Lad sovsen boble i 3 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180, "note": "Rør, til den er blank og lidt tyk. Melet skal koge med, så sovsen ikke smager af mel. Den voksne skærer en strimmel over: kyllingen skal være hvid hele vejen igennem. Server med risene."}}
   ],
   "tumbi": {

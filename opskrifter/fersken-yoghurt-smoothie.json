@@ -15,8 +15,8 @@
   "tool": ["dåseåbner", "målebæger", "blender", "3 glas"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk. Stil dåsen og yoghurten på køl i forvejen, så smoothien bliver kold. Findes ferskner i juice ikke, så går de også i let sirup: så bliver den bare sødere." } },
-    { "@type": "HowToStep", "text": "Hæld ferskner og juice i kanden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["fersken"], "note": "Den voksne åbner dåsen: kanten er skarp. Kanden står på bordet, og blenderens stik er ude." } },
-    { "@type": "HowToStep", "text": "Hæld 2 dl yoghurt i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["yoghurt"], "note": "Ingen fingre i kanden: knivene sidder i bunden." } },
+    { "@type": "HowToStep", "text": "Hæld ferskner og juice i kanden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["fersken"], "note": "Den voksne åbner dåsen: kanten er skarp. Kanden står på bordet, og blenderens stik er ude.", "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Hæld 2 dl yoghurt i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["yoghurt"], "note": "Ingen fingre i kanden: knivene sidder i bunden.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Blend, til det hele er glat.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["fersken", "yoghurt"], "note": "Sæt låget på, og hold hånden på det. Blend ca. 1 minut. Barnet står et skridt tilbage. Kun kolde ting i blenderen. Tag stikket ud, før nogen rører kanden." } },
     { "@type": "HowToStep", "text": "Hæld smoothien i glassene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
     { "@type": "HowToStep", "text": "Smag, og sig mmm!", "tumbi": { "verbum": "smage" } }

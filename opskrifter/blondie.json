@@ -25,7 +25,7 @@
     { "@type": "HowToStep", "text": "Hak den hvide chokolade.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["chokolade"], "note": "I små stykker." } },
     { "@type": "HowToStep", "text": "Mål 1,5 dl brun farin.", "tumbi": { "verbum": "maale", "ikoner": ["sukker"], "note": "Hæld den i en stor skål." } },
     { "@type": "HowToStep", "text": "Rør farin og smør sammen.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["sukker", "smoer"], "note": "Den voksne hælder det varme smør i, og barnet rører." } },
-    { "@type": "HowToStep", "text": "Kom vaniljesukkeret i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker"], "note": "2 tsk." } },
+    { "@type": "HowToStep", "text": "Kom vaniljesukkeret i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker"], "note": "2 tsk.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Pisk ægget i.", "tumbi": { "verbum": "piske", "ikoner": ["aeg"], "note": "Slå ægget ud i en kop først, så er det let at fiske skaller op." } },
     { "@type": "HowToStep", "text": "Vask hænderne igen.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt æg på fingrene." } },
     { "@type": "HowToStep", "text": "Mål 1,75 dl mel.", "tumbi": { "verbum": "maale", "ikoner": ["mel"] } },

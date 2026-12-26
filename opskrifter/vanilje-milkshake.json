@@ -17,9 +17,9 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk. Tag kanden af blenderen, og træk stikket ud, mens barnet fylder den: knivene sidder i bunden." } },
     { "@type": "HowToStep", "text": "Stil isen frem, og vent 5 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 300, "ikoner": ["is"], "note": "Så bliver isen blød nok til blenderen." } },
-    { "@type": "HowToStep", "text": "Hæld mælken i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "note": "2 dl." } },
-    { "@type": "HowToStep", "text": "Kom vaniljesukkeret i kanden.", "tumbi": { "verbum": "maale", "ikoner": ["sukker"], "note": "1 tsk." } },
-    { "@type": "HowToStep", "text": "Kom isen i kanden med en stor ske.", "tumbi": { "verbum": "maale", "ikoner": ["is"], "note": "½ l, det er ca. 8 kugler." } },
+    { "@type": "HowToStep", "text": "Hæld mælken i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["maelk"], "note": "2 dl.", "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Kom vaniljesukkeret i kanden.", "tumbi": { "verbum": "maale", "ikoner": ["sukker"], "note": "1 tsk.", "billede": "i-kande" } },
+    { "@type": "HowToStep", "text": "Kom isen i kanden med en stor ske.", "tumbi": { "verbum": "maale", "ikoner": ["is"], "note": "½ l, det er ca. 8 kugler.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Blend, til det er tykt og glat.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["is"], "note": "Den voksne sætter kanden på, lægger låget på og blender i ca. 30 sekunder. Stop blenderen, før låget tages af. Noget varmt kommer aldrig i blenderen." } },
     { "@type": "HowToStep", "text": "Hæld milkshaken i glassene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
     { "@type": "HowToStep", "text": "Smag din vanilje-milkshake!", "tumbi": { "verbum": "smage", "note": "Drik den med det samme: så er den tykkest." } }

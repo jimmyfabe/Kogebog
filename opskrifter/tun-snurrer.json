@@ -22,7 +22,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Hæld vandet fra tunen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["tun"], "note": "Den voksne åbner dåsen: kanten er skarp. Tryk låget ned, og hæld vandet ud." } },
-    { "@type": "HowToStep", "text": "Kom tun og flødeost i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["tun", "flodeost"], "note": "150 g flødeost." } },
+    { "@type": "HowToStep", "text": "Kom tun og flødeost i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["tun", "flodeost"], "note": "150 g flødeost.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Skær citronen over.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["citron"], "note": "Over på midten. Kun den ene halvdel skal bruges." } },
     { "@type": "HowToStep", "text": "Pres citronen over.", "tumbi": { "verbum": "klemme", "ikoner": ["citron"], "note": "Fisk kernerne op." } },
     { "@type": "HowToStep", "text": "Drys peber over, og mos det sammen.", "tumbi": { "verbum": "mose", "ikoner": ["peber"], "note": "Med en gaffel, til fyldet er jævnt og let at smøre." } },

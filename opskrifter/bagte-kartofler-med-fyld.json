@@ -26,10 +26,10 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Skær kartoflerne over på langs.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["kartoffel"], "note": "Den voksne tænder ovnen på 220 °C varmluft først. Barnet skrubber kartoflerne rene under vandet. De skal ikke skrælles." } },
-    { "@type": "HowToStep", "text": "Læg kartoflerne på pladen med det hvide op.", "tumbi": { "verbum": "pynte", "ikoner": ["kartoffel"], "note": "En bageplade med bagepapir." } },
+    { "@type": "HowToStep", "text": "Læg kartoflerne på pladen med det hvide op.", "tumbi": { "verbum": "pynte", "ikoner": ["kartoffel"], "note": "En bageplade med bagepapir.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Pensl det hvide med olie.", "tumbi": { "verbum": "pensle", "ikoner": ["olie"], "note": "1 spsk olie i en lille skål." } },
     { "@type": "HowToStep", "text": "Drys salt over kartoflerne.", "tumbi": { "verbum": "drysse", "ikoner": ["salt"], "note": "Lidt på hver halvdel." } },
-    { "@type": "HowToStep", "text": "Hæld broccolien ud på en anden plade.", "tumbi": { "verbum": "haelde", "ikoner": ["broccoli", "olie"], "note": "Direkte fra frost, på bagepapir. Dryp 1 spsk olie over." } },
+    { "@type": "HowToStep", "text": "Hæld broccolien ud på en anden plade.", "tumbi": { "verbum": "haelde", "ikoner": ["broccoli", "olie"], "note": "Direkte fra frost, på bagepapir. Dryp 1 spsk olie over.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Bag kartoflerne i ovnen i 25 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1500, "ikoner": ["kartoffel"], "note": "220 °C varmluft. Broccolien venter på køkkenbordet." } },
     { "@type": "HowToStep", "text": "Bag broccolien med i 15 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 900, "ikoner": ["broccoli"], "note": "Den voksne sætter pladen ind under kartoflerne." } },
     { "@type": "HowToStep", "text": "Tag pladerne ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme", "note": "Stik en gaffel i en kartoffel. Er den hård i midten, så 5 min mere." } },

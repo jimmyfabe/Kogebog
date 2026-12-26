@@ -34,10 +34,10 @@
     { "@type": "HowToStep", "text": "Drys broccolien over ternene.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["broccoli"], "note": "Direkte fra frost, fra en skål, lidt på hver plade. Pladerne er varme: barnet drysser, og den voksne vender det hele med en paletkniv." } },
     { "@type": "HowToStep", "text": "Bag biksen i ovnen i 10 minutter mere.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "Ternene skal være møre og gyldne." } },
     { "@type": "HowToStep", "text": "Tag pladerne ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme", "note": "Pladerne er meget varme." } },
-    { "@type": "HowToStep", "text": "Slå æggene ud i hver sin kop.", "tumbi": { "verbum": "haelde", "ikoner": ["aeg"], "note": "Fire kopper. Så er det let at fiske skaller op." } },
+    { "@type": "HowToStep", "text": "Slå æggene ud i hver sin kop.", "tumbi": { "verbum": "haelde", "ikoner": ["aeg"], "note": "Fire kopper. Så er det let at fiske skaller op.", "billede": "aeg-slaa" } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: efter råt æg." } },
     { "@type": "HowToStep", "text": "Steg spejlæggene på panden.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 240, "note": "Lidt olie ved middel varme. Den voksne hælder æggene fra kopperne på panden. Steg, til hviden er helt fast." } },
-    { "@type": "HowToStep", "text": "Læg rødbeder på tallerkenerne.", "tumbi": { "verbum": "pynte", "ikoner": ["roedbede"], "note": "Med en gaffel fra glasset. Biks og et spejlæg ved siden af." } },
+    { "@type": "HowToStep", "text": "Læg rødbeder på tallerkenerne.", "tumbi": { "verbum": "pynte", "ikoner": ["roedbede"], "note": "Med en gaffel fra glasset. Biks og et spejlæg ved siden af.", "billede": "paa-tallerken" } },
     { "@type": "HowToStep", "text": "Sprøjt ketchup ved siden af.", "tumbi": { "verbum": "sproejte", "ikoner": ["ketchup"] } }
   ],
   "tumbi": {

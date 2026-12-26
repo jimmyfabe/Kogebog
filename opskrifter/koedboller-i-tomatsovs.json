@@ -23,10 +23,10 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Kog vand til spaghettien.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["vand"], "note": "3 l vand og 1 tsk salt i en stor gryde på en bagerste plade, med håndtagene ind. Med låg på koger det hurtigere." } },
-    { "@type": "HowToStep", "text": "Hæld tomaterne i en gryde.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["tomat"], "note": "Gryden er kold. Den voksne åbner dåserne: kanten er skarp." } },
-    { "@type": "HowToStep", "text": "Tæl kødbollerne ned i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["koed"], "note": "Direkte fra frost. Gryden er kold, så barnet kan selv. Hvor mange blev det?" } },
+    { "@type": "HowToStep", "text": "Hæld tomaterne i en gryde.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["tomat"], "note": "Gryden er kold. Den voksne åbner dåserne: kanten er skarp.", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Tæl kødbollerne ned i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["koed"], "note": "Direkte fra frost. Gryden er kold, så barnet kan selv. Hvor mange blev det?", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter kødbollerne." } },
-    { "@type": "HowToStep", "text": "Drys oregano i gryden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"] } },
+    { "@type": "HowToStep", "text": "Drys oregano i gryden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Lad kødbollerne simre under låg i 10 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "Middel varme. Timeren startes, når sovsen simrer. Rør forsigtigt af og til." } },
     { "@type": "HowToStep", "text": "Hæld broccolien i sovsen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["broccoli"], "note": "Direkte fra frost. Gryden er varm: den voksne holder øje." } },
     { "@type": "HowToStep", "text": "Kom spaghettien i vandet.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "ikoner": ["spaghetti"], "note": "Kog som anvist på pakken, ca. 8-10 min. Rør lidt i starten. Sovsen simrer videre imens." } },

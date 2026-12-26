@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Smuldr gæren ned i en stor skål.", "tumbi": { "verbum": "smuldre", "ikoner": ["gaer"] } },
     { "@type": "HowToStep", "text": "Hæld 3 dl lunkent vand over gæren.", "tumbi": { "verbum": "haelde", "ikoner": ["vand", "gaer"], "note": "Lunkent er ca. 37 °C: det føles lunt på en finger. Rør, til gæren er opløst." } },
-    { "@type": "HowToStep", "text": "Hæld sukker, salt og olie i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker", "salt", "olie"], "note": "1 tsk sukker (eller honning), 1 tsk salt og ½ dl olivenolie." } },
+    { "@type": "HowToStep", "text": "Hæld sukker, salt og olie i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker", "salt", "olie"], "note": "1 tsk sukker (eller honning), 1 tsk salt og ½ dl olivenolie.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør melet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Gem ca. 1 dl mel i en lille skål til at ælte med." } },
     { "@type": "HowToStep", "text": "Rør to æg i dejen.", "tumbi": { "verbum": "roere", "ikoner": ["aeg"], "note": "Slå dem ud i en kop først. Det tredje æg gemmes til pensling." } },
     { "@type": "HowToStep", "text": "Ælt dejen i 8 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 480, "note": "Drys melet fra den lille skål på bordet. Dejen skal være glat og let at arbejde med." } },

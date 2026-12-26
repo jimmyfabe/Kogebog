@@ -26,7 +26,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder fisk, gluten og mælk. Tjek bouillonen for selleri." } },
     { "@type": "HowToStep", "text": "Skær kartofler og gulerødder i små tern.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["kartoffel", "gulerod"], "note": "Skrub kartoflerne, og skræl gulerødderne først. Tern på ca. 1 cm, så bliver de hurtigt møre." } },
-    { "@type": "HowToStep", "text": "Kom ternene i en gryde med vand og bouillon.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel", "gulerod", "vand", "bouillon"], "note": "1 liter vand og 2 bouillonterninger i en stor gryde. Gryden er kold endnu." } },
+    { "@type": "HowToStep", "text": "Kom ternene i en gryde med vand og bouillon.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel", "gulerod", "vand", "bouillon"], "note": "1 liter vand og 2 bouillonterninger i en stor gryde. Gryden er kold endnu.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog grøntsagerne under låg i 10 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "Start timeren, når det koger, og skru ned til middel varme." } },
     { "@type": "HowToStep", "text": "Pisk mel og mælk sammen i en skål.", "tumbi": { "verbum": "piske", "ikoner": ["mel", "maelk"], "note": "3 spsk mel og 2 dl kold mælk. Pisk, til der ikke er klumper." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra majsen.", "tumbi": { "verbum": "haelde", "ikoner": ["majs"], "note": "Den voksne åbner dåsen: kanten er skarp. Hold låget lidt på, og hæld vandet ud i vasken." } },

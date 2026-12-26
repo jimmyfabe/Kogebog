@@ -34,7 +34,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter råt kød." } },
     { "@type": "HowToStep", "text": "Brun kødet, og del det i små stykker.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Den voksne rører og deler kødet med grydeskeen." } },
     { "@type": "HowToStep", "text": "Drys paprika og spidskommen på kødet.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 60, "ikoner": ["krydderurt"], "note": "Gryden er varm. Barnet drysser, og den voksne rører krydderierne rundt i 1 min." } },
-    { "@type": "HowToStep", "text": "Hæld tomater, bønner og majs i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tomat", "boenner", "majs"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten." } },
+    { "@type": "HowToStep", "text": "Hæld tomater, bønner og majs i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tomat", "boenner", "majs"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Smuldr bouillonterningen ned i gryden.", "tumbi": { "verbum": "smuldre", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["bouillon"], "note": "Gryden er varm: barnet smuldrer fra kanten, og den voksne holder øje." } },
     { "@type": "HowToStep", "text": "Lad chilien småkoge under låg i 8 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 480, "note": "Lav varme. Rør af og til. Chilien koger videre, mens risene koger." } },
     { "@type": "HowToStep", "text": "Kom risene i vandet.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 720, "ikoner": ["ris"], "note": "Kog som anvist på posen, ca. 12 min. Rør lidt i starten." } },
@@ -75,7 +75,7 @@
         { "efter": 7, "tekst": "1½ dl vand", "ikon": "vand", "maengde": "1½ dl", "vare": "vand", "antal": 1.5, "enhed": "dl" }
       ],
       "nye_trin": [
-        { "efter": 9, "@type": "HowToStep", "text": "Hæld linser og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["linser", "vand"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten. 1½ dl vand. Rør godt rundt, så linserne ikke sætter sig." } }
+        { "efter": 9, "@type": "HowToStep", "text": "Hæld linser og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["linser", "vand"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten. 1½ dl vand. Rør godt rundt, så linserne ikke sætter sig.", "billede": "i-gryde" } }
       ],
       "pris_kr": 61,
       "groent_g": 1185

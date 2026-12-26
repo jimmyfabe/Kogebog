@@ -24,7 +24,7 @@
   "tool": ["gryde med låg", "kniv", "2 skærebrætter", "skål", "3 dybe tallerkener", "gaffel", "ren tallerken", "stor pande (ca. 28 cm)", "stegevender", "si"],
   "recipeInstructions": [
     {"@type": "HowToStep", "text": "Vask hænderne.", "tumbi": {"verbum": "vaske-haender", "note": "Stil 3 dybe tallerkener frem på række til mel, æg og rasp. Retten indeholder gluten (mel og rasp) og æg."}},
-    {"@type": "HowToStep", "text": "Hæld kartofler, vand og salt i en gryde.", "tumbi": {"verbum": "haelde", "ikoner": ["kartoffel", "vand", "salt"], "note": "Skyl kartoflerne først. Kun ½ tsk salt: resten skal i melet. Barnet kan selv."}},
+    {"@type": "HowToStep", "text": "Hæld kartofler, vand og salt i en gryde.", "tumbi": {"verbum": "haelde", "ikoner": ["kartoffel", "vand", "salt"], "note": "Skyl kartoflerne først. Kun ½ tsk salt: resten skal i melet. Barnet kan selv.", "billede": "i-gryde"}},
     {"@type": "HowToStep", "text": "Kog kartoflerne møre under låg.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["kartoffel"], "note": "Kog op, skru ned, og lad dem småkoge i 15-20 min, til en gaffel glider let i."}},
     {"@type": "HowToStep", "text": "Skær agurken i skiver.", "tumbi": {"verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["agurk"], "note": "Barnet kan lægge skiverne i en skål."}},
     {"@type": "HowToStep", "text": "Hæld mel og salt i den første tallerken.", "tumbi": {"verbum": "haelde", "ikoner": ["mel", "salt"], "note": "4 spsk mel og resten af saltet. Rør rundt med en gaffel."}},
@@ -38,10 +38,10 @@
     {"@type": "HowToStep", "text": "Læg kyllingen på panden.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "Den voksne lægger skiverne i ét lag, væk fra sig, så olien ikke sprøjter. Er der ikke plads til alle, så steg dem i to omgange. Timeren startes efter håndvasken."}},
     {"@type": "HowToStep", "text": "Vask hænderne igen.", "tumbi": {"verbum": "vaske-haender", "note": "Med sæbe: der var rå kylling på fingrene. Stil tallerkenen fra kyllingen i vasken."}},
     {"@type": "HowToStep", "text": "Steg kyllingen gylden i 4 minutter.", "tumbi": {"verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 240, "note": "Bliver raspen for mørk, skrues der ned."}},
-    {"@type": "HowToStep", "text": "Hæld ærterne i kartoffelgryden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["aerter"], "note": "Direkte fra frost. Den voksne løfter låget: dampen er varm."}},
+    {"@type": "HowToStep", "text": "Hæld ærterne i kartoffelgryden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["aerter"], "note": "Direkte fra frost. Den voksne løfter låget: dampen er varm.", "billede": "i-gryde"}},
     {"@type": "HowToStep", "text": "Vend kyllingen, og steg den i 4 minutter.", "tumbi": {"verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 240, "note": "Den voksne skærer den tykkeste skive over: kødet skal være hvidt hele vejen igennem, uden noget lyserødt. Ellers et par minutter mere. Er der en omgang til, så læg den på med en gaffel, og steg den på samme måde."}},
     {"@type": "HowToStep", "text": "Hæld vandet fra kartofler og ærter.", "tumbi": {"verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "note": "I en si i vasken. Dampen er meget varm."}},
-    {"@type": "HowToStep", "text": "Læg agurkeskiver på tallerkenerne.", "tumbi": {"verbum": "pynte", "ikoner": ["agurk"], "note": "Server med kyllingen, kartoflerne og ærterne."}}
+    {"@type": "HowToStep", "text": "Læg agurkeskiver på tallerkenerne.", "tumbi": {"verbum": "pynte", "ikoner": ["agurk"], "note": "Server med kyllingen, kartoflerne og ærterne.", "billede": "paa-tallerken"}}
   ],
   "tumbi": {
     "id": "sproed-kylling-i-rasp",

@@ -27,14 +27,14 @@
     { "@type": "HowToStep", "text": "Riv guleroden fint.", "tumbi": { "verbum": "rive", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["gulerod"], "note": "Skræl den først. Rivejernet er skarpt, så den voksne river." } },
     { "@type": "HowToStep", "text": "Skær agurken i stave.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["agurk"], "note": "Den voksne skærer agurken på langs. Barnet kan dele stavene med en smørekniv." } },
     { "@type": "HowToStep", "text": "Rør en dip af soja, honning og vand.", "tumbi": { "verbum": "roere", "ikoner": ["soja", "honning", "vand"], "note": "1 spsk soja, 1 spsk honning og 3 spsk vand i en kop. Fiskefarsen er saltet i forvejen, så der kommer ikke soja i den. Barnet kan selv." } },
-    { "@type": "HowToStep", "text": "Hæld guleroden i en stor skål.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod"] } },
+    { "@type": "HowToStep", "text": "Hæld guleroden i en stor skål.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Kom fiskefarsen i skålen, og rør rundt.", "tumbi": { "verbum": "roere", "ikoner": ["koed"], "note": "Med en grydeske, til guleroden er fordelt. Barnet kan selv." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: barnet har rørt i den rå fiskefars. Den voksne sætter frikadellerne på panden bagefter." } },
     { "@type": "HowToStep", "text": "Sæt små frikadeller på panden med en ske.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "3 spsk olie ved middel varme. Den voksne sætter dem på med to skeer: fedtet kan sprøjte. Dyp skeerne i koldt vand, så farsen slipper." } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været rå fisk på fingrene og skeerne. Læg skeerne i opvasken." } },
     { "@type": "HowToStep", "text": "Steg frikadellerne gyldne i olien.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 240, "ikoner": ["olie"], "note": "Middel varme. Er der ikke plads til alle, så steg dem i to hold." } },
     { "@type": "HowToStep", "text": "Vend frikadellerne.", "tumbi": { "verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 240, "note": "Med paletkniven. De skal være hvide og faste hele vejen igennem." } },
-    { "@type": "HowToStep", "text": "Læg frikadeller, ris og agurk på tallerkenen.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ris", "agurk"], "note": "Gryden og panden er varme: den voksne tager op. Dyp frikadellerne i dippen." } }
+    { "@type": "HowToStep", "text": "Læg frikadeller, ris og agurk på tallerkenen.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ris", "agurk"], "note": "Gryden og panden er varme: den voksne tager op. Dyp frikadellerne i dippen.", "billede": "paa-tallerken" } }
   ],
   "tumbi": {
     "id": "milde-asiatiske-fiskefrikadeller",

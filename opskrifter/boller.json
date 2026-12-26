@@ -25,7 +25,7 @@
     { "@type": "HowToStep", "text": "Smuldr gæren ned i skålen.", "tumbi": { "verbum": "smuldre", "ikoner": ["gaer"] } },
     { "@type": "HowToStep", "text": "Mål 4 dl lunkent vand.", "tumbi": { "verbum": "maale", "ikoner": ["vand"], "note": "Lunkent er ca. 37 °C: det føles lunt på en finger." } },
     { "@type": "HowToStep", "text": "Hæld vandet over gæren, og rør.", "tumbi": { "verbum": "roere", "ikoner": ["vand", "gaer"] } },
-    { "@type": "HowToStep", "text": "Hæld salt, sukker og olie i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "sukker", "olie"] } },
+    { "@type": "HowToStep", "text": "Hæld salt, sukker og olie i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "sukker", "olie"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør melet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Gem ca. 1 dl mel til at ælte med. Dejen skal slippe skålen." } },
     { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "ikoner": ["mel"], "note": "Drys lidt mel på bordet. Dejen skal være blød og blank." } },
     { "@type": "HowToStep", "text": "Lad dejen hæve i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Dæk skålen med et viskestykke, og stil den et lunt sted." } },

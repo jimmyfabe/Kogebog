@@ -17,7 +17,7 @@
   "tool": ["bageplade", "bagepapir", "skærebræt", "kniv eller køkkensaks", "skål", "pensel", "fad"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Tænd ovnen på 200 °C. Læg bagepapir på en bageplade. Tjek pølsernes varedeklaration for allergener (fx mælk, sennep og selleri)." } },
-    { "@type": "HowToStep", "text": "Hæld pølserne i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["poelse"], "note": "Er der lage i pakken, så hæld den fra. Pølserne er færdige og skal kun varmes." } },
+    { "@type": "HowToStep", "text": "Hæld pølserne i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["poelse"], "note": "Er der lage i pakken, så hæld den fra. Pølserne er færdige og skal kun varmes.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Skær baconskiverne over på midten.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["koed"], "note": "Eller klip dem over med en køkkensaks." } },
     { "@type": "HowToStep", "text": "Rul en baconstrimmel om hver pølse.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["koed"], "note": "Stramt, men ikke for stramt. Barnet ruller selv." } },
     { "@type": "HowToStep", "text": "Læg grisene på bagepapiret med samlingen nedad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Så folder baconen sig ikke ud i ovnen." } },

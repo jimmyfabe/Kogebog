@@ -26,10 +26,10 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Mål grahamsmel og hvedemel.", "tumbi": { "verbum": "maale", "ikoner": ["mel"], "note": "100 g af hver. Brug køkkenvægten." } },
-    { "@type": "HowToStep", "text": "Hæld mel og salt i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["mel", "salt"], "note": "½ tsk salt." } },
+    { "@type": "HowToStep", "text": "Hæld mel og salt i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["mel", "salt"], "note": "½ tsk salt.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Mål 5 dl mælk.", "tumbi": { "verbum": "maale", "ikoner": ["maelk"] } },
     { "@type": "HowToStep", "text": "Pisk mælken i lidt ad gangen.", "tumbi": { "verbum": "piske", "ikoner": ["maelk"], "note": "Så bliver der ingen klumper." } },
-    { "@type": "HowToStep", "text": "Hæld 1 spsk olie i.", "tumbi": { "verbum": "haelde", "ikoner": ["olie"], "note": "Resten af olien er til panden." } },
+    { "@type": "HowToStep", "text": "Hæld 1 spsk olie i.", "tumbi": { "verbum": "haelde", "ikoner": ["olie"], "note": "Resten af olien er til panden.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Pisk æggene i dejen.", "tumbi": { "verbum": "piske", "ikoner": ["aeg"], "note": "Slå æggene ud i en kop først, så er det let at fiske skaller op. De kommer i til sidst, så fingrene ikke rører andet bagefter." } },
     { "@type": "HowToStep", "text": "Vask hænderne igen.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt æg på fingrene." } },
     { "@type": "HowToStep", "text": "Lad dejen hvile i 15 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 900, "note": "Grahamsmelet suger væden, så dejen bliver lidt tykkere." } },

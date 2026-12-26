@@ -22,9 +22,9 @@
   "tool": ["stor skål", "dl-mål", "grydeske", "teske", "spiseske", "husholdningsfilm", "kagerulle", "hjerteudstikker", "bagepapir", "2 bageplader", "grydelapper", "rist", "lille skål"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Tag smørret ud af køleskabet i god tid, så det er blødt. Hjerterne indeholder gluten og mælk. Tjek allergener på pakken med krymmel." } },
-    { "@type": "HowToStep", "text": "Mål smør og flormelis i en stor skål.", "tumbi": { "verbum": "maale", "ikoner": ["smoer", "flormelis"], "note": "125 g smør, det er en halv pakke, og 1 dl flormelis." } },
+    { "@type": "HowToStep", "text": "Mål smør og flormelis i en stor skål.", "tumbi": { "verbum": "maale", "ikoner": ["smoer", "flormelis"], "note": "125 g smør, det er en halv pakke, og 1 dl flormelis.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør smør og flormelis sammen.", "tumbi": { "verbum": "roere", "ikoner": ["smoer", "flormelis"] } },
-    { "@type": "HowToStep", "text": "Hæld mel og vaniljesukker i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["mel", "sukker"], "note": "3 dl mel og 2 tsk vaniljesukker." } },
+    { "@type": "HowToStep", "text": "Hæld mel og vaniljesukker i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["mel", "sukker"], "note": "3 dl mel og 2 tsk vaniljesukker.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt det hele til en fast dej.", "tumbi": { "verbum": "aelte", "note": "Smag ikke på dejen: rå mel skal bages først." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Der er rå dej på fingrene." } },
     { "@type": "HowToStep", "text": "Stil dejen i køleskabet i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Pakket ind i film. Tænd ovnen på 180 °C (alm. ovn), lidt før tiden er gået." } },

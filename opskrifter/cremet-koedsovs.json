@@ -24,19 +24,19 @@
   "tool": ["køkkenvægt", "lille skål", "teske", "stor gryde til pasta", "gryde med låg", "grydeske", "dørslag", "kop"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
-    { "@type": "HowToStep", "text": "Mål krydderierne i en lille skål.", "tumbi": { "verbum": "maale", "ikoner": ["krydderurt", "hvidloeg", "salt", "peber"], "note": "2 tsk oregano, 1 tsk hvidløgspulver, ½ tsk salt og 1 knivspids peber." } },
-    { "@type": "HowToStep", "text": "Mål 300 g pasta.", "tumbi": { "verbum": "maale", "ikoner": ["spaghetti"], "note": "Brug køkkenvægten. Fuldkornspasta, fx spaghetti." } },
+    { "@type": "HowToStep", "text": "Mål krydderierne i en lille skål.", "tumbi": { "verbum": "maale", "ikoner": ["krydderurt", "hvidloeg", "salt", "peber"], "note": "2 tsk oregano, 1 tsk hvidløgspulver, ½ tsk salt og 1 knivspids peber.", "billede": "i-skaal" } },
+    { "@type": "HowToStep", "text": "Mål 300 g pasta.", "tumbi": { "verbum": "maale", "ikoner": ["spaghetti"], "note": "Brug køkkenvægten. Fuldkornspasta, fx spaghetti.", "billede": "maal-vaegt" } },
     { "@type": "HowToStep", "text": "Kog vand til pastaen.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["vand"], "note": "3 l vand og 1 tsk salt i en stor gryde på en bagerste plade, med håndtagene ind. Med låg på koger det hurtigere." } },
     { "@type": "HowToStep", "text": "Læg kødet i gryden.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["koed"], "note": "En anden gryde med låg ved høj varme, uden fedtstof. Timeren startes efter håndvasken." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter råt kød." } },
     { "@type": "HowToStep", "text": "Drys krydderierne på, mens kødet bruner.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "ikoner": ["krydderurt", "hvidloeg", "salt", "peber"], "note": "Gryden er varm. Barnet drysser fra skålen, og den voksne rører og deler kødet i små stykker." } },
-    { "@type": "HowToStep", "text": "Hæld passataen i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tomat"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten." } },
+    { "@type": "HowToStep", "text": "Hæld passataen i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tomat"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Lad sovsen småkoge med låg på.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "note": "Lav varme. Den småkoger, mens pastaen koger, mindst 10-15 min. Rør af og til." } },
     { "@type": "HowToStep", "text": "Kom pastaen i vandet.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "ikoner": ["spaghetti"], "note": "Kog som anvist på pakken, ca. 10-12 min. Rør lidt i starten, så den ikke klistrer." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra pastaen.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Gem en lille kop pastavand først. Den voksne hælder gennem dørslaget i vasken. Pas på dampen." } },
     { "@type": "HowToStep", "text": "Rør flødeosten i sovsen.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["flodeost"], "note": "Til sidst, så sovsen bliver cremet. Er den for tyk, så en sjat pastavand. Flødeost 11 %, fx Philadelphia Light." } },
     { "@type": "HowToStep", "text": "Smag sovsen til med salt og peber.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "note": "Pust på skeen først. Osten er salt, så smag, før der kommer mere salt i." } },
-    { "@type": "HowToStep", "text": "Drys osten på maden.", "tumbi": { "verbum": "drysse", "ikoner": ["ost"], "note": "Pastaen på tallerkenen, kødsovsen over og osten på toppen." } }
+    { "@type": "HowToStep", "text": "Drys osten på maden.", "tumbi": { "verbum": "drysse", "ikoner": ["ost"], "note": "Pastaen på tallerkenen, kødsovsen over og osten på toppen.", "billede": "drys-over" } }
   ],
   "tumbi": {
     "id": "cremet-koedsovs",
@@ -73,7 +73,7 @@
         { "i": 8, "@type": "HowToStep", "text": "Lad sovsen småkoge i 5 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Lav varme og låg på. Linserne får et forspring, og sovsen koger videre, mens pastaen koger. Rør af og til." } }
       ],
       "nye_trin": [
-        { "efter": 7, "@type": "HowToStep", "text": "Hæld linser og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["linser", "vand"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten. 2 dl vand. Rør godt rundt, så linserne ikke sætter sig." } }
+        { "efter": 7, "@type": "HowToStep", "text": "Hæld linser og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["linser", "vand"], "note": "Gryden er varm. Hold barnets hænder væk fra kanten. 2 dl vand. Rør godt rundt, så linserne ikke sætter sig.", "billede": "i-gryde" } }
       ],
       "pris_kr": 73,
       "groent_g": 620

@@ -18,7 +18,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Ispindene skal fryse i mindst 4 timer: lav dem om formiddagen eller dagen før. De indeholder mælk. Brug kun friske bær: frosne bær skal koges, før de spises kolde. Honning er ikke til børn under 1 år, så små søskende skal have noget andet." } },
     { "@type": "HowToStep", "text": "Skyl bærrene i en si.", "tumbi": { "verbum": "skylle", "ikoner": ["baer"], "note": "Under koldt vand. Lad dem dryppe af. Pil bladene af jordbærrene." } },
     { "@type": "HowToStep", "text": "Mos bærrene med en gaffel.", "tumbi": { "verbum": "mose", "ikoner": ["baer"], "note": "Små stykker må gerne blive tilbage." } },
-    { "@type": "HowToStep", "text": "Hæld yoghurten i en stor skål.", "tumbi": { "verbum": "haelde", "ikoner": ["yoghurt"], "note": "5 dl." } },
+    { "@type": "HowToStep", "text": "Hæld yoghurten i en stor skål.", "tumbi": { "verbum": "haelde", "ikoner": ["yoghurt"], "note": "5 dl.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør bærmos og honning i yoghurten.", "tumbi": { "verbum": "roere", "ikoner": ["baer", "honning"], "note": "4 spsk honning." } },
     { "@type": "HowToStep", "text": "Smag på blandingen med en ren ske.", "tumbi": { "verbum": "smage", "note": "Den må gerne smage lidt for sødt: kulden tager noget af sødmen. Kom lidt mere honning i, hvis den er for sur." } },
     { "@type": "HowToStep", "text": "Hæld blandingen i formene.", "tumbi": { "verbum": "haelde", "note": "Fra en lille kande. Fyld dem næsten til kanten. Har I ingen ispindeforme, så brug små krus." } },

@@ -25,8 +25,8 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Hæld bønner og majs i en si.", "tumbi": { "verbum": "si-daase", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["boenner", "majs"], "note": "Den voksne åbner dåserne: kanten er skarp. Skyl dem med koldt vand." } },
-    { "@type": "HowToStep", "text": "Hæld bønner, majs og tomater i en gryde.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["boenner", "majs", "tomat"], "note": "Gryden er kold. Den voksne åbner dåserne: kanten er skarp." } },
-    { "@type": "HowToStep", "text": "Drys paprika og spidskommen i gryden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "note": "Gryden er kold, så barnet kan selv." } },
+    { "@type": "HowToStep", "text": "Hæld bønner, majs og tomater i en gryde.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["boenner", "majs", "tomat"], "note": "Gryden er kold. Den voksne åbner dåserne: kanten er skarp.", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Drys paprika og spidskommen i gryden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "note": "Gryden er kold, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Rør kål, gulerod og yoghurt sammen.", "tumbi": { "verbum": "roere", "ikoner": ["kaal", "gulerod", "yoghurt", "salt"], "note": "I en skål med en knivspids salt. Det er kålsalaten." } },
     { "@type": "HowToStep", "text": "Lad fyldet simre under låg i 10 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "Middel varme. Rør af og til. Bønnerne må gerne være hele." } },
     { "@type": "HowToStep", "text": "Smag fyldet til med salt.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt"], "note": "Pust på skeen først." } },

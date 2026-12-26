@@ -23,8 +23,8 @@
   "recipeInstructions": [
     {"@type": "HowToStep", "text": "Vask hænderne.", "tumbi": {"verbum": "vaske-haender", "note": "Retten indeholder gluten, æg og mælk, og fyldet er med svinekød. Tjek tortellini-pakken."}},
     {"@type": "HowToStep", "text": "Kog vand til pastaen.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["vand"], "note": "2 l vand og 1 tsk salt i en gryde med låg på en bagerste plade, med håndtaget ind."}},
-    {"@type": "HowToStep", "text": "Hæld passata og spinat i en anden gryde.", "tumbi": {"verbum": "haelde", "ikoner": ["tomat", "spinat"], "note": "Spinaten direkte fra frost. Gryden er ikke tændt endnu. Barnet kan selv."}},
-    {"@type": "HowToStep", "text": "Drys oregano og hvidløgspulver i.", "tumbi": {"verbum": "drysse", "ikoner": ["krydderurt", "hvidloeg"], "note": "1 tsk oregano og ½ tsk hvidløgspulver."}},
+    {"@type": "HowToStep", "text": "Hæld passata og spinat i en anden gryde.", "tumbi": {"verbum": "haelde", "ikoner": ["tomat", "spinat"], "note": "Spinaten direkte fra frost. Gryden er ikke tændt endnu. Barnet kan selv.", "billede": "i-gryde"}},
+    {"@type": "HowToStep", "text": "Drys oregano og hvidløgspulver i.", "tumbi": {"verbum": "drysse", "ikoner": ["krydderurt", "hvidloeg"], "note": "1 tsk oregano og ½ tsk hvidløgspulver.", "billede": "i-gryde"}},
     {"@type": "HowToStep", "text": "Lad sovsen småkoge i 6 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 360, "note": "Under låg ved middel varme. Rør af og til, til spinaten er tøet og rørt ud i sovsen."}},
     {"@type": "HowToStep", "text": "Kom pastaen i det kogende vand.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180, "ikoner": ["tortellini"], "note": "Kogetiden står på pakken, ofte 2-3 min. Rør forsigtigt én gang."}},
     {"@type": "HowToStep", "text": "Hæld vandet fra pastaen.", "tumbi": {"verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["tortellini"], "note": "Den voksne hælder gennem dørslaget i vasken. Pas på dampen."}},
