@@ -1883,14 +1883,41 @@ test('«Hent ny udgave»: efter «Fandt ingen nyere» spørges der igen efter 2,
     sw.skift();
     assert.equal(genindlaest(), 1);
   });
-  // Uden et tryk: hver 30. minut
+});
+
+// Review af v20.1 (L3): startes appen lige efter en udgivelse, kan kanten give den gamle sw.js, og så gik der 30 minutter
+test('uden et tryk spørges der én gang 12 minutter efter start og så hver 30. minut', async () => {
   await medSW(true, async ({ sw, gaa, indlaest }) => {
     await start('#/');
     await indlaest();
-    await vent(gaa, 30 * MINUT - 1);
+    await vent(gaa, 12 * MINUT - 1);
     assert.equal(sw.opdateringer, 0);
     await vent(gaa, 1);
     assert.equal(sw.opdateringer, 1);
+    for (const n of [2, 3]) {
+      await vent(gaa, 30 * MINUT - 1);
+      assert.equal(sw.opdateringer, n - 1);
+      await vent(gaa, 1);
+      assert.equal(sw.opdateringer, n);
+    }
+  });
+  // Også når appen har været skjult og er kommet frem igen inden da, men ikke mens den er skjult
+  await medSW(true, async ({ sw, gaa, indlaest, synlighed }) => {
+    await start('#/');
+    await indlaest();
+    await vent(gaa, 5 * MINUT);
+    await synlighed('hidden');
+    await synlighed('visible');
+    assert.equal(sw.opdateringer, 1);
+    await vent(gaa, 7 * MINUT);
+    assert.equal(sw.opdateringer, 2, '12 minutter efter start');
+  });
+  await medSW(true, async ({ sw, gaa, indlaest, synlighed }) => {
+    await start('#/');
+    await indlaest();
+    await synlighed('hidden');
+    await vent(gaa, 12 * MINUT);
+    assert.equal(sw.opdateringer, 0);
   });
 });
 

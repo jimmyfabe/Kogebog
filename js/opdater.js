@@ -11,6 +11,8 @@ const MIN = 60000;
 // Derefter, og når alt er i orden, hver 30. minut, så længe appen er fremme
 const IGEN_MS = [2 * MIN, 3 * MIN, 7 * MIN];
 export const ROLIG_MS = 30 * MIN;
+// Én gang så længe efter start: startes appen lige efter en udgivelse, kan kanten have den gamle sw.js (review af v20.1, L3)
+export const START_MS = 12 * MIN;
 // nr: hvor mange forsøg i træk der skal følges op på (0: ingen)
 export const venteTid = (nr) => IGEN_MS[nr - 1] ?? ROLIG_MS;
 

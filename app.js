@@ -1322,6 +1322,8 @@ function startOpdatering() {
   window.addEventListener('load', () => {
     tilmeld().then((reg) => {
       planlaegSpoerg(Opdater.ROLIG_MS);
+      // Med forsoegNr er de hurtige forsøg i gang, og de når selv forbi de 12 minutter
+      setTimeout(() => { if (!forsoegNr && document.visibilityState === 'visible') kommerFrem(registrering); }, Opdater.START_MS);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') kommerFrem(reg);
       });
