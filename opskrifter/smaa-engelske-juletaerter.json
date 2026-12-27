@@ -48,7 +48,7 @@
     { "@type": "HowToStep", "text": "Bag tærterne i ovnen.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1080, "note": "200 °C i ca. 18 min midt i ovnen, til de er gyldne." } },
     { "@type": "HowToStep", "text": "Tag formen ud af ovnen.", "tumbi": { "verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme" } },
     { "@type": "HowToStep", "text": "Lad tærterne køle af i formen.", "tumbi": { "verbum": "vente", "timer_sek": 900, "note": "Fyldet er sukker og bliver meget varmt. Det er varmt længe, så smag ikke for tidligt." } },
-    { "@type": "HowToStep", "text": "Drys flormelis over tærterne.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker"], "note": "1 spsk flormelis gennem en lille si." } },
+    { "@type": "HowToStep", "text": "Drys flormelis over tærterne.", "tumbi": { "verbum": "drysse", "ikoner": ["flormelis"], "note": "1 spsk flormelis gennem en lille si." } },
     { "@type": "HowToStep", "text": "Smag en lille juletærte!", "tumbi": { "verbum": "smage" } }
   ],
   "tumbi": {
@@ -70,7 +70,7 @@
       { "ikon": "appelsin", "maengde": "2 spsk" },
       { "ikon": "smoer", "maengde": "25 g" },
       { "ikon": "maelk", "maengde": "1 spsk" },
-      { "ikon": "sukker", "maengde": "1 spsk" }
+      { "ikon": "flormelis", "maengde": "1 spsk" }
     ]
   }
 }

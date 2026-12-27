@@ -19,7 +19,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Skær dadlerne op, og tag stenen ud.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["rosiner"], "note": "Skær kun i den ene side, så dadlen hænger sammen. Er dadlerne uden sten, skal de bare skæres op." } },
-    { "@type": "HowToStep", "text": "Drys lidt flormelis på bordet.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker"], "note": "Så klistrer marcipanen ikke fast.", "billede": "paa-bordet" } },
+    { "@type": "HowToStep", "text": "Drys lidt flormelis på bordet.", "tumbi": { "verbum": "drysse", "ikoner": ["flormelis"], "note": "Så klistrer marcipanen ikke fast.", "billede": "paa-bordet" } },
     { "@type": "HowToStep", "text": "Rul 15 små pølser af marcipan.", "tumbi": { "verbum": "rulle", "ikoner": ["marcipan"], "note": "Ca. 6 g hver og lige så lange som en daddel. Det er knap halvdelen af marcipanen." } },
     { "@type": "HowToStep", "text": "Læg en marcipanpølse i hver daddel.", "tumbi": { "verbum": "pynte", "ikoner": ["marcipan", "rosiner"], "note": "Klem dadlen let sammen om marcipanen." } },
     { "@type": "HowToStep", "text": "Rul 15 små kugler af resten.", "tumbi": { "verbum": "rulle", "ikoner": ["marcipan"], "note": "Ca. 7 g hver." } },
@@ -39,7 +39,7 @@
     "kilde": "Arla: «Marcipankonfekt» og «Daddelkonfekt» (arla.dk). Sammensætningen og mængderne er et skøn, og nougaten er udeladt, så alt kan købes i discountbutikker. Trinene er egen tekst.",
     "ingredienser": [
       { "ikon": "rosiner", "maengde": "150 g" },
-      { "ikon": "sukker", "maengde": "1 spsk" },
+      { "ikon": "flormelis", "maengde": "1 spsk" },
       { "ikon": "marcipan", "maengde": "200 g" },
       { "ikon": "noedder", "maengde": "40 g" },
       { "ikon": "chokolade", "maengde": "100 g" }

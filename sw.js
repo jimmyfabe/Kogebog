@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = 'e49069081eac1e31'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '84a430b5a158ac92'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '7e0c9ac1b697338a'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -232,7 +232,7 @@ const FILER = [
   'grafik/ing-kartoffel.svg', 'grafik/ing-kerner.svg', 'grafik/ing-kokos.svg', 'grafik/ing-rasp.svg', 'grafik/ing-skinke.svg',
   'grafik/ing-tun.svg', 'grafik/ing-yoghurt.svg',
   'grafik/ing-laurbaer.svg', 'grafik/ing-karry.svg', 'grafik/ing-nelliker.svg', 'grafik/ing-groenne-boenner.svg', 'grafik/ing-lasagneplader.svg',
-  'grafik/ing-penne.svg', 'grafik/ing-rugbroed.svg', 'grafik/ing-boller.svg',
+  'grafik/ing-penne.svg', 'grafik/ing-rugbroed.svg', 'grafik/ing-boller.svg', 'grafik/ing-aebleskiver.svg', 'grafik/ing-tarteletter.svg',
   'grafik/ing-kylling.svg', 'grafik/ing-hakket-kylling.svg', 'grafik/ing-fisk.svg', 'grafik/ing-laks.svg', 'grafik/ing-fiskepinde.svg',
   'grafik/ing-rejer.svg', 'grafik/ing-bacon.svg', 'grafik/ing-steg.svg', 'grafik/ing-kotelet.svg', 'grafik/ing-medister.svg',
   'grafik/ing-koedboller.svg', 'grafik/ing-leverpostej.svg',

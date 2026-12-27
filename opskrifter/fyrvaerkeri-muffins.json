@@ -37,7 +37,7 @@
     { "@type": "HowToStep", "text": "Bag muffinsene i 16 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 960, "note": "Midt i ovnen ved 200 °C (eller ca. 20 minutter ved 175 °C varmluft). De er færdige, når en tandstik kommer tør op." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme", "note": "Med grydelapper. Løft muffinsene over på en rist." } },
     { "@type": "HowToStep", "text": "Lad muffinsene køle helt af.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Ellers løber glasuren af." } },
-    { "@type": "HowToStep", "text": "Rør flormelis og vand til tyk glasur.", "tumbi": { "verbum": "roere", "ikoner": ["sukker", "vand"], "note": "150 g flormelis og 1½ spsk vand. Kom vandet i lidt ad gangen: glasuren skal være tyk." } },
+    { "@type": "HowToStep", "text": "Rør flormelis og vand til tyk glasur.", "tumbi": { "verbum": "roere", "ikoner": ["flormelis", "vand"], "note": "150 g flormelis og 1½ spsk vand. Kom vandet i lidt ad gangen: glasuren skal være tyk." } },
     { "@type": "HowToStep", "text": "Smør glasur på muffinsene med en ske.", "tumbi": { "verbum": "smoere", "ikoner": ["sukker"], "note": "En teskefuld på hver, bredt ud med bagsiden af skeen." } },
     { "@type": "HowToStep", "text": "Drys krymmel over som fyrværkeri.", "tumbi": { "verbum": "drysse", "ikoner": ["krymmel"], "note": "Mens glasuren er våd, så sidder krymlen fast." } },
     { "@type": "HowToStep", "text": "Smag en fyrværkeri-muffin!", "tumbi": { "verbum": "smage" } }
@@ -55,7 +55,7 @@
       { "ikon": "bagepulver", "maengde": "2 tsk" },
       { "ikon": "sukker", "maengde": "2 tsk" },
       { "ikon": "maelk", "maengde": "½ dl" },
-      { "ikon": "sukker", "maengde": "150 g" },
+      { "ikon": "flormelis", "maengde": "150 g" },
       { "ikon": "vand", "maengde": "1½ spsk" },
       { "ikon": "krymmel", "maengde": "3 spsk" }
     ]

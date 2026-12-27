@@ -48,7 +48,7 @@
     { "@type": "HowToStep", "text": "Bag kransen i ovnen.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1200, "note": "200 °C i ca. 20 min midt i ovnen, til den er gylden og lyder hul, når man banker under den. Bliver den for mørk, så læg bagepapir over." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
     { "@type": "HowToStep", "text": "Lad kransen køle af.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Pladen er meget varm, og glasuren løber af en lun kage." } },
-    { "@type": "HowToStep", "text": "Rør flormelis og vand til glasur.", "tumbi": { "verbum": "roere", "ikoner": ["sukker", "vand"], "note": "75 g flormelis og ca. 3 tsk vand. Hæld vandet i lidt ad gangen: glasuren skal være tyk." } },
+    { "@type": "HowToStep", "text": "Rør flormelis og vand til glasur.", "tumbi": { "verbum": "roere", "ikoner": ["flormelis", "vand"], "note": "75 g flormelis og ca. 3 tsk vand. Hæld vandet i lidt ad gangen: glasuren skal være tyk." } },
     { "@type": "HowToStep", "text": "Sprøjt glasur hen over kransen.", "tumbi": { "verbum": "sproejte", "ikoner": ["sukker"], "note": "Fra en lille frysepose med et lille hul i hjørnet, eller dryp med en teske. Den voksne klipper hullet." } },
     { "@type": "HowToStep", "text": "Smag et stykke julekage!", "tumbi": { "verbum": "smage" } }
   ],
@@ -70,7 +70,7 @@
       { "ikon": "rosiner", "maengde": "50 g" },
       { "ikon": "maelk", "maengde": "1 spsk" },
       { "ikon": "krymmel", "maengde": "2 spsk" },
-      { "ikon": "sukker", "maengde": "75 g" },
+      { "ikon": "flormelis", "maengde": "75 g" },
       { "ikon": "vand", "maengde": "3 tsk" }
     ]
   }

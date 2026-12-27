@@ -20,8 +20,8 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Mål 175 g havregryn.", "tumbi": { "verbum": "maale", "ikoner": ["havregryn"], "note": "Det er ca. 5¾ dl. Hæld dem i en stor skål.", "billede": "maal-vaegt" } },
-    { "@type": "HowToStep", "text": "Hæld flormelis og kakao i.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker", "kakao"], "note": "100 g flormelis (ca. 2 dl) og 4½ spsk kakao.", "billede": "i-skaal" } },
-    { "@type": "HowToStep", "text": "Rør det tørre sammen.", "tumbi": { "verbum": "roere", "ikoner": ["havregryn", "sukker", "kakao"] } },
+    { "@type": "HowToStep", "text": "Hæld flormelis og kakao i.", "tumbi": { "verbum": "haelde", "ikoner": ["flormelis", "kakao"], "note": "100 g flormelis (ca. 2 dl) og 4½ spsk kakao.", "billede": "i-skaal" } },
+    { "@type": "HowToStep", "text": "Rør det tørre sammen.", "tumbi": { "verbum": "roere", "ikoner": ["havregryn", "flormelis", "kakao"] } },
     { "@type": "HowToStep", "text": "Ælt det bløde smør i.", "tumbi": { "verbum": "aelte", "ikoner": ["smoer"], "note": "Smørret skal være blødt, ikke smeltet. Ælt, til massen hænger sammen." } },
     { "@type": "HowToStep", "text": "Hæld 2 spsk vand i.", "tumbi": { "verbum": "haelde", "ikoner": ["vand"], "note": "Eller kaffe eller juice.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt massen igen.", "tumbi": { "verbum": "aelte" } },
@@ -37,7 +37,7 @@
     "kilde": "Arla: «Havregrynskugler - de nemme» (arla.dk). Trinene er egen tekst. Antallet er et skøn.",
     "ingredienser": [
       { "ikon": "havregryn", "maengde": "175 g" },
-      { "ikon": "sukker", "maengde": "100 g" },
+      { "ikon": "flormelis", "maengde": "100 g" },
       { "ikon": "kakao", "maengde": "4½ spsk" },
       { "ikon": "smoer", "maengde": "100 g" },
       { "ikon": "vand", "maengde": "2 spsk" },

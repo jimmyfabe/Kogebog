@@ -656,7 +656,7 @@ async function efterLydskift(H, k, side, gemt, fra, hvad) {
   await side.evaluate(async (fil) => { await (await fetch(fil)).arrayBuffer(); }, k.lydfil);
   await indtil(side, async () => { const n = (await caches.keys()).find((x) => x.startsWith('kog-lyd-')); return !!n && (await (await caches.open(n)).keys()).length > 0; }, null, 5000);
   const igen = await gemtNu(side);
-  H.tjek(JSON.parse(igen).lyd.length === 1 && igen.includes('/' + k.lydfil + ' '), 'udgaver, ' + hvad + ': lydfilen gemmes igen, når den spilles (' + JSON.parse(igen).lyd + ')');
+  H.tjek(JSON.parse(igen).lyd.length === 1 && igen.includes('kog-lyd-' + lydTal(k.denne)) && igen.includes('/' + k.lydfil + ' ') && !igen.includes('/' + k.lydfil + ' 0'), 'udgaver, ' + hvad + ': lydfilen gemmes igen, når den spilles (' + JSON.parse(igen).lyd + ')');
   return igen;
 }
 

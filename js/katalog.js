@@ -323,6 +323,8 @@ export const VARE_BILLEDER = {
   'penne': { ikon: 'spaghetti', navn: 'pasta', varer: ['penne', 'makaroni', 'suppehorn'], ord: /penne|makaroni|suppehorn|fusilli|pasta/iu },
   'rugbroed': { ikon: 'broed', navn: 'rugbrød', varer: ['rugbroed'], ord: /rugbrød/iu },
   'boller': { ikon: 'broed', navn: 'boller', varer: ['burgerboller'], ord: /bolle/iu },
+  'aebleskiver': { ikon: 'broed', navn: 'æbleskiver', varer: [], ord: /æbleskive/iu },
+  'tarteletter': { ikon: 'broed', navn: 'tarteletter', varer: [], ord: /tartelet/iu },
 };
 
 // Hvordan et trin nævner en linje, der vises med ikonets eget billede: kødbakken er «kødet» eller «farsen»

@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Bag stængerne i ovnen.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "200 °C i ca. 10 min midt i ovnen, til de er lysegyldne." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
     { "@type": "HowToStep", "text": "Lad stængerne køle helt af.", "tumbi": { "verbum": "vente", "timer_sek": 900, "note": "Pladen er meget varm. Glasuren løber af lune kager." } },
-    { "@type": "HowToStep", "text": "Rør flormelis og lidt vand til glasur.", "tumbi": { "verbum": "roere", "ikoner": ["sukker", "vand"], "note": "100 g flormelis og ca. 2 spsk lunkent vand fra hanen. Hæld vandet i lidt ad gangen: glasuren skal være tyk." } },
+    { "@type": "HowToStep", "text": "Rør flormelis og lidt vand til glasur.", "tumbi": { "verbum": "roere", "ikoner": ["flormelis", "vand"], "note": "100 g flormelis og ca. 2 spsk lunkent vand fra hanen. Hæld vandet i lidt ad gangen: glasuren skal være tyk." } },
     { "@type": "HowToStep", "text": "Smør glasuren på stængerne.", "tumbi": { "verbum": "smoere", "ikoner": ["sukker"], "note": "Med en ske eller en smørekniv." } },
     { "@type": "HowToStep", "text": "Drys krymmel på glasuren.", "tumbi": { "verbum": "drysse", "ikoner": ["krymmel"], "note": "Mens glasuren stadig er våd." } },
     { "@type": "HowToStep", "text": "Lad glasuren stivne lidt.", "tumbi": { "verbum": "vente", "timer_sek": 900 } },
@@ -49,7 +49,7 @@
       { "ikon": "sukker", "maengde": "100 g" },
       { "ikon": "bagepulver", "maengde": "½ tsk" },
       { "ikon": "smoer", "maengde": "200 g" },
-      { "ikon": "sukker", "maengde": "100 g" },
+      { "ikon": "flormelis", "maengde": "100 g" },
       { "ikon": "vand", "maengde": "2 spsk" },
       { "ikon": "krymmel", "maengde": "" }
     ]

@@ -33,7 +33,7 @@
     { "@type": "HowToStep", "text": "Kog suppen op under låg.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "note": "Middel varme." } },
     { "@type": "HowToStep", "text": "Bag brødet i ovnen i 8 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 480, "note": "200 °C varmluft. Rør i suppen en gang imens." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme", "note": "Croutonerne skal være gyldne og sprøde." } },
-    { "@type": "HowToStep", "text": "Hæld bønnerne i suppen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["boenner"], "note": "Gryden er varm. Den voksne åbner dåserne: kanten er skarp. Tomatsovsen kommer med i suppen." } },
+    { "@type": "HowToStep", "text": "Hæld bønnerne i suppen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["boenner"], "billede": "i-gryde", "note": "Gryden er varm. Den voksne åbner dåserne: kanten er skarp. Tomatsovsen kommer med i suppen." } },
     { "@type": "HowToStep", "text": "Lad suppen småkoge i 5 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300 } },
     { "@type": "HowToStep", "text": "Rør creme fraiche i suppen.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["yoghurt"], "note": "Tag gryden af varmen først." } },
     { "@type": "HowToStep", "text": "Smag suppen til med salt.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt"], "note": "Pust på skeen først." } },

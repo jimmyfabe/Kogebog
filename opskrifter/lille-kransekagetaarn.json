@@ -20,9 +20,9 @@
   "tool": ["blyant", "glas, kopper og skåle i forskellige størrelser (eller en passer)", "lineal", "2 ark bagepapir", "2 bageplader", "køkkenvægt", "stor skål", "spiseske", "teske", "lille skål", "lille frysepose", "saks", "fad"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Den voksne tegner 8 cirkler med blyant på 2 ark bagepapir: de 4 største på det ene ark og de 4 mindste på det andet, mindst 3 cm fra hinanden. De er 5, 6, 7 cm brede og så videre op til 12 cm. Vend papiret, så stregen er nedad. Tænd ovnen på 200 °C (alm. ovn). Indeholder mandler og æg." } },
-    { "@type": "HowToStep", "text": "Drys lidt flormelis på bordet.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker"], "note": "Så klistrer dejen ikke, når I ruller.", "billede": "paa-bordet" } },
+    { "@type": "HowToStep", "text": "Drys lidt flormelis på bordet.", "tumbi": { "verbum": "drysse", "ikoner": ["flormelis"], "note": "Så klistrer dejen ikke, når I ruller.", "billede": "paa-bordet" } },
     { "@type": "HowToStep", "text": "Smuldr marcipanen i en stor skål.", "tumbi": { "verbum": "smuldre", "ikoner": ["marcipan"], "note": "Bræk den i små stykker med fingrene." } },
-    { "@type": "HowToStep", "text": "Hæld 120 g flormelis i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["sukker"], "billede": "i-skaal" } },
+    { "@type": "HowToStep", "text": "Hæld 120 g flormelis i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["flormelis"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Hæld 3 spsk æggehvide i.", "tumbi": { "verbum": "haelde", "ikoner": ["aeg"], "note": "Pasteuriseret æggehvide fra en karton i køledisken.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt dejen i 3 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 180, "note": "Til den er glat og samlet. Smuldrer den, så kom en halv spiseske æggehvide mere i." } },
     { "@type": "HowToStep", "text": "Rul dejen til pølser, tykke som en finger.", "tumbi": { "verbum": "rulle", "note": "Ca. 1½ cm tykke. Rul med flade hænder på bordet." } },
@@ -35,8 +35,8 @@
     { "@type": "HowToStep", "text": "Bag den anden plade i 10 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "De små ringe bliver hurtigere færdige end de store: kig efter 8 minutter." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
     { "@type": "HowToStep", "text": "Lad ringene køle helt af.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Først når de er kolde, kan de flyttes uden at knække." } },
-    { "@type": "HowToStep", "text": "Rør flormelis og vand til tyk glasur.", "tumbi": { "verbum": "roere", "ikoner": ["sukker", "vand"], "note": "100 g flormelis og 2 tsk vand. Kom vandet i lidt ad gangen. Glasuren er uden æggehvide, fordi den ikke bliver bagt." } },
-    { "@type": "HowToStep", "text": "Sprøjt glasur i zigzag på hver ring.", "tumbi": { "verbum": "sproejte", "ikoner": ["sukker"], "note": "Kom glasuren i en lille frysepose. Den voksne klipper et meget lille hul i det ene hjørne." } },
+    { "@type": "HowToStep", "text": "Rør flormelis og vand til tyk glasur.", "tumbi": { "verbum": "roere", "ikoner": ["flormelis", "vand"], "note": "100 g flormelis og 2 tsk vand. Kom vandet i lidt ad gangen. Glasuren er uden æggehvide, fordi den ikke bliver bagt." } },
+    { "@type": "HowToStep", "text": "Sprøjt glasur i zigzag på hver ring.", "tumbi": { "verbum": "sproejte", "ikoner": ["flormelis"], "note": "Kom glasuren i en lille frysepose. Den voksne klipper et meget lille hul i det ene hjørne." } },
     { "@type": "HowToStep", "text": "Stabl ringene med den største nederst.", "tumbi": { "verbum": "pynte", "note": "Mens glasuren er blød, så limer den ringene sammen. Sæt kuglen øverst. Små flag på tandstikker er pænt." } },
     { "@type": "HowToStep", "text": "Bræk et stykke af, og smag!", "tumbi": { "verbum": "smage", "note": "Kransekage spises ved midnat: brækket af fra toppen og ned." } }
   ],
@@ -46,11 +46,11 @@
     "afproevet": false,
     "kilde": "Dejen er fra Arla: «Kransekage» (arla.dk) med 500 g marcipan, 150 g flormelis og 75 g æggehvide, regnet om til 400 g marcipan og lidt mindre æggehvide, så dejen er let at rulle. Ringene formes uden forme som hos Skandibaking: «Kransekage» (skandibaking.com), pølser på 1-1½ cm lagt på en tegnet skabelon under bagepapiret og bagt ved 200 °C i ca. 10 minutter. Glasuren er flormelis og vand. Cirklernes størrelse og tiden er et skøn (ikke målt). Trinene er egen tekst.",
     "ingredienser": [
-      { "ikon": "sukker", "maengde": "1 spsk" },
+      { "ikon": "flormelis", "maengde": "1 spsk" },
       { "ikon": "marcipan", "maengde": "400 g" },
-      { "ikon": "sukker", "maengde": "120 g" },
+      { "ikon": "flormelis", "maengde": "120 g" },
       { "ikon": "aeg", "maengde": "3 spsk" },
-      { "ikon": "sukker", "maengde": "100 g" },
+      { "ikon": "flormelis", "maengde": "100 g" },
       { "ikon": "vand", "maengde": "2 tsk" }
     ]
   }

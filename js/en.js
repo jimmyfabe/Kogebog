@@ -656,6 +656,8 @@ export const EN = Object.freeze({
   "pasta": "pasta",
   "rugbrød": "rye bread",
   "boller": "bread rolls",
+  "æbleskiver": "Danish pancake balls",
+  "tarteletter": "tartlet cases",
   // INGREDIENSER
   "mel": "flour",
   "sukker": "sugar",

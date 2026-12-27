@@ -35,7 +35,7 @@
     { "@type": "HowToStep", "text": "Træk kyllingen fra hinanden med to gafler.", "tumbi": { "verbum": "smuldre", "voksen": true, "voksen_hjaelp": "varme", "note": "Kyllingen er varm. Er kødet lyserødt indeni, så tilbage i suppen i 5 min. Barnet holder med den ene gaffel og trækker med den anden." } },
     { "@type": "HowToStep", "text": "Hæld nudlerne i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Den voksne hælder fra skålen: suppen koger.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Kog nudlerne i 3 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180, "note": "Rør lidt, så de ikke klistrer." } },
-    { "@type": "HowToStep", "text": "Kom kylling og majs i suppen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["majs"], "note": "Gryden er varm: den voksne holder øje." } },
+    { "@type": "HowToStep", "text": "Kom kylling og majs i suppen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["majs"], "billede": "i-gryde", "note": "Gryden er varm: den voksne holder øje." } },
     { "@type": "HowToStep", "text": "Smag suppen til med salt.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt"], "note": "Pust på skeen først." } }
   ],
   "tumbi": {

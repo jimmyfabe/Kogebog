@@ -27,7 +27,7 @@
     { "@type": "HowToStep", "text": "Bag æbleskiverne i 10 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "ikoner": ["broed"], "note": "Eller så længe, der står på posen. De er klar, når de er varme helt ind." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
     { "@type": "HowToStep", "text": "Lad æbleskiverne køle af i 3 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 180 } },
-    { "@type": "HowToStep", "text": "Drys flormelis over æbleskiverne.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker"], "note": "Gennem en lille si, så det ligner sne." } },
+    { "@type": "HowToStep", "text": "Drys flormelis over æbleskiverne.", "tumbi": { "verbum": "drysse", "ikoner": ["flormelis"], "note": "Gennem en lille si, så det ligner sne." } },
     { "@type": "HowToStep", "text": "Dyp en æbleskive i saucen, og smag.", "tumbi": { "verbum": "smage", "ikoner": ["broed", "baer"], "note": "Mærk efter først: æbleskiverne kan stadig være varme inden i." } }
   ],
   "tumbi": {
@@ -40,7 +40,7 @@
       { "ikon": "sukker", "maengde": "50 g" },
       { "ikon": "vand", "maengde": "2 spsk" },
       { "ikon": "broed", "maengde": "1 pose" },
-      { "ikon": "sukker", "maengde": "2 spsk" }
+      { "ikon": "flormelis", "maengde": "2 spsk" }
     ]
   }
 }

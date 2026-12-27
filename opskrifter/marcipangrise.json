@@ -17,7 +17,7 @@
   "tool": ["køkkenvægt", "spiseske", "tandstik", "rødt gavebånd", "saks", "engangshandsker (kan undværes)", "fad", "dåse med låg"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
-    { "@type": "HowToStep", "text": "Drys lidt flormelis på bordet.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker"], "note": "Så klistrer marcipanen ikke fast. Marcipanen er nemmest at forme, når den har stuetemperatur.", "billede": "paa-bordet" } },
+    { "@type": "HowToStep", "text": "Drys lidt flormelis på bordet.", "tumbi": { "verbum": "drysse", "ikoner": ["flormelis"], "note": "Så klistrer marcipanen ikke fast. Marcipanen er nemmest at forme, når den har stuetemperatur.", "billede": "paa-bordet" } },
     { "@type": "HowToStep", "text": "Dryp 3 dråber rød farve på marcipanen.", "tumbi": { "verbum": "haelde", "ikoner": ["marcipan"], "note": "Farven smitter af på fingrene og bordet. Brug engangshandsker, eller vask hænderne bagefter. Uden farve bliver grisene lyse, og det er også fint." } },
     { "@type": "HowToStep", "text": "Ælt farven ind, til marcipanen er lyserød.", "tumbi": { "verbum": "aelte", "ikoner": ["marcipan"], "note": "Er den for lys, så en dråbe mere." } },
     { "@type": "HowToStep", "text": "Rul fem store kugler til kroppe.", "tumbi": { "verbum": "rulle", "ikoner": ["marcipan"], "note": "Ca. 30 g til hver. Gem resten til tryner, ører, ben og haler." } },
@@ -35,7 +35,7 @@
     "afproevet": false,
     "kilde": "DR Børn (marcipangris, dr.dk/boern) og DR Mad (marcipangrise, dr.dk/mad). Øjne af krymmel i stedet for glasur med æggehvide og mængden pr. gris er et skøn. Trinene er egen tekst.",
     "ingredienser": [
-      { "ikon": "sukker", "maengde": "1 spsk" },
+      { "ikon": "flormelis", "maengde": "1 spsk" },
       { "ikon": "marcipan", "maengde": "200 g" },
       { "ikon": "krymmel", "maengde": "" },
       { "ikon": "krymmel", "maengde": "1 spsk" }

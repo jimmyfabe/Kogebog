@@ -191,9 +191,9 @@ test('visTrin: brug siger hvilken linje, ellers teksten, og kender den ingen, vi
 // Alle retter, dansk, engelsk og med mere grønt: [hvor, det viste billede, den danske linje]
 const LINJER = RETTER.flatMap(([id, m, da]) => da.ingredienser.map((l, i) => [id + ': ' + l.tekst, m.ingredienser[i].vis, l.tekst]));
 
-test('laurbærblade, karry, grønne bønner, lasagneplader, kort pasta, rugbrød og boller viser sig selv og ikke kanel, røde bønner, spaghetti og flute', () => {
+test('laurbærblade, karry, grønne bønner, lasagneplader, kort pasta, rugbrød, boller, æbleskiver og tarteletter viser sig selv og ikke kanel, røde bønner, spaghetti og flute', () => {
   const REGLER = [[/laurbær/i, 'laurbaer'], [/karry/i, 'karry'], [/grønne bønner/i, 'groenne-boenner'], [/lasagneplader/i, 'lasagneplader'], [/penne|makaroni|suppehorn|^\S+ g fuldkornspasta/i, 'penne'],
-    [/rugbrød/i, 'rugbroed'], [/burgerboller|grove boller/i, 'boller'], [/^\S+ (?:spsk )?hele nelliker/i, 'nelliker'], [/^\S+ g (?:\S+ )?(?:spaghetti|nudler)/i, 'spaghetti'], [/kidneybønner|sorte bønner/i, 'boenner'], [/stødte? /i, null]];
+    [/rugbrød/i, 'rugbroed'], [/burgerboller|grove boller/i, 'boller'], [/æbleskiver/i, 'aebleskiver'], [/tarteletter/i, 'tarteletter'], [/^\S+ (?:spsk )?hele nelliker/i, 'nelliker'], [/^\S+ g (?:\S+ )?(?:spaghetti|nudler)/i, 'spaghetti'], [/kidneybønner|sorte bønner/i, 'boenner'], [/stødte? /i, null]];
   for (const [re, vis] of REGLER) {
     const mine = LINJER.filter(([, , t]) => re.test(t));
     assert.ok(mine.length, String(re));
@@ -209,6 +209,9 @@ test('på trinnet: samme ikon giver den vare, teksten nævner', () => {
   const vis = (id, nr) => RETTER.find((x) => x[0] === id)[1].trin[nr - 1].vis;
   assert.deepEqual([vis('flaeskesteg-med-sproed-svaer', 5), vis('flaeskesteg-med-sproed-svaer', 6), vis('hjemmelavet-roedkaal', 9), vis('minestrone', 9), vis('kylling-i-karry', 9)],
     [['laurbaer'], ['nelliker', 'salt'], ['laurbaer', 'krydderi', 'smoer'], ['penne', 'boenner'], ['karry', 'loeg', 'porre']]);
+  // De viste en flute (kode-review 27-12-2026)
+  assert.deepEqual([6, 7, 11].map((nr) => vis('aebleskiver-med-hindbaersauce', nr)), [['aebleskiver'], ['aebleskiver'], ['aebleskiver', 'baer']]);
+  assert.deepEqual([10, 19, 21, 22].map((nr) => vis('tarteletter-med-hoens-i-asparges', nr)), [['tarteletter'], ['tarteletter'], ['tarteletter'], ['tarteletter']]);
 });
 
 // ---------- Scenen til «pynte» og «drysse» (27-12-2026) ----------
@@ -244,6 +247,25 @@ test('lasagnen samles i det samme fad på alle trin, og en ny ret uden «billede
     tumbi: { id: 'ny', ingredienser: [{ ikon: 'krydderurt', maengde: '1 tsk' }, { ikon: 'koed', maengde: '400 g' }] } };
   const [a, b] = lavModel(json).trin.map((t) => trinBillede(t, []));
   assert.deepEqual([a.src, a.alt, a.ikoner, a.verbum.src, b.src, b.ikoner], ['grafik/trin-drys-over.svg', 'drysse ned over maden', ['krydderurt'], 'grafik/verbum-drysse.svg', 'grafik/trin-haand.svg', []]);
+});
+
+test('flormelis er flormelis og ikke sukkerknalder, og det, der hældes i suppen, lander i en gryde (UI-review 27-12-2026)', () => {
+  const FLOR = /flormelis/i;
+  const linjer = LINJER.filter(([, , t]) => FLOR.test(t) && !/kokosmel/.test(t)); // «kokosmel, flormelis eller kakao» er kokos
+  assert.ok(linjer.length > 20, String(linjer.length));
+  assert.deepEqual(linjer.filter((l) => l[1] !== 'flormelis'), []);
+  const trinnene = RETTER.flatMap(([id, , da]) => da.trin.filter((t) => FLOR.test(t.tekst)).map((t) => [id + ' ' + t.nr, t.vis]));
+  assert.ok(trinnene.length > 20, String(trinnene.length));
+  assert.deepEqual(trinnene.filter(([, vis]) => !vis.includes('flormelis')), []);
+  const FACIT = { 'minestrone 9': ['penne', 'boenner'], 'cremet-fiskesuppe-med-majs 8': ['flode', 'majs'], 'groen-porre-kartoffelsuppe-med-bacondrys 12': ['aerter', 'flode'],
+    'kyllinge-nudelsuppe 15': ['majs'], 'orange-pasta-med-hemmelig-groentsagssovs 8': ['hytteost', 'ost'], 'tomatsuppe-med-boenner 11': ['boenner'] };
+  for (const [hvor, ting] of Object.entries(FACIT)) {
+    const [id, nr] = hvor.split(' ');
+    const m = RETTER.find((x) => x[0] === id)[1];
+    const t = m.trin[nr - 1];
+    const b = trinBillede(t, t.brug.map((x) => brugLinje(m, x)));
+    assert.deepEqual([b.src, ...b.ikoner], ['grafik/trin-i-gryde.svg', ...ting], hvor);
+  }
 });
 
 test('indkøbslisten viser varens eget billede', () => {
