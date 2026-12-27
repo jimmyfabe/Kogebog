@@ -129,13 +129,30 @@ function skerFejl(st, hvor) {
   ].filter(Boolean);
 }
 
-function billedeFejl(st, hvor) {
+// Kødbakken (ikonet «koed») er rødt hakkekød. Over et kar står den stort midt i billedet, så dér må den kun være hakket gris,
+// okse og kalv. Fisk, kylling, bacon, skinke og en hel steg får verbets billede, til de har deres egne ikoner (UI-review
+// 27-12-2026: «Læg laksen på en plade» viste en bakke hakkekød). De små symboler under teksten er som før.
+// Svaret er den linje i retten, der ikke er hakket kød, eller null. Trinnets «brug» siger hvilken; uden «brug» er det alle
+const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu;
+export function forkertKoed(json, st) {
+  const tekster = Array.isArray(json && json.recipeIngredient) ? json.recipeIngredient : [];
+  const ekstra = (json && json.tumbi && Array.isArray(json.tumbi.ingredienser)) ? json.tumbi.ingredienser : [];
+  const koed = tekster.map((tekst, i) => ({ tekst, i })).filter(({ i }) => ekstra[i] && ekstra[i].ikon === 'koed');
+  const valgt = koed.filter(({ i }) => Array.isArray(st.brug) && st.brug.some((b) => b && b.i === i));
+  const viser = valgt.length || (Array.isArray(st.ikoner) && st.ikoner.includes('koed'));
+  return viser ? ((valgt.length ? valgt : koed).find(({ tekst }) => !HAKKET_KOED.test(tekst)) || { tekst: null }).tekst : null;
+}
+
+function billedeFejl(st, hvor, json) {
   if (typeof st.billede !== 'string' || !Object.hasOwn(TRINBILLEDER, st.billede)) {
     return [hvor + ': ukendt billede ' + JSON.stringify(st.billede) + ' — brug et af: ' + Object.keys(TRINBILLEDER).join(', ')];
   }
   // Et kar uden noget på vej ned i det: appen viser så verbets billede i stedet (sceneBillede i js/trinkort.js)
   const ting = [st.brug, st.ikoner].some((x) => Array.isArray(x) && x.length);
-  return TRINBILLEDER[st.billede].kar && !ting ? [hvor + ': billedet «' + st.billede + '» viser ingredienserne på vej ned, så trinnet skal have «brug» (eller «ikoner»)'] : [];
+  if (!TRINBILLEDER[st.billede].kar) return [];
+  if (!ting) return [hvor + ': billedet «' + st.billede + '» viser ingredienserne på vej ned, så trinnet skal have «brug» (eller «ikoner»)'];
+  const forkert = forkertKoed(json, st);
+  return forkert ? [hvor + ': billedet «' + st.billede + '» viser en bakke rødt hakkekød, men retten har «' + forkert + '»: fjern «billede», så verbets billede vises'] : [];
 }
 
 // ---------- Hele retten ----------
@@ -163,7 +180,7 @@ export function trinFeltFejl(json) {
     }
     if ('goer' in st) fejl.push(...goerFejl(st, hvor));
     if ('sker' in st) fejl.push(...skerFejl(st, hvor));
-    if ('billede' in st) fejl.push(...billedeFejl(st, hvor));
+    if ('billede' in st) fejl.push(...billedeFejl(st, hvor, json));
   });
   // Først når hvert «brug» kan læses: ellers får én stavefejl hver linje til at se ubrugt ud
   if (medBrug && !brugFejl) linjer.forEach((l, i) => fejl.push(...linjeFejl(l, gyldige.filter((p) => p.i === i), tumbi.portioner !== undefined)));

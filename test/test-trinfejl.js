@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TRINBILLEDER } from '../js/katalog.js';
+import { TRINBILLEDER, VARER } from '../js/katalog.js';
 import { medMereGroent } from '../js/groent.js';
 import { karIText, billedForslag, tjekRet } from '../vaerktoej/trinfejl.js';
+import { forkertKoed } from '../vaerktoej/brug-regler.js';
 
 const ROD = process.env.TRINFEJL_ROD || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const laes = (sti) => JSON.parse(fs.readFileSync(path.join(ROD, sti), 'utf8'));
@@ -17,7 +18,7 @@ const IDS = [...new Set(laes('opskrifter/index.json').grupper.flatMap((g) => g.r
 // Alle trin i alle retter, også i udgaven med mere grønt
 const TRIN = IDS.flatMap((id) => {
   const json = laes('opskrifter/' + id + '.json');
-  const af = (m, navn) => m.recipeInstructions.map((s, i) => ({ hvor: navn + ' trin ' + (i + 1) + ' «' + s.text + '»', s }));
+  const af = (m, navn) => m.recipeInstructions.map((s, i) => ({ hvor: navn + ' trin ' + (i + 1) + ' «' + s.text + '»', s, json: m }));
   return [...af(json, id), ...(json.tumbi.mere_groent ? af(medMereGroent(json), id + ' (mere grønt)') : [])];
 });
 const trin = (text, verbum, ikoner, mere = {}) => ({ text, tumbi: { verbum, ikoner, ...mere } });
@@ -44,7 +45,46 @@ test('billedet, teksten selv siger: et æg slås ud, gram vejes, og karret er de
 
 test('ingen ret viser et andet billede, end teksten entydigt siger', () => {
   assert.ok(TRIN.length > 3500, 'alle trin er læst');
-  assert.deepEqual(TRIN.filter(({ s }) => (billedForslag(s) ?? s.tumbi.billede) !== s.tumbi.billede).map(({ hvor, s }) => hvor + ': sæt "billede": "' + billedForslag(s) + '"'), []);
+  assert.deepEqual(TRIN.filter(({ s, json }) => (billedForslag(s, json) ?? s.tumbi.billede) !== s.tumbi.billede).map(({ hvor, s }) => hvor + ': sæt "billede": "' + billedForslag(s) + '"'), []);
+});
+
+test('kødbakken (rødt hakkekød) ligger aldrig over karret for fisk, kylling, bacon, skinke eller en steg', () => {
+  assert.deepEqual(TRIN.filter(({ s, json }) => TRINBILLEDER[s.tumbi.billede]?.kar && forkertKoed(json, s.tumbi)).map(({ hvor, s, json }) => hvor + ' viser ' + s.tumbi.billede + ' med kødbakken for «' + forkertKoed(json, s.tumbi) + '»'), []);
+  // Hakket gris, okse og kalv er kødbakken stadig rigtig til, og «brug» siger hvilken linje i en ret med begge slags
+  const json = { recipeIngredient: ['100 g bacon i tern', '300 g hakket svinekød', '1 løg'], tumbi: { ingredienser: [{ ikon: 'koed' }, { ikon: 'koed' }, { ikon: 'loeg' }] } };
+  for (const [st, svar] of [[{ ikoner: ['koed'] }, '100 g bacon i tern'], [{ ikoner: ['loeg'] }, null], [{ ikoner: ['koed'], brug: [{ i: 1 }] }, null], [{ brug: [{ i: 0 }, { i: 2 }] }, '100 g bacon i tern'], [{ ikoner: ['loeg'], brug: [{ i: 2 }] }, null]]) {
+    assert.equal(forkertKoed(json, st), svar, JSON.stringify(st));
+  }
+  for (const [tekst, forkert] of [['500 g hakket gris- og kalvekød', false], ['400 g hakket oksekød med grønt', false], ['400 g hakket kylling', true], ['4 laksefileter, ca. 400 g i alt', true]]) {
+    assert.equal(Boolean(forkertKoed({ recipeIngredient: [tekst], tumbi: { ingredienser: [{ ikon: 'koed' }] } }, { ikoner: ['koed'] })), forkert, tekst);
+  }
+});
+
+test('hamburgerryggen har ikonet skinke, og hænderne vaskes stadig lige efter: den er rå', () => {
+  // Ikonet «skinke» kræver ingen håndvask (pålæg er ikke råt), så validatoren kan ikke holde øje med det her
+  const { recipeInstructions: trin } = laes('opskrifter/glaseret-juleskinke-af-hamburgerryg.json');
+  const i = trin.findIndex((s) => s.text === 'Læg skinken i gryden.');
+  assert.deepEqual([trin[i].tumbi.ikoner, trin[i].tumbi.billede, trin[i + 1].tumbi.verbum], [['skinke'], 'i-gryde', 'vaske-haender']);
+});
+
+test('kokosmælk er en dåse og ikke en kokosnød: på linjen, på trinnet og i indkøbslisten', () => {
+  const fund = IDS.flatMap((id) => {
+    const json = laes('opskrifter/' + id + '.json');
+    const melk = json.recipeIngredient.flatMap((t, i) => (/kokosmælk/iu.test(t) ? [json.tumbi.ingredienser[i].ikon] : []));
+    const trinIkoner = json.recipeInstructions.filter((s) => /kokosmælk/iu.test(s.text) && s.tumbi.ikoner).flatMap((s) => (s.tumbi.ikoner.includes('kokosmaelk') ? [] : [s.text]));
+    return [...melk.filter((ik) => ik !== 'kokosmaelk'), ...trinIkoner].map((x) => id + ': ' + x);
+  });
+  assert.deepEqual(fund, []);
+  for (const v of ['kokosmaelk', 'let-kokosmaelk']) assert.equal(VARER[v].ikon, 'kokosmaelk', v);
+});
+
+test('trin på en pizza, på hjerter og i en gryde viser det, de handler om', () => {
+  const st = (id, nr) => laes('opskrifter/' + id + '.json').recipeInstructions[nr - 1].tumbi;
+  // Verbets eget billede er ost på en pizza: «drys-over» er middagsmad på en tallerken
+  for (const nr of [6, 7, 8]) assert.deepEqual([st('pladepizza', nr).verbum, st('pladepizza', nr).billede], ['drysse', undefined], 'pladepizza ' + nr);
+  assert.equal(st('honninghjerter', 22).billede, 'paa-plade', 'hjerterne ligger på bagepapiret');
+  // Verbet «stege» er to bøffer på en pande
+  assert.deepEqual([st('kylling-i-karry', 9).billede, st('pandekager', 9).billede], ['i-gryde', 'i-pande']);
 });
 
 test('et æg på billedet står i teksten, og alle billeder findes', () => {

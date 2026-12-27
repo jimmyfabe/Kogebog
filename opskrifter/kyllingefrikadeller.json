@@ -29,7 +29,7 @@
     { "@type": "HowToStep", "text": "Mål 60 g havregryn.", "tumbi": { "verbum": "maale", "ikoner": ["havregryn"], "note": "Brug køkkenvægten.", "billede": "maal-vaegt" } },
     { "@type": "HowToStep", "text": "Hæld havregryn og revne gulerødder i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["havregryn", "gulerod"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Kom salt og peber i.", "tumbi": { "verbum": "haelde", "ikoner": ["salt", "peber"], "billede": "i-skaal" } },
-    { "@type": "HowToStep", "text": "Kom kyllingen og ægget i.", "tumbi": { "verbum": "haelde", "ikoner": ["koed", "aeg"], "note": "Kødet og ægget kommer i til sidst, så barnet ikke rører andet med råt kød på fingrene.", "billede": "i-skaal" } },
+    { "@type": "HowToStep", "text": "Kom kyllingen og ægget i.", "tumbi": { "verbum": "haelde", "ikoner": ["koed", "aeg"], "note": "Kødet og ægget kommer i til sidst, så barnet ikke rører andet med råt kød på fingrene." } },
     { "@type": "HowToStep", "text": "Rør farsen godt sammen.", "tumbi": { "verbum": "roere", "ikoner": ["koed"], "note": "Med en grydeske i 1-2 min." } },
     { "@type": "HowToStep", "text": "Sæt klatter på pladen med en is-ske.", "tumbi": { "verbum": "rulle", "ikoner": ["koed", "aeg"], "note": "Bagepapir på pladen. Ca. 16 små klatter, der ikke rører hinanden." } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde. Den voksne stiller skål, grydeske og is-ske i vasken og vasker også hænderne." } },

@@ -21,8 +21,8 @@
   "tool": ["dybt ovnfast fad", "bageplade", "bagepapir", "kande", "dåseåbner", "si", "pande", "grydeske", "grydelapper", "stegetermometer (kan undværes)"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Tænd ovnen på 180 °C. Postejen indeholder typisk hvedemel, mælk og æg: tjek pakken." } },
-    { "@type": "HowToStep", "text": "Sæt de frosne postejer i et dybt fad.", "tumbi": { "verbum": "haelde", "ikoner": ["koed"], "note": "Direkte fra frost, i deres bakker (2 bakker à 250 g). Følg også pakkens anvisning.", "billede": "i-form" } },
-    { "@type": "HowToStep", "text": "Læg baconskiverne på en plade med bagepapir.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Side om side. Stil pladen i køleskabet, til den skal i ovnen.", "billede": "paa-plade" } },
+    { "@type": "HowToStep", "text": "Sæt de frosne postejer i et dybt fad.", "tumbi": { "verbum": "haelde", "ikoner": ["koed"], "note": "Direkte fra frost, i deres bakker (2 bakker à 250 g). Følg også pakkens anvisning." } },
+    { "@type": "HowToStep", "text": "Læg baconskiverne på en plade med bagepapir.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Side om side. Stil pladen i køleskabet, til den skal i ovnen." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: bacon og leverpostej er råt kød, til det er bagt." } },
     { "@type": "HowToStep", "text": "Hæld koldt vand i fadet om postejerne.", "tumbi": { "verbum": "haelde", "ikoner": ["vand"], "note": "Til ca. halvt op ad bakkerne.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Bag postejerne i 60 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 3600, "note": "Midt i ovnen. Fadet er tungt af vandet, så den voksne bærer det. Har I købt færdig leverpostej i bakke, så lun den i ca. 20 minutter uden vand sammen med baconen." } },

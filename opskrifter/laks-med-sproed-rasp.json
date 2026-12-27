@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Kog kartoflerne under låg.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["kartoffel"], "note": "Ca. 20 minutter, fra det koger. De koger, mens I laver resten." } },
     { "@type": "HowToStep", "text": "Riv skallen af citronen på den fine side.", "tumbi": { "verbum": "rive", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["citron"], "note": "Skyl citronen først. Kun det gule, det hvide er bittert. Den voksne holder rivejernet." } },
     { "@type": "HowToStep", "text": "Rør rasp, ost, citronskal, olie og salt sammen.", "tumbi": { "verbum": "roere", "ikoner": ["rasp", "ost", "citron", "olie", "salt"], "note": "I en lille skål. 2 spsk olie og ½ tsk salt." } },
-    { "@type": "HowToStep", "text": "Læg laksen på en plade med bagepapir.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Skindsiden nedad og med lidt plads imellem.", "billede": "paa-plade" } },
+    { "@type": "HowToStep", "text": "Læg laksen på en plade med bagepapir.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Skindsiden nedad og med lidt plads imellem." } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå fisk kan give maveonde." } },
     { "@type": "HowToStep", "text": "Drys raspen tykt oven på laksen.", "tumbi": { "verbum": "drysse", "ikoner": ["rasp", "ost"], "note": "Brug en ske, og tryk raspen fast med bagsiden af skeen." } },
     { "@type": "HowToStep", "text": "Skær citronen i både.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["citron"] } },

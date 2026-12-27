@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Pisk melet i smørret.", "tumbi": { "verbum": "piske", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["mel"], "note": "Barnet hælder melet i, den voksne pisker." } },
     { "@type": "HowToStep", "text": "Pisk mælken i, lidt ad gangen.", "tumbi": { "verbum": "piske", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["maelk"], "note": "Pisk hele tiden, så sovsen ikke klumper." } },
     { "@type": "HowToStep", "text": "Rør salt i, og lad sovsen småkoge.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "ikoner": ["salt"], "note": "En halv teske salt. Lad den småkoge i 5 minutter, og rør en gang imellem. Sluk så for varmen, og læg låg på: sovsen venter, til torsken er færdig." } },
-    { "@type": "HowToStep", "text": "Læg torsken i et fad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Et fad, der kan tåle ovnen. Dup fisken tør med køkkenrulle først, og læg stykkerne ved siden af hinanden.", "billede": "i-form" } },
+    { "@type": "HowToStep", "text": "Læg torsken i et fad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Et fad, der kan tåle ovnen. Dup fisken tør med køkkenrulle først, og læg stykkerne ved siden af hinanden." } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Efter rå fisk." } },
     { "@type": "HowToStep", "text": "Drys groft salt over torsken.", "tumbi": { "verbum": "drysse", "ikoner": ["salt"], "note": "En halv teske, fra oven." } },
     { "@type": "HowToStep", "text": "Sæt små klatter smør på torsken med en teske.", "tumbi": { "verbum": "pynte", "ikoner": ["smoer"], "note": "25 g smør i små klatter. Rører fingrene fisken, så vask hænderne igen." } },
