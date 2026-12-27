@@ -3438,11 +3438,29 @@ test('v21: hver note i eksempelretterne og kødsovsen står på trinnet uden et 
       if (!trin[i].tumbi.note) continue;
       gaaTil('#/ret/' + id + '/trin/' + (i + 1));
       await ventPaaHentning();
-      const n = rod.querySelector('.note');
-      if (!n || n.hidden || !n.textContent.includes(trin[i].tumbi.note)) skjult.push(id + ' trin ' + (i + 1));
+      // Advarslen står for sig under trinnet, og resten af noten i boksen: tilsammen er det hele noten i den rigtige orden
+      const alt = rod.querySelectorAll('.note').filter((n) => !n.hidden).map((n) => n.textContent.replace('Til den voksne: ', '')).join(' ');
+      if (!alt.includes(trin[i].tumbi.note)) skjult.push(id + ' trin ' + (i + 1));
     }
   }
   assert.deepEqual(skjult, []);
+});
+
+test('potasken: advarslen står først i noten og lige under trinnet, og kun på trin, hvor den voksne hjælper med «andet»', async () => {
+  // Alle retter, også de grønne: «andet» er ikke kniv eller varme, så noten skal begynde med, hvad der er farligt
+  const andet = [...JSONER].flatMap(([id, r]) => [...(r.recipeInstructions || []), ...(r.tumbi?.groen?.trin || [])].filter((s) => s.tumbi?.voksen_hjaelp === 'andet').map((s) => [id, s.tumbi.note]));
+  assert.ok(andet.length);
+  for (const [id, note] of andet) assert.match(note, /^[^.!]*(?:kan ætse|må ikke|pas på)[^.!]*[.!]/iu, id);
+  await paaTrin('honninghjerter', 4);
+  const tekst = rod.querySelector('.trin-tekst');
+  assert.deepEqual(tekst.born.slice(0, 2).map((e) => e.textContent), ['Den voksne rører potasken i honningen.', 'Potaske kan ætse: Barnet må ikke røre pulveret, og det skal holdes væk fra øjnene.']);
+  assert.equal(rod.querySelector('.voksen-noter').textContent, 'Til den voksne: Rør 1 tsk potaske ud i 1 spsk koldt vand i en kop, og rør det så i honningen.');
+  assert.ok(tekst.classList.contains('med-advarsel') && rod.querySelector('.laes-op').classList.contains('ved-timer'));
+  for (const nr of [3, 6]) {
+    gaaTil('#/ret/honninghjerter/trin/' + nr);
+    await ventPaaHentning();
+    assert.equal(rod.querySelector('.advar'), null, 'trin ' + nr);
+  }
 });
 
 test('v21: et trin uden de nye felter er som før: ikoner, noten under teksten og ingen knapper', async () => {

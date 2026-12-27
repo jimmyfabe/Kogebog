@@ -813,6 +813,11 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 
 .note { font-size: 17px; color: var(--kakao-blid); max-width: 34em; padding-left: 12px; border-left: 4px solid var(--dej); text-wrap: pretty; }
 .voksen .note { border-left-color: var(--raev); }
+/* Advarslen fra noten («Potaske kan ætse …») står lige under trinnet i fuld kakao. «Læs op» rykker op ved siden af symbolerne,
+   så barnets del ikke fylder mere end før (delAdvarsel i app.js) */
+.voksen .advar { padding: 2px 0 2px 12px; border-left-width: 6px; font-size: 19px; font-weight: 650; line-height: 1.3; color: var(--kakao); }
+.med-advarsel { flex-flow: row wrap; align-items: center; }
+.med-advarsel > h1, .med-advarsel > .advar, .med-advarsel > .sker { flex: 1 1 100%; }
 .note-hvem { font-weight: 750; }
 /* Med «goer» står boksen for sig under billedet og trinnet i hele bredden: noten til venstre og «sådan gør I» til højre.
    Så har barnets del samme plads som før. Trekanten sidder på billedets hjørne i stedet for på sin egen række, og det er
@@ -1445,6 +1450,7 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .sker { font-size: 20px; order: 1; }
   .trin-tekst > .note { order: 2; }
   .trin-symboler { grid-column: 1 / -1; gap: 8px; }
+  .trin-tekst > .advar { order: 0; }
   .symbol { min-width: 72px; padding: 4px 8px 5px; border-radius: 16px; }
   .symbol-billede { width: 44px; height: 44px; }
   .symbol-maengde, .mange .symbol-maengde { font-size: 21px; }

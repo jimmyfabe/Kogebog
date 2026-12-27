@@ -670,7 +670,12 @@ function retSkaerm(m) {
   const hoejttaler = knap('', { klasse: 'rund stor-rund', ikonNavn: 'hoejttaler', label: tx('Læs op') });
   hoejttaler.addEventListener('click', klik(() => Tale.sig(R.retAaben(m), { knap: hoejttaler, derefter: R.voksenStart(m) })));
 
-  return el('main', { class: 'skaerm ret' },
+  const bund = el('footer', { class: 'handlinger' },
+    fortsaet,
+    print,
+    el('span', { class: 'skub' }),
+    start);
+  const skaerm = el('main', { class: 'skaerm ret' },
     topbar(startAdvarsel(m), tilbageFraRet(m.id, S.grupper, S.fra)),
     el('div', { class: 'ret-indhold' },
       el('section', { class: 'ret-hoved' },
@@ -684,11 +689,9 @@ function retSkaerm(m) {
       el('section', { class: 'ret-ingredienser', 'aria-labelledby': 'ingr-titel' },
         el('h2', { id: 'ingr-titel', tekst: tx('Det skal I bruge') }),
         el('ul', { class: 'ingr-gitter' }, ingr))),
-    el('footer', { class: 'handlinger' },
-      fortsaet,
-      print,
-      el('span', { class: 'skub' }),
-      start));
+    bund);
+  foelgBund(skaerm, bund);
+  return skaerm;
 }
 
 // ---------- Trinene ----------
@@ -833,22 +836,29 @@ function timerBlok(m, t) {
 // «Til den voksne»: noten først (ofte sikkerhed, så den står øverst på en lille skærm), og så «goer» som punkter. Uden
 // «goer» er det noten alene, som før v21. skala: portionerne, når symbolernes mængder er regnet om, for teksterne er skrevet
 // til opskriftens. Et interval i noten («5-10 min.») brydes ikke ved bindestregen (review V15)
-function voksenBoks(m, t, skala) {
-  if (!t.note && !t.goer.length && !skala) return null;
+function voksenBoks(m, t, skala, note = t.note) {
+  if (!note && !t.goer.length && !skala) return null;
   // Rettens egne tekster er danske på en ret, der kun findes på dansk (retLang); resten følger appen
   const lang = retLang(m);
   const hvem = el('span', { class: 'note-hvem', lang: lang && htmlLang(), tekst: tx('Til den voksne: ') });
-  if (!t.goer.length && !skala) return el('p', { class: 'note', lang }, hvem, udeltInterval(t.note));
+  if (!t.goer.length && !skala) return el('p', { class: 'note', lang }, hvem, udeltInterval(note));
   const linjer = [
     skala ? { x: [tx('Billederne viser mængden til {portioner}. Teksten er skrevet til {n}.', { portioner: portionerTekst(skala.n), n: m.uge.portioner })], lang: null } : null,
-    t.note ? { x: udeltInterval(t.note), lang } : null,
+    note ? { x: udeltInterval(note), lang } : null,
   ].filter(Boolean);
   return el('div', { class: 'note voksen-boks' + (linjer.length ? '' : ' kun-goer') },
     el('div', { class: 'voksen-noter' }, (linjer.length ? linjer : [{ x: '', lang: null }]).map((l, i) => el('p', { lang: l.lang }, i ? null : hvem, l.x))),
     t.goer.length ? el('ul', { class: 'goer', role: 'list', lang }, t.goer.map((x) => el('li', {}, udeltInterval(x)))) : null);
 }
 
-// Stregen over bunden, når trinnet er højere end skærmen og ruller bag den (.over-indhold i app.css). Skærmen er mindst så
+// Hjælper den voksne med «andet» end kniv og varme (i dag kun potaske, der kan ætse), er notens første sætning advarslen. Den
+// står lige under trinnet og ikke i boksen nederst: dér lå den under bunden på 1180×690, 390×664 og 844×340 (UI-review 27-12-2026)
+function delAdvarsel(t) {
+  const [, foerst, resten] = (t.voksen && t.voksenSlags === 'andet' && /^(.+?[.!])(?:\s+(\p{Lu}.*))?$/su.exec(t.note)) || [];
+  return foerst ? { advar: foerst, note: resten || '' } : { advar: null, note: t.note };
+}
+
+// Stregen over bunden, når skærmen er højere end vinduet og ruller bag den (.over-indhold i app.css). Skærmen er mindst så
 // høj som vinduet, så dens højde ændrer sig også, når vinduet eller mængden af tekst gør. Uden ResizeObserver: ingen streg
 function foelgBund(skaerm, bund) {
   if (typeof ResizeObserver !== 'function') return;
@@ -866,8 +876,9 @@ function trinSkaerm(m, nr) {
   const sidst = nr === m.trin.length;
   Lager.gem({ sidste: { ret: m.id, nr, tid: Date.now(), groen: m.erGroen === true } });
 
-  // ved-timer: rund højttaler ved siden af timeren på telefonen (app.css)
-  const laesOp = knap(tx('Læs op'), { klasse: 'laes-op' + (t.timerSek ? ' ved-timer' : ''), ikonNavn: 'hoejttaler' });
+  // ved-timer: rund højttaler ved siden af timeren (eller symbolerne, når der er en advarsel) på telefonen (app.css)
+  const { advar, note } = delAdvarsel(t);
+  const laesOp = knap(tx('Læs op'), { klasse: 'laes-op' + (t.timerSek || advar ? ' ved-timer' : ''), ikonNavn: 'hoejttaler' });
   laesOp.addEventListener('click', klik(() => sigTrin(m, t, laesOp)));
 
   // Voksen-trin: en gul advarselstrekant med kniven, flammen eller et udråbstegn, uden tekst (børnene kan ikke læse)
@@ -878,7 +889,7 @@ function trinSkaerm(m, nr) {
   // Med «brug» er symbolerne knapper med mængden, ellers trinnets ikoner som før
   const aabn = (l, b) => Trinkort.aabnKort(l, b, { skaerm, bagved, lang: retLang(m), laesOp: (k) => sigLinje(m, l, k), stop: () => Tale.stop() });
   const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn, retLang(m), t.vis) : t.vis.length
-    ? el('ul', { class: 'trin-ikoner', 'aria-label': tx('Det skal bruges') },
+    ? el('ul', { class: 'trin-ikoner' + (t.timerSek ? '' : ' uden-timer'), 'aria-label': tx('Det skal bruges') },
       t.vis.map((v) => el('li', {}, billede(grafikIngrediens(v), tx(visNavn(v))))))
     : null;
 
@@ -910,15 +921,16 @@ function trinSkaerm(m, nr) {
     : knap(naesteTekst, { klasse: 'primaer naeste', ikonNavn: sidst ? 'tjek' : 'naeste', ikonEfter: true, onclick: frem });
 
   // Med «goer» får boksen til den voksne hele bredden under billedet og teksten (app.css), ellers står noten under teksten
-  const boks = voksenBoks(m, t, linjer.some((l) => l.skaleret) ? sk : null);
+  const boks = voksenBoks(m, t, linjer.some((l) => l.skaleret) ? sk : null, note);
   const bred = t.goer.length > 0;
   const bagved = [
     topbar(fremskridt(m, nr)),
     el('section', { class: 'scene' + (t.voksen ? ' voksen' : '') + (bred ? ' med-goer' : ''), 'aria-labelledby': 'trin-tekst' },
       advarsel,
       Trinkort.sceneBillede(t, linjer),
-      el('div', { class: 'trin-tekst' },
+      el('div', { class: 'trin-tekst' + (advar ? ' med-advarsel' : '') },
         el('h1', { id: 'trin-tekst', tabindex: '-1', lang: retLang(m), tekst: t.tekst }),
+        advar ? el('p', { class: 'note advar', lang: retLang(m) }, udeltInterval(advar)) : null,
         sker ? el('p', { class: 'sker', lang: retLang(m), tekst: sker.tekst }) : null,
         ikoner,
         el('div', { class: 'trin-knapper' }, laesOp, t.timerSek ? timerBlok(m, t) : null),
