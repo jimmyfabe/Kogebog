@@ -15,7 +15,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { lavModel } from '../js/model.js';
 import { brugLinje, delPaaEngelsk, voksenNoter, skaleretIngrediens } from '../js/skaler.js';
-import { TRINBILLEDER, SKER_STANDARD, VERBER, grafikTrin } from '../js/katalog.js';
+import { TRINBILLEDER, SKER_STANDARD, VERBER, MALET, grafikTrin, grafikVerbum, tegnetTrin, tegnetVerbum } from '../js/katalog.js';
+import { trinBillede } from '../js/trinkort.js';
 import { medMereGroent } from '../js/groent.js';
 import { noegleAf } from '../js/tekst.js';
 import * as R from '../js/replikker.js';
@@ -74,13 +75,84 @@ test('trinnets billeder: de 21 fra planen og de 14 fra 27-12, alle med dansk alt
     assert.ok(b.alt.trim().length > 5, id + ' har ingen alt-tekst');
     assert.equal(b.kar === true, kar.includes(id), id + ': kar');
   }
-  assert.equal(grafikTrin('i-skaal'), 'grafik/trin-i-skaal.svg');
 });
 
-test('hver tegning til TRINBILLEDER findes i grafik/ og er en SVG', () => {
-  const mangler = Object.keys(TRINBILLEDER).filter((id) => !fs.existsSync(path.join(ROD, grafikTrin(id))));
-  assert.deepEqual(mangler, [], 'ikke tegnet endnu');
-  for (const id of Object.keys(TRINBILLEDER)) assert.match(fs.readFileSync(path.join(ROD, grafikTrin(id)), 'utf8'), /<svg[^>]+viewBox="0 0 256 256"/, id);
+// Reserven og printets ikoner: de forsvinder ikke, fordi der kommer et malet billede
+test('hver scene og hvert verbum har stadig sin SVG-tegning i grafik/', () => {
+  for (const f of [...Object.keys(TRINBILLEDER).map(tegnetTrin), ...Object.keys(VERBER).map(tegnetVerbum)]) {
+    assert.match(f, /^grafik\/(trin|verbum)-[a-z-]+\.svg$/);
+    assert.ok(fs.existsSync(path.join(ROD, f)), f + ' mangler');
+    assert.match(fs.readFileSync(path.join(ROD, f), 'utf8'), /<svg[^>]+viewBox="0 0 256 256"/, f);
+  }
+});
+
+// ---------- De malede trinbilleder (v22) ----------
+// Ikke malet endnu: skærmen viser SVG-tegningen
+const VERBER_TEGNET = [
+  'aelte', 'rulle', 'vende', 'smoere', 'mose', 'rive', 'pensle', 'tage-ud', 'tage-ud-form', 'si', 'kagerulle', 'pakke-ind', 'smuldre', 'sproejte',
+  'stikke-ud', 'forme', 'pille', 'smelte', 'blende', 'ryste', 'klemme', 'dyppe', 'dyppe-vand', 'drysse-skaal', 'si-daase', 'skylle', 'plukke',
+];
+const SCENER_TEGNET = [
+  'i-skaal', 'i-gryde', 'i-pande', 'i-kande', 'i-glas', 'i-form', 'paa-plade', 'paa-tallerken', 'drys-over', 'maal-vaegt', 'maal-dl', 'maal-ske',
+  'aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser', 'koele-af', 'taend-ovn', 'hvile', 'oven-paa', 'haand', 'paa-pizza',
+  'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'sovs-i-form', 'i-kop', 'forme-i-plade', 'boef-paa-bolle', 'klip', 'dyp-i-dip',
+];
+const MAKS_KB = 95; // som vaerktoej/trin-billede-til-webp.py: 75 af dem hentes ved installationen på iPad'en
+
+// { bredde, hoejde, alfa } fra WebP-hovedet. Et billede med gennemsigtig bund er gemt i det udvidede format (VP8X)
+function webp(f) {
+  const b = fs.readFileSync(path.join(ROD, f));
+  assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f + ' er ikke en WebP');
+  assert.equal(b.toString('latin1', 12, 16), 'VP8X', f + ' har ingen gennemsigtig bund');
+  return { alfa: (b[20] & 0x10) !== 0, bredde: b.readUIntLE(24, 3) + 1, hoejde: b.readUIntLE(27, 3) + 1, kb: b.length / 1024 };
+}
+
+test('alle 40 verber har et malet billede, og hver scene har et malet billede eller sin tegning', () => {
+  assert.equal(Object.keys(VERBER).length, 40);
+  assert.deepEqual(Object.keys(VERBER).filter((id) => grafikVerbum(id) !== 'grafik/verbum-' + id + '.webp'), VERBER_TEGNET, 'verber uden et malet billede');
+  assert.deepEqual(Object.keys(TRINBILLEDER).filter((id) => grafikTrin(id) !== 'grafik/trin-' + id + '.webp'), SCENER_TEGNET, 'scener uden et malet billede');
+  for (const f of [...Object.keys(VERBER).map(grafikVerbum), ...Object.keys(TRINBILLEDER).map(grafikTrin)]) assert.ok(fs.existsSync(path.join(ROD, f)), f + ' mangler');
+});
+
+test('MALET har kun kendte navne, og hvert malet billede på disken er i brug og i service workeren', () => {
+  assert.deepEqual(MALET.verbum.filter((id, i, a) => !Object.hasOwn(VERBER, id) || a.indexOf(id) !== i), []);
+  assert.deepEqual(MALET.trin.filter((id, i, a) => !Object.hasOwn(TRINBILLEDER, id) || a.indexOf(id) !== i), []);
+  const brugt = [...MALET.verbum.map(grafikVerbum), ...MALET.trin.map(grafikTrin)].sort();
+  assert.deepEqual(fs.readdirSync(path.join(ROD, 'grafik')).filter((f) => /^(verbum|trin)-.*\.webp$/.test(f)).map((f) => 'grafik/' + f).sort(), brugt);
+  const sw = fs.readFileSync(path.join(ROD, 'sw.js'), 'utf8');
+  assert.deepEqual(brugt.filter((f) => !sw.includes("'" + f + "'")), [], 'mangler i FILER');
+});
+
+test('hvert malet billede er 640 px med gennemsigtig bund og højst ' + MAKS_KB + ' KB', () => {
+  for (const f of [...MALET.verbum.map(grafikVerbum), ...MALET.trin.map(grafikTrin)]) {
+    const { alfa, bredde, hoejde, kb } = webp(f);
+    assert.deepEqual([alfa, bredde, hoejde], [true, 640, 640], f);
+    assert.ok(kb <= MAKS_KB, f + ' er ' + Math.round(kb) + ' KB');
+  }
+});
+
+test('reserven er tegningen af det samme, så verbets, og uden et malet billede er tegningen den første', () => {
+  const [t] = lavModel(ret([{ billede: 'i-skaal', brug: [{ i: 0 }] }])).trin;
+  const [W, S] = [['grafik/trin-i-skaal.webp', 'grafik/verbum-' + t.verbum + '.webp'], ['grafik/trin-i-skaal.svg', 'grafik/verbum-' + t.verbum + '.svg']];
+  const linjer = [{ vis: 'mel' }];
+  const srcer = (valg) => { const b = trinBillede(t, linjer, valg); return [b, ...b.reserve].map((x) => x.src); };
+  const foer = structuredClone(MALET);
+  try {
+    for (const [trin, verbum, facit] of [
+      [['i-skaal'], [t.verbum], [W[0], S[0], W[1], S[1]]],
+      [[], [t.verbum], [S[0], W[1], S[1]]], // scenen er ikke malet endnu
+      [['i-skaal'], [], [W[0], S[0], S[1]]],
+      [[], [], S],
+    ]) {
+      Object.assign(MALET, { trin, verbum });
+      assert.deepEqual(srcer(), facit);
+      assert.deepEqual(srcer({ tegnet: true }), S, 'printet har kun tegningerne');
+      const b = trinBillede(t, linjer);
+      assert.deepEqual([b.ikoner, b.scene, b.reserve.map((r) => r.scene)], [['mel'], true, facit.slice(1).map((f) => f.includes('/trin-'))], 'ingredienserne hører kun til scenen');
+    }
+  } finally {
+    Object.assign(MALET, foer);
+  }
 });
 
 // ---------- 3. Mængderne ----------

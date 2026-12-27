@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TRINBILLEDER, STANDARDSCENE, VARER, INGREDIENSER, KOED_BILLEDER, VARE_BILLEDER, RAA_IKONER, visIkon, visTrin, visNavn, grafikIngrediens } from '../js/katalog.js';
+import { TRINBILLEDER, STANDARDSCENE, VARER, INGREDIENSER, KOED_BILLEDER, VARE_BILLEDER, RAA_IKONER, visIkon, visTrin, visNavn, grafikIngrediens, grafikTrin } from '../js/katalog.js';
 import { medMereGroent } from '../js/groent.js';
 import { lavModel, oversaet } from '../js/model.js';
 import { grupper } from '../js/indkoeb.js';
@@ -219,7 +219,7 @@ const SCENER = RETTER.flatMap(([id, m]) => m.trin.filter((t) => Object.hasOwn(ST
 
 test('intet trin viser verbets oliven på et brød eller ost på en pizza: scenen er neutral eller rettens eget kar', () => {
   assert.ok(SCENER.length > 280, String(SCENER.length));
-  assert.deepEqual(SCENER.filter(({ b }) => !b.src.startsWith('grafik/trin-') || (!b.ikoner.length && TRINBILLEDER[b.src.slice(12, -4)].kar)).map((s) => s.hvor), []);
+  assert.deepEqual(SCENER.filter(({ b }) => !b.src.startsWith('grafik/trin-') || (!b.ikoner.length && TRINBILLEDER[b.src.replace(/^grafik\/trin-|\.\w+$/g, '')].kar)).map((s) => s.hvor), []);
   // Et ikon over karret er et, trinnet har, eller en af rettens linjer, som teksten nævner
   assert.deepEqual(SCENER.filter(({ m, t, b }) => b.ikoner.some((v) => !t.vis.includes(v) && !t.brug.some((x) => m.ingredienser[x.i].vis === v) && !t.naevnt.includes(v))).map((s) => s.hvor), []);
 });
@@ -236,7 +236,7 @@ test('scenen viser det, der lægges på, og ikke maden nedenunder', () => {
   };
   for (const [hvor, [id, ...ting]] of Object.entries(FACIT)) {
     const { b } = SCENER.find((s) => s.hvor === hvor);
-    assert.deepEqual([b.src, ...b.ikoner], ['grafik/trin-' + id + '.svg', ...ting], hvor);
+    assert.deepEqual([b.src, ...b.ikoner], [grafikTrin(id), ...ting], hvor);
   }
 });
 
@@ -246,7 +246,7 @@ test('lasagnen samles i det samme fad på alle trin, og en ny ret uden «billede
   const json = { recipeIngredient: ['1 tsk paprika', '400 g kyllingebryst'], recipeInstructions: [trin('Drys paprika over kyllingen.', 'drysse', ['krydderurt', 'koed']), trin('Prik huller i dejen.', 'pynte', [])],
     tumbi: { id: 'ny', ingredienser: [{ ikon: 'krydderurt', maengde: '1 tsk' }, { ikon: 'koed', maengde: '400 g' }] } };
   const [a, b] = lavModel(json).trin.map((t) => trinBillede(t, []));
-  assert.deepEqual([a.src, a.alt, a.ikoner, a.verbum.src, b.src, b.ikoner], ['grafik/trin-drys-over.svg', 'drysse ned over maden', ['krydderurt'], 'grafik/verbum-drysse.svg', 'grafik/trin-haand.svg', []]);
+  assert.deepEqual([a.src, a.alt, a.ikoner, a.reserve.at(-1).src, b.src, b.ikoner], [grafikTrin('drys-over'), 'drysse ned over maden', ['krydderurt'], 'grafik/verbum-drysse.svg', grafikTrin('haand'), []]);
 });
 
 test('flormelis er flormelis og ikke sukkerknalder, og det, der hældes i suppen, lander i en gryde (UI-review 27-12-2026)', () => {
@@ -264,7 +264,7 @@ test('flormelis er flormelis og ikke sukkerknalder, og det, der hældes i suppen
     const m = RETTER.find((x) => x[0] === id)[1];
     const t = m.trin[nr - 1];
     const b = trinBillede(t, t.brug.map((x) => brugLinje(m, x)));
-    assert.deepEqual([b.src, ...b.ikoner], ['grafik/trin-i-gryde.svg', ...ting], hvor);
+    assert.deepEqual([b.src, ...b.ikoner], [grafikTrin('i-gryde'), ...ting], hvor);
   }
 });
 

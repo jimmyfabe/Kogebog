@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '84a430b5a158ac92'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '7998f22f2caa0b74'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = '7e0c9ac1b697338a'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -335,6 +335,10 @@ const FILER = [
   'grafik/ret-fyrvaerkeri-muffins.webp',
   'grafik/gruppe-aftensmad.svg', 'grafik/gruppe-bagning.svg', 'grafik/gruppe-soede-sager.svg', 'grafik/gruppe-halloween.svg',
   'grafik/gruppe-jul.svg', 'grafik/gruppe-kylling.svg', 'grafik/gruppe-fisk.svg',
+  // De malede trinbilleder (v22, MALET i js/katalog.js)
+  'grafik/verbum-bage.webp', 'grafik/verbum-drysse.webp', 'grafik/verbum-haelde.webp', 'grafik/verbum-koge.webp', 'grafik/verbum-maale.webp',
+  'grafik/verbum-piske.webp', 'grafik/verbum-pynte.webp', 'grafik/verbum-roere.webp', 'grafik/verbum-skaere.webp', 'grafik/verbum-smage.webp',
+  'grafik/verbum-stege.webp', 'grafik/verbum-vaske-haender.webp', 'grafik/verbum-vente.webp', 'grafik/trin-haeve.webp',
   'grafik/verbum-aelte.svg', 'grafik/verbum-haelde.svg', 'grafik/verbum-koge.svg', 'grafik/verbum-maale.svg', 'grafik/verbum-roere.svg',
   'grafik/verbum-rulle.svg', 'grafik/verbum-skaere.svg', 'grafik/verbum-smage.svg', 'grafik/verbum-stege.svg',
   'grafik/verbum-vaske-haender.svg', 'grafik/verbum-vende.svg', 'grafik/verbum-vente.svg',

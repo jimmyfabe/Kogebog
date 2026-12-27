@@ -882,6 +882,9 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   .anim-skylle .verbum-billede { animation-name: skyl; animation-duration: 1.6s; }
   .anim-vente .verbum-billede { animation-name: vip; animation-duration: 4s; }
   .anim-smage .verbum-billede { animation-name: sus; animation-duration: 2s; }
+  /* De malede billeder (v22) er et helt dyr ved et bord og ikke kun en hånd og en skål: hele køkkenet må ikke gynge, så
+     bevægelsen er under det halve (--uro). Og 3 % større, så bordet, der er skåret af ved billedets kant, ikke slipper rammen */
+  .verbum-ramme:not(.kar) .verbum-billede[src$="webp"] { --uro: .4; scale: 1.03; }
   /* Scenen: ingredienserne falder ned én for én, og karret giver sig, når de lander. Så står det stille: verbets bevægelse
      (fx en kande, der hælder) ville vippe karret under dem */
   .kar .verbum-billede { animation: tag-imod .45s ease-out .5s 1; }
@@ -896,18 +899,18 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 @keyframes tag-imod { 40% { transform: scale(1.03, .96); } }
 @keyframes ton-frem { from { background-color: rgb(59 42 32 / 0); } }
 @keyframes kort-frem { from { transform: translate(var(--fra-x, 0), var(--fra-y, 0)) scale(.25); opacity: .4; } }
-@keyframes vrik { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-@keyframes haeld { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes vrik { 0%, 100% { transform: rotate(calc(-4deg * var(--uro, 1))); } 50% { transform: rotate(calc(4deg * var(--uro, 1))); } }
+@keyframes haeld { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(calc(-6deg * var(--uro, 1))); } }
 @keyframes hak { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(6px); } }
 @keyframes klem { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.96); } }
-@keyframes rul { 0%, 100% { transform: translateX(-5px) rotate(-3deg); } 50% { transform: translateX(5px) rotate(3deg); } }
-@keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes rul { 0%, 100% { transform: translateX(calc(-5px * var(--uro, 1))) rotate(calc(-3deg * var(--uro, 1))); } 50% { transform: translateX(calc(5px * var(--uro, 1))) rotate(calc(3deg * var(--uro, 1))); } }
+@keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(calc(-10px * var(--uro, 1))) rotate(calc(4deg * var(--uro, 1))); } }
 @keyframes sus { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
-@keyframes bobl { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes gnid { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@keyframes bobl { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-5px * var(--uro, 1))); } }
+@keyframes gnid { 0%, 100% { transform: translateX(calc(-4px * var(--uro, 1))); } 50% { transform: translateX(calc(4px * var(--uro, 1))); } }
 /* Armen i «skylle» er skåret af ved billedets venstre kant: mod højre slipper den rammen (hvid stribe, UI-review v12) */
 @keyframes skyl { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(0); } }
-@keyframes vip { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes vip { 0%, 100% { transform: rotate(calc(-3deg * var(--uro, 1))); } 50% { transform: rotate(calc(3deg * var(--uro, 1))); } }
 @keyframes puls { 50% { transform: scale(1.06); } }
 
 /* ---------- Færdig ---------- */

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GRUPPER, AFTENSMAD, AFTENSMAD_GRUPPER, VARER, gruppeSoegeord, grafikGruppe } from '../js/katalog.js';
+import { GRUPPER, AFTENSMAD, AFTENSMAD_GRUPPER, VARER, gruppeSoegeord, grafikGruppe, grafikVerbum, grafikTrin, tegnetTrin } from '../js/katalog.js';
 import { kod } from '../js/plankode.js';
 import { planMandag, idag } from '../js/tid.js';
 import { soeg, soegeTekst } from '../js/soeg.js';
@@ -3347,7 +3347,7 @@ test('v21: trinnets ingredienser er knapper med mængden, og scenen lægger det,
   const ramme = rod.querySelector('.verbum-ramme');
   assert.ok(ramme.classList.contains('kar') && ramme.classList.contains('anim-haelde'));
   const img = ramme.querySelector('.verbum-billede');
-  assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], ['grafik/trin-i-skaal.svg', 'ned i en skål']);
+  assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], [grafikTrin('i-skaal'), 'ned i en skål']);
   const ting = rod.querySelector('.kar-ting');
   // «Hæld mel, mælk, løg og salt i en skål.»: løget har ingen mængde på trinnet, men er med
   assert.deepEqual([ting.dataset.antal, ting.getAttribute('aria-hidden')], ['4', 'true']);
@@ -3468,7 +3468,7 @@ test('v21: et trin uden de nye felter er som før: ikoner, noten under teksten o
   assert.equal(symboler().length, 0);
   for (const k of ['.sker', '.kar-ting', '.voksen-boks', '.med-goer', '.ting-kort']) assert.equal(rod.querySelector(k), null, k);
   assert.ok(rod.querySelector('.trin-ikoner img'));
-  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.svg');
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.webp');
 });
 
 test('v21: skrald i felterne giver trinnet, som det var, og ikke en fejlskærm', async () => {
@@ -3476,22 +3476,29 @@ test('v21: skrald i felterne giver trinnet, som det var, og ikke en fejlskærm',
   await paaTrin('pandekager', 3, { hent: medTrin('pandekager', 3, ny) });
   assert.equal(overskrift(), JSONER.get('pandekager').recipeInstructions[2].text);
   assert.ok(rod.querySelector('.trin-ikoner img') && !rod.querySelector('.sker') && !symboler().length);
-  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.svg');
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-haelde.webp');
 });
 
 test('v21: et kar uden ingredienser og en tegning, der ikke kan hentes, viser verbets billede', async () => {
   await paaTrin('honninghjerter', 9, { hent: medTrin('honninghjerter', 9, { billede: 'i-skaal', ikoner: [], brug: undefined }) });
-  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), 'grafik/verbum-' + JSONER.get('honninghjerter').recipeInstructions[8].tumbi.verbum + '.svg');
+  assert.equal(rod.querySelector('.verbum-billede').getAttribute('src'), grafikVerbum(JSONER.get('honninghjerter').recipeInstructions[8].tumbi.verbum));
   assert.equal(rod.querySelector('.kar-ting'), null);
   gaaTil('#/ret/honninghjerter/trin/8');
   await ventPaaHentning();
   const img = rod.querySelector('.verbum-billede');
-  assert.equal(img.getAttribute('src'), 'grafik/trin-i-skaal.svg');
-  for (const fn of img.lyt.error) fn();
-  assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], ['grafik/verbum-haelde.svg', 'hælde']);
+  const viser = () => [img.getAttribute('src'), img.getAttribute('alt'), !!rod.querySelector('.kar-ting'), rod.querySelector('.verbum-ramme').classList.contains('kar')];
+  const fejler = () => { for (const fn of img.lyt.error) fn(); };
+  // Er skålen malet, kommer tegningen af den først, med ingredienserne over
+  assert.deepEqual(viser(), [grafikTrin('i-skaal'), 'ned i en skål', true, true]);
+  if (grafikTrin('i-skaal') !== tegnetTrin('i-skaal')) {
+    fejler();
+    assert.deepEqual(viser(), [tegnetTrin('i-skaal'), 'ned i en skål', true, true]);
+  }
+  fejler();
+  assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], [grafikVerbum('haelde'), 'hælde']);
   assert.equal(rod.querySelector('.kar-ting'), null, 'ingredienserne svæver ikke over verbets billede');
   assert.ok(!rod.querySelector('.verbum-ramme').classList.contains('kar'));
-  for (const fn of img.lyt.error) fn(); // også verbets billede fejler: ingen løkke
+  for (let i = 0; i < 3; i++) fejler(); // også verbets billeder fejler: ingen løkke
   assert.equal(img.getAttribute('src'), 'grafik/verbum-haelde.svg');
 });
 
