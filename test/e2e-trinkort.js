@@ -13,6 +13,7 @@ export async function trinkort(browser, H) {
     await kortet(browser, H, skaerm);
   }
   for (const s of LAVE) await lavHoejde(browser, H, s);
+  for (const s of FRIE) await fritBillede(browser, H, s);
   await mindreBevaegelse(browser, H);
 }
 
@@ -55,6 +56,67 @@ async function lavHoejde(browser, H, skaerm) {
   await ctx.close();
 }
 
+// UI-review 27-12-2026: advarslen om potaske lå under bunden, og på 844×340 dækkede trekanten den første ingrediens over karret
+const FRIE = [
+  { navn: 'ipad-cover-frit', viewport: { width: 1180, height: 690 }, hasTouch: true },
+  { navn: 'iphone-safari-frit', viewport: { width: 390, height: 664 }, hasTouch: true },
+  { navn: 'iphone-langs-frit', viewport: { width: 844, height: 340 }, hasTouch: true },
+  { navn: 'ipad-hoejkant-frit', viewport: { width: 768, height: 1024 }, hasTouch: true },
+];
+async function fritBillede(browser, H, skaerm) {
+  const { RETTER, nySide, tjek } = H;
+  const n = skaerm.navn;
+  console.log('[' + n + '] advarslen over bunden, og trekanten fri af ingredienserne');
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await gaaTil(H, side, '#/ret/honninghjerter/trin/4');
+  const a = await side.evaluate(() => {
+    const under = (s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom - document.querySelector('.handlinger').getBoundingClientRect().top);
+    return { advar: under('.advar'), laes: under('.laes-op'), rul: scrollY };
+  });
+  tjek(a.advar <= 0 && a.laes <= 0 && a.rul === 0, n + ' honninghjerter trin 4: under bunden uden at rulle: advarslen ' + a.advar + ' px, «Læs op» ' + a.laes + ' px');
+  let sete = 0;
+  for (const id of ['honninghjerter', 'boller-i-karry', 'koedsovs', 'frikadeller', 'kylling-i-karry']) {
+    for (const [i, s] of RETTER[id].recipeInstructions.entries()) {
+      if (!s.tumbi.voksen) continue;
+      await gaaTil(H, side, '#/ret/' + id + '/trin/' + (i + 1));
+      // Trekanten er smal øverst og bred nederst: overlappet måles linje for linje
+      const px = await side.evaluate(() => {
+        const t = document.querySelector('.voksen-trekant').getBoundingClientRect();
+        return Math.round(Math.max(0, ...[...document.querySelectorAll('.kar-ting img')].flatMap((img) => {
+          const b = img.getBoundingClientRect();
+          const linjer = [];
+          for (let y = Math.max(b.top, t.top); y <= Math.min(b.bottom, t.bottom); y++) {
+            const halv = (t.width / 2) * ((y - t.top) / t.height);
+            linjer.push(Math.min(b.right, t.left + t.width / 2 + halv) - Math.max(b.left, t.left + t.width / 2 - halv));
+          }
+          return linjer;
+        })));
+      });
+      if (await side.locator('.kar-ting').count()) sete++;
+      tjek(px <= 2, n + ' ' + id + ' trin ' + (i + 1) + ': trekanten dækker ' + px + ' px af en ingrediens');
+    }
+  }
+  tjek(sete >= 3, n + ': kun ' + sete + ' voksen-trin med ingredienser over karret');
+  if (skaerm.viewport.height < 521) {
+    // Fem ikoner uden timer brød efter tre, selvom rækken var tom til højre
+    await gaaTil(H, side, '#/ret/laks-med-sproed-rasp/trin/5');
+    const r = await side.evaluate(() => [...document.querySelectorAll('.trin-ikoner > li')].map((e) => Math.round(e.getBoundingClientRect().top)));
+    tjek(r.length === 5 && new Set(r).size === 1, n + ' laks trin 5: ikonerne står på ' + new Set(r).size + ' rækker (' + r.length + ' ikoner)');
+  }
+  if (skaerm.viewport.width > 900) {
+    // Retten ruller bag den faste bund: så har bunden en streg, ellers ikke
+    for (const id of ['laks-med-sproed-rasp', 'kakao-med-skumfiduser']) {
+      await side.goto('about:blank');
+      await side.goto(H.BASE + '/index.html#/ret/' + id);
+      await side.waitForSelector('#app > .ret .handlinger');
+      await side.waitForFunction(() => [...document.images].every((b) => b.complete) && (document.documentElement.scrollHeight > innerHeight + 1) === (getComputedStyle(document.querySelector('.handlinger')).boxShadow !== 'none'), null, { timeout: 3000 })
+        .catch(() => tjek(false, n + ' ' + id + ': stregen over bunden passer ikke med, om retten ruller'));
+    }
+  }
+  tjek(side.fejl.length === 0, n + ' (frit billede): ' + side.fejl.join(' | '));
+  await ctx.close();
+}
+
 async function gaaTil(H, side, hash) {
   await side.goto('about:blank'); // nyt dokument: WebKit afviser over ca. 200 adresseskift pr. 10 s
   await side.goto(H.BASE + '/index.html' + hash);
@@ -76,7 +138,7 @@ async function alleTrin(browser, H, skaerm) {
       const r = await side.evaluate(() => {
         const maal = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bund: b.bottom, venstre: b.left, hoejre: b.right, h: b.height }; };
         const ramme = maal(document.querySelector('.verbum-ramme'));
-        const note = document.querySelector('.note');
+        const note = [...document.querySelectorAll('.note')].at(-1); // den nederste: en advarsel står for sig under trinnet
         const udenfor = [];
         for (const s of document.querySelectorAll('.symbol')) {
           const sb = maal(s);

@@ -663,8 +663,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 /* Bunden står fast, så knapperne altid kan ses: over 12 ingredienser på iPad'en på langs lå print og «Start» 155 px under
    kanten (pizzasnegle), og i et desktopvindue på 901-970 × 800, hvor ingredienserne har tre kolonner, op til 161 px
    (frikadeller; 14 px endnu på 1024×800). Kan retten være der, står den faste bund samme sted som en almindelig og ses
-   ikke. Stregen over bunden kun ved de lange lister: ellers ses den på alle retter.
-   Bunden er 116 px høj (119 med stregen; én række knapper), plus samme safe-area som dens padding */
+   ikke. Bunden er 116 px høj (én række knapper), plus samme safe-area som dens padding */
 /* Trinene også (v21): er der mange ingredienser og meget til den voksne, ruller indholdet, og «Næste» kan stadig ses */
 @media (min-width: 901px) and (min-height: 521px) {
   .trin, .ret { --bund: calc(110px + max(22px, env(safe-area-inset-bottom))); }
@@ -675,10 +674,10 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     background: var(--creme);
     padding-bottom: max(22px, env(safe-area-inset-bottom));
   }
-  .ret:has(.ingr-gitter > :nth-child(13)) .handlinger { border-top: 3px solid var(--creme-moerk); }
-  /* Stregen fra telefonen, men kun når trinnet er højere end skærmen (foelgBund i app.js): på 1180×690 blev teksten ellers
-     skåret midt over uden en kant, og det lignede en fejl. En skygge og ikke en kant, så bunden har samme højde med og uden */
-  .trin .handlinger.over-indhold { box-shadow: 0 -3px 0 var(--creme-moerk); }
+  /* Stregen fra telefonen, men kun når trinnet eller retten er højere end skærmen (foelgBund i app.js): på 1180×690 blev teksten
+     og ingredienskortene ellers skåret midt over uden en kant, og det lignede en fejl. En skygge og ikke en kant, så bunden
+     har samme højde med og uden */
+  .handlinger.over-indhold { box-shadow: 0 -3px 0 var(--creme-moerk); }
 }
 
 /* ---------- Trinene ---------- */
@@ -813,12 +812,12 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 
 .note { font-size: 17px; color: var(--kakao-blid); max-width: 34em; padding-left: 12px; border-left: 4px solid var(--dej); text-wrap: pretty; }
 .voksen .note { border-left-color: var(--raev); }
+.note-hvem { font-weight: 750; }
 /* Advarslen fra noten («Potaske kan ætse …») står lige under trinnet i fuld kakao. «Læs op» rykker op ved siden af symbolerne,
    så barnets del ikke fylder mere end før (delAdvarsel i app.js) */
 .voksen .advar { padding: 2px 0 2px 12px; border-left-width: 6px; font-size: 19px; font-weight: 650; line-height: 1.3; color: var(--kakao); }
 .med-advarsel { flex-flow: row wrap; align-items: center; }
 .med-advarsel > h1, .med-advarsel > .advar, .med-advarsel > .sker { flex: 1 1 100%; }
-.note-hvem { font-weight: 750; }
 /* Med «goer» står boksen for sig under billedet og trinnet i hele bredden: noten til venstre og «sådan gør I» til højre.
    Så har barnets del samme plads som før. Trekanten sidder på billedets hjørne i stedet for på sin egen række, og det er
    samme sted på skærmen */
@@ -1427,9 +1426,10 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
 @media (max-height: 520px) and (orientation: landscape) {
   /* Billedet skal kunne ses helt mellem topbaren og bunden. Billedets kolonne er kun så bred som billedet, så teksten har
      plads ned til 667 px. Trekanten sidder som et mærkat på billedets frie hjørne: på sin egen række over teksten skubbede
-     den «Start timer» ind under bunden (294 af 373 trin med timer på 667×375, værst 140 px, e2e 05-11-2026) */
+     den «Start timer» ind under bunden (294 af 373 trin med timer på 667×375, værst 140 px, e2e 05-11-2026). Den hænger ud over
+     scenens kant, så den ikke dækker den første ingrediens over karret (UI-review 27-12-2026) */
   .scene { grid-template-columns: min(44svh, 40%) minmax(0, 1fr); grid-template-areas: "billede tekst"; grid-template-rows: 1fr; column-gap: 28px; margin: 4px 24px; padding: 8px 20px; }
-  .voksen-trekant { grid-area: billede; align-self: start; justify-self: start; position: relative; z-index: 1; margin: -4px 0 0 -14px; }
+  .voksen-trekant { grid-area: billede; align-self: start; justify-self: start; position: relative; z-index: 1; margin: -12px 0 0 -44px; }
   /* Billedet står øverst: midt i en høj tekstkolonne (voksen-trin med timer og note) lå det under bunden */
   .verbum-ramme { width: min(100%, 44svh); align-self: start; }
   /* «Læs op» står som rund højttaler ved siden af trinteksten, som på retten: under ikonerne lå den under bunden
@@ -1442,6 +1442,7 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-tekst .laes-op { grid-column: 3; grid-row: 1; align-self: start; width: var(--tryk); padding: 0; border-radius: 50%; }
   .trin-tekst .laes-op > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .trin-ikoner { grid-column: 1; align-self: start; gap: 8px; }
+  .trin-ikoner.uden-timer { grid-column: 1 / -1; } /* ingen timer ved siden af: fem ikoner kan stå på én række */
   .trin-ikoner img { width: 52px; height: 52px; }
   .trin-tekst .timer, .trin-tekst .note, .sker { grid-column: 1 / -1; }
   /* Timeren står lige under teksten, før symboler og forklaring: ellers lå «Start timer» under bunden på 7 af 560 trin
@@ -1449,8 +1450,8 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-symboler + .trin-knapper .timer { order: -1; }
   .sker { font-size: 20px; order: 1; }
   .trin-tekst > .note { order: 2; }
-  .trin-symboler { grid-column: 1 / -1; gap: 8px; }
   .trin-tekst > .advar { order: 0; }
+  .trin-symboler { grid-column: 1 / -1; gap: 8px; }
   .symbol { min-width: 72px; padding: 4px 8px 5px; border-radius: 16px; }
   .symbol-billede { width: 44px; height: 44px; }
   .symbol-maengde, .mange .symbol-maengde { font-size: 21px; }
