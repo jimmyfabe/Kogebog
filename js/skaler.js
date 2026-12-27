@@ -257,7 +257,8 @@ export function delPaaEngelsk(maengde) {
 const udenParentes = (navn) => navn.replace(/\s*\([^()]*\d[^()]*\)/g, '');
 
 // Én ingrediens på et trin: b er { i, maengde } fra m.trin[…].brug, og faktor er rettens (1 uden skalering). Svaret er
-// { i, ikon, vis, maengde, navn, tekst, hel, skaleret }: vis er billedet (js/model.js), hel er true, når det er hele linjen, og skaleret, når mængden er regnet
+// { i, ikon, vis, maengde, navn, tekst, hel, skaleret }: vis er billedet (js/model.js), hel er true, når det er hele linjen,
+// og skaleret, når mængden er regnet
 // om. Er den hel og ikke skaleret, siger lydfilen til linjen netop «tekst» (js/replikker.js, ingrediens)
 export function brugLinje(m, b, faktor = 1) {
   const x = m.ingredienser[b.i];

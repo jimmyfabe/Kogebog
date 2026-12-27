@@ -21,6 +21,7 @@ function tekster(en, dansk, felt) {
   tjek(Array.isArray(liste) && liste.length === (dansk[felt] || []).length && liste.every(erTekst), felt);
   return liste;
 }
+const danskeTekster = (json) => ({ ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text) });
 export function oversaet(json, en) {
   const t = json.tumbi || {};
   tjek(en && typeof en === 'object' && en.id === t.id, 'id');
@@ -62,7 +63,7 @@ export function oversaet(json, en) {
     tumbi: {
       ...t,
       // Billederne af kød og fisk vælges efter de danske ord (visIkon i js/katalog.js)
-      dansk: { ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text) },
+      dansk: danskeTekster(json),
       kilde: t.kilde ? (tjek(erTekst(en.kilde), 'kilde'), en.kilde) : t.kilde,
       ...(t.ingredienser ? { ingredienser: ekstra.map((x, i) => ({ ...x, maengde: en.maengde[i] })) } : {}),
     },
@@ -89,7 +90,7 @@ function laesBrug(brug, antal) {
 
 export function lavModel(json) {
   const t = json.tumbi || {};
-  const dansk = t.dansk || { ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text) };
+  const dansk = t.dansk || danskeTekster(json);
   const ingredienser = (json.recipeIngredient || []).map((tekst, i) => {
     const ekstra = (t.ingredienser || [])[i] || {};
     const { maengde, navn } = delIngrediens(tekst, ekstra.maengde);
