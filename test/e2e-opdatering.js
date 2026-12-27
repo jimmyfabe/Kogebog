@@ -435,7 +435,8 @@ async function underTimer(H, side, server) {
 //   → endnu en, hvor en fil standser midtvejs
 //   Med knap (en ny profil): v19 → denne udgave, hvor browseren lukkes midt i hentningen → knappen uden noget nyt, med en
 //   ny udgave, med en kørende timer, med to faner, uden net og i voksendelens «Mere».
-// Ugeplanen, familien, favoritterne, indkøbslisten og den gemte lyd er de samme efter hvert skift
+// Ugeplanen, familien, favoritterne, indkøbslisten og den gemte lyd er de samme efter hvert skift. Er lydfilerne ændret i
+// udgaven, begynder lydens cache forfra (efterLydskift)
 const V19 = 'cd4cf12';
 const V20 = '7224fcc';
 const TEKSTFIL = /\.(html|js|css|json|svg|webmanifest)$/;
@@ -487,6 +488,9 @@ function aendredeFra(a, b) {
   const [ma, mb] = [a, b].map((u) => JSON.parse(u.filer.get('/' + INDHOLD_FIL)).filer);
   return new Set(Object.keys(mb).filter((f) => mb[f] !== ma[f]).map((f) => '/' + (f === './' ? 'index.html' : f)));
 }
+
+// Opskrifterne og lyd/liste.json henter siden også selv, netværk først (erOpskrift i sw.js), så de tælles ikke som installationens
+const kunInstallationens = (set) => new Set([...set].filter((s) => !/^\/(?:opskrifter\/|lyd\/liste\.json$)/.test(s)));
 
 // Serveren. udgiv(u): alle filer skifter på én gang, og får en ny ETag. Derefter: kant(sti, n): de første n svar på stien er
 // den forrige udgaves fil (Infinity: til kant() igen); haeng(n): efter n filer svarer den ikke mere; langsom(ms): hver fil venter;
@@ -642,11 +646,25 @@ async function startMedV19(H, k, side) {
   return gemtNu(side);
 }
 
+// LYD i sw.js er et tal for alle lydfilerne. Er det nyt (v21 fik 119 nye replikker), begynder lydens cache forfra med vilje, og en
+// lydfil hentes igen, første gang den spilles. Alt andet, familien har gemt, er urørt. Svar: det gemte, som det nu skal blive stående
+const lydTal = (u) => /const LYD = '([^']+)'/.exec(u.filer.get('/sw.js').toString('utf8'))[1];
+async function efterLydskift(H, k, side, gemt, fra, hvad) {
+  if (lydTal(fra) === lydTal(k.denne)) return gemt;
+  const [foer, nu] = [gemt, await gemtNu(side)].map((x) => JSON.parse(x));
+  H.tjek(nu.lyd.length === 0 && JSON.stringify(nu.ls) === JSON.stringify(foer.ls), 'udgaver, ' + hvad + ': nye lydfiler skal kun tømme lydens cache (' + JSON.stringify(nu) + ')');
+  await side.evaluate(async (fil) => { await (await fetch(fil)).arrayBuffer(); }, k.lydfil);
+  await indtil(side, async () => { const n = (await caches.keys()).find((x) => x.startsWith('kog-lyd-')); return !!n && (await (await caches.open(n)).keys()).length > 0; }, null, 5000);
+  const igen = await gemtNu(side);
+  H.tjek(JSON.parse(igen).lyd.length === 1 && igen.includes('/' + k.lydfil + ' '), 'udgaver, ' + hvad + ': lydfilen gemmes igen, når den spilles (' + JSON.parse(igen).lyd + ')');
+  return igen;
+}
+
 async function udenKnap(H, k) {
   const { tjek, foto } = H;
   const { server, profil, v19, v20, denne, M } = k;
   const side = await profil.aabn(k.base, true);
-  const gemt = await startMedV19(H, k, side);
+  let gemt = await startMedV19(H, k, side);
   tjek(JSON.parse(gemt).lyd.length >= 1 && /pandekager/.test(gemt), 'udgaver: der er gemt en ugeplan, en familie og en lydfil');
   const ens = async (hvad) => tjek(await gemtNu(side) === gemt, 'udgaver, uden knap, ' + hvad + ': det gemte er ændret:\n' + gemt + '\n' + await gemtNu(side));
 
@@ -681,10 +699,11 @@ async function udenKnap(H, k) {
   await fremIgen(side);
   const r = await visesNr(side, denne.nr);
   tjek(r.ok, 'udgaver, uden knap: v20 → ' + denne.nr + ' (står: ' + await nummer(side) + ', ' + await statusLinje(side) + ')');
-  const kode = new Set([...til].filter((s) => !/^\/opskrifter\//.test(s))); // opskrifterne henter appen også selv, så de tælles ikke
+  const kode = kunInstallationens(til);
   const c = server.hentet(kode);
   M('v20 → ' + denne.nr + ' med v20\'s kode på skærmen (heraf 4 s pauser): ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s, ' + c.antal + ' hentninger af ' + kode.size + ' ændrede filer (' + c.kB + ' kB), js/version.js tre gange');
   tjek(c.stier.filter((s) => s === '/js/version.js').length === 3 && c.antal === kode.size + 2, 'udgaver, uden knap: kun de ændrede filer hentes, og den gamle prøves to gange til (' + c.stier.join(', ') + ')');
+  gemt = await efterLydskift(H, k, side, gemt, v20, 'uden knap');
   await ens(denne.nr);
   tjek((await kogCacher(side)).length === 1, 'udgaver, uden knap: kun ' + denne.nr + '\'s cache er tilbage (' + (await kogCacher(side)).join(', ') + ')');
   await side.waitForSelector('.gruppe-knap');
@@ -763,10 +782,9 @@ async function medKnap(H, k) {
   let side = await profil.aabn(k.base);
   let gemt = await startMedV19(H, k, side);
   const ens = async (hvad, s = side) => tjek(await gemtNu(s) === gemt, 'udgaver, med knap, ' + hvad + ': det gemte er ændret:\n' + gemt + '\n' + await gemtNu(s));
-  const ikkeRetter = (set) => new Set([...set].filter((s) => !/^\/opskrifter\//.test(s))); // siden henter selv opskrifterne
 
   // 1. v19 → denne udgave, og iPad'en slukkes midt i hentningen: efter 12 filer svarer serveren ikke mere, og browseren lukkes
-  const til = ikkeRetter(aendredeFra(v19, denne));
+  const til = kunInstallationens(aendredeFra(v19, denne));
   server.udgiv(denne);
   server.haeng(12);
   await fremIgen(side);
@@ -783,6 +801,7 @@ async function medKnap(H, k) {
   tjek(new Set([...foerst.stier, ...rest.stier]).size === til.size && rest.antal === til.size - foerst.antal,
     'udgaver, afbrudt: kun resten hentes efter genstarten (' + foerst.antal + ' + ' + rest.antal + ' af ' + til.size + ')');
   M('v19 → ' + denne.nr + ', browseren lukket efter ' + foerst.antal + ' filer: efter en ny start blev ' + rest.antal + ' af ' + til.size + ' hentet, og ' + denne.nr + ' stod på skærmen');
+  gemt = await efterLydskift(H, k, side, gemt, v19, 'med knap');
   await ens(denne.nr);
 
   // 2. Intet nyt
