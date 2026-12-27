@@ -2,6 +2,17 @@
 
 > Ældre afsnit står i `STATUS-arkiv.md` i samme mappe (nyeste øverst).
 
+## 27-12-2026 kl. 09:00: v21 «mere forklaring og rigtige billeder» er udgivet (pushet af Claude efter regel 7)
+
+- **Jimmys ønske 26-12:** fejl i trinnene væk, mere forklaring til børn og voksne, symboler man kan trykke på med mængder, bedre grafik.
+- **Nyt:** 563 trinbilleder rettet efter teksten, og siden 163 mere (`pynte`, `drysse`, flormelis, suppe). Tryk på et symbol viser mængden. Forklaring på trinnene i 10 retter med 119 nye replikker. Egne billeder til laurbær, karry, nelliker, grønne bønner, lasagneplader, penne, rugbrød, boller, æbleskiver, tarteletter, fisk, laks, kylling, bacon, steg m.fl. Potaske-advarslen står først og ses uden at rulle.
+- **Pushet** `2d0d981` til `main` (fast sha, uden `--force`). Pages viste `v21 · 27-12-2026` kl. 09:00.
+- **Review:** code-reviewer og ui-reviewer (WebKit) i to runder. Runde 1: 6 MELLEM, alle rettet. Runde 2: 0 HØJ, 1 gammel MELLEM (æbleskiver og tarteletter viste en flute), rettet med test. De sidste 16 opskrifter (kun `billede` og `ikoner`) er set af tests og e2e, ikke af en ny kontrollant.
+- **Tests:** node grøn undtagen test-lyd (kendt: de 3 gamle gruppe-mp3). E2E i WebKit på den endelige udgave: trinkort, trinbund, print, udgaver, opdatering uden fejl.
+- **Lyden** hentes igen, første gang en replik spilles efter v21 (nye lydfiler skifter lydens cache). Uden net er det iPad-stemmen så længe.
+- **LAV til senere:** voksen-rammen er 18-26 px for høj på 1180×690 · `vende` viser en pandekage ved kød, `smoere` smør på brød ved glasur · fisketacos 12 og kebab mangler kødet på billedet (ikonet `koed` udløser håndvask-reglen) · pitabrød, naan, tortilla og isterningbakke mangler tegning · «Får I potaske på huden: skyl straks» kan tilføjes i `goer`.
+- **Afventer Jimmy:** afgørelser i `docs/trinfejl-26-12-2026.md` · se de 12 nye trinbilleder (Bo, Rosa, Pip), før resten tegnes · er iPad'en kommet på v20.1/v21 af sig selv? · må de 3 gamle gruppe-mp3 slettes?
+
 ## 26-12-2026 kl. 20:43: v20.1 «iPad'en opdaterer sig selv» er udgivet (pushet af Claude efter regel 7)
 
 - **Hvorfor:** Jimmys iPad blev hængende på en gammel udgave. Årsag: én ødelagt eller gammel fil i cachen standsede hentningen, og appen prøvede først igen, når den kom frem på skærmen.
@@ -9,11 +20,6 @@
 - **Pushet** `1e190a4` til `main` (fast sha, uden `--force`). 11 ændrede filer kontrolleret mod Pages kl. 20:43: alle ens.
 - **Review:** code-reviewer 2 MELLEM + 3 LAV, alle rettet med test. ui-reviewer (WebKit) 0 HØJ, 0 MELLEM, 3 LAV (rettet i v21).
 - **Afventer Jimmy:** er iPad'en kommet på v20.1? Ikke prøvet på en rigtig iPad.
-
-## v21 (gren `v21-forklaring-2612`, ikke udgivet)
-
-- v20.1 er flettet ind. 563 trinbilleder rettet, symboler med mængder, mere forklaring på 10 retter. Afgørelser til Jimmy: `docs/trinfejl-26-12-2026.md`.
-- **Mangler:** code-reviewer og ui-reviewer, lyd til de nye forklaringer, engelsk forklaring til pladepizza. De 12 nye trinbilleder tegnes nu; Jimmy skal se dem, før resten tegnes.
 
 ## 26-12-2026 kl. 18:02: v20 «engelsk» er udgivet (pushet af Claude efter regel 7)
 
