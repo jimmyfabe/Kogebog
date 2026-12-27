@@ -1,7 +1,7 @@
 // model.js — gør en opskrift (schema.org/Recipe + «tumbi») til det, skærmene og printet bruger. Ingen DOM.
 import { isoTilMinutter, delIngrediens } from './tekst.js';
 import { medMereGroent } from './groent.js';
-import { TRINBILLEDER } from './katalog.js';
+import { TRINBILLEDER, visIkon, visTrin } from './katalog.js';
 
 // ---------- Engelsk (v20, docs/engelsk-plan-08-12-2026.md) ----------
 // En oversættelse (opskrifter/en/<id>.json) har kun tekstfelterne, på samme pladser som i den danske ret:
@@ -61,6 +61,8 @@ export function oversaet(json, en) {
     recipeInstructions: nyeTrin,
     tumbi: {
       ...t,
+      // Billederne af kød og fisk vælges efter de danske ord (visIkon i js/katalog.js)
+      dansk: { ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text) },
       kilde: t.kilde ? (tjek(erTekst(en.kilde), 'kilde'), en.kilde) : t.kilde,
       ...(t.ingredienser ? { ingredienser: ekstra.map((x, i) => ({ ...x, maengde: en.maengde[i] })) } : {}),
     },
@@ -87,13 +89,17 @@ function laesBrug(brug, antal) {
 
 export function lavModel(json) {
   const t = json.tumbi || {};
+  const dansk = t.dansk || { ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text) };
   const ingredienser = (json.recipeIngredient || []).map((tekst, i) => {
     const ekstra = (t.ingredienser || [])[i] || {};
     const { maengde, navn } = delIngrediens(tekst, ekstra.maengde);
-    return { tekst, maengde, navn, ikon: ekstra.ikon || null, lyd: ekstra.lyd || null };
+    // ikon er til reglerne, vis er billedet på skærmen: det er kun forskelligt for kød og fisk (visIkon i js/katalog.js)
+    return { tekst, maengde, navn, ikon: ekstra.ikon || null, vis: visIkon(ekstra.ikon || null, ekstra.vare, dansk.ingredienser[i]), lyd: ekstra.lyd || null };
   });
+  const linjer = dansk.ingredienser.map((tekst, i) => ({ ...(t.ingredienser || [])[i], tekst }));
   const trin = (json.recipeInstructions || []).map((s, i) => {
     const st = s.tumbi || {};
+    const brug = laesBrug(st.brug, ingredienser.length);
     return {
       nr: i + 1,
       tekst: s.text,
@@ -104,7 +110,8 @@ export function lavModel(json) {
       timerSek: Number.isInteger(st.timer_sek) && st.timer_sek > 0 ? st.timer_sek : null,
       note: st.note || '',
       ikoner: st.ikoner || [],
-      brug: laesBrug(st.brug, ingredienser.length),
+      vis: visTrin(st.ikoner || [], dansk.trin[i], linjer, brug),
+      brug,
       goer: tekstListe(st.goer),
       sker: erTekst(st.sker) ? st.sker.trim() : '',
       billede: typeof st.billede === 'string' && Object.hasOwn(TRINBILLEDER, st.billede) ? st.billede : null,

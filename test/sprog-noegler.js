@@ -5,7 +5,7 @@
 //   3. Ordbøgerne, hvis værdier vises med tx(ORDBOG[nøgle]): grupper, dyr, dage, verber, ingredienser, afdelinger,
 //      varer (navn og pakke), mærker, trinnenes billeder (alt) og de faste sætninger til barnet, «Aftensmad» og plankodens tekst om gamle links (regnet ud af en konstant)
 import { readFileSync, readdirSync } from 'node:fs';
-import { GRUPPER, DYR, VERBER, INGREDIENSER, AFDELINGER, VARER, AFTENSMAD_NAVN, TRINBILLEDER, SKER_STANDARD } from '../js/katalog.js';
+import { GRUPPER, DYR, VERBER, INGREDIENSER, KOED_BILLEDER, AFDELINGER, VARER, AFTENSMAD_NAVN, TRINBILLEDER, SKER_STANDARD } from '../js/katalog.js';
 import { DAGE } from '../js/tid.js';
 import { MAERKER } from '../js/maerker.js';
 import { GAMMEL_TEKST } from '../js/plankode.js';
@@ -39,6 +39,7 @@ export function noegler() {
     for (const v of Object.values(ordbog)) tilfoej(v, navn);
   }
   for (const b of Object.values(TRINBILLEDER)) tilfoej(b.alt, 'TRINBILLEDER');
+  for (const b of Object.values(KOED_BILLEDER)) tilfoej(b.navn, 'KOED_BILLEDER');
   for (const d of DAGE) tilfoej(d, 'DAGE');
   for (const v of Object.values(VARER)) {
     tilfoej(v.navn, 'VARER');

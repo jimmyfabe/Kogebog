@@ -4,7 +4,7 @@
 //   trin 7: «brug» 1: i 40 findes ikke (retten har linjerne 0-10)
 //   i 4 («350 g hvedemel»): bruges ikke i noget trin
 // En ret uden «brug» i noget trin er lovlig: så tjekkes kun goer, sker og billede på de trin, der har dem.
-import { TRINBILLEDER } from '../js/katalog.js';
+import { TRINBILLEDER, visIkon } from '../js/katalog.js';
 import { antalOrd } from '../js/tekst.js';
 import { skalerMaengde } from '../js/skaler.js';
 
@@ -129,43 +129,34 @@ function skerFejl(st, hvor) {
   ].filter(Boolean);
 }
 
-// Kødbakken (ikonet «koed») er rødt hakkekød. Over et kar står den stort midt i billedet, så dér må den kun være hakket gris,
-// okse og kalv. Fisk, kylling, bacon, skinke og en hel steg får verbets billede, til de har deres egne ikoner (UI-review
-// 27-12-2026: «Læg laksen på en plade» viste en bakke hakkekød). De små symboler under teksten er som før.
-// Svaret er den linje i retten, der ikke er hakket kød, eller null. Trinnets «brug» siger hvilken; uden «brug» er det alle
+// Kødbakken er rødt hakkekød, så skærmen må kun vise den for hakket gris, okse, kalv og lam («Læg laksen på en plade» viste
+// hakkekød, UI-review 27-12-2026). Reglen ser på det viste billede (visIkon i js/katalog.js) og ikke på ikonet «koed», som er
+// råt kød i håndvask-reglen. Trinnene viser rettens linjer, så en linje, der er rigtig, er det også på trinnene
 const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu;
-export function forkertKoed(json, st) {
-  const tekster = Array.isArray(json && json.recipeIngredient) ? json.recipeIngredient : [];
-  const ekstra = (json && json.tumbi && Array.isArray(json.tumbi.ingredienser)) ? json.tumbi.ingredienser : [];
-  const koed = tekster.map((tekst, i) => ({ tekst, i })).filter(({ i }) => ekstra[i] && ekstra[i].ikon === 'koed');
-  const valgt = koed.filter(({ i }) => Array.isArray(st.brug) && st.brug.some((b) => b && b.i === i));
-  const viser = valgt.length || (Array.isArray(st.ikoner) && st.ikoner.includes('koed'));
-  return viser ? ((valgt.length ? valgt : koed).find(({ tekst }) => !HAKKET_KOED.test(tekst)) || { tekst: null }).tekst : null;
-}
+export const viserForkertKoed = (ikon, vare, tekst) => visIkon(ikon, vare, tekst) === 'koed' && !HAKKET_KOED.test(tekst);
 
-function billedeFejl(st, hvor, json) {
+function billedeFejl(st, hvor) {
   if (typeof st.billede !== 'string' || !Object.hasOwn(TRINBILLEDER, st.billede)) {
     return [hvor + ': ukendt billede ' + JSON.stringify(st.billede) + ' — brug et af: ' + Object.keys(TRINBILLEDER).join(', ')];
   }
   // Et kar uden noget på vej ned i det: appen viser så verbets billede i stedet (sceneBillede i js/trinkort.js)
   const ting = [st.brug, st.ikoner].some((x) => Array.isArray(x) && x.length);
-  if (!TRINBILLEDER[st.billede].kar) return [];
-  if (!ting) return [hvor + ': billedet «' + st.billede + '» viser ingredienserne på vej ned, så trinnet skal have «brug» (eller «ikoner»)'];
-  const forkert = forkertKoed(json, st);
-  return forkert ? [hvor + ': billedet «' + st.billede + '» viser en bakke rødt hakkekød, men retten har «' + forkert + '»: fjern «billede», så verbets billede vises'] : [];
+  return TRINBILLEDER[st.billede].kar && !ting ? [hvor + ': billedet «' + st.billede + '» viser ingredienserne på vej ned, så trinnet skal have «brug» (eller «ikoner»)'] : [];
 }
 
 // ---------- Hele retten ----------
 
-// Alle fejl i de fire felter. json er opskriften (også retten med mere grønt fra medMereGroent)
+// Alle fejl i de fire felter, og de linjer, skærmen viser et forkert billede for. json er opskriften (også retten med mere grønt fra medMereGroent)
 export function trinFeltFejl(json) {
   const trin = Array.isArray(json && json.recipeInstructions) ? json.recipeInstructions : [];
   const tumbi = erObjekt(json && json.tumbi) ? json.tumbi : {};
   const linjer = (Array.isArray(json && json.recipeIngredient) ? json.recipeIngredient : []).map((tekst, i) => ({
+    ...(Array.isArray(tumbi.ingredienser) ? tumbi.ingredienser : [])[i],
     navn: 'i ' + i + ' («' + tekst + '»)',
-    maengde: ((Array.isArray(tumbi.ingredienser) ? tumbi.ingredienser : [])[i] || {}).maengde || '',
-  }));
-  const fejl = [];
+    tekst: String(tekst),
+  })).map((l) => ({ ...l, maengde: l.maengde || '' }));
+  const fejl = linjer.filter((l) => viserForkertKoed(l.ikon, l.vare, l.tekst)).map((l) => l.navn
+    + ': vises som en bakke rødt hakkekød. Skriv varen eller ordet ind i KOED_BILLEDER i js/katalog.js (og tegn grafik/ing-<navn>.svg, hvis der mangler et ikon)');
   const gyldige = [];
   let medBrug = false;
   let brugFejl = false;
@@ -180,7 +171,7 @@ export function trinFeltFejl(json) {
     }
     if ('goer' in st) fejl.push(...goerFejl(st, hvor));
     if ('sker' in st) fejl.push(...skerFejl(st, hvor));
-    if ('billede' in st) fejl.push(...billedeFejl(st, hvor, json));
+    if ('billede' in st) fejl.push(...billedeFejl(st, hvor));
   });
   // Først når hvert «brug» kan læses: ellers får én stavefejl hver linje til at se ubrugt ud
   if (medBrug && !brugFejl) linjer.forEach((l, i) => fejl.push(...linjeFejl(l, gyldige.filter((p) => p.i === i), tumbi.portioner !== undefined)));

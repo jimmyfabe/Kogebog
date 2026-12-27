@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="pind-bag" transform="translate(122 74) rotate(-12)">
+    <path fill="#F0AE45" d="M-84 -22 L84 -22 Q94 -22 94 -12 L94 12 Q94 22 84 22 L-84 22 Q-94 22 -94 12 L-94 -12 Q-94 -22 -84 -22 Z"/>
+    <path fill="#CF8427" stroke="none" d="M-92 10 L92 10 L92 12 Q92 20 84 20 L-84 20 Q-92 20 -92 12 Z"/>
+    <path fill="none" stroke="#A8661A" stroke-width="5" d="M-70 -8 h1 M-52 2 h1 M-34 -11 h1 M-14 0 h1 M6 -11 h1 M26 1 h1 M44 -10 h1 M-78 5 h1"/>
+  </g>
+  <g id="pind-midt" transform="translate(130 128) rotate(-12)">
+    <path fill="#F0AE45" d="M-84 -22 L84 -22 Q94 -22 94 -12 L94 12 Q94 22 84 22 L-84 22 Q-94 22 -94 12 L-94 -12 Q-94 -22 -84 -22 Z"/>
+    <path fill="#CF8427" stroke="none" d="M-92 10 L92 10 L92 12 Q92 20 84 20 L-84 20 Q-92 20 -92 12 Z"/>
+    <path fill="none" stroke="#A8661A" stroke-width="5" d="M-70 -8 h1 M-52 2 h1 M-34 -11 h1 M-14 0 h1 M6 -11 h1 M26 1 h1 M44 -10 h1 M-78 5 h1"/>
+  </g>
+  <g id="pind-for" transform="translate(124 184) rotate(-12)">
+    <path fill="#F0AE45" d="M-84 -22 L84 -22 Q94 -22 94 -12 L94 12 Q94 22 84 22 L-84 22 Q-94 22 -94 12 L-94 -12 Q-94 -22 -84 -22 Z"/>
+    <path fill="#CF8427" stroke="none" d="M-92 10 L92 10 L92 12 Q92 20 84 20 L-84 20 Q-92 20 -92 12 Z"/>
+    <path fill="none" stroke="#A8661A" stroke-width="5" d="M-70 -8 h1 M-52 2 h1 M-34 -11 h1 M-14 0 h1 M6 -11 h1 M26 1 h1 M44 -10 h1 M-78 5 h1"/>
+    <path id="fisk-indeni" fill="#FFFFFF" d="M70 -22 L84 -22 Q94 -22 94 -12 L94 12 Q94 22 84 22 L70 22 Q60 12 66 0 Q60 -12 70 -22 Z"/>
+    <path fill="none" d="M80 -10 Q86 0 80 10"/>
+  </g>
+</g>
+</svg>

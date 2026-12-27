@@ -26,7 +26,7 @@
     { "@type": "HowToStep", "text": "Hæld vandet i bradepanden.", "tumbi": { "verbum": "haelde", "ikoner": ["vand"], "note": "1 liter koldt vand.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Tæl 10 laurbærblade op i en skål.", "tumbi": { "verbum": "maale", "ikoner": ["krydderi"], "note": "Tæl højt sammen.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Mål nelliker og groft salt.", "tumbi": { "verbum": "maale", "ikoner": ["krydderi", "salt"], "note": "1 spsk hele nelliker og 2 spsk groft salt i hver sin lille skål. Så skal barnet ikke røre pakkerne med kød på fingrene bagefter." } },
-    { "@type": "HowToStep", "text": "Læg kødet i bradepanden med sværen opad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Kødet er tungt: hjælp med at løfte. Sværen skal være over vandet. Herfra rører barnet kun kødet og de små skåle, til hænderne er vasket." } },
+    { "@type": "HowToStep", "text": "Læg kødet i bradepanden med sværen opad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Kødet er tungt: hjælp med at løfte. Sværen skal være over vandet. Herfra rører barnet kun kødet og de små skåle, til hænderne er vasket.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Drys saltet ned i rillerne.", "tumbi": { "verbum": "drysse", "ikoner": ["koed"], "note": "Med fingrene fra den lille skål. Gnid saltet godt ned i rillerne, så sværen bliver sprød. Brug det hele." } },
     { "@type": "HowToStep", "text": "Stik laurbærblade ned i rillerne.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "I hver anden rille, så bladene står op." } },
     { "@type": "HowToStep", "text": "Stik nellikerne ned ved siden af bladene.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"] } },

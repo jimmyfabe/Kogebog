@@ -364,7 +364,7 @@ function listeSkaerm(liste) {
     const koebt = st.koebt.has(v.id);
     const b = el('button', { type: 'button', class: 'vare', 'aria-pressed': String(koebt) },
       el('span', { class: 'vare-tjek', 'aria-hidden': 'true' }, ikon('tjek')),
-      K.billede(grafikIngrediens(v.ikon), '', 'vare-ikon'),
+      K.billede(grafikIngrediens(v.vis), '', 'vare-ikon'),
       el('span', { class: 'vare-tekst' },
         el('span', { class: 'vare-navn', tekst: v.navn }),
         v.maengde ? el('span', { class: 'vare-maengde', tekst: holdSammen(v.maengde) }) : null));
@@ -407,7 +407,7 @@ function listeSkaerm(liste) {
       el('h2', { id: 'afd-har-vi', tekst: tx('Har vi allerede') }),
       el('ul', { class: 'varer' }, varer.map((v) => el('li', { 'data-vare': v.id },
         el('span', { class: 'vare vare-stille' },
-          K.billede(grafikIngrediens(v.ikon), '', 'vare-ikon'),
+          K.billede(grafikIngrediens(v.vis), '', 'vare-ikon'),
           el('span', { class: 'vare-tekst' }, el('span', { class: 'vare-navn', tekst: v.navn }),
             v.maengde ? el('span', { class: 'vare-maengde', tekst: holdSammen(v.maengde) }) : null)),
         flytKnap(v, true)))));
@@ -419,7 +419,7 @@ function listeSkaerm(liste) {
     const d = el('details', { class: 'tjek-basis', open: st.basisAaben },
       el('summary', {}, ikon('naeste', 'ikon pil'), el('span', { tekst: basis.navn + ' (' + basis.varer.length + ')' })),
       el('ul', { class: 'basis-varer' }, basis.varer.map((v) => el('li', {},
-        K.billede(grafikIngrediens(v.ikon), '', 'vare-ikon'), el('span', { tekst: v.navn })))));
+        K.billede(grafikIngrediens(v.vis), '', 'vare-ikon'), el('span', { tekst: v.navn })))));
     d.addEventListener('toggle', () => { st.basisAaben = d.open; });
     return d;
   }

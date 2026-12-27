@@ -268,6 +268,52 @@ export const SKER_STANDARD = {
 // Tun på dåse, skinke (pålæg) og pølser (færdige) er ikke rå, så de står ikke her. Rå fisk og råt svinekød bruger «koed».
 export const RAA_IKONER = ['koed', 'aeg'];
 
+// ---------- Kødbakken ----------
+// «koed» betyder råt kød eller rå fisk i reglerne (håndvasken og validatoren), så id'et skiftes aldrig i en opskrift eller i
+// VARER. Men billedet er en bakke rødt hakkekød, og det er kun rigtigt for hakket gris, okse og kalv («Læg laksen på en
+// plade» viste hakkekød, UI-review 27-12-2026). visIkon vælger derfor, hvad skærmen viser: efter varen, ellers efter linjens
+// ord. Kender den hverken varen eller ordet, bliver det kødbakken, og test/test-trinfejl.js og vaerktoej/tjek-ret.js
+// siger til, når linjen ikke er hakket kød. navn er alt-teksten. Rækkefølgen tæller: «hakket kylling» står før «kylling»
+export const KOED_BILLEDER = {
+  'hakket-kylling': { navn: 'hakket kylling', varer: ['hakket-kylling'], ord: /hakket (?:kylling|kalkun)/iu },
+  'koedboller': { navn: 'kødboller', varer: ['koedboller'], ord: /kødboll/iu },
+  'fiskepinde': { navn: 'fiskepinde', varer: ['fiskepinde'], ord: /fiskepind/iu },
+  'leverpostej': { navn: 'leverpostej', varer: [], ord: /postej/iu },
+  'rejer': { navn: 'rejer', varer: [], ord: /(?<!\p{L})reje/iu },
+  'medister': { navn: 'medister', varer: ['medister'], ord: /medister/iu },
+  'bacon': { navn: 'bacon', varer: ['bacon-tern'], ord: /bacon|stegeflæsk/iu },
+  'kotelet': { navn: 'koteletter', varer: ['svinekoteletter'], ord: /kotelet/iu },
+  'steg': { navn: 'et stykke kød', varer: [], ord: /flæskesteg|andebryst/iu },
+  'skinke': { navn: 'skinke (pålæg)', varer: [], ord: /hamburgerryg|skinke/iu },
+  'laks': { navn: 'laks', varer: ['laksefileter', 'varmroeget-laks'], ord: /(?<!\p{L})laks/iu },
+  'fisk': { navn: 'fisk', varer: ['fiskefars', 'fiskefileter'], ord: /fisk|torsk|rødspætte/iu },
+  'kylling': { navn: 'kylling', varer: ['kyllingebryst', 'kyllingelaar'], ord: /kylling/iu },
+};
+const HAKKET_ORD = /kød|fars/iu; // sådan nævner et trin linjen med kødbakken
+
+// Billedet til et ikon (grafik/ing-<svar>.svg). vare er linjens «vare», tekst er linjen på dansk
+export function visIkon(ikon, vare = null, tekst = '') {
+  if (ikon !== 'koed') return ikon;
+  const alle = Object.entries(KOED_BILLEDER);
+  const fund = alle.find(([, b]) => b.varer.includes(vare)) || alle.find(([, b]) => b.ord.test(tekst));
+  return fund ? fund[0] : ikon;
+}
+
+// Billederne til et trins ikoner. «koed» på trinnet siger ikke hvilken linje, så det er den, trinnet bruger («brug»), ellers
+// rettens eneste, ellers dem, teksten nævner («Hæld bacon og kød i en kold gryde.» viser begge). linjer er rettens
+// ingredienser ({ ikon, vare, tekst }), brug er trinnets «brug», og teksterne er på dansk
+export function visTrin(ikoner, tekst, linjer, brug = []) {
+  const vis = (l) => visIkon(l.ikon, l.vare, l.tekst);
+  const koed = linjer.filter((l) => l.ikon === 'koed');
+  const brugt = koed.filter((l) => brug.some((b) => linjer[b.i] === l));
+  const naevnt = koed.filter((l) => (vis(l) === 'koed' ? HAKKET_ORD : KOED_BILLEDER[vis(l)].ord).test(tekst));
+  const valgt = [brugt, koed.length === 1 ? koed : naevnt, koed].find((x) => x.length) || [];
+  return [...new Set(ikoner.flatMap((ik) => (ik === 'koed' && valgt.length ? valgt.map(vis) : [visIkon(ik, null, tekst)])))];
+}
+
+// Navnet på billedet (alt-teksten), på dansk: tx() oversætter det
+export const visNavn = (vis) => INGREDIENSER[vis] || (KOED_BILLEDER[vis] ? KOED_BILLEDER[vis].navn : vis);
+
 export const DYR = {
   bo: 'Bo, kok-bjørnen',
   rosa: 'Rosa, den lille ræv',

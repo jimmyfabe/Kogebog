@@ -86,9 +86,9 @@ test('hver tegning til TRINBILLEDER findes i grafik/ og er en SVG', () => {
 test('brugLinje: hele linjen som på retten, og en del med sin egen mængde og bøjet navn', () => {
   const m = lavModel(ret([{ brug: ALT }]));
   const linje = (b, f) => brugLinje(m, { maengde: null, ...b }, f);
-  assert.deepEqual(linje({ i: 0 }), { i: 0, ikon: 'mel', hel: true, maengde: '200 g', navn: 'hvedemel', tekst: '200 g hvedemel', skaleret: false });
-  assert.deepEqual(linje({ i: 3 }), { i: 3, ikon: 'salt', hel: true, maengde: '', navn: 'salt', tekst: 'salt', skaleret: false });
-  assert.deepEqual(linje({ i: 1, maengde: '2 spsk' }), { i: 1, ikon: 'maelk', hel: false, maengde: '2 spsk', navn: 'mælk', tekst: '2 spsk mælk', skaleret: false });
+  assert.deepEqual(linje({ i: 0 }), { i: 0, ikon: 'mel', vis: 'mel', hel: true, maengde: '200 g', navn: 'hvedemel', tekst: '200 g hvedemel', skaleret: false });
+  assert.deepEqual(linje({ i: 3 }), { i: 3, ikon: 'salt', vis: 'salt', hel: true, maengde: '', navn: 'salt', tekst: 'salt', skaleret: false });
+  assert.deepEqual(linje({ i: 1, maengde: '2 spsk' }), { i: 1, ikon: 'maelk', vis: 'maelk', hel: false, maengde: '2 spsk', navn: 'mælk', tekst: '2 spsk mælk', skaleret: false });
   assert.equal(linje({ i: 4, maengde: '50 g' }).tekst, '50 g smør', '«(ca. 2 pakker)» gælder hele linjen og ikke delen');
 });
 

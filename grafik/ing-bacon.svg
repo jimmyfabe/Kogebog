@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="skive-bag" transform="translate(122 84) rotate(-14)">
+    <path fill="#D9574A" d="M-100 -26 Q-75 -52 -50 -26 T0 -26 T50 -26 T100 -26 L100 26 Q75 52 50 26 T0 26 T-50 26 T-100 26 Z"/>
+    <path fill="#FFF4E2" stroke="none" d="M-100 -24 Q-75 -50 -50 -24 T0 -24 T50 -24 T100 -24 L100 -15 Q75 11 50 -15 T0 -15 T-50 -15 T-100 -15 Z"/>
+    <path fill="#FFF4E2" stroke="none" d="M-100 -4 Q-75 -30 -50 -4 T0 -4 T50 -4 T100 -4 L100 6 Q75 32 50 6 T0 6 T-50 6 T-100 6 Z"/>
+    <path fill="#A83A32" stroke="none" d="M-100 16 Q-75 -10 -50 16 T0 16 T50 16 T100 16 L100 24 Q75 50 50 24 T0 24 T-50 24 T-100 24 Z"/>
+    <path fill="none" d="M-100 -26 Q-75 -52 -50 -26 T0 -26 T50 -26 T100 -26 L100 26 Q75 52 50 26 T0 26 T-50 26 T-100 26 Z"/>
+  </g>
+  <g id="skive-for" transform="translate(134 166) rotate(-14)">
+    <path fill="#D9574A" d="M-100 -26 Q-75 -52 -50 -26 T0 -26 T50 -26 T100 -26 L100 26 Q75 52 50 26 T0 26 T-50 26 T-100 26 Z"/>
+    <path fill="#FFF4E2" stroke="none" d="M-100 -24 Q-75 -50 -50 -24 T0 -24 T50 -24 T100 -24 L100 -15 Q75 11 50 -15 T0 -15 T-50 -15 T-100 -15 Z"/>
+    <path fill="#FFF4E2" stroke="none" d="M-100 -4 Q-75 -30 -50 -4 T0 -4 T50 -4 T100 -4 L100 6 Q75 32 50 6 T0 6 T-50 6 T-100 6 Z"/>
+    <path fill="#A83A32" stroke="none" d="M-100 16 Q-75 -10 -50 16 T0 16 T50 16 T100 16 L100 24 Q75 50 50 24 T0 24 T-50 24 T-100 24 Z"/>
+    <path fill="none" d="M-100 -26 Q-75 -52 -50 -26 T0 -26 T50 -26 T100 -26 L100 26 Q75 52 50 26 T0 26 T-50 26 T-100 26 Z"/>
+  </g>
+</g>
+</svg>

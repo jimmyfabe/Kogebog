@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="filet" transform="translate(128 134) rotate(-16)">
+    <path id="skind" fill="#8E9AA6" d="M-104 6 C-106 34 -96 58 -74 62 C-20 72 50 68 92 52 C110 44 114 24 110 -2 Z"/>
+    <path id="side" fill="#D9622F" d="M-104 0 C-106 26 -96 44 -74 48 C-20 58 50 54 92 38 C110 30 114 12 110 -10 Z"/>
+    <path id="koed" fill="#F5894F" d="M-104 0 C-106 -34 -92 -58 -66 -62 C-20 -70 40 -66 82 -52 C104 -44 112 -26 110 -8 C108 14 96 22 78 28 C40 40 -20 42 -72 34 C-94 30 -104 20 -104 0 Z"/>
+    <path id="striber" fill="none" stroke="#FFE0CC" stroke-width="8" d="M-86 -44 Q-54 -14 -82 24 M-54 -56 Q-18 -14 -50 30 M-20 -58 Q18 -14 -16 32 M14 -56 Q52 -14 18 30 M48 -50 Q84 -14 52 24"/>
+    <path fill="none" d="M-104 0 C-106 -34 -92 -58 -66 -62 C-20 -70 40 -66 82 -52 C104 -44 112 -26 110 -8 C108 14 96 22 78 28 C40 40 -20 42 -72 34 C-94 30 -104 20 -104 0 Z"/>
+  </g>
+</g>
+</svg>

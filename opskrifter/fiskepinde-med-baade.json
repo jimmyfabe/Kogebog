@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Hæld kartoffelbådene ud på en plade.", "tumbi": { "verbum": "haelde", "ikoner": ["kartoffel"], "note": "Tænd ovnen på 220 °C varmluft først. Bagepapir på pladen, og bådene i ét lag.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Hæld ærter og gulerødder i en gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["aerter"], "note": "Direkte fra frost. Gryden er kold, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Rør revne gulerødder og yoghurt sammen.", "tumbi": { "verbum": "roere", "ikoner": ["gulerod", "yoghurt"], "note": "I en lille skål. Det er en kold salat til fisken." } },
-    { "@type": "HowToStep", "text": "Læg fiskepindene på en anden plade.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Bagepapir på pladen. Læg dem side om side." } },
+    { "@type": "HowToStep", "text": "Læg fiskepindene på en anden plade.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Bagepapir på pladen. Læg dem side om side.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter fiskepindene: de er ikke færdige endnu." } },
     { "@type": "HowToStep", "text": "Bag bådene i ovnen i 10 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 600, "note": "220 °C varmluft." } },
     { "@type": "HowToStep", "text": "Bag fiskepindene med i 15 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 900, "note": "Sæt pladen med fiskepindene ind under bådene. Når der er 10 min tilbage: vand og ½ tsk salt på grøntsagerne, så de lige er dækket, og kog dem med låg." } },

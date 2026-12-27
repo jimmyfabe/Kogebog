@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Fordel kartoflerne på en bageplade med bagepapir.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["kartoffel"], "note": "De er varme: brug en ske.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Mas hver kartoffel flad med bunden af et glas.", "tumbi": { "verbum": "mose", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["kartoffel"], "note": "Ca. 1 cm tykke. De må gerne revne: så bliver kanterne sprøde. Kartoflerne er varme, så den voksne holder øje." } },
     { "@type": "HowToStep", "text": "Læg gulerødder og broccoli ved siden af.", "tumbi": { "verbum": "pynte", "ikoner": ["gulerod", "broccoli"], "note": "Broccolien kommer direkte fra frost." } },
-    { "@type": "HowToStep", "text": "Læg kyllingen på pladen.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Inderfileterne ligger hele mellem grøntsagerne." } },
+    { "@type": "HowToStep", "text": "Læg kyllingen på pladen.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Inderfileterne ligger hele mellem grøntsagerne.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde." } },
     { "@type": "HowToStep", "text": "Dryp olie, og drys salt og paprika over.", "tumbi": { "verbum": "drysse", "ikoner": ["olie", "salt", "krydderurt"], "note": "Over det hele, også kyllingen, uden at røre den." } },
     { "@type": "HowToStep", "text": "Bag det hele i ovnen i 20 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1200, "note": "220 °C varmluft. Kartoflerne skal være gyldne og sprøde." } },

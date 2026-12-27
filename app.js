@@ -18,7 +18,7 @@ import { holdKnap } from './js/hold.js';
 import { trekant, voksenNaeste } from './js/voksen.js';
 import { voksenFarer, erLynhurtig, harTid, LYN_MIN } from './js/model.js';
 import { valgt, GROENT_TEKST } from './js/groent.js';
-import { INGREDIENSER, GRUPPER, DYR, voksenSlags, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
+import { GRUPPER, DYR, voksenSlags, visNavn, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
 import { formaterTid, varighed, varighedTale, idag, dagNavn } from './js/tid.js';
 import { minutterTekst, utenBloede, medBloede, kortNavn } from './js/tekst.js';
 import { holdSammen } from './js/indkoeb.js';
@@ -624,7 +624,7 @@ function retSkaerm(m) {
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
     const b = el('button', { type: 'button', class: 'ingr', lang: retLang(m), 'aria-label': l.tekst },
-      x.ikon ? billede(grafikIngrediens(x.ikon), '', 'ingr-ikon') : null,
+      x.vis ? billede(grafikIngrediens(x.vis), '', 'ingr-ikon') : null,
       l.maengde ? el('span', { class: 'ingr-maengde' + (l.skaleret ? ' skaleret' : ''), tekst: l.maengde }) : null,
       // Navnet bøjes med mængden («1 gulerod», «2 gulerødder»), som i printet: begge fra skaleretIngrediens. Lange ord får
       // bløde bindestreger, så den smalle kolonne ikke deler dem midt i ordet uden tegn (review V1), og et tal hænger sammen med
@@ -877,9 +877,9 @@ function trinSkaerm(m, nr) {
 
   // Med «brug» er symbolerne knapper med mængden, ellers trinnets ikoner som før
   const aabn = (l, b) => Trinkort.aabnKort(l, b, { skaerm, bagved, lang: retLang(m), laesOp: (k) => sigLinje(m, l, k), stop: () => Tale.stop() });
-  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn, retLang(m), t.ikoner) : t.ikoner.length
+  const ikoner = linjer.length ? Trinkort.symboler(linjer, aabn, retLang(m), t.vis) : t.vis.length
     ? el('ul', { class: 'trin-ikoner', 'aria-label': tx('Det skal bruges') },
-      t.ikoner.map((ik) => el('li', {}, billede(grafikIngrediens(ik), INGREDIENSER[ik] ? tx(INGREDIENSER[ik]) : ik))))
+      t.vis.map((v) => el('li', {}, billede(grafikIngrediens(v), tx(visNavn(v))))))
     : null;
 
   // Ringer timeren, mens kortet er åbent, lukker kortet, så «Ok» kan ses. Et kort, der åbnes bagefter, bliver stående

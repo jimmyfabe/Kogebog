@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RAA_IKONER } from '../js/katalog.js';
 import { medMereGroent } from '../js/groent.js';
-import { laesMaengde, forkertKoed } from './brug-regler.js';
+import { laesMaengde } from './brug-regler.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -233,9 +233,8 @@ const FAST_BILLEDE = { haelde: 'mælk, der hældes fra en kande i en skål', dry
 const FRA = /(?<!\p{L})(?:vandet|lagen|saften|olien|fedtet) (?:fra|af)(?!\p{L})/iu; // hældes væk, ikke i
 const RIST = /(?<!\p{L})(?:op|ud) (?:på|af)(?!\p{L})/iu;
 
-// Det billede (TRINBILLEDER), som teksten selv entydigt siger, eller null. Bruges til rettelserne og af testen. Med retten
-// (json) er svaret også null, når karret ville vise en bakke hakkekød for fx laks (forkertKoed i vaerktoej/brug-regler.js)
-export function billedForslag(s, json = null) {
+// Det billede (TRINBILLEDER), som teksten selv entydigt siger, eller null. Bruges til rettelserne og af testen
+export function billedForslag(s) {
   const st = (s && s.tumbi) || {};
   if (!Object.hasOwn(FAST_BILLEDE, st.verbum)) return null;
   const ikoner = Array.isArray(st.brug) && st.brug.length ? null : (Array.isArray(st.ikoner) ? st.ikoner : []);
@@ -249,7 +248,6 @@ export function billedForslag(s, json = null) {
   if (!kar || (RIST.test(tekst) && kar !== 'paa-plade')) return null;
   // Krydderi og isterninger drysset i en kande eller et glas venter på ejerens valg (CLAUDE.md, «Billedet til drysse»)
   if (st.verbum === 'drysse' && (kar === 'i-kande' || kar === 'i-glas')) return null;
-  if (json && forkertKoed(json, st)) return null;
   return kar;
 }
 
@@ -364,7 +362,7 @@ export function tjekRet(json) {
     }
 
     // Billedet
-    const kan = billedForslag(json.recipeInstructions[k], json);
+    const kan = billedForslag(json.recipeInstructions[k]);
     if (kan && st.billede && kan !== st.billede) til('billede', nr, '«' + s.text + '» viser ' + st.billede + ' (forslag: ' + kan + ')');
     else if (kan && !st.billede) til('billede', nr, '«' + s.text + '» viser ' + FAST_BILLEDE[st.verbum] + ' (forslag: ' + kan + ')');
     else if (!st.billede && Object.hasOwn(FAST_BILLEDE, st.verbum) && st.verbum !== 'maale') {

@@ -2,7 +2,7 @@
 // saml() lægger ugens ingredienser sammen i hver vares enhed (VARER i katalog.js) og skalerer til de valgte portioner.
 // Der rundes først op, når mængden vises, så to halve dåser bliver én dåse og ikke to.
 // Retterne er opskrifternes JSON (schema.org/Recipe + «tumbi»), som validatoren læser dem: lavModel har ikke varerne.
-import { VARER, AFDELINGER, ENHEDER } from './katalog.js';
+import { VARER, AFDELINGER, ENHEDER, visIkon } from './katalog.js';
 import { utenBloede } from './tekst.js';
 import { erEngelsk, tx } from './sprog.js';
 
@@ -94,7 +94,7 @@ export function vareTekst(id, m) {
   return v.basis ? '' : visMaengde(m, v.enhed, v.pakke || null);
 }
 
-// Listen delt i afdelinger i butikkens rækkefølge: [{ afd, navn, varer: [{ id, navn, ikon, maengde }] }]. Tomme
+// Listen delt i afdelinger i butikkens rækkefølge: [{ afd, navn, varer: [{ id, navn, vis, maengde }] }]. vis er billedet. Tomme
 // afdelinger er udeladt, og ukendte eller skjulte varer springes over
 export function grupper(varer) {
   const ud = [];
@@ -106,7 +106,7 @@ export function grupper(varer) {
       g = { afd: v.afd, navn: tx(AFDELINGER[v.afd]), varer: [] };
       ud.push(g);
     }
-    g.varer.push({ id, navn: tx(v.navn), ikon: v.ikon, maengde: vareTekst(id, m) });
+    g.varer.push({ id, navn: tx(v.navn), vis: visIkon(v.ikon, id, v.navn), maengde: vareTekst(id, m) });
   }
   // På engelsk sorteres varerne i hver afdeling efter det engelske navn (saml() sorterer efter det danske)
   if (erEngelsk()) for (const g of ud) g.varer.sort((a, b) => utenBloede(a.navn).localeCompare(utenBloede(b.navn), 'en'));

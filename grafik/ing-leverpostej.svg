@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <path id="bakke" fill="#B4BEC8" d="M22 118 L234 118 L212 190 Q209 200 198 200 L58 200 Q47 200 44 190 Z"/>
+  <path fill="#8E9AA6" stroke="none" d="M196 120 L232 120 L210 189 Q207 198 198 198 L176 198 Z"/>
+  <path fill="none" d="M22 118 L234 118 L212 190 Q209 200 198 200 L58 200 Q47 200 44 190 Z"/>
+  <path fill="none" d="M66 136 L78 186 M97 136 L103 186 M128 136 L128 186 M159 136 L153 186 M190 136 L178 186"/>
+  <path id="kant" fill="#EDE8E0" d="M50 58 L206 58 Q216 58 219 66 L238 112 Q242 124 230 124 L26 124 Q14 124 18 112 L37 66 Q40 58 50 58 Z"/>
+  <path id="postej" fill="#C08563" d="M58 68 L198 68 Q206 68 208 74 L222 106 Q225 114 216 114 L40 114 Q31 114 34 106 L48 74 Q50 68 58 68 Z"/>
+  <path fill="#9A5F40" stroke="none" d="M36 104 L220 104 Q225 112 216 112 L40 112 Q31 112 36 104 Z"/>
+  <path fill="none" d="M58 68 L198 68 Q206 68 208 74 L222 106 Q225 114 216 114 L40 114 Q31 114 34 106 L48 74 Q50 68 58 68 Z"/>
+  <path id="skorpe" fill="none" stroke="#7F4E29" stroke-width="5" d="M72 84 Q84 78 96 84 M116 94 Q130 88 144 94 M156 80 Q168 76 180 82"/>
+</g>
+</svg>

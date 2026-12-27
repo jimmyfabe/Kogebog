@@ -1,9 +1,9 @@
 // trinkort.js — trinnets ingredienser på skærmen (v21, docs/v21-plan-26-12-2026.md): scenen med ingredienserne på vej ned i
 // karret, symbolerne med mængden under, og det store kort, når barnet trykker på et symbol.
 // app.js giver sine hjælpere med init() (som til js/ugeplan.js) og læser selv op: her er kun laesOp og stop som kald.
-// En linje er svaret fra brugLinje i js/skaler.js: { i, ikon, maengde, navn, tekst, hel, skaleret }
+// En linje er svaret fra brugLinje i js/skaler.js: { i, ikon, vis, maengde, navn, tekst, hel, skaleret }. vis er billedet
 import { el, attr } from './dom.js';
-import { VERBER, INGREDIENSER, TRINBILLEDER, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
+import { VERBER, TRINBILLEDER, visNavn, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
 import { medBloede } from './tekst.js';
 import { holdSammen } from './indkoeb.js';
 import { tx } from './sprog.js';
@@ -22,11 +22,11 @@ const maalKlasse = (klasse, maengde) => klasse + (maengde.length > LANG ? ' lang
 // Trinnets billede, på skærmen og i printet (js/print.js): trinnets eget («billede»), ellers verbets. Et kar uden noget at
 // komme i er en tom skål med en pil, så dér er det også verbets. ikoner er det, der lægges over karret: trinnets egne først,
 // for de følger teksten («mel, mælk, løg og salt»), og så dem, kun mængderne har. linjer er «brug» som ingredienser (kun
-// ikon bruges). To med samme billede (kanel og nelliker) lægges der én gang, så der er plads til den næste
+// vis bruges). To med samme billede (kanel og nelliker) lægges der én gang, så der er plads til den næste
 export function trinBillede(t, linjer) {
   const verbum = { src: grafikVerbum(t.verbum), alt: VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '' };
   const valgt = t.billede ? TRINBILLEDER[t.billede] : null;
-  const ikoner = valgt && valgt.kar ? [...new Set([...t.ikoner, ...linjer.map((l) => l.ikon)])].filter(Boolean).slice(0, SCENE_MAKS) : [];
+  const ikoner = valgt && valgt.kar ? [...new Set([...t.vis, ...linjer.map((l) => l.vis)])].filter(Boolean).slice(0, SCENE_MAKS) : [];
   const eget = valgt && (!valgt.kar || ikoner.length) ? { src: grafikTrin(t.billede), alt: tx(valgt.alt) } : null;
   return { ...(eget || verbum), ikoner, verbum: eget ? verbum : null };
 }
@@ -64,21 +64,21 @@ const kortTingNavn = (navn) => navn.split(/\s*[,(]/)[0];
 // Et symbol pr. ingrediens i trinnet: billedet og mængden, og et tryk åbner kortet. Navnet står kun, når to symboler har
 // samme billede (kanel og nelliker), for ellers kan den voksne ikke se forskel, og når der ingen mængde er («salt»). Har ét
 // symbol på trinnet navn, har de alle: hjortetakssaltet stod uden ved siden af tre krydderier med (UI-review 27-12-2026).
-// Skærmlæseren får hele linjen. lang er rettens sprog, når den kun findes på dansk (retLang i js/sprog.js). ikoner er trinnets
+// Skærmlæseren får hele linjen. lang er rettens sprog, når den kun findes på dansk (retLang i js/sprog.js). trinVis er trinnets
 // egne: dem, ingen linje viser (kogevandet, det revne løg), står efter symbolerne uden mængde og kan ikke trykkes på
-export function symboler(linjer, aabn, lang = null, ikoner = []) {
-  const medNavn = linjer.some((l) => !l.maengde || linjer.filter((x) => x.ikon === l.ikon).length > 1);
-  const rest = ikoner.filter((ik) => !linjer.some((l) => l.ikon === ik));
+export function symboler(linjer, aabn, lang = null, trinVis = []) {
+  const medNavn = linjer.some((l) => !l.maengde || linjer.filter((x) => x.vis === l.vis).length > 1);
+  const rest = trinVis.filter((v) => !linjer.some((l) => l.vis === v));
   return el('ul', { class: 'trin-symboler' + (linjer.length + rest.length > MANGE ? ' mange' : ''), role: 'list', 'aria-label': tx('Det skal bruges') },
     linjer.map((l) => {
       const b = el('button', { type: 'button', class: 'symbol', lang, 'aria-label': l.tekst, 'aria-haspopup': 'dialog' },
-        l.ikon ? H.billede(grafikIngrediens(l.ikon), '', 'symbol-billede') : null,
+        l.vis ? H.billede(grafikIngrediens(l.vis), '', 'symbol-billede') : null,
         l.maengde ? el('span', { class: maalKlasse('symbol-maengde', l.maengde), tekst: l.maengde }) : null,
         medNavn ? el('span', { class: 'symbol-navn', tekst: medBloede(holdSammen(kortTingNavn(l.navn))) }) : null);
       b.addEventListener('click', H.klik(() => aabn(l, b)));
       return el('li', {}, b);
     }),
-    rest.map((ik) => el('li', { class: 'symbol-rest' }, H.billede(grafikIngrediens(ik), INGREDIENSER[ik] ? tx(INGREDIENSER[ik]) : ik, 'symbol-billede'))));
+    rest.map((v) => el('li', { class: 'symbol-rest' }, H.billede(grafikIngrediens(v), tx(visNavn(v)), 'symbol-billede'))));
 }
 
 // ---------- Det store kort ----------
@@ -93,7 +93,7 @@ export function aabnKort(l, fra, { skaerm, bagved, laesOp, stop, lang = null }) 
   const laes = H.knap(tx('Læs op'), { ikonNavn: 'hoejttaler', onclick: () => laesOp(laes) });
   const boks = el('div', { class: 'ting-kort', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ting-kort-titel' },
     kryds,
-    l.ikon ? el('div', { class: 'ting-kort-plade' }, H.billede(grafikIngrediens(l.ikon), '')) : null,
+    l.vis ? el('div', { class: 'ting-kort-plade' }, H.billede(grafikIngrediens(l.vis), '')) : null,
     el('div', { class: 'ting-kort-tekst' },
       // Skærmlæseren får linjen hel og uden bløde bindestreger (som retNavn i js/dom.js)
       el('h2', { id: 'ting-kort-titel', lang },

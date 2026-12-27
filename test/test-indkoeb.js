@@ -97,7 +97,7 @@ test('tunfrikadellerne: persille i bundter, æg i bakker, og Æ står sidst i K�
     'olie': '', 'peber': '', 'salt': '',
   });
   assert.equal(vareTekst('persille', 1), '1 bundt');
-  assert.deepEqual(koel.varer[2], { id: 'aeg', navn: 'Æg', ikon: 'aeg', maengde: '1 bakke (10 stk)' });
+  assert.deepEqual(koel.varer[2], { id: 'aeg', navn: 'Æg', vis: 'aeg', maengde: '1 bakke (10 stk)' });
 });
 
 // «3 pakker chorizo i skiver (à 80 g)» skal også stå som pakker à 80 g på indkøbslisten. Efter discount-bytningen
@@ -196,8 +196,8 @@ test('en vare kan højst have 100.000 i sin enhed, og listen viser kun kendte va
   const meget = lille(Array.from({ length: 12 }, () => ['spaghetti', 10, 'kg']), 1);
   assert.deepEqual(saml([{ ret: meget, n: 12 }]), [{ id: 'spaghetti', m: MAKS_M }]);
   assert.deepEqual(grupper([{ id: 'constructor', m: 1 }, { id: 'vand', m: 0 }, { id: 'salt', m: 0 }, { id: 'loeg', m: 2 }]), [
-    { afd: 'groent', navn: 'Frugt og grønt', varer: [{ id: 'loeg', navn: 'Løg', ikon: 'loeg', maengde: '2 stk' }] },
-    { afd: 'basis', navn: 'Tjek, at I har', varer: [{ id: 'salt', navn: 'Salt', ikon: 'salt', maengde: '' }] },
+    { afd: 'groent', navn: 'Frugt og grønt', varer: [{ id: 'loeg', navn: 'Løg', vis: 'loeg', maengde: '2 stk' }] },
+    { afd: 'basis', navn: 'Tjek, at I har', varer: [{ id: 'salt', navn: 'Salt', vis: 'salt', maengde: '' }] },
   ]);
   assert.equal(vareTekst('toString', 5), '');
   assert.equal(tekst([]), '');

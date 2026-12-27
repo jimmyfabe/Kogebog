@@ -23,7 +23,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Læs pakken på hamburgerryggen: den skal koges. Retten kan laves over to dage (se trin 8)." } },
     { "@type": "HowToStep", "text": "Læg løg, laurbærblade og peberkorn i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["loeg", "krydderi", "peber"], "note": "En stor gryde med låg. Løget kommer i helt, med skallen på.", "billede": "i-gryde" } },
-    { "@type": "HowToStep", "text": "Læg skinken i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["skinke"], "note": "Gryden er kold, så barnet kan selv. Lad nettet sidde på.", "billede": "i-gryde" } },
+    { "@type": "HowToStep", "text": "Læg skinken i gryden.", "tumbi": { "verbum": "haelde", "ikoner": ["koed"], "note": "Gryden er kold, så barnet kan selv. Lad nettet sidde på.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt kød på hænderne." } },
     { "@type": "HowToStep", "text": "Hæld koldt vand over skinken.", "tumbi": { "verbum": "haelde", "ikoner": ["vand"], "note": "Med en kande, til vandet lige dækker skinken." } },
     { "@type": "HowToStep", "text": "Kog skinken stille i 50 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 3000, "note": "Under låg ved svag varme: vandet må kun lige simre. Timeren startes, når det simrer. Skinken er færdig ved 65 °C i midten (stegetermometer)." } },
@@ -45,7 +45,7 @@
     "afproevet": false,
     "kilde": "Idé fra Jamie Olivers juleskinke med appelsinmarmelade og rom («Jamie's jerk-spiced ham», https://www.jamieoliver.com/recipes/pork/jamie-s-jerk-ham), her dansk og mild: røget hamburgerryg fra Rema 1000, ingen chili og appelsinjuice i stedet for rom. Kogetiden (ca. 50 minutter til 1 kg og 65 °C i midten) er fra danske madblogs og er ikke tjekket mod pakken. Trinene er egen tekst. Tiden er et skøn (ikke målt).",
     "ingredienser": [
-      { "ikon": "skinke", "maengde": "ca. 1 kg" },
+      { "ikon": "koed", "maengde": "ca. 1 kg" },
       { "ikon": "loeg", "maengde": "1" },
       { "ikon": "krydderi", "maengde": "3" },
       { "ikon": "peber", "maengde": "1 tsk" },
