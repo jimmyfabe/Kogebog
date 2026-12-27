@@ -10,16 +10,15 @@ import { el, ikon, sideTitel, sideSprog } from './dom.js';
 import * as Lager from './lager.js';
 import { saetSprog, htmlLang, tx, kunDansk } from './sprog.js';
 import { hentRet, ID_RE } from './data.js';
-import { VERBER, grafikVerbum } from './katalog.js';
 import { varighedKort } from './tid.js';
 import { minutterTekst } from './tekst.js';
 import { faktorFor, skaleretIngrediens, voksenNoter, portionerTekst } from './skaler.js';
 import { printUge } from './print-uge.js';
 import { printFlere } from './print-flere.js';
 import { valgt, GROENT_TEKST } from './groent.js';
+import { UDGAVE } from './version.js';
 import { voksenSlags } from './katalog.js';
 import { trinBillede, medReserve } from './trinkort.js';
-import { UDGAVE } from './version.js';
 import { printUdgave, printN, tilbageAdresse } from './vis.js';
 
 const ark = document.getElementById('ark');
@@ -50,6 +49,13 @@ function besked(titel, tekst) {
 // En dato i kilden brydes ikke: «(22-10-2026)» stod som «(22-10-» og «2026)» på to linjer (UI-review 2, 23-10)
 const medDatoer = (tekst) => tekst.split(/(\d{1,2}-\d{1,2}-\d{4})/).map((s, i) => (i % 2 ? el('span', { class: 'dato', tekst: s }) : s));
 
+// Trinnets billede, det samme som på skærmen (trinBillede i js/trinkort.js), men uden ingredienserne over karret: de ville
+// være 2-3 mm på papiret, og teksten står ved siden af. Før stod verbets, så «Hæld tomater i gryden» viste mælk i en skål
+function trinIkon(m, t) {
+  const { src, alt, verbum } = trinBillede(t, t.brug.map((b) => m.ingredienser[b.i]));
+  return medReserve(el('img', { class: 'trin-ikon', src, alt }), verbum);
+}
+
 // Én ret som en side: hovedet, ingredienserne og trinene. nr gør overskrifternes id'er unikke, når flere retter står
 // på samme side (js/print-flere.js). Hver ret efter den første starter på en ny side (.ret-side i print.css)
 function retArk(m, nr = 0) {
@@ -63,7 +69,7 @@ function retArk(m, nr = 0) {
     .filter(Boolean).join(' · ');
 
   const trin = m.trin.map((t) => el('li', { class: t.voksen ? 'voksen' : '' },
-    el('img', { class: 'trin-ikon', src: grafikVerbum(t.verbum), alt: VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '' }),
+    trinIkon(m, t),
     el('div', { class: 'trin-krop' },
       el('p', { class: 'trin-tekst' },
         el('span', { tekst: t.tekst }),

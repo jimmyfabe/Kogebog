@@ -724,7 +724,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .trin-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
 
 /* Scenen (v21): trinnets billede tegner kun karret, og ingredienserne lægges i den tomme zone over det. Målene er tegningens
-   (viewBox 256): zonen er x 28-228 og y 10-108, og en ingrediens er 96, 84 eller 64 enheder (1, 2 eller 3 stk.). De står på
+   (viewBox 256): zonen er x 28-228 og y 10-108, og en ingrediens er 96, 84, 64 eller 46 enheder (1-4 stk.). De står på
    zonens bund, så melet står på vægten og ikke svæver over den */
 .kar-ting { position: absolute; left: 10.94%; top: 3.9%; width: 78.12%; height: 38.28%; display: flex; align-items: flex-end; justify-content: center; gap: 2%; pointer-events: none; }
 .kar-ting img { flex: none; width: 48%; }
@@ -735,6 +735,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .sker { font-size: clamp(21px, 2.2vw, 27px); line-height: 1.25; font-weight: 600; text-wrap: balance; }
 
 /* Symbolerne på trinnet er ingredienserne fra retten i samme form (.ingr), med mængden så stor, at den kan læses fra
+.kar-ting[data-antal="4"] img { width: 23%; }
    køkkenbordet. Et tryk åbner kortet nedenfor */
 .trin-symboler { display: flex; flex-wrap: wrap; gap: 12px; }
 .trin-symboler > li { display: flex; }

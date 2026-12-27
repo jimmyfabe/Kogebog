@@ -3338,7 +3338,7 @@ const medTrin = (id, nr, felter) => (sti) => {
   return d;
 };
 
-test('v21: trinnets ingredienser er knapper med mængden, og scenen lægger de tre første i karret', async () => {
+test('v21: trinnets ingredienser er knapper med mængden, og scenen lægger det, teksten nævner, i karret', async () => {
   await paaTrin('boller-i-karry', 6);
   assert.deepEqual(symboler().map((s) => s.getAttribute('aria-label')), ['4 spsk hvedemel', '1 dl mælk', '1 tsk salt', '1 knivspids peber']);
   assert.deepEqual(maengder(), ['4 spsk', '1 dl', '1 tsk', '1 knivspids']);
@@ -3349,12 +3349,24 @@ test('v21: trinnets ingredienser er knapper med mængden, og scenen lægger de t
   const img = ramme.querySelector('.verbum-billede');
   assert.deepEqual([img.getAttribute('src'), img.getAttribute('alt')], ['grafik/trin-i-skaal.svg', 'ned i en skål']);
   const ting = rod.querySelector('.kar-ting');
-  assert.deepEqual([ting.dataset.antal, ting.getAttribute('aria-hidden')], ['3', 'true']);
+  // «Hæld mel, mælk, løg og salt i en skål.»: løget har ingen mængde på trinnet, men er med
+  assert.deepEqual([ting.dataset.antal, ting.getAttribute('aria-hidden')], ['4', 'true']);
   assert.deepEqual(ting.querySelectorAll('img').map((i) => [i.getAttribute('src'), i.getAttribute('alt')]),
-    [['grafik/ing-mel.svg', ''], ['grafik/ing-maelk.svg', ''], ['grafik/ing-salt.svg', '']]);
+    [['grafik/ing-mel.svg', ''], ['grafik/ing-maelk.svg', ''], ['grafik/ing-loeg.svg', ''], ['grafik/ing-salt.svg', '']]);
 });
 
-test('v21: ens billeder lægges én gang i karret, og kun de symboler får navnet på', async () => {
+test('scenen viser også det fra teksten, der ingen mængde har på trinnet (kogevandet og æblet i boller i karry)', async () => {
+  for (const [nr, ting] of [[17, ['vand', 'maelk']], [19, ['aeble', 'aerter']]]) {
+    await paaTrin('boller-i-karry', nr);
+    assert.deepEqual(rod.querySelectorAll('.kar-ting img').map((i) => i.getAttribute('src')), ting.map((x) => 'grafik/ing-' + x + '.svg'), 'trin ' + nr);
+  }
+  // Højst fire: der er ikke plads til flere over karret
+  await paaTrin('koedsovs', 7);
+  assert.equal(symboler().length, 5);
+  assert.equal(rod.querySelector('.kar-ting').dataset.antal, '4');
+});
+
+test('v21: ens billeder lægges én gang i karret, og har ét symbol navn, har de alle', async () => {
   await paaTrin('honninghjerter', 8);
   assert.equal(rod.querySelector('.kar-ting').dataset.antal, '2', 'kanel, ingefær og nelliker er samme billede');
   assert.deepEqual(symboler().map((s) => s.querySelector('.symbol-navn')?.textContent.replace(/[\u00ad]/g, '').replace(/\u00a0/g, ' ') ?? null),
@@ -3394,7 +3406,7 @@ test('v21: et symbol uden mængde får navnet på, så det ikke er et billede al
   };
   await paaTrin('pandekager', 3, { hent });
   assert.deepEqual(symboler().map((s) => [s.querySelector('.symbol-maengde')?.textContent ?? null, s.querySelector('.symbol-navn')?.textContent.replace(/\u00a0/g, ' ').replace(/\u00ad/g, '') ?? null]),
-    [[JSONER.get('pandekager').tumbi.ingredienser[0].maengde, null], [null, 'salt og peber']]);
+    [[JSONER.get('pandekager').tumbi.ingredienser[0].maengde, 'hvedemel'], [null, 'salt og peber']]);
   tryk(symboler()[1]);
   assert.equal(kortet().querySelector('.ting-kort-maengde'), null);
   assert.equal(kortet().querySelector('.sr-kun').textContent, 'salt og peber');

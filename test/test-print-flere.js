@@ -1,6 +1,7 @@
 // test-print-flere.js — flere retter på papir (js/print-flere.js): print.html?retter=<id>,<id>… og print.html?alle.
 // Adressen kommer udefra, så retterTilPrint skal afvise alt, der ikke er præcis kendte id'er fra index.json, og printFlere
 // må hverken hente eller vise noget fra en adresse, der er afvist. Printets udseende (én ret pr. A4-side) prøves i WebKit.
+// Til sidst den rigtige js/print.js med én ret: trinnenes billeder og mærket til den voksne.
 // Kør:  node test/test-print-flere.js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,12 +11,12 @@ import { fileURLToPath } from 'node:url';
 
 // Et lille falsk document: el() i js/dom.js laver elementer med børn, attributter og tekst
 const lavEl = (tag) => ({
-  tag, born: [], attr: {}, textContent: '',
+  tag, born: [], attr: {}, style: {}, lyt: {}, textContent: '',
   setAttribute(k, v) { this.attr[k] = String(v); },
   removeAttribute(k) { delete this.attr[k]; },
   append(...b) { this.born.push(...b); },
   replaceChildren(...b) { this.born = b; },
-  addEventListener() {},
+  addEventListener(type, fn) { (this.lyt[type] ??= []).push(fn); },
 });
 globalThis.document = { createElement: lavEl, createTextNode: (tekst) => ({ tekst }), title: '' };
 
@@ -160,4 +161,38 @@ test('print.html: «Tilbage» kan nås med Tab (tabindex="0")', () => {
   const tilbage = html.match(/<a\b[^>]*\bid="tilbage"[^>]*>/);
   assert.ok(tilbage, 'print.html har linket #tilbage');
   assert.match(tilbage[0], /\btabindex="0"/);
+});
+
+// ---------- Den rigtige js/print.js med én ret (print.html?ret=<id>) ----------
+// print.js læser adressen og tegner, når den indlæses, så hver ret får sin egen indlæsning (?nr=…)
+let indlaest = 0;
+async function printRet(id) {
+  const dele = { ark: lavEl('main'), print: lavEl('button'), tilbage: lavEl('a') };
+  Object.assign(document, { getElementById: (x) => dele[x], createElementNS: (_, tag) => lavEl(tag) });
+  globalThis.window = { print() {} };
+  globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  globalThis.location = { search: '?ret=' + id, hash: '', href: 'http://127.0.0.1/print.html?ret=' + id };
+  await import('../js/print.js?nr=' + ++indlaest);
+  for (let i = 0; i < 200 && dele.print.disabled !== false; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.equal(dele.print.disabled, false, id + ' er tegnet');
+  const trin = alleI(dele.ark).filter((e) => e.tag === 'li' && alleI(e).some((x) => x.className === 'trin-ikon'));
+  return trin.map((li) => ({ li, billede: alleI(li).find((x) => x.className === 'trin-ikon'), maerke: tekstAf(alleI(li).find((x) => x.className === 'maerke')) }));
+}
+
+test('printet viser trinnets billede som på skærmen, ellers verbets, og verbets, når billedet ikke kan hentes', async () => {
+  const ret = JSON.parse(fs.readFileSync(path.join(ROD, 'opskrifter/koedsovs.json'), 'utf8'));
+  const trin = await printRet('koedsovs');
+  assert.deepEqual(trin.map((x) => x.billede.attr.src), ret.recipeInstructions.map((s) => 'grafik/' + (s.tumbi.billede ? 'trin-' + s.tumbi.billede : 'verbum-' + s.tumbi.verbum) + '.svg'));
+  // «Hæld tomater, tomatpuré og krydderier i.» var mælk i en skål
+  const { billede } = trin[6];
+  assert.deepEqual([billede.attr.src, billede.attr.alt], ['grafik/trin-i-gryde.svg', 'ned i en gryde']);
+  for (const fn of billede.lyt.error) fn();
+  assert.deepEqual([billede.attr.src, billede.attr.alt], ['grafik/verbum-haelde.svg', 'hælde']);
+});
+
+test('printets mærke til den voksne siger kniv, varme eller kun «Voksen»', async () => {
+  const trin = await printRet('honninghjerter');
+  const former = (li) => alleI(alleI(li).find((x) => x.className === 'maerke')).filter((x) => x.tag === 'path').map((x) => x.attr.d).join();
+  assert.deepEqual([trin[1].maerke, trin[3].maerke, trin[4].maerke], ['Voksen: varme', 'Voksen', '']);
+  assert.notEqual(former(trin[1].li), former(trin[3].li), 'ingen flamme på potasken');
 });

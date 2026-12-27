@@ -232,7 +232,7 @@ export const INGREDIENSER = {
 
 // Trinnets eget billede (v21, docs/v21-plan-26-12-2026.md): feltet «billede» på et trin vælger grafik/trin-<id>.svg i stedet
 // for verbets billede. alt er alt-teksten (vises med tx). kar: true er en scene, der kun tegner karret og en pil: appen
-// lægger selv trinnets første 1-3 ingredienser i den tomme zone over det (js/trinkort.js og .kar-ting i app.css)
+// lægger selv trinnets første 1-4 ingredienser i den tomme zone over det (js/trinkort.js og .kar-ting i app.css)
 export const TRINBILLEDER = {
   'i-skaal': { alt: 'ned i en skål', kar: true },
   'i-gryde': { alt: 'ned i en gryde', kar: true },
