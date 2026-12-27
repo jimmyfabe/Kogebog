@@ -676,6 +676,9 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     padding-bottom: max(22px, env(safe-area-inset-bottom));
   }
   .ret:has(.ingr-gitter > :nth-child(13)) .handlinger { border-top: 3px solid var(--creme-moerk); }
+  /* Stregen fra telefonen, men kun når trinnet er højere end skærmen (foelgBund i app.js): på 1180×690 blev teksten ellers
+     skåret midt over uden en kant, og det lignede en fejl. En skygge og ikke en kant, så bunden har samme højde med og uden */
+  .trin .handlinger.over-indhold { box-shadow: 0 -3px 0 var(--creme-moerk); }
 }
 
 /* ---------- Trinene ---------- */
@@ -719,8 +722,10 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .trin-tekst { grid-area: tekst; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; min-width: 0; }
 /* balance: lige lange linjer, så et kort ord («i.») ikke står alene på sidste linje (review F6) */
 .trin-tekst h1 { font-size: clamp(30px, 3.8vw, 54px); line-height: 1.12; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; }
+/* Uden kant og hvid boks, som .symbol-rest: de kan ikke trykkes på, og kun det, man kan trykke på, ligner en knap
+   (UI-review 27-12-2026: de lignede symbolerne med mængden, og børnene trykkede uden svar) */
 .trin-ikoner { display: flex; flex-wrap: wrap; gap: 10px; }
-.trin-ikoner img { width: 66px; height: 66px; padding: 5px; border: var(--kant); border-radius: 18px; background: var(--hvid); }
+.trin-ikoner img { width: 66px; height: 66px; }
 .trin-knapper { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; }
 
 /* Scenen (v21): trinnets billede tegner kun karret, og ingredienserne lægges i den tomme zone over det. Målene er tegningens
@@ -730,12 +735,12 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 .kar-ting img { flex: none; width: 48%; }
 .kar-ting[data-antal="2"] img { width: 42%; }
 .kar-ting[data-antal="3"] img { width: 32%; }
+.kar-ting[data-antal="4"] img { width: 23%; }
 
 /* Barnets sætning lige under trinnet: hvad sker der nu, og hvad skal du kigge efter */
 .sker { font-size: clamp(21px, 2.2vw, 27px); line-height: 1.25; font-weight: 600; text-wrap: balance; }
 
 /* Symbolerne på trinnet er ingredienserne fra retten i samme form (.ingr), med mængden så stor, at den kan læses fra
-.kar-ting[data-antal="4"] img { width: 23%; }
    køkkenbordet. Et tryk åbner kortet nedenfor */
 .trin-symboler { display: flex; flex-wrap: wrap; gap: 12px; }
 .trin-symboler > li { display: flex; }
@@ -1303,6 +1308,18 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .mange .symbol-navn { font-size: 15px; }
   .med-goer .voksen-trekant { position: absolute; }
   .voksen-boks { margin-top: 14px; }
+  /* Lav højde (iPhone i Safari med adresselinjen: 390×664): på trin med forklaring lå «Læs op» helt eller delvis under
+     bunden på 32 af 157 trin og «Start timer» på 6 (UI-review 27-12-2026). Billedets mindste mål, luften og skriften
+     skrumper lidt for hver pixel, skærmen er lavere end 764 px, og over det er alt som før. Billedet er 112 px ved 664 px;
+     under det betaler det alene, ned til 72 px. Regnet i svh og ikke som en grænse i @media: svh er den samme, når Safaris
+     linjer skjules, så trinnet hopper ikke, mens man ruller. Kødsovs trin 7 (fem symboler i to rækker) er det strammeste */
+  @supports (height: 100svh) {
+    .scene.med-goer { --lav: max(0px, 764px - 100svh); gap: max(7px, calc(12px - var(--lav) * .05)); padding-block: max(6px, calc(10px - var(--lav) * .04)); }
+    .med-goer .verbum-ramme { --billede-min: min(max(72px, min(140px - var(--lav) * .28, 202px - var(--lav) * .9)), var(--billede-max)); }
+    .med-goer .trin-tekst { gap: max(9px, calc(14px - var(--lav) * .05)); }
+    .med-goer .trin-tekst h1 { font-size: max(27px, calc(30px - var(--lav) * .03)); }
+    .med-goer .mange .symbol-billede { width: max(36px, calc(44px - var(--lav) * .08)); height: max(36px, calc(44px - var(--lav) * .08)); }
+  }
   .med-goer .voksen-noter { max-width: none; }
   .ting-kort { flex-direction: column; gap: 18px; padding: 28px 20px 26px; text-align: center; }
   .ting-kort-plade { width: min(62vw, 34svh); }
@@ -1420,7 +1437,7 @@ button.dag-brik:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--k
   .trin-tekst .laes-op { grid-column: 3; grid-row: 1; align-self: start; width: var(--tryk); padding: 0; border-radius: 50%; }
   .trin-tekst .laes-op > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .trin-ikoner { grid-column: 1; align-self: start; gap: 8px; }
-  .trin-ikoner img { width: 52px; height: 52px; padding: 4px; border-radius: 14px; }
+  .trin-ikoner img { width: 52px; height: 52px; }
   .trin-tekst .timer, .trin-tekst .note, .sker { grid-column: 1 / -1; }
   /* Timeren står lige under teksten, før symboler og forklaring: ellers lå «Start timer» under bunden på 7 af 560 trin
      (frikadeller trin 14: 71 px på 667×375, e2e 26-12-2026) */

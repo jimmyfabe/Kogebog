@@ -848,6 +848,15 @@ function voksenBoks(m, t, skala) {
     t.goer.length ? el('ul', { class: 'goer', role: 'list', lang }, t.goer.map((x) => el('li', {}, udeltInterval(x)))) : null);
 }
 
+// Stregen over bunden, når trinnet er højere end skærmen og ruller bag den (.over-indhold i app.css). Skærmen er mindst så
+// høj som vinduet, så dens højde ændrer sig også, når vinduet eller mængden af tekst gør. Uden ResizeObserver: ingen streg
+function foelgBund(skaerm, bund) {
+  if (typeof ResizeObserver !== 'function') return;
+  const vagt = new ResizeObserver(() => bund.classList.toggle('over-indhold', skaerm.offsetHeight > document.documentElement.clientHeight + 1));
+  vagt.observe(skaerm);
+  S.oprydning.push(() => vagt.disconnect());
+}
+
 function trinSkaerm(m, nr) {
   const t = m.trin[nr - 1];
   // Ingredienserne, der kommer i på dette trin («brug»), i de portioner, retten vises i
@@ -861,7 +870,7 @@ function trinSkaerm(m, nr) {
   const laesOp = knap(tx('Læs op'), { klasse: 'laes-op' + (t.timerSek ? ' ved-timer' : ''), ikonNavn: 'hoejttaler' });
   laesOp.addEventListener('click', klik(() => sigTrin(m, t, laesOp)));
 
-  // Voksen-trin: en gul advarselstrekant med kniven eller flammen, uden tekst (børnene kan ikke læse)
+  // Voksen-trin: en gul advarselstrekant med kniven, flammen eller et udråbstegn, uden tekst (børnene kan ikke læse)
   const advarsel = t.voksen
     ? trekant(t.voksenSlags, { klasse: 'voksen-trekant', label: tx(voksenSlags(t.voksenSlags).label) })
     : null;
@@ -921,6 +930,7 @@ function trinSkaerm(m, nr) {
       naeste),
   ];
   const skaerm = el('main', { class: 'skaerm trin', 'data-verbum': t.verbum }, bagved);
+  foelgBund(skaerm, bagved.at(-1));
   // En tast, der holdes inde (e.repeat), gør ikke noget igen — fx mellemrum, der stadig er nede efter et voksen-hold
   skaerm.tastatur = (e) => {
     if (Trinkort.tast(e)) return; // det store kort er åbent

@@ -12,7 +12,46 @@ export async function trinkort(browser, H) {
     await alleTrin(browser, H, skaerm);
     await kortet(browser, H, skaerm);
   }
+  for (const s of LAVE) await lavHoejde(browser, H, s);
   await mindreBevaegelse(browser, H);
+}
+
+// Lave skærme (UI-review 27-12-2026): en iPhone i Safari med adresselinjen og iPad'en i sit tastaturcover med Safaris linjer.
+// knapper: «Læs op» og «Start timer» skal stå helt over bunden ved rulning 0
+const LAVE = [
+  { navn: 'iphone-safari', viewport: { width: 390, height: 664 }, hasTouch: true, knapper: true },
+  { navn: 'ipad-cover', viewport: { width: 1180, height: 690 }, hasTouch: true, knapper: true },
+];
+
+// På 390×664 lå «Læs op» under bunden på 32 af 157 trin og «Start timer» på 6. Billedet må godt blive mindre, men ikke under
+// BILLEDE_MINDST: det er det, børnene læser trinnet på. Ruller indholdet bag bunden, har den en streg (på telefonen altid)
+const BILLEDE_MINDST = 100;
+async function lavHoejde(browser, H, skaerm) {
+  const { RETTER, nySide, tjek, tjekLayout } = H;
+  const n = skaerm.navn;
+  console.log('[' + n + '] mere forklaring: knapperne over bunden på ' + skaerm.viewport.width + '×' + skaerm.viewport.height);
+  const { ctx, side } = await nySide(browser, skaerm, { serviceWorkers: 'block', reducedMotion: 'reduce' });
+  for (const id of RETTER_MED) {
+    for (let nr = 1; nr <= RETTER[id].recipeInstructions.length; nr++) {
+      const hvor = n + ' ' + id + ' trin ' + nr;
+      await gaaTil(H, side, '#/ret/' + id + '/trin/' + nr);
+      const r = await side.evaluate(() => {
+        const bund = document.querySelector('.handlinger');
+        const top = bund.getBoundingClientRect().top;
+        const under = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().bottom - top) : -1; };
+        const stil = getComputedStyle(bund);
+        return { laes: under('.scene .laes-op'), timer: under('.scene .timer-start'), ramme: Math.round(document.querySelector('.verbum-ramme').getBoundingClientRect().height),
+          ruller: document.documentElement.scrollHeight > innerHeight + 1, streg: stil.boxShadow !== 'none' || parseFloat(stil.borderTopWidth) > 0 };
+      });
+      if (skaerm.knapper) tjek(r.laes <= 0 && r.timer <= 0, hvor + ': under bunden: «Læs op» ' + r.laes + ' px, «Start timer» ' + r.timer + ' px');
+      tjek(r.ramme >= BILLEDE_MINDST, hvor + ': billedet er kun ' + r.ramme + ' px');
+      tjek(r.streg || !r.ruller, hvor + ': indholdet ruller bag bunden uden en streg');
+      if (skaerm.viewport.width > 900) tjek(!r.streg || r.ruller, hvor + ': stregen står der, selvom intet ruller');
+      await tjekLayout(side, hvor);
+    }
+  }
+  tjek(side.fejl.length === 0, n + ' (lav højde): ' + side.fejl.join(' | '));
+  await ctx.close();
 }
 
 async function gaaTil(H, side, hash) {
