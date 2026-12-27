@@ -1,0 +1,40 @@
+{
+  "id": "klistrede-kyllingelaar-med-nudelsalat",
+  "name": "Sticky chicken drumsticks with noodle salad",
+  "description": "Chicken drumsticks from the air fryer with a sticky glaze of honey, soy and ketchup. The children make a cold noodle salad with cucumber and carrot meanwhile. Allergens: gluten (wheat in the noodles and soy sauce), soy and sesame; check the noodle packet, for example for egg.",
+  "recipeYield": "4 people",
+  "tool": ["air fryer (or oven)", "cup", "pastry brush", "large pan", "sieve", "knife", "chopping board", "citrus squeezer", "large bowl", "2 large spoons"],
+  "recipeIngredient": [
+    "1 kg chicken drumsticks",
+    "2 l water for the noodles",
+    "2 tbsp honey",
+    "2 tbsp ketchup",
+    "3 tbsp soy sauce",
+    "½ tsp garlic powder",
+    "250 g wholegrain noodles",
+    "1 cucumber",
+    "1 lemon",
+    "1 tbsp oil",
+    "200 g grated carrots",
+    "2 tbsp sesame seeds"
+  ],
+  "maengde": ["1 kg", "2 l", "2 tbsp", "2 tbsp", "3 tbsp", "½ tsp", "250 g", "1", "1", "1 tbsp", "200 g", "2 tbsp"],
+  "recipeInstructions": [
+    {"text": "Wash your hands.", "note": "The dish contains gluten (wheat in the noodles and soy sauce), soy and sesame. Check the noodle packet, for example for egg."},
+    {"text": "Put the chicken drumsticks in the air fryer.", "note": "About 8-9 drumsticks in one layer, no glaze yet: the honey burns if it is there from the start. Small basket? Cook in two batches. The child can use tongs.", "goer": ["Lay them head to tail, then more fit in.", "Pat them dry with kitchen paper first: then the skin gets crispy."], "sker": "The drumsticks lie in bed, side by side."},
+    {"text": "Wash your hands well.", "note": "With soap: raw chicken can make you ill. Throw the packaging away, and wipe the table."},
+    {"text": "Cook the drumsticks in the air fryer for 20 minutes.", "note": "180 °C. Turn them halfway if you like. In the oven: 200 °C fan for about 35 min in all, with the glaze on for the last 10 min.", "goer": ["Go on to the next step while the timer runs."], "sker": "Listen: the air fryer hums like a little plane."},
+    {"text": "Boil water for the noodles.", "note": "2 l water in a large pan with a lid.", "goer": ["Put the pan on the back ring with the handle turned in."], "sker": "Listen for when the water starts to bubble."},
+    {"text": "Stir the glaze together in a cup.", "note": "2 tbsp honey, 2 tbsp ketchup, 2 tbsp soy sauce and ½ tsp garlic powder.", "goer": ["Dip the spoon in hot water first, then the honey slips off."], "sker": "Honey and ketchup turn into a brown, shiny glaze."},
+    {"text": "Boil the noodles, and drain them.", "note": "The time is on the packet, often 3-4 min. Drain them in a sieve, and rinse the noodles completely cold.", "goer": ["Pull the noodles apart with a fork after a minute.", "Keep the child away from the sink when you drain."], "sker": "The stiff noodles turn soft and curly."},
+    {"text": "Cut up the cucumber and lemon.", "note": "The cucumber lengthways and then in thin half-moons. The lemon in half.", "goer": ["The child can move the half-moons to the large bowl."], "sker": "The cucumber turns into little green half-moons."},
+    {"text": "Squeeze the lemon into a large bowl.", "note": "It gives about 3 tbsp juice. Fish out the pips.", "goer": ["Press down, and turn back and forth."], "sker": "Touch the juice with your tongue: ooh, that is sour!"},
+    {"text": "Tip noodles, veg, soy and oil into the bowl.", "note": "The cold noodles, 200 g carrots, 1 tbsp soy sauce and 1 tbsp oil to the lemon juice and cucumber.", "goer": ["Add the wet things first and the noodles last, then the dressing spreads best."], "sker": "Orange, green and yellow land in the same bowl."},
+    {"text": "Turn the salad with two spoons.", "note": "Sprinkle in 1 tbsp sesame seeds at the end. Save the other tablespoon for the chicken.", "goer": ["Lift from below instead of stirring in circles: then the noodles stay whole."], "sker": "The noodles dance up and down in the bowl."},
+    {"text": "Brush the hot drumsticks with the glaze.", "note": "When the 20 minutes are up. Pull out the basket, and brush all the way round.", "goer": ["Put the basket on something that can take the heat.", "Set a spoonful of glaze aside before the brush goes in: you can pour it over at the end."], "sker": "The drumsticks shine as if freshly painted."},
+    {"text": "Bake the drumsticks for 5 minutes more.", "note": "180 °C, until the glaze is dark and sticky. Keep an eye on it: honey burns quickly.", "goer": ["Let the child set the table meanwhile, and put out wet wipes."], "sker": "The whole kitchen smells of caramel."},
+    {"text": "Take the drumsticks out of the air fryer.", "note": "The adult cuts to the bone of the thickest one: the meat must be white and the juice clear (at least 75 °C). If not, a few more minutes.", "goer": ["Put them on a dish, and let them rest a little: the bone is very hot."], "sker": "The glaze is sticky and dark as caramel."},
+    {"text": "Sprinkle sesame seeds over the drumsticks.", "note": "The last tablespoon. Hold the end of the bone with a napkin when you eat.", "goer": ["Sprinkle from high up, so the seeds fall evenly."], "sker": "The seeds fall like snow and stick."}
+  ],
+  "kilde": "The amounts are our own and not tested. Time and temperature in the air fryer and the glaze at the end follow Madens Verden, «Kyllingelår i airfryer» (https://madensverden.dk/kyllingelaar-i-airfryer/), here with a little more glaze and no salt. The noodle salad is our own idea. The oven time is an estimate. The steps are our own text. The time is an estimate (not measured)."
+}

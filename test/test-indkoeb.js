@@ -276,9 +276,9 @@ test('FNV-1a giver de kendte værdier, og kontrolsummen er 4 hex', () => {
   assert.match(kontrolsum('v1.20261026.koedsovs_4~~~~~~'), /^[0-9a-f]{4}$/);
 });
 
-test('ugeplanen er aftensretterne med ugeplan-felter (de fem første, de billige fra 22-10 og de sunde fra 31-10), og pandekager er ikke med', () => {
+test('ugeplanen er aftensretterne med ugeplan-felter (de fem første, de billige fra 22-10, de sunde fra 31-10 og de asiatiske fra 27-12), og pandekager er ikke med', () => {
   assert.deepEqual(UGEPLAN.slice().sort(), [
-    'bagte-kartofler-med-fyld', 'bakkeret-knuste-kartofler-og-kylling', 'boller-i-karry', 'bolognese-one-pot',
+    'appelsinkylling-med-nudler', 'bagte-kartofler-med-fyld', 'bakkeret-knuste-kartofler-og-kylling', 'boller-i-karry', 'bolognese-one-pot',
     'bradepande-fajitas', 'bradepandekylling', 'chili-con-carne', 'chorizo-pasta', 'cowboyboenner',
     'cremet-carbonara-med-aerter-uden-raa-aeg', 'cremet-fiskesuppe-med-majs', 'cremet-koedsovs',
     'cremet-kyllingepasta-med-broccoli', 'cremet-ostris-med-aerter', 'egg-foo-young-med-ris', 'fisk-i-tomatfad',
@@ -290,6 +290,7 @@ test('ugeplanen er aftensretterne med ugeplan-felter (de fem første, de billige
     'hoisin-gris-med-ris-og-agurk', 'honning-soja-koedboller', 'honningkylling-med-sesam-og-ris', 'hyrdetaerte',
     'jaegergryde-med-pasta', 'japansk-keema-karry', 'kaalpandekager', 'kartoffel-gulerods-roesti-med-skyrdip',
     'kartoffeltortilla-med-aerter-og-spinat', 'kikaerteboller-i-karry', 'kikaerteburger',
+    'klistrede-kyllingelaar-med-nudelsalat', 'klistret-kylling-med-broccoli-og-ris',
     'koedboller-i-tomatsovs', 'koedkaal-med-makaroni', 'koedsovs', 'koteletter-med-aeble', 'kylling-i-karry',
     'kylling-med-boenner-og-spinat', 'kylling-salatbaade-med-ris', 'kyllinge-nudelsuppe', 'kyllingefrikadeller',
     'kyllingekarry', 'kyllingetaerte-med-butterdej', 'laks-med-sproed-rasp', 'linse-dhal', 'linsebolognese',
@@ -299,8 +300,9 @@ test('ugeplanen er aftensretterne med ugeplan-felter (de fem første, de billige
     'orange-pasta-med-hemmelig-groentsagssovs', 'ovnaeggekage', 'ovnbagt-blomkaal', 'ovnpandekage',
     'pasta-med-laks-spinat-og-citron', 'pastagratin', 'pizzapasta-i-fad', 'pladepizza', 'poelse-boennegryde',
     'rugbroedsaften', 'shakshuka-med-boenner', 'smash-burgere-med-ost', 'soed-sur-kylling-med-ananas',
-    'spaghetti-chow-mein-med-kylling', 'sproed-kylling-i-rasp', 'stegte-ris-med-aeg-aerter-og-majs',
-    'sushi-bowl-med-tun', 'taco-bradepande', 'teriyaki-kylling-med-broccoli', 'tomatris-fra-riskogeren',
+    'sommerruller-med-mango-og-agurk', 'spaghetti-chow-mein-med-kylling', 'sproed-kylling-i-rasp',
+    'sproede-rispapirspakker', 'stegte-ris-med-aeg-aerter-og-majs', 'sur-soed-blomkaal-med-kikaerter',
+    'sur-soede-koedboller-med-ris', 'sur-soede-risnudler-med-rejer', 'sushi-bowl-med-tun', 'taco-bradepande', 'teriyaki-kylling-med-broccoli', 'tomatris-fra-riskogeren',
     'tomatsuppe-med-boenner', 'tortellini-i-cremet-tomatsovs', 'tunfrikadeller', 'vegetar-biks', 'wok-med-nudler',
     'wraps-med-boenner',
   ]);

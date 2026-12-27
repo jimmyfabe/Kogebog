@@ -9,6 +9,7 @@ ananas·ringe
 ananas·stykker
 ande·bryst
 appel·sin·juice
+appel·sin·kylling
 appel·sin·marme·lade
 appel·siner
 asparges·snitter
@@ -150,12 +151,15 @@ kyllinge·bryst
 kyllinge·inder·filet
 kyllinge·inder·fileter
 kyllinge·karry
+kyllinge·lår
+kyllinge·lårfilet
 kyllinge·nuggets
 kyllinge·overlår
 kyllinge·pasta
 kyllinge·pølser
 kyllinge·pålæg
 kyllinge·tærte
+kyllinge·underlår
 kød·boller
 lager·eddike
 lakse·fileter
@@ -166,6 +170,7 @@ lever·postej
 løg·pulver
 mad·lavnings·fløde
 mad·pakken
+majs·stivelse
 marcipan·grise
 marcipan·konfekt
 mareng·sen
@@ -197,6 +202,8 @@ pizza·sauce
 pizza·snegle
 pynte·glasur
 risen·grød
+ris·nudler
+ris·nudlerne
 rod·frugter
 rugbrøds·madpakke
 rød·spætte

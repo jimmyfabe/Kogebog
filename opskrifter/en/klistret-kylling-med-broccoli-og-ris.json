@@ -1,0 +1,36 @@
+{
+  "id": "klistret-kylling-med-broccoli-og-ris",
+  "name": "Sticky chicken with broccoli and rice",
+  "description": "Oven-baked chicken in a sticky glaze of honey, soy and ketchup, with roasted broccoli and rice. Allergens: soy, gluten (wheat in the soy sauce) and sesame.",
+  "recipeYield": "4 people",
+  "tool": ["sieve", "rice cooker (or a pan with a lid)", "lidded jar", "baking tray", "baking paper", "knife", "chopping board", "spoon"],
+  "recipeIngredient": [
+    "300 g jasmine rice",
+    "2 tbsp honey",
+    "2 tbsp ketchup",
+    "2 tbsp soy sauce",
+    "½ tsp garlic powder",
+    "500 g broccoli",
+    "2 tbsp oil",
+    "600 g boneless chicken thighs",
+    "1 tbsp sesame seeds"
+  ],
+  "maengde": ["300 g", "2 tbsp", "2 tbsp", "2 tbsp", "½ tsp", "500 g", "2 tbsp", "600 g", "1 tbsp"],
+  "recipeInstructions": [
+    {"text": "Wash your hands.", "note": "Turn the oven on to 200 °C fan, and line a baking tray with baking paper. The dish contains soy, gluten (wheat in the soy sauce) and sesame."},
+    {"text": "Rinse the rice in a sieve.", "note": "Under cold water, until the water is almost clear. A child can do it alone.", "goer": ["Stir the rice with your hand while the water runs.", "Shake the sieve at the end so most of the water is gone."], "sker": "The white water gets clearer and clearer."},
+    {"text": "Turn on the rice cooker.", "note": "Rice and water in the rice cooker, up to the line in the bowl or as on the bag. A child can pour before it is turned on. The rice takes about 25 min and stays warm. No rice cooker: cook it with a lid on as on the bag.", "goer": ["Stand the rice cooker where a child cannot reach the steam.", "Keep the lid on all the time, also when it is off."], "sker": "Listen: the rice cooker bubbles and puffs steam."},
+    {"text": "Shake the glaze in a lidded jar.", "note": "2 tbsp honey, 2 tbsp ketchup, 2 tbsp soy sauce and ½ tsp garlic powder. The child measures and shakes.", "goer": ["Dip the spoon in hot water first, then the honey slips off.", "Screw the lid on tight before you shake."], "sker": "Honey and ketchup turn into a brown, shiny glaze."},
+    {"text": "Break the broccoli into small florets.", "note": "The adult cuts off the thick stalk first. You can use the stalk too: peel it, and slice it.", "goer": ["Break the florets the same size, about like a table tennis ball.", "Rinse them, and pat them dry: wet broccoli goes soft in the oven."], "sker": "Each floret looks like a little green tree."},
+    {"text": "Tip the broccoli and oil onto the tray.", "note": "2 tbsp oil. Push the broccoli to the sides, so there is room for the chicken in the middle.", "goer": ["Turn the florets with your hands until they all shine.", "Wipe your hands on kitchen paper afterwards."], "sker": "The broccoli turns shiny and dark green."},
+    {"text": "Cut the chicken into big pieces.", "note": "A clean board for the raw chicken. Pieces of about 4 cm are done in 20 min and still juicy.", "goer": ["Cut the pieces the same size, so they are done at the same time.", "Throw the packaging away at once, and keep raw chicken off the broccoli."], "sker": "Watch from a distance: the chicken turns into big bites."},
+    {"text": "Put the chicken in the middle of the tray.", "note": "With a little space between, so it roasts instead of steaming. The child can use a spoon.", "goer": ["Lay the pieces next to each other, never on top of each other."], "sker": "The chicken gets its own spot in the green forest."},
+    {"text": "Wash your hands well.", "note": "With soap: raw chicken can make you ill. Wash the board and the knife too."},
+    {"text": "Shake the glaze, and pour it over the chicken.", "note": "Pour slowly from the jar, so every piece gets some. Do not touch the chicken: it is still raw.", "goer": ["Hold the jar high, so it does not touch the chicken.", "Scrape the last of it out with a spoon."], "sker": "The brown glaze runs down over the chicken."},
+    {"text": "Bake it all in the oven for 20 minutes.", "note": "200 °C fan, in the middle of the oven. Check after 15 min: if the glaze gets very dark, turn down to 180 °C.", "goer": ["Keep your face away when you open the oven: hot steam comes out.", "Let the child set the table meanwhile."], "sker": "Look through the glass: the glaze bubbles and turns dark."},
+    {"text": "Take the tray out of the oven.", "note": "The adult cuts the thickest piece in half: the chicken must be white all the way through (75 °C in the middle). If not, a few more minutes.", "goer": ["Put the tray on the hob, where a child cannot reach it."], "sker": "Hear how it sizzles on the hot tray."},
+    {"text": "Turn the chicken in the thick glaze.", "note": "The glaze is now thick on the baking paper. Turn the chicken in it with a spoon until it is sticky on all sides.", "goer": ["Wait a minute first: the glaze thickens as it cools a little.", "Move it all to a serving dish afterwards."], "sker": "The glaze pulls long, sticky strings."},
+    {"text": "Sprinkle sesame seeds over the chicken.", "note": "1 tbsp sesame seeds. The dish is only warm now, so the child can sprinkle alone.", "goer": ["Sprinkle from high up, so the seeds fall evenly.", "Serve with rice and broccoli. Put leftover rice in the fridge quickly."], "sker": "The seeds fall like snow and stick."}
+  ],
+  "kilde": "The amounts are our own and not tested. Idea from RecipeTin Eats, «Sticky Baked Chicken Thighs» (https://www.recipetineats.com/sticky-baked-chicken-thighs/), and BBC Good Food Middle East, «Honey & soy chicken with sesame broccoli» (https://www.bbcgoodfoodme.com/recipes/honey-soy-chicken-thighs-sesame-broccoli), here with honey instead of brown sugar and less sweetness than either. The steps are our own text. The time is an estimate (not measured)."
+}

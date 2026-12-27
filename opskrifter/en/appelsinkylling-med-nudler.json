@@ -1,0 +1,40 @@
+{
+  "id": "appelsinkylling-med-nudler",
+  "name": "Sticky orange chicken with noodles",
+  "description": "Bites of chicken in a sticky sauce of freshly squeezed orange, honey and soy, with green beans, carrot and noodles. Allergens: gluten (wheat in the noodles and soy sauce), soy and sesame; check the noodle packet, for example for egg.",
+  "recipeYield": "4 people",
+  "tool": ["large pan", "sieve", "knife", "2 chopping boards", "citrus squeezer", "lidded jar", "kitchen scale", "2 bowls", "large frying pan", "wooden spoon"],
+  "recipeIngredient": [
+    "250 g wholegrain noodles",
+    "2 l water for the noodles",
+    "2 oranges",
+    "2 tbsp honey",
+    "2 tbsp soy sauce",
+    "1 tbsp cornflour",
+    "450 g chicken breast",
+    "1 tbsp oil",
+    "300 g frozen green beans",
+    "200 g grated carrots",
+    "1 tbsp sesame seeds"
+  ],
+  "maengde": ["250 g", "2 l", "2", "2 tbsp", "2 tbsp", "1 tbsp", "450 g", "1 tbsp", "300 g", "200 g", "1 tbsp"],
+  "recipeInstructions": [
+    {"text": "Wash your hands.", "note": "The dish contains gluten (wheat in the noodles and soy sauce), soy and sesame. Check the noodle packet, for example for egg."},
+    {"text": "Boil water for the noodles.", "note": "2 l water in a large pan with a lid. When it boils, keep it hot until the noodles go in.", "goer": ["Put the pan on the back ring with the handle turned in."], "sker": "Listen for when the water starts to bubble."},
+    {"text": "Cut the oranges in half.", "note": "Roll them under your palm first, then they give more juice. The child can roll.", "goer": ["Put the halves on a plate next to the squeezer."], "sker": "Inside the orange there are little boats."},
+    {"text": "Squeeze the juice out of the oranges.", "note": "It gives about 150 ml. Fish out the pips. No squeezer? Squeeze by hand over a bowl.", "goer": ["Press down, and turn back and forth.", "Pour the juice into the lidded jar afterwards."], "sker": "The juice runs, and the whole kitchen smells of orange."},
+    {"text": "Shake the juice with honey, soy and cornflour.", "note": "2 tbsp honey, 2 tbsp soy sauce and 1 tbsp cornflour in the jar with the juice. The lid must be on tight.", "goer": ["Shake while you count to twenty.", "Look at the bottom: no white powder should be left."], "sker": "The sauce gets a little foam on top."},
+    {"text": "Tip the beans and carrots into two bowls.", "note": "The child weighs 300 g frozen beans and 200 g grated carrots on the kitchen scale.", "goer": ["Set the scale to zero with the bowl on, then it only shows what goes in."], "sker": "Watch the numbers: they grow as you pour."},
+    {"text": "Cut the chicken into small pieces.", "note": "A clean board for the raw chicken. Pieces of about 2 cm are done quickly.", "goer": ["Cut the pieces the same size, so they are done at the same time.", "Throw the packaging away at once."], "sker": "Watch from a distance: the chicken turns into small pieces."},
+    {"text": "Put the chicken in the frying pan.", "note": "1 tbsp oil in a large frying pan on a high heat. The timer starts after the hand washing.", "goer": ["Add a few pieces at a time with a spoon, so it does not spit."], "sker": "Hear how the chicken sizzles in the pan."},
+    {"text": "Wash your hands well.", "note": "With soap: raw chicken can make you ill. Wash the board and the knife too."},
+    {"text": "Fry the chicken for 5 minutes.", "note": "Stir only a few times, so the pieces get a golden side.", "goer": ["Turn the pieces when they let go of the pan by themselves."], "sker": "The chicken changes colour from pink to white."},
+    {"text": "Fry the beans with it for 5 minutes.", "note": "The adult tips them in. Stir now and then.", "goer": ["Tip them in from the side: the ice on the beans can make the oil spit.", "Put the noodles in the boiling water meanwhile (next step)."], "sker": "The beans turn bright green."},
+    {"text": "Boil the noodles, and drain them.", "note": "The time is on the packet, often 3-4 min. Drain them in a sieve in the sink.", "goer": ["Pull the noodles apart with a fork after a minute.", "Keep the child away from the sink when you drain."], "sker": "The stiff noodles turn soft and curly."},
+    {"text": "Shake the sauce, and pour it into the pan.", "note": "The child shakes the jar one last time, and the adult pours.", "goer": ["Pour along the edge of the pan, then it spits least."], "sker": "The sauce sizzles when it hits the pan."},
+    {"text": "Let the sauce bubble for 2 minutes.", "note": "Stir all the time until the sauce is thick and shiny. The adult cuts a piece of chicken in half: it must be white all the way through.", "goer": ["If the sauce gets too thick, add a spoonful of water."], "sker": "The sauce gets thick and shines like honey."},
+    {"text": "Turn the noodles and carrots in the sauce.", "note": "Turn the heat off first: the carrots only need to get warm.", "goer": ["Lift the noodles with two spoons instead of stirring."], "sker": "Every noodle gets a shiny orange coat."},
+    {"text": "Sprinkle sesame seeds over the food.", "note": "1 tbsp sesame seeds. Serve in a dish or bowls first, so the child does not have to go near the pan.", "goer": ["Sprinkle from high up, so the seeds fall evenly."], "sker": "The seeds fall like snow and stick."}
+  ],
+  "kilde": "The amounts are our own and not tested. Idea from RecipeTin Eats, «Chinese Orange Chicken» (https://www.recipetineats.com/orange-chicken/), and BBC Good Food Middle East, «Sweet & sticky chicken noodles» (https://www.bbcgoodfoodme.com/recipes/sweet-and-sticky-chicken-noodles/), here fried in a little oil instead of deep-fried and with 2 tbsp honey instead of over 100 ml sugar. The steps are our own text. The time is an estimate (not measured)."
+}

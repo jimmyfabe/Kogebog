@@ -1,0 +1,40 @@
+{
+  "id": "sur-soed-blomkaal-med-kikaerter",
+  "name": "Crispy cauliflower in sweet and sour sauce",
+  "description": "Oven-baked cauliflower, pepper and crispy chickpeas in a home-shaken sweet and sour sauce with pineapple. With rice. No meat, egg or milk. Allergens: soy and gluten (wheat in the soy sauce).",
+  "recipeYield": "4 people",
+  "tool": ["sieve", "rice cooker (or a pan with a lid)", "tin opener", "lidded jar", "knife", "chopping board", "baking tray", "baking paper", "large frying pan", "wooden spoon"],
+  "recipeIngredient": [
+    "300 g jasmine rice",
+    "700 g cauliflower",
+    "2 peppers",
+    "1 tin chickpeas",
+    "3 tbsp oil",
+    "3 tbsp cornflour",
+    "1 tin pineapple rings",
+    "4 tbsp ketchup",
+    "1 tbsp vinegar",
+    "1 tbsp soy sauce",
+    "100 ml water"
+  ],
+  "maengde": ["300 g", "700 g", "2", "1 tin", "3 tbsp", "3 tbsp", "1 tin", "4 tbsp", "1 tbsp", "1 tbsp", "100 ml"],
+  "recipeInstructions": [
+    {"text": "Wash your hands.", "note": "Turn the oven on to 200 °C fan, and line a baking tray with baking paper. The dish contains soy and gluten (wheat in the soy sauce)."},
+    {"text": "Rinse the rice in a sieve.", "note": "Under cold water, until the water is almost clear. A child can do it alone.", "goer": ["Stir the rice with your hand while the water runs.", "Shake the sieve at the end so most of the water is gone."], "sker": "The white water gets clearer and clearer."},
+    {"text": "Turn on the rice cooker.", "note": "Rice and water in the rice cooker, up to the line in the bowl or as on the bag. A child can pour before it is turned on. The rice takes about 25 min and stays warm. No rice cooker: cook it with a lid on as on the bag.", "goer": ["Stand the rice cooker where a child cannot reach the steam.", "Keep the lid on all the time, also when it is off."], "sker": "Listen: the rice cooker bubbles and puffs steam."},
+    {"text": "Cut the cauliflower and peppers into pieces.", "note": "1 small cauliflower in small florets, the size of a walnut, and the peppers in large cubes. The child can break off the last florets by hand.", "goer": ["Pat the cauliflower dry after rinsing: then it gets crispy.", "Use the thin part of the stalk too, in slices."], "sker": "Break off a floret: it looks like a little cloud."},
+    {"text": "Tip the chickpeas into a sieve.", "note": "The adult opens the tin: the edge is sharp. Rinse the chickpeas, and pat them dry with kitchen paper.", "goer": ["Roll them gently in the kitchen paper, then they pop less in the oven."], "sker": "The chickpeas hop and roll in the sieve."},
+    {"text": "Put cauliflower, pepper and chickpeas on the tray.", "note": "Spread it out well in one layer. If it is packed, it goes soft instead of crispy.", "goer": ["Leave a little space between the pieces."], "sker": "The tray turns white, red and yellow at once."},
+    {"text": "Sprinkle with cornflour, and pour oil over.", "note": "2 tbsp cornflour and 3 tbsp oil. The child turns everything with their hands until it is all coated.", "goer": ["Sprinkle through a sieve, then it does not clump.", "Wipe your hands on kitchen paper afterwards."], "sker": "The cauliflower gets a thin, white blanket."},
+    {"text": "Pour the pineapple juice into a lidded jar.", "note": "The adult opens the tin: the edge is sharp. Use all the juice, about 100 ml. The rings stay in the tin for now.", "goer": ["Hold the rings back with a spoon while the juice runs out.", "Put the lid of the tin in the bin straight away."], "sker": "The juice is yellow and smells of holidays."},
+    {"text": "Pour ketchup, vinegar, soy and water into the jar.", "note": "4 tbsp ketchup, 1 tbsp vinegar, 1 tbsp soy sauce and 100 ml water. Use plain clear vinegar. The child measures, and the adult holds the jar.", "goer": ["Hold the spoon over a bowl, then a spill does not matter.", "Measure the water last, so it rinses the spoon."], "sker": "The vinegar is sour, and the ketchup is sweet."},
+    {"text": "Add the cornflour, and shake the jar.", "note": "1 tbsp cornflour makes the sauce thick and shiny. The lid must be on tight.", "goer": ["Hold the jar with two hands, and shake while you count to twenty.", "Look at the bottom: no white powder should be left."], "sker": "Shake it like a maraca until it is all one colour."},
+    {"text": "Bake the cauliflower in the oven for 20 minutes.", "note": "200 °C fan, in the middle of the oven. The child can break the pineapple rings into small pieces meanwhile.", "goer": ["Keep your face away when you open the oven: hot steam comes out.", "Shake the tray halfway, so the pieces turn."], "sker": "Look through the glass: the tips turn golden."},
+    {"text": "Take the tray out of the oven.", "note": "The cauliflower should be golden and easy to pierce with a fork. Leave it on the tray until the sauce is ready.", "goer": ["Put the tray on the hob, where a child cannot reach it."], "sker": "Hear how it sizzles on the hot tray."},
+    {"text": "Pour the sauce and pineapple into the pan.", "note": "A large frying pan on a medium heat. The child shakes the jar one last time and hands it to the adult.", "goer": ["Pour along the edge of the pan, then it spits least."], "sker": "The sauce sizzles when it hits the pan."},
+    {"text": "Let the sauce bubble for 3 minutes.", "note": "Stir until the sauce is thick and shiny.", "goer": ["If the sauce is too thick, add a little water. If too thin, let it bubble longer."], "sker": "The sauce gets thick, red and shiny."},
+    {"text": "Turn the cauliflower and chickpeas in the sauce.", "note": "Do it just before you eat: the cauliflower goes soft if it sits in the sauce.", "goer": ["Keep some cauliflower without sauce for anyone who would rather dip."], "sker": "The crispy clouds turn red and sticky."},
+    {"text": "Put rice and cauliflower on the plate.", "note": "The child serves at the table, away from the pan. Put leftover rice in the fridge quickly.", "goer": ["Press the rice into a small bowl, and turn it over: then you get a rice mountain."], "sker": "The rice mountain gets red clouds around it."}
+  ],
+  "kilde": "The amounts are our own and not tested. Idea from The Flexitarian, «Sweet & Sour Cauliflower» (https://theflexitarian.co.uk/recipe-items/sweet-sour-cauliflower-vegan/), which also has chickpeas and pineapple, here with pepper, without chilli and without the 5 tbsp sugar. The sauce is our own sweet and sour base of pineapple juice, ketchup, vinegar and soy. The steps are our own text. The time is an estimate (not measured)."
+}

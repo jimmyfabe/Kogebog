@@ -118,7 +118,7 @@ const OVERSAT = json('opskrifter/en/index.json').retter;
 test('5. de oversatte retter passer til de danske og kan vises', () => {
   const filer = readdirSync(new URL('opskrifter/en/', ROD)).filter((f) => f.endsWith('.json') && f !== 'index.json').map((f) => f.slice(0, -5));
   assert.deepEqual([...filer].sort(), [...OVERSAT].sort(), 'opskrifter/en/index.json og filerne');
-  assert.equal(OVERSAT.length, 10);
+  assert.equal(OVERSAT.length, 18, 'de 10 første og de 8 asiatiske retter (v22)');
   for (const id of OVERSAT) {
     const da = json('opskrifter/' + id + '.json');
     const en = json('opskrifter/en/' + id + '.json');

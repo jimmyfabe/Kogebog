@@ -48,6 +48,8 @@ const SKAERME = [
 // Forsiden har en billedknap pr. gruppe, og gruppen har sin egen skærm; index er alle retter i grupperækkefølge
 const INDEX_GRUPPER = JSON.parse(fs.readFileSync(path.join(ROD, 'opskrifter/index.json'), 'utf8')).grupper;
 const index = INDEX_GRUPPER.flatMap((g) => g.retter);
+// De retter, delene «hele» og «print» går igennem: alle, eller kun dem i E2E_RETTER (nye retter, v22)
+const GENNEMGAA = process.env.E2E_RETTER ? process.env.E2E_RETTER.split(',').map((x) => x.trim()) : index;
 const GRUPPE_AF = Object.fromEntries(INDEX_GRUPPER.flatMap((g) => g.retter.map((id) => [id, g.id])));
 const RETTER = Object.fromEntries(index.map((id) => [id, JSON.parse(fs.readFileSync(path.join(ROD, 'opskrifter', id + '.json'), 'utf8'))]));
 
@@ -996,7 +998,7 @@ async function heleVejen(browser, skaerm) {
   tjek(side.fejl.length === 0, n + ' (hele vejen): ' + side.fejl.join(' | '));
 
   // Alle trin i alle retter (direkte adresse)
-  console.log('[' + n + '] alle trin i alle ' + index.length + ' retter');
+  console.log('[' + n + '] alle trin i ' + GENNEMGAA.length + ' af ' + index.length + ' retter');
   // Et billede, der ses første gang (fx et nyt verbum), kan stadig være på vej, når overskriften står der:
   // «boller trin 11: billeder ikke indlæst: grafik/verbum-pensle.svg» kom i én af to kørsler. Vent, til alle er færdige
   // (også de fejlede, så tjekLayout melder et billede, der mangler)
@@ -1005,7 +1007,7 @@ async function heleVejen(browser, skaerm) {
   // målt 18-10-2026). Alle trin i alle retter er over 200 skift, og så stod «havregrynskugler trin 11» aldrig frem.
   // Hver ret åbnes derfor i et nyt dokument, hvilket nulstiller tælleren. Omvejen over about:blank er nødvendig, fordi goto
   // til en adresse, der kun skifter efter #, bliver i samme dokument. Et afvist skift meldes som det, det er (gaaTil)
-  for (const id of index) {
+  for (const id of GENNEMGAA) {
     await side.goto('about:blank');
     await side.goto(BASE + '/index.html?hurtig=1#/ret/' + id);
     await side.waitForFunction((x) => document.querySelector('.ret h1 .sr-kun')?.textContent === x, utenBloede(RETTER[id].name));
@@ -1107,9 +1109,9 @@ const fodDatoer = (side) => side.evaluate(() => {
 
 async function print(browser, skaerm) {
   const n = skaerm.navn;
-  console.log('[' + n + '] print af alle ' + index.length + ' retter');
+  console.log('[' + n + '] print af ' + GENNEMGAA.length + ' af ' + index.length + ' retter');
   const { ctx, side } = await nySide(browser, skaerm);
-  for (const id of index) {
+  for (const id of GENNEMGAA) {
     const r = RETTER[id];
     await side.goto(BASE + '/print.html?ret=' + id);
     await side.waitForSelector('ol.trin li');
@@ -2903,7 +2905,8 @@ async function lynOgNavne(browser) {
   await ctx.close();
 }
 
-// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle)
+// E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle).
+// E2E_RETTER=id,id: delene «hele» og «print» går kun gennem de retter (standard: alle)
 // «former» kører på sine egne skærme (FORMER) og ser bort fra E2E_SKAERME. «mindre» er kun tjekket for «mindre bevægelse»
 // ved timerstart (timerMindre), som også er med i «timer»
 const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver').split(',').map((x) => x.trim()).filter(Boolean);

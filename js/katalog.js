@@ -295,7 +295,7 @@ export const KOED_BILLEDER = {
   'koedboller': { navn: 'kødboller', varer: ['koedboller'], ord: /kødboll/iu },
   'fiskepinde': { navn: 'fiskepinde', varer: ['fiskepinde'], ord: /fiskepind/iu },
   'leverpostej': { navn: 'leverpostej', varer: [], ord: /postej/iu },
-  'rejer': { navn: 'rejer', varer: [], ord: /(?<!\p{L})reje/iu },
+  'rejer': { navn: 'rejer', varer: ['rejer'], ord: /(?<!\p{L})reje/iu },
   'medister': { navn: 'medister', varer: ['medister'], ord: /medister/iu },
   'bacon': { navn: 'bacon', varer: ['bacon-tern'], ord: /bacon|stegeflæsk/iu },
   'kotelet': { navn: 'koteletter', varer: ['svinekoteletter'], ord: /kotelet/iu },
@@ -303,7 +303,7 @@ export const KOED_BILLEDER = {
   'skinke': { navn: 'skinke (pålæg)', varer: [], ord: /skinke/iu },
   'laks': { navn: 'laks', varer: ['laksefileter', 'varmroeget-laks'], ord: /(?<!\p{L})laks/iu },
   'fisk': { navn: 'fisk', varer: ['fiskefars', 'fiskefileter'], ord: /fisk|torsk|rødspætte/iu },
-  'kylling': { navn: 'kylling', varer: ['kyllingebryst', 'kyllingelaar'], ord: /kylling/iu },
+  'kylling': { navn: 'kylling', varer: ['kyllingebryst', 'kyllingelaar', 'kyllingelaarfilet', 'kyllingeunderlaar'], ord: /kylling/iu },
 };
 const HAKKET_ORD = /kød|fars/iu; // sådan nævner et trin linjen med kødbakken
 export const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu; // det, kødbakken er
@@ -522,6 +522,12 @@ export const VARER = {
   'hvidkaal': { navn: 'Hvidkål', afd: 'groent', enhed: 'g', ikon: 'kaal' },
   'tomater': { navn: 'Tomater', afd: 'groent', enhed: 'stk', ikon: 'tomat' },
   'frisk-spinat': { navn: 'Frisk spinat', afd: 'groent', enhed: 'g', ikon: 'spinat' },
+  // De asiatiske retter (v22, 27-12-2026). Frisk broccoli og blomkål bliver sprøde i ovnen, det gør de frosne ikke, så de er
+  // egne varer ved siden af «Broccoli» og «Blomkål» fra frost
+  'broccoli': { navn: 'Broccoli (frisk)', afd: 'groent', enhed: 'g', ikon: 'broccoli' },
+  'blomkaal': { navn: 'Blomkål (frisk)', afd: 'groent', enhed: 'g', ikon: 'blomkaal' },
+  'appelsin': { navn: 'Appelsiner', afd: 'groent', enhed: 'stk', ikon: 'appelsin' },
+  'mango': { navn: 'Mango', afd: 'groent', enhed: 'stk', ikon: 'mango' },
   // Brød
   'tortillas': { navn: 'Tortillas', afd: 'broed', enhed: 'stk', ikon: 'tortilla' },
   // Egen vare, så indkøbslisten ikke lægger dem sammen med hvide tortillas (fuldkorn i det foldede fladbrød; review 31-10)
@@ -573,6 +579,11 @@ export const VARER = {
   'hoisin': { navn: 'Hoisinsauce', afd: 'toer', enhed: 'g', ikon: 'soja', pakke: [40, 'pose', 'poser'] },
   // v11 (16-11-2026): sesamfrø à 150 g (Rema 1000) til honningkyllingen og risbollerne
   'sesam': { navn: 'Sesamfrø', afd: 'toer', enhed: 'g', ikon: 'kerner', pakke: [150, 'pose', 'poser'] },
+  // v22 (27-12-2026): majsstivelsen gør de sur-søde sovser tykke og blanke. Rispapir tælles i ark, uden pakke: antallet i en
+  // pakke skifter mellem mærkerne
+  'majsstivelse': { navn: 'Majsstivelse (maizena)', afd: 'toer', enhed: 'g', ikon: 'mel' },
+  'risnudler': { navn: 'Risnudler', afd: 'toer', enhed: 'g', ikon: 'spaghetti', pakke: [200, 'pakke', 'pakker'] },
+  'rispapir': { navn: 'Rispapir (ark)', afd: 'toer', enhed: 'stk', ikon: 'rispapir' },
   // Køl
   'hakket-oksekoed': { navn: 'Hakket oksekød', afd: 'koel', enhed: 'g', ikon: 'koed', pakke: [500, 'bakke', 'bakker'], slags: 'koed' },
   // Chorizo i skiver à 80 g (Rema 1000), som chorizo-pastaen bruger fra discount-tilpasningen 01-11-2026
@@ -593,6 +604,9 @@ export const VARER = {
   'fiskefars': { navn: 'Fiskefars', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'fisk' },
   'kyllingebryst': { navn: 'Kyllingebryst', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'kyllingelaar': { navn: 'Kyllingeoverlår', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
+  // Egne varer: lårfileten er uden ben og skind, og underlåret spises med fingrene (v22, 27-12-2026)
+  'kyllingelaarfilet': { navn: 'Kyllingelårfilet', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
+  'kyllingeunderlaar': { navn: 'Kyllingeunderlår', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'hakket-svinekoed': { navn: 'Hakket svinekød', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'svinekoteletter': { navn: 'Svine\u00adkoteletter', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'bacon-tern': { navn: 'Bacon i tern', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
@@ -631,6 +645,8 @@ export const VARER = {
   'fiskefileter': { navn: 'Hvide fiskefileter', afd: 'frost', enhed: 'g', ikon: 'koed', slags: 'fisk' },
   'laksefileter': { navn: 'Laksefileter', afd: 'frost', enhed: 'g', ikon: 'koed', slags: 'fisk' },
   'gyoza': { navn: 'Gyoza med kylling', afd: 'frost', enhed: 'g', ikon: 'gyoza', slags: 'koed' },
+  // Kogte og pillede. «koed» er rå fisk i reglerne, så retten har en håndvask, og skærmen viser rejer (KOED_BILLEDER)
+  'rejer': { navn: 'Rejer (kogte, pillede)', afd: 'frost', enhed: 'g', ikon: 'koed', slags: 'fisk' },
   // Tjek, at I har
   'salt': { navn: 'Salt', afd: 'basis', enhed: 'g', ikon: 'salt', basis: true },
   'peber': { navn: 'Peber', afd: 'basis', enhed: 'g', ikon: 'peber', basis: true },
@@ -642,6 +658,7 @@ export const VARER = {
   'karry': { navn: 'Karry (mild)', afd: 'basis', enhed: 'ml', ikon: 'krydderi', basis: true },
   'soja': { navn: 'Soja', afd: 'basis', enhed: 'ml', ikon: 'soja', basis: true },
   'honning': { navn: 'Honning', afd: 'basis', enhed: 'ml', ikon: 'honning', basis: true },
+  'eddike': { navn: 'Eddike', afd: 'basis', enhed: 'ml', ikon: 'eddike', basis: true },
   'ketchup': { navn: 'Ketchup', afd: 'basis', enhed: 'ml', ikon: 'ketchup', basis: true },
   'mayonnaise': { navn: 'Mayonnaise', afd: 'basis', enhed: 'ml', ikon: 'mayonnaise', basis: true },
   'ribsgele': { navn: 'Ribsgelé', afd: 'basis', enhed: 'ml', ikon: 'syltetoej', basis: true },

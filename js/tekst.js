@@ -49,7 +49,7 @@ const ORDLED = [
   'græskar', 'grønt', 'grønt·sags', 'gule', 'gule·rods', 'ham·burger', 'hassel', 'havre', 'hel·bladet', 'hindbær',
   'hjorte·taks', 'hoisin', 'hvidløgs', 'hylde', 'iceberg', 'inder', 'is', 'jasmin', 'jule', 'kanel', 'kartof·fel', 'kidney',
   'kikærte', 'kirsebær', 'kokos', 'konditor', 'kyllinge', 'kød', 'lager', 'lakse', 'lasagne', 'laurbær', 'lever', 'løg',
-  'mad', 'mad·lavnings', 'mellem', 'mozza·rella', 'muffin', 'muskat', 'nytårs', 'oliven', 'party', 'pasta', 'peber', 'perle',
+  'mad', 'mad·lavnings', 'majs·stivelse', 'ris·nudler', 'mellem', 'mozza·rella', 'muffin', 'muskat', 'nytårs', 'oliven', 'party', 'pasta', 'peber', 'perle',
   'persille', 'pesto', 'piske', 'pizza', 'pynte', 'risen·grød', 'rod', 'rød', 'rør', 'salat', 'senneps', 'skinke', 'solbær',
   'solsikke', 'spege', 'spids', 'stege', 'sukker', 'suppe', 'svine', 'taco', 'toast', 'tomat', 'torske', 'val·nød',
   'val·nødder', 'vand', 'vanil·je', 'vanil·je·is', 'varm', 'wok', 'æble', 'ægge',

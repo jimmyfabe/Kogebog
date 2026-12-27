@@ -66,6 +66,14 @@ const FILER = [
   'opskrifter/en/bradepandekylling.json',
   'opskrifter/en/tunfrikadeller.json',
   'opskrifter/en/pebernoedder.json',
+  'opskrifter/en/klistret-kylling-med-broccoli-og-ris.json',
+  'opskrifter/en/appelsinkylling-med-nudler.json',
+  'opskrifter/en/sur-soede-koedboller-med-ris.json',
+  'opskrifter/en/sur-soede-risnudler-med-rejer.json',
+  'opskrifter/en/sur-soed-blomkaal-med-kikaerter.json',
+  'opskrifter/en/sommerruller-med-mango-og-agurk.json',
+  'opskrifter/en/sproede-rispapirspakker.json',
+  'opskrifter/en/klistrede-kyllingelaar-med-nudelsalat.json',
   'opskrifter/pandekager.json',
   'opskrifter/frikadeller.json',
   'opskrifter/koedsovs.json',
@@ -459,6 +467,15 @@ const FILER = [
   'grafik/trin-paa-steg.svg', 'grafik/trin-paa-bordet.svg', 'grafik/trin-sovs-i-form.svg', 'grafik/trin-i-kop.svg', 'grafik/trin-forme-i-plade.svg',
   'grafik/trin-boef-paa-bolle.svg', 'grafik/trin-klip.svg', 'grafik/trin-dyp-i-dip.svg',
   'opskrifter/sunde-boenneboller.json', 'grafik/ret-sunde-boenneboller.webp',
+  // De asiatiske retter (v22, 27-12-2026)
+  'opskrifter/klistret-kylling-med-broccoli-og-ris.json', 'grafik/ret-klistret-kylling-med-broccoli-og-ris.webp',
+  'opskrifter/appelsinkylling-med-nudler.json', 'grafik/ret-appelsinkylling-med-nudler.webp',
+  'opskrifter/sur-soede-koedboller-med-ris.json', 'grafik/ret-sur-soede-koedboller-med-ris.webp',
+  'opskrifter/sur-soede-risnudler-med-rejer.json', 'grafik/ret-sur-soede-risnudler-med-rejer.webp',
+  'opskrifter/sur-soed-blomkaal-med-kikaerter.json', 'grafik/ret-sur-soed-blomkaal-med-kikaerter.webp',
+  'opskrifter/sommerruller-med-mango-og-agurk.json', 'grafik/ret-sommerruller-med-mango-og-agurk.webp',
+  'opskrifter/sproede-rispapirspakker.json', 'grafik/ret-sproede-rispapirspakker.webp',
+  'opskrifter/klistrede-kyllingelaar-med-nudelsalat.json', 'grafik/ret-klistrede-kyllingelaar-med-nudelsalat.webp',
 ];
 
 const iScope = (url) => url.href.startsWith(self.registration.scope);

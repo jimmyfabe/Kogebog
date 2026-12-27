@@ -1,0 +1,42 @@
+{
+  "id": "sommerruller-med-mango-og-agurk",
+  "name": "Summer rolls with mango and cucumber",
+  "description": "Fresh rice paper rolls that everyone fills and rolls themselves: rice noodles, egg, mango, cucumber, carrot and lettuce. With a cold sweet and sour dip. Allergens: egg, soy and gluten (wheat in the soy sauce).",
+  "recipeYield": "4 people",
+  "tool": ["large bowl", "kettle", "bowl", "whisk", "frying pan", "knife", "chopping board", "small bowl", "sieve", "deep plate of lukewarm water"],
+  "recipeIngredient": [
+    "6 eggs",
+    "1 tbsp oil",
+    "200 g rice noodles",
+    "1.5 l boiling water for the noodles",
+    "1 cucumber",
+    "1 mango",
+    "½ iceberg lettuce",
+    "200 g grated carrots",
+    "3 tbsp ketchup",
+    "1 tbsp honey",
+    "1 tbsp vinegar",
+    "1 tbsp soy sauce",
+    "12 sheets of rice paper"
+  ],
+  "maengde": ["6", "1 tbsp", "200 g", "1.5 l", "1", "1", "½", "200 g", "3 tbsp", "1 tbsp", "1 tbsp", "1 tbsp", "12"],
+  "recipeInstructions": [
+    {"text": "Wash your hands.", "note": "Everything except the eggs and noodles is cold, so children can do most of it. The dish contains egg, soy and gluten (wheat in the soy sauce)."},
+    {"text": "Crack the eggs into a bowl.", "note": "6 eggs. The child cracks them one at a time, and the adult fishes out any shell.", "goer": ["Tap the egg on the table, not on the rim of the bowl: then less shell falls in.", "Half an eggshell is the best scoop for bits of shell."], "sker": "Six little suns lie in the bowl."},
+    {"text": "Whisk the eggs together.", "note": "With a whisk or a fork, until they are all yellow. No milk or salt.", "goer": ["Hold the bowl with your other hand, or put a damp cloth under it."], "sker": "Yolks and whites turn into one yellow lake."},
+    {"text": "Wash your hands.", "note": "With soap: raw egg can make you ill. Throw the shells away, and wipe the table."},
+    {"text": "Fry the eggs as a thin pancake.", "note": "1 tbsp oil in a large frying pan on a medium heat, about 4 min. The egg must be completely set and not wet. Let it cool on the chopping board.", "goer": ["Tilt the pan, so the egg runs right to the edge.", "Put a lid on for the last minute, then you need not turn it."], "sker": "The yellow lake turns into a big sun."},
+    {"text": "Put the rice noodles in a large bowl.", "note": "The bowl must be able to take boiling water. The child can do it alone.", "goer": ["Break the bundle in half once, then the noodles are easier to roll."], "sker": "The dry noodles crackle and are almost see-through."},
+    {"text": "Pour boiling water over the noodles.", "note": "1.5 l from the kettle. Let them soak for as long as the packet says, often 4-6 min. Cut the vegetables meanwhile (next step).", "goer": ["Keep the child a step back: the water is boiling.", "Stir with a fork, so they do not stick together."], "sker": "The noodles turn soft and white in the hot water."},
+    {"text": "Cut cucumber, mango and egg into strips.", "note": "Long, thin sticks of about 8 cm. Peel the mango, and cut around the flat stone. The child puts each thing in its own bowl.", "goer": ["Roll up the egg pancake first, then the strips are easy to cut.", "Put the bowls in a row in the middle of the table."], "sker": "Put the colours in a row like a rainbow."},
+    {"text": "Drain the noodles.", "note": "In a sieve in the sink. Rinse them cold afterwards: a child can do that.", "goer": ["Pour away from yourself, so you do not get the steam in your face."], "sker": "White steam rises from the sink."},
+    {"text": "Pull the leaves off the lettuce, and rinse them.", "note": "Half a head. Tear the leaves into pieces the size of your palm, and pat them dry.", "goer": ["Shake the leaves over the sink, so the water lets go."], "sker": "The lettuce crunches when you pull it apart."},
+    {"text": "Stir the dip together in a small bowl.", "note": "3 tbsp ketchup, 1 tbsp honey, 1 tbsp vinegar and 1 tbsp soy sauce. It does not need cooking. Use plain clear vinegar.", "goer": ["Stir until no honey is left at the bottom.", "Dip the tip of a spoon in, and taste: more vinegar makes it sour, more ketchup sweet."], "sker": "Sour and sweet at the same time: it tickles your tongue."},
+    {"text": "Dip a sheet of rice paper in lukewarm water.", "note": "Only 2-3 seconds in a deep plate. Lay it on a damp chopping board: it goes soft by itself. One sheet at a time.", "goer": ["Hold the sheet by the edge with both hands, and turn it once in the water.", "Take it out while it is still a little stiff."], "sker": "The stiff sheet turns soft and see-through like a soap bubble."},
+    {"text": "Put a little of everything in the middle.", "note": "Lettuce first, then noodles, carrot, mango, cucumber and egg. The filling should be no bigger than an 8 cm sausage.", "goer": ["Leave two fingers' width empty on both sides.", "Too little filling is better than too much: then the sheet does not tear."], "sker": "You choose: which colours go in your roll?"},
+    {"text": "Fold in the sides, and roll up tightly.", "note": "Start from the bottom. The rice paper sticks by itself. Make the other rolls the same way: everyone makes their own at the table.", "goer": ["Hold the filling in with your fingers while your thumbs roll.", "Put finished rolls on a damp dish, so they do not stick together."], "sker": "Bedtime: the filling gets its blanket right up to its ears."},
+    {"text": "Cut each roll into small pieces.", "note": "Into two or three pieces with a wet knife. Rice paper is chewy and sticky and can get stuck in the throat: whole rolls are not for small children.", "goer": ["Sit down while you eat, and chew every bite well.", "Dip the knife in water between cuts."], "sker": "Look into the end: a rainbow is hiding there."},
+    {"text": "Dip a piece in the dip, and taste.", "note": "Eat the rolls the same day. The rest of the vegetables are good on the side.", "goer": ["Try a piece without dip first, and then one with."], "sker": "What crunches most, the cucumber or the lettuce?"}
+  ],
+  "kilde": "The amounts are our own and not tested. Idea from Valdemarsro, «Sommerruller» (https://www.valdemarsro.dk/sommerruller/), and Kidgredients, «Rice Paper Rolls» (https://kidgredients.com.au/rice-paper-rolls-your-way/), here with egg and mango instead of cheese and a sweet and sour dip instead of one with peanut. The steps are our own text. The time is an estimate (not measured)."
+}
