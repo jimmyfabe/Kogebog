@@ -283,19 +283,22 @@ export const KOED_BILLEDER = {
   'medister': { navn: 'medister', varer: ['medister'], ord: /medister/iu },
   'bacon': { navn: 'bacon', varer: ['bacon-tern'], ord: /bacon|stegeflæsk/iu },
   'kotelet': { navn: 'koteletter', varer: ['svinekoteletter'], ord: /kotelet/iu },
-  'steg': { navn: 'et stykke kød', varer: [], ord: /flæskesteg|andebryst/iu },
-  'skinke': { navn: 'skinke (pålæg)', varer: [], ord: /hamburgerryg|skinke/iu },
+  'steg': { navn: 'et stykke kød', varer: [], ord: /flæskesteg|andebryst|hamburgerryg/iu },
+  'skinke': { navn: 'skinke (pålæg)', varer: [], ord: /skinke/iu },
   'laks': { navn: 'laks', varer: ['laksefileter', 'varmroeget-laks'], ord: /(?<!\p{L})laks/iu },
   'fisk': { navn: 'fisk', varer: ['fiskefars', 'fiskefileter'], ord: /fisk|torsk|rødspætte/iu },
   'kylling': { navn: 'kylling', varer: ['kyllingebryst', 'kyllingelaar'], ord: /kylling/iu },
 };
 const HAKKET_ORD = /kød|fars/iu; // sådan nævner et trin linjen med kødbakken
+export const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu; // det, kødbakken er
 
 // Billedet til et ikon (grafik/ing-<svar>.svg). vare er linjens «vare», tekst er linjen på dansk
 export function visIkon(ikon, vare = null, tekst = '') {
   if (ikon !== 'koed') return ikon;
   const alle = Object.entries(KOED_BILLEDER);
-  const fund = alle.find(([, b]) => b.varer.includes(vare)) || alle.find(([, b]) => b.ord.test(tekst));
+  // «hakket oksekød til bacon-burgere» er kødbakken: det, der står først, er varen
+  const hakket = tekst.search(HAKKET_KOED);
+  const fund = alle.find(([, b]) => b.varer.includes(vare)) || alle.find(([, b]) => b.ord.test(tekst) && (hakket < 0 || tekst.search(b.ord) < hakket));
   return fund ? fund[0] : ikon;
 }
 

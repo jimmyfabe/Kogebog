@@ -40,9 +40,10 @@ async function lavHoejde(browser, H, skaerm) {
         const top = bund.getBoundingClientRect().top;
         const under = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().bottom - top) : -1; };
         const stil = getComputedStyle(bund);
-        return { laes: under('.scene .laes-op'), timer: under('.scene .timer-start'), ramme: Math.round(document.querySelector('.verbum-ramme').getBoundingClientRect().height),
+        return { harLaes: !!document.querySelector('.scene .laes-op'), laes: under('.scene .laes-op'), timer: under('.scene .timer-start'), ramme: Math.round(document.querySelector('.verbum-ramme').getBoundingClientRect().height),
           ruller: document.documentElement.scrollHeight > innerHeight + 1, streg: stil.boxShadow !== 'none' || parseFloat(stil.borderTopWidth) > 0 };
       });
+      tjek(r.harLaes, hvor + ': «Læs op» mangler');
       if (skaerm.knapper) tjek(r.laes <= 0 && r.timer <= 0, hvor + ': under bunden: «Læs op» ' + r.laes + ' px, «Start timer» ' + r.timer + ' px');
       tjek(r.ramme >= BILLEDE_MINDST, hvor + ': billedet er kun ' + r.ramme + ' px');
       tjek(r.streg || !r.ruller, hvor + ': indholdet ruller bag bunden uden en streg');

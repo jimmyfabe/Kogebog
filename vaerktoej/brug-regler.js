@@ -4,7 +4,7 @@
 //   trin 7: «brug» 1: i 40 findes ikke (retten har linjerne 0-10)
 //   i 4 («350 g hvedemel»): bruges ikke i noget trin
 // En ret uden «brug» i noget trin er lovlig: så tjekkes kun goer, sker og billede på de trin, der har dem.
-import { TRINBILLEDER, visIkon } from '../js/katalog.js';
+import { TRINBILLEDER, HAKKET_KOED, visIkon } from '../js/katalog.js';
 import { antalOrd } from '../js/tekst.js';
 import { skalerMaengde } from '../js/skaler.js';
 
@@ -132,7 +132,6 @@ function skerFejl(st, hvor) {
 // Kødbakken er rødt hakkekød, så skærmen må kun vise den for hakket gris, okse, kalv og lam («Læg laksen på en plade» viste
 // hakkekød, UI-review 27-12-2026). Reglen ser på det viste billede (visIkon i js/katalog.js) og ikke på ikonet «koed», som er
 // råt kød i håndvask-reglen. Trinnene viser rettens linjer, så en linje, der er rigtig, er det også på trinnene
-const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu;
 export const viserForkertKoed = (ikon, vare, tekst) => visIkon(ikon, vare, tekst) === 'koed' && !HAKKET_KOED.test(tekst);
 
 function billedeFejl(st, hvor) {

@@ -3477,6 +3477,18 @@ test('v21: et kar uden ingredienser og en tegning, der ikke kan hentes, viser ve
   assert.equal(img.getAttribute('src'), 'grafik/verbum-haelde.svg');
 });
 
+test('v21: skærmen viser varens billede og ikke kødbakken: rettens liste, trinnets ikoner, symbolet og det store kort', async () => {
+  const srcer = (s) => rod.querySelectorAll(s).map((i) => i.getAttribute('src'));
+  await start('#/ret/laks-med-sproed-rasp');
+  assert.ok(srcer('.ingr img').includes('grafik/ing-laks.svg') && !srcer('.ingr img').includes('grafik/ing-koed.svg'), 'listen');
+  await paaTrin('laks-med-sproed-rasp', 6);
+  assert.deepEqual(srcer('.trin-ikoner img'), ['grafik/ing-laks.svg']);
+  await paaTrin('kylling-i-karry', 6);
+  assert.equal(symboler()[0].querySelector('img').getAttribute('src'), 'grafik/ing-kylling.svg');
+  tryk(symboler()[0]);
+  assert.equal(kortet().querySelector('.ting-kort-plade img').getAttribute('src'), 'grafik/ing-kylling.svg');
+});
+
 test('v21: et tryk på et symbol åbner det store kort og læser linjen op, og alt bagved er slået fra', async () => {
   await paaTrin('boller-i-karry', 6);
   sagt = [];

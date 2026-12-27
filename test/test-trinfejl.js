@@ -123,6 +123,21 @@ test('kødbakken vises kun for hakket kød: hver linje og hvert trin i alle rett
   assert.deepEqual(fund, []);
 });
 
+test('på engelsk vælges billedet efter den danske linje: «cod fillet» er stadig en fisk', () => {
+  const trin = (text) => ({ '@type': 'HowToStep', text, tumbi: { verbum: 'pynte', ikoner: ['koed'] } });
+  const json = { name: 'Torsk', recipeIngredient: ['600 g torskefilet'], recipeInstructions: [trin('Læg torsken i et fad.')], tumbi: { id: 'torsk', ingredienser: [{ ikon: 'koed', maengde: '600 g' }] } };
+  const en = { id: 'torsk', name: 'Cod', recipeIngredient: ['600 g cod fillet'], maengde: ['600 g'], recipeInstructions: [{ text: 'Put the cod in a dish.' }] };
+  const m = lavModel(oversaet(json, en));
+  assert.deepEqual([m.ingredienser[0].tekst, m.ingredienser[0].vis, ...m.trin[0].vis], ['600 g cod fillet', 'fisk', 'fisk']);
+});
+
+test('hakket kød er kødbakken, også når linjen nævner bacon eller kylling bagefter', () => {
+  assert.equal(visIkon('koed', null, '500 g hakket oksekød til bacon-burgere'), 'koed');
+  assert.equal(visIkon('koed', null, '500 g hakket oksekød (eller hakket kylling)'), 'koed');
+  assert.equal(visIkon('koed', null, '500 g hakket kylling (eller hakket oksekød)'), 'hakket-kylling');
+  assert.equal(visIkon('koed', null, '8 skiver bacon til 400 g hakket oksekød'), 'bacon');
+});
+
 test('på trinnet: det viste kød er en af rettens linjer, og «koed» i reglerne er uændret', () => {
   let trin = 0;
   for (const [id, m] of RETTER) {
@@ -145,7 +160,7 @@ test('trinnene, der viste hakkekød eller mælk i en skål, viser det, teksten s
     'lun-leverpostej-med-bacon-og-svampe 3': ['paa-plade', 'bacon'], 'groen-porre-kartoffelsuppe-med-bacondrys 5': ['i-gryde', 'bacon'], 'ovnaeggekage 5': ['i-form', 'bacon'],
     'cremet-carbonara-med-aerter-uden-raa-aeg 4': ['i-pande', 'bacon'], 'bakkeret-knuste-kartofler-og-kylling 10': ['paa-plade', 'kylling'], 'kylling-i-karry 6': ['i-gryde', 'kylling', 'smoer'],
     'kyllingefrikadeller 7': ['i-skaal', 'hakket-kylling', 'aeg'], 'kyllingenuggets-i-rispapir 6': ['i-skaal', 'hakket-kylling', 'aeg'], 'flaeskesteg-med-sproed-svaer 7': ['i-form', 'steg'],
-    'koedboller-i-tomatsovs 4': ['i-gryde', 'koedboller'], 'glaseret-juleskinke-af-hamburgerryg 3': ['i-gryde', 'skinke'],
+    'koedboller-i-tomatsovs 4': ['i-gryde', 'koedboller'], 'glaseret-juleskinke-af-hamburgerryg 3': ['i-gryde', 'steg'],
     // Teksten nævner begge: bacon og hakket svinekød
     'jaegergryde-med-pasta 8': ['i-gryde', 'bacon', 'koed'],
   };
