@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="haand" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plate">
+    <ellipse cx="128" cy="205" rx="98" ry="34" fill="#EEDDBF"/>
+    <ellipse cx="128" cy="197" rx="98" ry="34" fill="#3E8FB0"/>
+    <ellipse cx="128" cy="197" rx="88" ry="28" fill="#FFF4E2"/>
+    <ellipse cx="128" cy="198" rx="68" ry="19" fill="#FFFFFF"/>
+  </g>
+  <g id="downward-motion">
+    <path d="M70 96 C64 106 64 121 70 131 L78 126 L76 152 Q76 155 73 153 L53 137 L61 136 C52 120 53 103 60 90 Q67 86 70 96 Z" fill="#3E8FB0"/>
+  </g>
+  <g id="rosa-paw" transform="translate(-50 58) scale(1.28)">
+      <path d="M205 0 L300 -48 L300 -10 L246 0 C230 30 206 48 177 65 L153 45 C171 29 186 15 205 0 Z" fill="#F08A3C"/>
+      <path d="M166 39 C154 33 139 35 127 44 L115 54 C108 59 112 66 120 64 L132 58 L125 68 C122 75 130 79 135 72 C141 77 148 74 150 67 C158 73 167 67 165 59 C174 57 174 46 166 39 Z" fill="#F08A3C"/>
+      <path d="M145 43 Q135 41 126 50 L122 56 Q132 52 140 58 Q147 64 156 58 Q160 48 145 43 Z" fill="#FFF4E2"/>
+      <path d="M140 62 L138 68 M151 59 L150 64" fill="none"/>
+  </g>
+</g>
+</svg>

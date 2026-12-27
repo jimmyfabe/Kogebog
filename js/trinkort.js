@@ -3,7 +3,7 @@
 // app.js giver sine hjælpere med init() (som til js/ugeplan.js) og læser selv op: her er kun laesOp og stop som kald.
 // En linje er svaret fra brugLinje i js/skaler.js: { i, ikon, vis, maengde, navn, tekst, hel, skaleret }. vis er billedet
 import { el, attr } from './dom.js';
-import { VERBER, TRINBILLEDER, visNavn, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
+import { VERBER, TRINBILLEDER, trinScene, visNavn, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
 import { medBloede } from './tekst.js';
 import { holdSammen } from './indkoeb.js';
 import { tx } from './sprog.js';
@@ -19,16 +19,15 @@ const maalKlasse = (klasse, maengde) => klasse + (maengde.length > LANG ? ' lang
 
 // ---------- Scenen ----------
 
-// Trinnets billede, på skærmen og i printet (js/print.js): trinnets eget («billede»), ellers verbets. Et kar uden noget at
-// komme i er en tom skål med en pil, så dér er det også verbets. ikoner er det, der lægges over karret: trinnets egne først,
+// Trinnets billede, på skærmen og i printet (js/print.js): trinnets eget («billede»), ellers verbets, og på «pynte» og
+// «drysse» en neutral scene (trinScene i js/katalog.js). ikoner er det, der lægges over karret: trinnets egne først,
 // for de følger teksten («mel, mælk, løg og salt»), og så dem, kun mængderne har. linjer er «brug» som ingredienser (kun
 // vis bruges). To med samme billede (kanel og nelliker) lægges der én gang, så der er plads til den næste
 export function trinBillede(t, linjer) {
   const verbum = { src: grafikVerbum(t.verbum), alt: VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '' };
-  const valgt = t.billede ? TRINBILLEDER[t.billede] : null;
-  const ikoner = valgt && valgt.kar ? [...new Set([...t.vis, ...linjer.map((l) => l.vis)])].filter(Boolean).slice(0, SCENE_MAKS) : [];
-  const eget = valgt && (!valgt.kar || ikoner.length) ? { src: grafikTrin(t.billede), alt: tx(valgt.alt) } : null;
-  return { ...(eget || verbum), ikoner, verbum: eget ? verbum : null };
+  const { id, ikoner } = trinScene(t, [...new Set([...t.vis, ...linjer.map((l) => l.vis)])].filter(Boolean));
+  const eget = id ? { src: grafikTrin(id), alt: tx(TRINBILLEDER[id].alt) } : null;
+  return { ...(eget || verbum), ikoner: ikoner.slice(0, SCENE_MAKS), verbum: eget ? verbum : null };
 }
 
 // Kan trinnets billede ikke hentes (en ny opskrift uden net), tager verbets over. naar kaldes, når det sker

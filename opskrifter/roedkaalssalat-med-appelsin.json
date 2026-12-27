@@ -21,14 +21,14 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Salaten kan laves et par timer før og stå i køleskabet." } },
     { "@type": "HowToStep", "text": "Snit rødkålen i fine strimler.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["kaal"], "note": "Fjern de yderste blade og stokken først. Jo finere strimler, jo mere mør bliver kålen." } },
-    { "@type": "HowToStep", "text": "Drys salt over kålen.", "tumbi": { "verbum": "drysse", "ikoner": ["salt"], "note": "¾ tsk groft salt. Kålen ligger i en stor skål." } },
+    { "@type": "HowToStep", "text": "Drys salt over kålen.", "tumbi": { "verbum": "drysse", "ikoner": ["salt"], "note": "¾ tsk groft salt. Kålen ligger i en stor skål.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Massér kålen med hænderne i 2 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 120, "ikoner": ["kaal"], "note": "Klem og gnid kålen, til den bliver blød og blank." } },
     { "@type": "HowToStep", "text": "Skær appelsinerne i små stykker.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["appelsin"], "note": "Den voksne skærer skrællen og det hvide af og deler frugten i små tern." } },
     { "@type": "HowToStep", "text": "Hæld appelsinstykkerne i skålen.", "tumbi": { "verbum": "haelde", "ikoner": ["appelsin"], "note": "Saften på brættet kommer med.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Pisk olie, eddike og honning sammen i en kop.", "tumbi": { "verbum": "piske", "ikoner": ["olie", "eddike", "honning"], "note": "1 spsk olie, 1 spsk eddike og ½ spsk honning. Med en gaffel." } },
     { "@type": "HowToStep", "text": "Hæld dressingen over salaten.", "tumbi": { "verbum": "haelde" } },
     { "@type": "HowToStep", "text": "Rør salaten godt sammen.", "tumbi": { "verbum": "roere" } },
-    { "@type": "HowToStep", "text": "Drys tranebær over salaten.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner"], "note": "Eller kernerne fra ½ granatæble: den voksne skærer det over, og barnet banker kernerne ud med en ske over en skål." } },
+    { "@type": "HowToStep", "text": "Drys tranebær over salaten.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner"], "note": "Eller kernerne fra ½ granatæble: den voksne skærer det over, og barnet banker kernerne ud med en ske over en skål.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Smag på salaten.", "tumbi": { "verbum": "smage", "note": "Mangler den noget, så lidt mere salt eller honning." } }
   ],
   "tumbi": {

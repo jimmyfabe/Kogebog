@@ -6,13 +6,8 @@
       <ellipse cx="124" cy="217" rx="89" ry="22" fill="#FFF4E2"/>
       <ellipse cx="124" cy="218" rx="72" ry="14" fill="#FFFFFF"/>
     </g>
-    <g id="food">
-      <path d="M160 214 C156 194 170 184 180 190 C194 184 206 196 200 214 Z" fill="#5BAA6A"/>
-      <path d="M178 212 L180 200" fill="none"/>
-      <path d="M48 214 C46 194 60 186 72 192 C88 190 94 204 88 218 Z" fill="#E2513B"/>
-      <path d="M58 208 Q60 200 68 199" fill="none" stroke="#FFF4E2"/>
-      <path d="M72 218 C68 196 88 182 106 184 C120 172 146 176 154 188 C172 190 182 204 176 218 Q150 230 122 230 Q92 228 72 218 Z" fill="#E8C79A"/>
-      <path d="M92 204 Q104 194 116 202 M128 192 Q142 186 152 198 M112 218 Q130 208 146 218" fill="none" stroke="#CFA976"/>
+    <g id="food" transform="translate(-5 13) scale(1.01 .97)">
+      <path d="M62 210 C58 188 74 176 88 176 C92 158 122 152 138 164 C158 156 178 168 178 182 C192 184 198 198 194 210 Q162 223 128 223 Q94 223 62 210 Z" fill="#F1E8D8" stroke-dasharray="11 9"/>
     </g>
     <g id="sprinkles">
       <circle cx="176" cy="150" r="4.6" fill="#F2C14E" stroke-width="2.6"/>

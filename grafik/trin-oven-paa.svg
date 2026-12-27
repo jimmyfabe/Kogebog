@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="oven-paa" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plate">
+    <ellipse cx="128" cy="218" rx="98" ry="27" fill="#EEDDBF"/>
+    <ellipse cx="128" cy="211" rx="98" ry="27" fill="#3E8FB0"/>
+    <ellipse cx="128" cy="211" rx="89" ry="22" fill="#FFF4E2"/>
+    <ellipse cx="128" cy="212" rx="72" ry="14" fill="#FFFFFF"/>
+  </g>
+  <g id="food">
+    <path d="M62 210 C58 188 74 176 88 176 C92 158 122 152 138 164 C158 156 178 168 178 182 C192 184 198 198 194 210 Q162 223 128 223 Q94 223 62 210 Z" fill="#F1E8D8" stroke-dasharray="11 9"/>
+  </g>
+  <g id="down-into-arrow">
+    <path d="M121 112 L135 112 L135 149 L147 149 L128 172 L109 149 L121 149 Z" fill="#3E8FB0"/>
+  </g>
+</g>
+</svg>

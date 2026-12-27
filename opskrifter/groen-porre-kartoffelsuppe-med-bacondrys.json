@@ -37,7 +37,7 @@
     { "@type": "HowToStep", "text": "Hæld ærter og fløde i suppen.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["aerter", "flode"], "note": "Ærterne direkte fra frost. Lad suppen koge 2 min mere, så ærterne er varme." } },
     { "@type": "HowToStep", "text": "Blend suppen glat med stavblenderen.", "tumbi": { "verbum": "mose", "voksen": true, "voksen_hjaelp": "varme", "note": "Tag gryden af varmen først. Den voksne holder stavblenderen og trykker selv, med bladet helt nede i suppen, så den ikke sprøjter. Barnet står på afstand: suppen er kogende varm." } },
     { "@type": "HowToStep", "text": "Smag suppen til med salt og peber.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "note": "Pust på skeen først. Bacon og bouillon er salte, så smag, før I salter." } },
-    { "@type": "HowToStep", "text": "Drys det sprøde bacon over suppen.", "tumbi": { "verbum": "drysse", "note": "I skålene, lidt på hver. Rugbrød til." } }
+    { "@type": "HowToStep", "text": "Drys det sprøde bacon over suppen.", "tumbi": { "verbum": "drysse", "note": "I skålene, lidt på hver. Rugbrød til.", "billede": "i-skaal" } }
   ],
   "tumbi": {
     "id": "groen-porre-kartoffelsuppe-med-bacondrys",

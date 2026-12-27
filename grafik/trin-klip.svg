@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="klip" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stiplet"><path d="M26 150 L232 150" fill="none" stroke-dasharray="14 13" stroke-width="5"/></g>
+  <g id="blad-ned" transform="translate(122 150) rotate(22)">
+    <path d="M-8 -11 L104 -8 Q112 -4 104 4 L-6 11 Z" fill="#8E9AA6"/>
+    <path d="M-6 4 L107 0 Q108 3 104 5 L-6 11 Z" fill="#6D7B8A" stroke="none"/>
+    <path d="M-8 -11 L-44 -9 L-44 9 L-6 11 Z" fill="#6D7B8A"/>
+    <circle cx="-70" cy="0" r="25" fill="none" stroke-width="21"/>
+    <circle cx="-70" cy="0" r="25" fill="none" stroke="#E2513B" stroke-width="14"/>
+  </g>
+  <g id="blad-op" transform="translate(122 150) rotate(-22)">
+    <path d="M-8 -11 L104 -8 Q112 -4 104 4 L-6 11 Z" fill="#B8C2CB"/>
+    <path d="M-6 4 L107 0 Q108 3 104 5 L-6 11 Z" fill="#8E9AA6" stroke="none"/>
+    <path d="M-8 -11 L-44 -9 L-44 9 L-6 11 Z" fill="#8E9AA6"/>
+    <circle cx="-70" cy="0" r="25" fill="none" stroke-width="21"/>
+    <circle cx="-70" cy="0" r="25" fill="none" stroke="#E2513B" stroke-width="14"/>
+  </g>
+  <circle cx="122" cy="150" r="9" fill="#F2C14E"/>
+</g>
+</svg>

@@ -231,6 +231,8 @@ const FILER = [
   'grafik/ing-bagepulver.svg', 'grafik/ing-broed.svg', 'grafik/ing-chokolade.svg', 'grafik/ing-hytteost.svg', 'grafik/ing-kakao.svg',
   'grafik/ing-kartoffel.svg', 'grafik/ing-kerner.svg', 'grafik/ing-kokos.svg', 'grafik/ing-rasp.svg', 'grafik/ing-skinke.svg',
   'grafik/ing-tun.svg', 'grafik/ing-yoghurt.svg',
+  'grafik/ing-laurbaer.svg', 'grafik/ing-karry.svg', 'grafik/ing-nelliker.svg', 'grafik/ing-groenne-boenner.svg', 'grafik/ing-lasagneplader.svg',
+  'grafik/ing-penne.svg', 'grafik/ing-rugbroed.svg', 'grafik/ing-boller.svg',
   'grafik/ing-kylling.svg', 'grafik/ing-hakket-kylling.svg', 'grafik/ing-fisk.svg', 'grafik/ing-laks.svg', 'grafik/ing-fiskepinde.svg',
   'grafik/ing-rejer.svg', 'grafik/ing-bacon.svg', 'grafik/ing-steg.svg', 'grafik/ing-kotelet.svg', 'grafik/ing-medister.svg',
   'grafik/ing-koedboller.svg', 'grafik/ing-leverpostej.svg',
@@ -452,7 +454,10 @@ const FILER = [
   'grafik/trin-i-form.svg', 'grafik/trin-paa-plade.svg', 'grafik/trin-paa-tallerken.svg', 'grafik/trin-drys-over.svg', 'grafik/trin-maal-vaegt.svg',
   'grafik/trin-maal-dl.svg', 'grafik/trin-maal-ske.svg', 'grafik/trin-aeg-slaa.svg', 'grafik/trin-aeg-dele.svg', 'grafik/trin-haeld-vand-fra.svg',
   'grafik/trin-i-koeleskab.svg', 'grafik/trin-i-fryser.svg', 'grafik/trin-koele-af.svg', 'grafik/trin-haeve.svg', 'grafik/trin-taend-ovn.svg',
-  'grafik/trin-hvile.svg',
+  'grafik/trin-hvile.svg', 'grafik/trin-oven-paa.svg', 'grafik/trin-haand.svg', 'grafik/trin-paa-pizza.svg', 'grafik/trin-paa-broed.svg',
+  'grafik/trin-paa-rugbroed.svg', 'grafik/trin-paa-bolle.svg',
+  'grafik/trin-paa-steg.svg', 'grafik/trin-paa-bordet.svg', 'grafik/trin-sovs-i-form.svg', 'grafik/trin-i-kop.svg', 'grafik/trin-forme-i-plade.svg',
+  'grafik/trin-boef-paa-bolle.svg', 'grafik/trin-klip.svg', 'grafik/trin-dyp-i-dip.svg',
   'opskrifter/sunde-boenneboller.json', 'grafik/ret-sunde-boenneboller.webp',
 ];
 

@@ -22,7 +22,7 @@
     { "@type": "HowToStep", "text": "Lad havren trække i 5 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 300, "note": "Så bliver havren blød, og smoothien bliver glat." } },
     { "@type": "HowToStep", "text": "Pil bananerne, og knæk dem i stykker.", "tumbi": { "verbum": "pille", "ikoner": ["banan"] } },
     { "@type": "HowToStep", "text": "Kom bananerne i kanden.", "tumbi": { "verbum": "haelde", "ikoner": ["banan"], "billede": "i-kande" } },
-    { "@type": "HowToStep", "text": "Drys lidt kanel i kanden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderi"], "note": "¼ tsk til hele kanden. Kanel smager kraftigt, så kun lidt." } },
+    { "@type": "HowToStep", "text": "Drys lidt kanel i kanden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderi"], "note": "¼ tsk til hele kanden. Kanel smager kraftigt, så kun lidt.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Blend, til det hele er glat.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["havregryn", "banan"], "note": "Sæt låget på, og hold hånden på det. Blend ca. 1 minut. Barnet står et skridt tilbage. Kun kolde ting i blenderen. Tag stikket ud, før nogen rører kanden." } },
     { "@type": "HowToStep", "text": "Hæld smoothien i glassene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
     { "@type": "HowToStep", "text": "Smag, og sig godmorgen til Bo!", "tumbi": { "verbum": "smage", "note": "Drik den med det samme: havren gør den tykkere, når den står." } }

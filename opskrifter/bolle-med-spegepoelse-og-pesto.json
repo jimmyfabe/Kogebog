@@ -31,8 +31,8 @@
     { "@type": "HowToStep", "text": "Blend det til en grøn pesto.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "note": "Skrab ned langs siden et par gange. Pestoen er uden nødder og pinjekerner. Den holder 3-4 dage i et glas med låg i køleskabet og kan fryses i små portioner." } },
     { "@type": "HowToStep", "text": "Skær bollerne over.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["broed"], "note": "Grove sandwichboller fra fryseren er gode her." } },
     { "@type": "HowToStep", "text": "Smør pesto på bollerne.", "tumbi": { "verbum": "smoere", "ikoner": ["broed", "krydderurt"], "note": "Ca. 1 spsk på hver bolle. Resten kommer i glasset." } },
-    { "@type": "HowToStep", "text": "Læg salat og spegepølse i bollerne.", "tumbi": { "verbum": "pynte", "ikoner": ["kaal", "spegepoelse"], "note": "Først et salatblad, så 2 skiver spegepølse. Salaten holder brødet tørt." } },
-    { "@type": "HowToStep", "text": "Læg låget på bollerne.", "tumbi": { "verbum": "pynte", "ikoner": ["broed"] } },
+    { "@type": "HowToStep", "text": "Læg salat og spegepølse i bollerne.", "tumbi": { "verbum": "pynte", "ikoner": ["kaal", "spegepoelse"], "note": "Først et salatblad, så 2 skiver spegepølse. Salaten holder brødet tørt.", "billede": "paa-bolle" } },
+    { "@type": "HowToStep", "text": "Læg låget på bollerne.", "tumbi": { "verbum": "pynte", "ikoner": ["broed"], "billede": "paa-bolle" } },
     { "@type": "HowToStep", "text": "Skær peberfrugten i strimler.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["peberfrugt"], "note": "Den voksne fjerner stilk og kerner først." } },
     { "@type": "HowToStep", "text": "Pak bolle og peberfrugt i madkassen.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["broed", "peberfrugt"], "note": "I køleskabet til om morgenen, og med et køleelement i tasken. Spegepølse er færdigt pålæg, men skal stadig holdes kold." } },
     { "@type": "HowToStep", "text": "Smag pestoen på en strimmel peberfrugt.", "tumbi": { "verbum": "smage", "ikoner": ["peberfrugt"] } }

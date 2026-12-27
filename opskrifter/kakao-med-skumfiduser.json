@@ -25,7 +25,7 @@
     { "@type": "HowToStep", "text": "Varm kakaoen, til den damper.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["maelk"], "note": "Ved middel varme, og rør i bunden med en grydeske. Den må ikke koge: tag gryden af varmen, når den damper." } },
     { "@type": "HowToStep", "text": "Hæld kakaoen i kopperne.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "note": "Den voksne hælder: kakaoen er varm." } },
     { "@type": "HowToStep", "text": "Vent, til kakaoen er lun.", "tumbi": { "verbum": "vente", "timer_sek": 600, "note": "Kopperne bliver hos den voksne. Barnet får først kakaoen, når den er lun. Mærk efter først, og vent lidt længere, hvis den stadig er varm." } },
-    { "@type": "HowToStep", "text": "Læg to skumfiduser i hver kop.", "tumbi": { "verbum": "pynte", "ikoner": ["skumfiduser"], "note": "Kakaoen er kun lun nu, så barnet kan selv, når den voksne har mærket efter. Skumfiduserne flyder og bliver bløde." } },
+    { "@type": "HowToStep", "text": "Læg to skumfiduser i hver kop.", "tumbi": { "verbum": "pynte", "ikoner": ["skumfiduser"], "note": "Kakaoen er kun lun nu, så barnet kan selv, når den voksne har mærket efter. Skumfiduserne flyder og bliver bløde.", "billede": "i-kop" } },
     { "@type": "HowToStep", "text": "Smag kakaoen med skumfiduser!", "tumbi": { "verbum": "smage", "note": "Skumfiduserne kan spises med en ske." } }
   ],
   "tumbi": {

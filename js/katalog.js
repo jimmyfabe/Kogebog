@@ -232,7 +232,8 @@ export const INGREDIENSER = {
 
 // Trinnets eget billede (v21, docs/v21-plan-26-12-2026.md): feltet «billede» på et trin vælger grafik/trin-<id>.svg i stedet
 // for verbets billede. alt er alt-teksten (vises med tx). kar: true er en scene, der kun tegner karret og en pil: appen
-// lægger selv trinnets første 1-4 ingredienser i den tomme zone over det (js/trinkort.js og .kar-ting i app.css)
+// lægger selv trinnets første 1-4 ingredienser i den tomme zone over det (js/trinkort.js og .kar-ting i app.css). underlag
+// er de ingredienser, tegningen selv viser («Læg salat i hver bolle»): de lægges ikke også over den
 export const TRINBILLEDER = {
   'i-skaal': { alt: 'ned i en skål', kar: true },
   'i-gryde': { alt: 'ned i en gryde', kar: true },
@@ -255,6 +256,21 @@ export const TRINBILLEDER = {
   'haeve': { alt: 'lade dejen hæve under et viskestykke' },
   'taend-ovn': { alt: 'tænde ovnen' },
   'hvile': { alt: 'lade maden hvile under låg' },
+  // 27-12-2026: «pynte» og «drysse» viste en oliven på et brød og ost på en pizza, uanset hvad retten var (UI-review)
+  'oven-paa': { alt: 'oven på maden', kar: true },
+  'haand': { alt: 'gøre det med hånden' },
+  'paa-pizza': { alt: 'hen på pizzaen', kar: true },
+  'paa-broed': { alt: 'hen på brødet', kar: true, underlag: ['broed', 'tortilla'] },
+  'paa-rugbroed': { alt: 'hen på rugbrødet', kar: true, underlag: ['rugbroed'] },
+  'paa-bolle': { alt: 'hen på bollen', kar: true, underlag: ['boller'] },
+  'paa-steg': { alt: 'hen på stegen', kar: true, underlag: ['steg'] },
+  'paa-bordet': { alt: 'hen på bordet', kar: true },
+  'sovs-i-form': { alt: 'hælde sovsen i fadet' },
+  'i-kop': { alt: 'ned i en kop', kar: true },
+  'forme-i-plade': { alt: 'sætte papirforme i muffinpladen' },
+  'boef-paa-bolle': { alt: 'lægge bøffen på bollen' },
+  'klip': { alt: 'klippe med en saks' },
+  'dyp-i-dip': { alt: 'dyppe i en skål med dip' },
 };
 
 // Barnets sætning («sker») på de to verber, der går igen i næsten alle retter, når trinnet ikke har sin egen. Den skal passe
@@ -292,30 +308,101 @@ export const KOED_BILLEDER = {
 const HAKKET_ORD = /kød|fars/iu; // sådan nævner et trin linjen med kødbakken
 export const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu; // det, kødbakken er
 
+// ---------- Andre varer med deres eget billede ----------
+// Samme idé, hvor ét ikon dækker varer, der ikke ligner hinanden: laurbærblade og karry viste kanelstænger, grønne bønner
+// røde bønner, lasagneplader spaghetti og rugbrød en flute (UI-review 27-12-2026). Ikonet i opskriften er uændret. Skærmen
+// viser billedet her, når linjen har varen eller ordet, ellers ikonets eget
+export const VARE_BILLEDER = {
+  'laurbaer': { ikon: 'krydderi', navn: 'laurbærblade', varer: [], ord: /laurbær/iu },
+  'karry': { ikon: 'krydderi', navn: 'karry', varer: ['karry'], ord: /karry/iu },
+  // Kun de hele: stødte nelliker er et pulver som kanel og ingefær
+  'nelliker': { ikon: 'krydderi', navn: 'hele nelliker', varer: [], ord: /(?<!stødte? )nellike/iu },
+  'groenne-boenner': { ikon: 'boenner', navn: 'grønne bønner', varer: ['groenne-boenner'], ord: /grønne bønner/iu },
+  'lasagneplader': { ikon: 'spaghetti', navn: 'lasagneplader', varer: ['lasagneplader'], ord: /lasagneplade/iu },
+  // Al kort pasta. «Fuldkornspasta» uden mere er kort, men varen bruges også til spaghetti, så den vælges efter linjens ord
+  'penne': { ikon: 'spaghetti', navn: 'pasta', varer: ['penne', 'makaroni', 'suppehorn'], ord: /penne|makaroni|suppehorn|fusilli|pasta/iu },
+  'rugbroed': { ikon: 'broed', navn: 'rugbrød', varer: ['rugbroed'], ord: /rugbrød/iu },
+  'boller': { ikon: 'broed', navn: 'boller', varer: ['burgerboller'], ord: /bolle/iu },
+};
+
+// Hvordan et trin nævner en linje, der vises med ikonets eget billede: kødbakken er «kødet» eller «farsen»
+const EGET_ORD = { 'koed': HAKKET_ORD, 'krydderi': /kanel|kardemomme|ingefær|allehånde|peber|nellike/iu, 'boenner': /(?<!grønne )bønne/iu, 'spaghetti': /spaghetti|nudler/iu, 'broed': /(?<!rug)brød/iu };
+// ikon → [[billede, { varer, ord }], …] for de fem ikoner, der har flere billeder
+const BILLEDER = new Map(Object.keys(EGET_ORD).map((ikon) => [ikon, Object.entries(ikon === 'koed' ? KOED_BILLEDER : VARE_BILLEDER).filter(([, b]) => ikon === 'koed' || b.ikon === ikon)]));
+
 // Billedet til et ikon (grafik/ing-<svar>.svg). vare er linjens «vare», tekst er linjen på dansk
 export function visIkon(ikon, vare = null, tekst = '') {
-  if (ikon !== 'koed') return ikon;
-  const alle = Object.entries(KOED_BILLEDER);
+  const alle = BILLEDER.get(ikon);
+  if (!alle) return ikon;
   // «hakket oksekød til bacon-burgere» er kødbakken: det, der står først, er varen
-  const hakket = tekst.search(HAKKET_KOED);
+  const hakket = ikon === 'koed' ? tekst.search(HAKKET_KOED) : -1;
   const fund = alle.find(([, b]) => b.varer.includes(vare)) || alle.find(([, b]) => b.ord.test(tekst) && (hakket < 0 || tekst.search(b.ord) < hakket));
   return fund ? fund[0] : ikon;
 }
+const visLinje = (l) => visIkon(l.ikon, l.vare, l.tekst);
+const ordTil = (ikon, vis) => (vis === ikon ? EGET_ORD[ikon] : BILLEDER.get(ikon).find(([id]) => id === vis)[1].ord);
 
 // Billederne til et trins ikoner. «koed» på trinnet siger ikke hvilken linje, så det er den, trinnet bruger («brug»), ellers
-// rettens eneste, ellers dem, teksten nævner («Hæld bacon og kød i en kold gryde.» viser begge). linjer er rettens
-// ingredienser ({ ikon, vare, tekst }), brug er trinnets «brug», og teksterne er på dansk
+// rettens eneste, ellers dem, teksten nævner («Hæld bacon og kød i en kold gryde.» viser begge). Det samme gælder de andre
+// ikoner med flere billeder. linjer er rettens ingredienser ({ ikon, vare, tekst }), brug er trinnets «brug», og teksterne
+// er på dansk
 export function visTrin(ikoner, tekst, linjer, brug = []) {
-  const vis = (l) => visIkon(l.ikon, l.vare, l.tekst);
-  const koed = linjer.filter((l) => l.ikon === 'koed');
-  const brugt = koed.filter((l) => brug.some((b) => linjer[b.i] === l));
-  const naevnt = koed.filter((l) => (vis(l) === 'koed' ? HAKKET_ORD : KOED_BILLEDER[vis(l)].ord).test(tekst));
-  const valgt = [brugt, koed.length === 1 ? koed : naevnt, koed].find((x) => x.length) || [];
-  return [...new Set(ikoner.flatMap((ik) => (ik === 'koed' && valgt.length ? valgt.map(vis) : [visIkon(ik, null, tekst)])))];
+  const vis = (ik) => {
+    if (!BILLEDER.has(ik)) return [ik];
+    const mine = linjer.filter((l) => l.ikon === ik);
+    const brugt = mine.filter((l) => brug.some((b) => linjer[b.i] === l));
+    const naevnt = mine.filter((l) => ordTil(ik, visLinje(l)).test(tekst));
+    const valgt = [brugt, mine.length === 1 ? mine : naevnt, mine].find((x) => x.length);
+    return valgt ? valgt.map(visLinje) : [visIkon(ik, null, tekst)];
+  };
+  return [...new Set(ikoner.flatMap(vis))];
+}
+
+// ---------- Scenen til «pynte» og «drysse» ----------
+// Verbets eget billede er en oliven på et brød og ost på en pizza. De viste det på 232 trin, også på fisk, kager og gryder
+// (UI-review 27-12-2026). Har trinnet ikke sit eget «billede», er det en neutral scene med trinnets ingredienser over
+export const STANDARDSCENE = { 'pynte': 'oven-paa', 'drysse': 'drys-over' };
+
+// Sådan nævner et trin en ingrediens. Kun dem, retterne har brug for i trinOrd nedenfor
+const TRIN_ORD = { 'aeg': /(?<!\p{L})(?:spejl)?æg/iu, 'champignon': /champignon|svampe/iu, 'kartoffel': /kartof/iu,
+  'rosiner': /dad(?:del|ler)/iu, 'ost': /mozzarella/iu, 'salt': /(?<!\p{L})salt(?:et)?(?!\p{L})/iu, 'peber': /(?<!\p{L})peber(?:et)?(?!\p{L})/iu };
+// «oven på risene», «over æblerne», «på din kartoffel»: det ord, der kommer efter, er stedet
+const STED = '(?<!\\p{L})(?:på|over|i|mellem)(?: \\p{L}+){0,2}? \\p{L}*';
+
+// Rettens linjer, som et «pynte»- eller «drysse»-trin nævner: sted er maden, der ligger der i forvejen («Drys paprika over
+// kyllingen»), og naevnt er resten. naevnt bruges, når trinnets ikoner ikke siger, hvad der lægges på. Det er med vilje, at de
+// mangler dér: stegt mad («Læg bacon og svampe oven på postejerne») og salt fra en lille skål med rå fingre («Drys saltet
+// ned i rillerne») ville give falske fund i håndvask-reglen
+export function trinOrd(verbum, tekst, linjer) {
+  const ud = { sted: [], naevnt: [] };
+  if (!Object.hasOwn(STANDARDSCENE, verbum)) return ud;
+  for (const l of linjer) {
+    const ord = BILLEDER.has(l.ikon) ? ordTil(l.ikon, visLinje(l)) : TRIN_ORD[l.ikon];
+    if (!ord || !ord.test(tekst)) continue;
+    const liste = new RegExp(STED + '(?:' + ord.source + ')', 'iu').test(tekst) ? ud.sted : ud.naevnt;
+    if (!liste.includes(visLinje(l))) liste.push(visLinje(l));
+  }
+  return ud;
+}
+
+// Scenen på et trin: { id, ikoner }. id er et af TRINBILLEDER eller null (verbets billede), og ikoner lægges over karret.
+// trinnet kommer fra js/model.js, og alle er dets egne billeder og dem fra «brug»
+export function trinScene({ verbum, billede = null, sted = [], naevnt = [] }, alle) {
+  const standard = Object.hasOwn(STANDARDSCENE, verbum) ? STANDARDSCENE[verbum] : null;
+  const id = billede || standard;
+  const valgt = id ? TRINBILLEDER[id] : null;
+  if (!valgt || !valgt.kar) return { id, ikoner: [] };
+  let ikoner = alle;
+  if (standard) {
+    const oven = alle.filter((v) => !sted.includes(v) && !(valgt.underlag || []).includes(v));
+    ikoner = [oven, naevnt, alle].find((x) => x.length) || [];
+  }
+  // Et kar uden noget at komme i er en tom skål med en pil: så hellere verbets billede, eller hånden
+  return ikoner.length ? { id, ikoner } : { id: standard ? 'haand' : null, ikoner };
 }
 
 // Navnet på billedet (alt-teksten), på dansk: tx() oversætter det
-export const visNavn = (vis) => INGREDIENSER[vis] || (KOED_BILLEDER[vis] ? KOED_BILLEDER[vis].navn : vis);
+export const visNavn = (vis) => INGREDIENSER[vis] || (KOED_BILLEDER[vis] || VARE_BILLEDER[vis] || { navn: vis }).navn;
 
 export const DYR = {
   bo: 'Bo, kok-bjørnen',

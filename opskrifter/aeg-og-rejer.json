@@ -30,12 +30,12 @@
     { "@type": "HowToStep", "text": "Pil skallen af æggene.", "tumbi": { "verbum": "pille", "note": "Bank dem let mod bordet, og pil dem under koldt vand. Barnet kan selv." } },
     { "@type": "HowToStep", "text": "Del æggene i skiver med en æggedeler.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "note": "Barnet kan trykke låget ned, mens den voksne holder æggedeleren. Uden æggedeler skærer den voksne æggene i skiver med en kniv." } },
     { "@type": "HowToStep", "text": "Smør et tyndt lag smør på rugbrødet.", "tumbi": { "verbum": "smoere", "ikoner": ["smoer", "broed"], "note": "Med en smørekniv. Smørret skal være blødt." } },
-    { "@type": "HowToStep", "text": "Læg æggeskiverne på rugbrødet.", "tumbi": { "verbum": "pynte", "note": "Tæt, så de dækker brødet." } },
+    { "@type": "HowToStep", "text": "Læg æggeskiverne på rugbrødet.", "tumbi": { "verbum": "pynte", "note": "Tæt, så de dækker brødet.", "billede": "paa-rugbroed" } },
     { "@type": "HowToStep", "text": "Hæld lagen fra rejerne.", "tumbi": { "verbum": "haelde", "ikoner": ["koed"], "note": "I en si over vasken. Rejerne er kolde, så barnet kan selv." } },
-    { "@type": "HowToStep", "text": "Læg rejerne oven på æggene.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"] } },
+    { "@type": "HowToStep", "text": "Læg rejerne oven på æggene.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "billede": "paa-rugbroed" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe efter rejerne." } },
     { "@type": "HowToStep", "text": "Klem mayonnaise ud på rejerne.", "tumbi": { "verbum": "sproejte", "ikoner": ["mayonnaise"], "note": "En lille klat eller en stribe på hvert stykke." } },
-    { "@type": "HowToStep", "text": "Pynt med dild og en citronbåd.", "tumbi": { "verbum": "pynte", "ikoner": ["krydderurt", "citron"] } },
+    { "@type": "HowToStep", "text": "Pynt med dild og en citronbåd.", "tumbi": { "verbum": "pynte", "ikoner": ["krydderurt", "citron"], "billede": "paa-rugbroed" } },
     { "@type": "HowToStep", "text": "Smag på et stykke.", "tumbi": { "verbum": "smage" } }
   ],
   "tumbi": {

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="paa-steg" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="braet">
+    <path d="M22 206 L34 190 L222 190 L234 206 L234 216 Q234 224 226 224 L30 224 Q22 224 22 216 Z" fill="#9A6A44"/>
+    <path d="M22 206 L34 190 L222 190 L234 206 Z" fill="#C98A4B"/>
+  </g>
+  <g id="steg" transform="translate(38 96) scale(.68)" stroke-width="5">
+    <path fill="#E9908A" d="M74 82 L190 58 C222 54 242 86 240 124 C238 160 222 182 198 188 L84 212 Z"/>
+    <path fill="#CF6A66" stroke="none" d="M96 184 L206 162 C222 158 234 146 239 130 C237 162 220 182 198 187 L88 210 Z"/>
+    <path fill="#E8C79A" d="M74 82 L190 58 C216 54 234 74 239 102 C240 114 230 118 222 112 L118 134 C114 108 100 86 74 82 Z"/>
+    <path fill="none" d="M104 78 C124 84 138 104 142 126 M132 72 C152 78 164 98 168 120 M160 66 C180 72 192 92 196 114 M186 61 C204 66 216 86 220 108"/>
+    <path fill="none" d="M74 82 L190 58 C222 54 242 86 240 124 C238 160 222 182 198 188 L84 212 Z"/>
+    <ellipse cx="72" cy="148" rx="54" ry="66" fill="#FFF4E2"/>
+    <path fill="#E9908A" d="M32 156 C34 132 50 118 72 118 C94 118 112 132 114 154 C114 182 96 202 72 202 C48 202 32 184 32 156 Z"/>
+    <path fill="#CF6A66" stroke="none" d="M34 166 C52 188 92 188 112 162 C110 184 94 200 72 200 C52 200 38 186 34 166 Z"/>
+    <path fill="none" d="M32 156 C34 132 50 118 72 118 C94 118 112 132 114 154 C114 182 96 202 72 202 C48 202 32 184 32 156 Z"/>
+    <path fill="none" d="M52 148 Q64 138 76 146 M72 170 Q84 162 94 168"/>
+  </g>
+  <g id="down-into-arrow">
+    <path d="M121 112 L135 112 L135 125 L147 125 L128 148 L109 125 L121 125 Z" fill="#3E8FB0"/>
+  </g>
+</g>
+</svg>

@@ -1,7 +1,7 @@
 // model.js — gør en opskrift (schema.org/Recipe + «tumbi») til det, skærmene og printet bruger. Ingen DOM.
 import { isoTilMinutter, delIngrediens } from './tekst.js';
 import { medMereGroent } from './groent.js';
-import { TRINBILLEDER, visIkon, visTrin } from './katalog.js';
+import { TRINBILLEDER, trinOrd, visIkon, visTrin } from './katalog.js';
 
 // ---------- Engelsk (v20, docs/engelsk-plan-08-12-2026.md) ----------
 // En oversættelse (opskrifter/en/<id>.json) har kun tekstfelterne, på samme pladser som i den danske ret:
@@ -94,7 +94,7 @@ export function lavModel(json) {
   const ingredienser = (json.recipeIngredient || []).map((tekst, i) => {
     const ekstra = (t.ingredienser || [])[i] || {};
     const { maengde, navn } = delIngrediens(tekst, ekstra.maengde);
-    // ikon er til reglerne, vis er billedet på skærmen: det er kun forskelligt for kød og fisk (visIkon i js/katalog.js)
+    // ikon er til reglerne, vis er billedet på skærmen: det er forskelligt for kød, fisk og fx laurbærblade (visIkon i js/katalog.js)
     return { tekst, maengde, navn, ikon: ekstra.ikon || null, vis: visIkon(ekstra.ikon || null, ekstra.vare, dansk.ingredienser[i]), lyd: ekstra.lyd || null };
   });
   const linjer = dansk.ingredienser.map((tekst, i) => ({ ...(t.ingredienser || [])[i], tekst }));
@@ -112,6 +112,7 @@ export function lavModel(json) {
       note: st.note || '',
       ikoner: st.ikoner || [],
       vis: visTrin(st.ikoner || [], dansk.trin[i], linjer, brug),
+      ...trinOrd(st.verbum, dansk.trin[i], linjer),
       brug,
       goer: tekstListe(st.goer),
       sker: erTekst(st.sker) ? st.sker.trim() : '',

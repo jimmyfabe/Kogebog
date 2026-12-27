@@ -35,7 +35,7 @@
     { "@type": "HowToStep", "text": "Slå ægget ud i skålen, og rør.", "tumbi": { "verbum": "roere", "ikoner": ["aeg"], "note": "Slå det ud i en kop først, så der ikke kommer skal med." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt æg på fingrene." } },
     { "@type": "HowToStep", "text": "Rør melet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Gem ca. 1 dl mel i en lille skål til at ælte med. Dejen skal slippe skålen." } },
-    { "@type": "HowToStep", "text": "Drys rosiner og sukat i dejen.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner"], "note": "75 g rosiner og 50 g sukat." } },
+    { "@type": "HowToStep", "text": "Drys rosiner og sukat i dejen.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner"], "note": "75 g rosiner og 50 g sukat.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "note": "Drys melet fra den lille skål på bordet. Dejen skal være blød og blank. Smag ikke på dejen: der er råt æg i." } },
     { "@type": "HowToStep", "text": "Vask hænderne igen.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der er råt æg i dejen." } },
     { "@type": "HowToStep", "text": "Lad dejen hæve i 30 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 1800, "note": "Dæk skålen med et viskestykke, og stil den et lunt sted." } },

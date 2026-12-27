@@ -30,7 +30,7 @@
     { "@type": "HowToStep", "text": "Lad sovsen småkoge i 5 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Ved svag varme. Melet skal koge med, så sovsen ikke smager af mel. Rør af og til, så den ikke brænder på." } },
     { "@type": "HowToStep", "text": "Rør ribsgeléen i sovsen.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["syltetoej"], "note": "Den smelter i den varme sovs og gør den rund i smagen." } },
     { "@type": "HowToStep", "text": "Dryp kulør i, til sovsen er brun.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["soja"], "note": "Lidt ad gangen: ½ tsk er tit nok. Kulør giver farve, ikke smag." } },
-    { "@type": "HowToStep", "text": "Drys salt og peber i sovsen.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "note": "Barnet drysser fra oven og holder hånden væk fra dampen." } },
+    { "@type": "HowToStep", "text": "Drys salt og peber i sovsen.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "note": "Barnet drysser fra oven og holder hånden væk fra dampen.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Hæld sovsen i en varm sovseskål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "note": "Skyl skålen i varmt vand først, så holder sovsen varmen ved bordet." } },
     { "@type": "HowToStep", "text": "Smag på sovsen.", "tumbi": { "verbum": "smage", "note": "Med en teske, og pust først: sovsen er meget varm. Mangler den salt, så drys lidt mere i." } }
   ],

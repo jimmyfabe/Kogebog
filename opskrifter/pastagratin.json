@@ -34,7 +34,7 @@
     { "@type": "HowToStep", "text": "Kom pastaen i vandet.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 480, "ikoner": ["spaghetti"], "note": "Kog den kun 8 min: den bliver færdig i ovnen. Rør lidt i starten." } },
     { "@type": "HowToStep", "text": "Hæld vandet fra pastaen.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Den voksne hælder gennem dørslaget i vasken. Pas på dampen." } },
     { "@type": "HowToStep", "text": "Bland pasta og kødsovs i et fad.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Brug et fad, der kan tåle ovnen. Det hele er varmt: den voksne hælder, og barnet rører forsigtigt." } },
-    { "@type": "HowToStep", "text": "Drys osten over.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ost"], "note": "Fadet er varmt." } },
+    { "@type": "HowToStep", "text": "Drys osten over.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ost"], "note": "Fadet er varmt.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Bag gratinen i ovnen i 15 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 900, "note": "220 °C varmluft. Osten skal være gylden." } },
     { "@type": "HowToStep", "text": "Tag fadet ud af ovnen.", "tumbi": { "verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme", "note": "Fadet er meget varmt." } }
   ],

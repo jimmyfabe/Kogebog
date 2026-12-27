@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter råt æg." } },
     { "@type": "HowToStep", "text": "Fordel baconen i et stort fad.", "tumbi": { "verbum": "drysse", "ikoner": ["koed"], "note": "Brug et fad, der kan tåle ovnen.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter råt kød." } },
-    { "@type": "HowToStep", "text": "Drys ærter og spinat over baconen.", "tumbi": { "verbum": "drysse", "ikoner": ["aerter", "spinat"], "note": "Direkte fra frost, fra en skål." } },
+    { "@type": "HowToStep", "text": "Drys ærter og spinat over baconen.", "tumbi": { "verbum": "drysse", "ikoner": ["aerter", "spinat"], "note": "Direkte fra frost, fra en skål.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Hæld æggemassen over.", "tumbi": { "verbum": "haelde", "ikoner": ["aeg"], "note": "Fadet er koldt, så barnet kan selv. Rør let rundt med en gaffel." } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Efter råt æg." } },
     { "@type": "HowToStep", "text": "Bag æggekagen i ovnen i 35 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 2100, "note": "190 °C varmluft. Fadet kommer koldt ind. Den er færdig, når midten er fast. Er midten blød, så 5 min mere." } },

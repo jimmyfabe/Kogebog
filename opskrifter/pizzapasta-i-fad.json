@@ -27,7 +27,7 @@
     {"@type": "HowToStep", "text": "Kom pastaen i vandet.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 480, "ikoner": ["spaghetti"], "note": "Når vandet koger. Kog den kun 8 min: den bliver færdig i ovnen. Rør lidt i starten."}},
     {"@type": "HowToStep", "text": "Hæld vandet fra pastaen.", "tumbi": {"verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Den voksne hælder gennem dørslaget i vasken. Pas på dampen."}},
     {"@type": "HowToStep", "text": "Hæld pastaen i fadet, og rør rundt.", "tumbi": {"verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["spaghetti"], "note": "Pastaen er varm: den voksne hælder, og barnet rører forsigtigt, til al pastaen er dækket af sovs."}},
-    {"@type": "HowToStep", "text": "Drys osten over.", "tumbi": {"verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ost"], "note": "Pastaen i fadet er varm: barnet drysser fra kanten."}},
+    {"@type": "HowToStep", "text": "Drys osten over.", "tumbi": {"verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ost"], "note": "Pastaen i fadet er varm: barnet drysser fra kanten.", "billede": "i-form"}},
     {"@type": "HowToStep", "text": "Bag pastaen i ovnen i 15 minutter.", "tumbi": {"verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 900, "note": "220 °C varmluft, midt i ovnen. Osten skal være gylden, og sovsen skal boble i kanten."}},
     {"@type": "HowToStep", "text": "Tag fadet ud af ovnen.", "tumbi": {"verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme", "note": "Fadet er meget varmt. Lad retten stå et par minutter, før den serveres."}}
   ],

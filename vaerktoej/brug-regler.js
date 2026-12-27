@@ -4,7 +4,7 @@
 //   trin 7: «brug» 1: i 40 findes ikke (retten har linjerne 0-10)
 //   i 4 («350 g hvedemel»): bruges ikke i noget trin
 // En ret uden «brug» i noget trin er lovlig: så tjekkes kun goer, sker og billede på de trin, der har dem.
-import { TRINBILLEDER, HAKKET_KOED, visIkon } from '../js/katalog.js';
+import { TRINBILLEDER, HAKKET_KOED, trinOrd, visIkon } from '../js/katalog.js';
 import { antalOrd } from '../js/tekst.js';
 import { skalerMaengde } from '../js/skaler.js';
 
@@ -134,12 +134,13 @@ function skerFejl(st, hvor) {
 // råt kød i håndvask-reglen. Trinnene viser rettens linjer, så en linje, der er rigtig, er det også på trinnene
 export const viserForkertKoed = (ikon, vare, tekst) => visIkon(ikon, vare, tekst) === 'koed' && !HAKKET_KOED.test(tekst);
 
-function billedeFejl(st, hvor) {
+function billedeFejl(st, hvor, tekst, linjer) {
   if (typeof st.billede !== 'string' || !Object.hasOwn(TRINBILLEDER, st.billede)) {
     return [hvor + ': ukendt billede ' + JSON.stringify(st.billede) + ' — brug et af: ' + Object.keys(TRINBILLEDER).join(', ')];
   }
-  // Et kar uden noget på vej ned i det: appen viser så verbets billede i stedet (sceneBillede i js/trinkort.js)
-  const ting = [st.brug, st.ikoner].some((x) => Array.isArray(x) && x.length);
+  // Et kar uden noget på vej ned i det: appen viser så et andet billede (trinScene i js/katalog.js). På «pynte» og «drysse»
+  // kan det være en linje, teksten nævner («Drys det sprøde bacon over suppen»)
+  const ting = [st.brug, st.ikoner, trinOrd(st.verbum, String(tekst), linjer).naevnt].some((x) => Array.isArray(x) && x.length);
   return TRINBILLEDER[st.billede].kar && !ting ? [hvor + ': billedet «' + st.billede + '» viser ingredienserne på vej ned, så trinnet skal have «brug» (eller «ikoner»)'] : [];
 }
 
@@ -170,7 +171,7 @@ export function trinFeltFejl(json) {
     }
     if ('goer' in st) fejl.push(...goerFejl(st, hvor));
     if ('sker' in st) fejl.push(...skerFejl(st, hvor));
-    if ('billede' in st) fejl.push(...billedeFejl(st, hvor));
+    if ('billede' in st) fejl.push(...billedeFejl(st, hvor, s.text, linjer));
   });
   // Først når hvert «brug» kan læses: ellers får én stavefejl hver linje til at se ubrugt ud
   if (medBrug && !brugFejl) linjer.forEach((l, i) => fejl.push(...linjeFejl(l, gyldige.filter((p) => p.i === i), tumbi.portioner !== undefined)));

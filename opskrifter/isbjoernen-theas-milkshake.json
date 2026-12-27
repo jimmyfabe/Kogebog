@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Kom isen i kanden med en stor ske.", "tumbi": { "verbum": "maale", "ikoner": ["is"], "note": "½ l, det er ca. 8 kugler.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Blend, til det er hvidt og glat.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["is", "hvid-chokolade"], "note": "Den voksne sætter kanden på, lægger låget på og blender i ca. 45 sekunder, så chokoladen bliver til små snefnug. Stop blenderen, før låget tages af. Noget varmt kommer aldrig i blenderen, så chokoladen skal ikke smeltes." } },
     { "@type": "HowToStep", "text": "Hæld milkshaken i glassene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
-    { "@type": "HowToStep", "text": "Drys kokosmel på toppen som sne.", "tumbi": { "verbum": "drysse", "ikoner": ["kokos"], "note": "2 spsk fordelt på 4 glas." } },
+    { "@type": "HowToStep", "text": "Drys kokosmel på toppen som sne.", "tumbi": { "verbum": "drysse", "ikoner": ["kokos"], "note": "2 spsk fordelt på 4 glas.", "billede": "i-glas" } },
     { "@type": "HowToStep", "text": "Smag isbjørnen Theas milkshake!", "tumbi": { "verbum": "smage", "note": "Drik den med det samme: så er den tykkest." } }
   ],
   "tumbi": {

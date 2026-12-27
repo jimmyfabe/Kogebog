@@ -48,7 +48,7 @@
     { "@type": "HowToStep", "text": "Lad rullerne hvile i 5 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 300, "note": "Så bliver de nemmere at skære." } },
     { "@type": "HowToStep", "text": "Varm brødet på en tør pande.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["broed"], "note": "Ca. 1 min på hver side ved middel varme." } },
     { "@type": "HowToStep", "text": "Skær rullerne i tynde skiver.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "note": "Et rent skærebræt til det færdige kød." } },
-    { "@type": "HowToStep", "text": "Fyld brødet med kød, salat og dressing.", "tumbi": { "verbum": "pynte", "ikoner": ["broed", "kaal", "mayonnaise"], "note": "Sød chilisauce til dem, der kan lide det." } },
+    { "@type": "HowToStep", "text": "Fyld brødet med kød, salat og dressing.", "tumbi": { "verbum": "pynte", "ikoner": ["broed", "kaal", "mayonnaise"], "note": "Sød chilisauce til dem, der kan lide det.", "billede": "paa-broed" } },
     { "@type": "HowToStep", "text": "Smag på din kebab.", "tumbi": { "verbum": "smage" } }
   ],
   "tumbi": {

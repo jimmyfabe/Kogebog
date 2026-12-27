@@ -31,8 +31,8 @@
     { "@type": "HowToStep", "text": "Rør creme fraiche og salt i.", "tumbi": { "verbum": "roere", "ikoner": ["yoghurt", "salt"], "note": "2 spsk creme fraiche og en knivspids salt." } },
     { "@type": "HowToStep", "text": "Smør rugbrødet tyndt med smør.", "tumbi": { "verbum": "smoere", "ikoner": ["broed", "smoer"] } },
     { "@type": "HowToStep", "text": "Fordel kartoffelmosen på rugbrødet.", "tumbi": { "verbum": "smoere", "ikoner": ["kartoffel", "broed"] } },
-    { "@type": "HowToStep", "text": "Læg spegepølse på maddene.", "tumbi": { "verbum": "pynte", "ikoner": ["spegepoelse"], "note": "2 skiver på hver." } },
-    { "@type": "HowToStep", "text": "Drys purløg over maddene.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "note": "Klip purløget fint med en saks først. En børnesaks kan også." } },
+    { "@type": "HowToStep", "text": "Læg spegepølse på maddene.", "tumbi": { "verbum": "pynte", "ikoner": ["spegepoelse"], "note": "2 skiver på hver.", "billede": "paa-rugbroed" } },
+    { "@type": "HowToStep", "text": "Drys purløg over maddene.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "note": "Klip purløget fint med en saks først. En børnesaks kan også.", "billede": "paa-rugbroed" } },
     { "@type": "HowToStep", "text": "Skær tomaterne i halve.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["tomat"], "note": "Halve cherrytomater er sikrere for små børn end hele." } },
     { "@type": "HowToStep", "text": "Pak madder og tomater i madkassen.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["broed", "tomat"], "note": "Maddene ved siden af hinanden, ikke ovenpå. Tomaterne i et rum for sig. Holder til næste dag i køleskabet. Læg et køleelement i tasken." } },
     { "@type": "HowToStep", "text": "Smag en mad.", "tumbi": { "verbum": "smage" } }

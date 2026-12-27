@@ -39,7 +39,7 @@
     { "@type": "HowToStep", "text": "Lad sovsen småkoge i 5 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Melet skal koge med, så sovsen ikke smager af mel. Rør af og til, så den ikke brænder på. Er den for tyk, så kom lidt mere fond i." } },
     { "@type": "HowToStep", "text": "Træk kyllingen i små stykker med to gafler.", "tumbi": { "verbum": "smuldre", "voksen": true, "voksen_hjaelp": "varme", "note": "Kyllingen er varm. Den voksne holder, og barnet hjælper, når den er kølet lidt af." } },
     { "@type": "HowToStep", "text": "Rør kylling og asparges i sovsen.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["asparges"] } },
-    { "@type": "HowToStep", "text": "Drys salt og peber i fyldet.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"] } },
+    { "@type": "HowToStep", "text": "Drys salt og peber i fyldet.", "tumbi": { "verbum": "drysse", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Bag tarteletterne i 5 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "ikoner": ["broed"], "note": "Så bliver de sprøde og lune. Hold fyldet varmt på svag varme imens." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
     { "@type": "HowToStep", "text": "Fyld tarteletterne med det varme fyld.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["broed"], "note": "Med en ske, lige før I spiser, så bunden ikke bliver blød." } },

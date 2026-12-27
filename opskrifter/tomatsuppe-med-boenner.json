@@ -37,7 +37,7 @@
     { "@type": "HowToStep", "text": "Lad suppen småkoge i 5 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300 } },
     { "@type": "HowToStep", "text": "Rør creme fraiche i suppen.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["yoghurt"], "note": "Tag gryden af varmen først." } },
     { "@type": "HowToStep", "text": "Smag suppen til med salt.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt"], "note": "Pust på skeen først." } },
-    { "@type": "HowToStep", "text": "Drys croutoner over suppen.", "tumbi": { "verbum": "drysse", "ikoner": ["broed"], "note": "På tallerkenerne." } }
+    { "@type": "HowToStep", "text": "Drys croutoner over suppen.", "tumbi": { "verbum": "drysse", "ikoner": ["broed"], "note": "På tallerkenerne.", "billede": "i-skaal" } }
   ],
   "tumbi": {
     "id": "tomatsuppe-med-boenner",

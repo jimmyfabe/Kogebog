@@ -215,6 +215,7 @@ const KAR = [
   ['i-pande', 'i|på', '(?:sauter|stege|wok)?panden?'],
   ['i-kande', 'i', '(?:blender)?kanden?|blenderen?'],
   ['i-glas', 'i', 'glas|glasset|glassene'],
+  ['i-kop', 'i', 'kop(?:pen|per|perne)?'],
   ['i-form', 'i', 'fad|fadet|form(?:en)?|bradepanden?|brødform(?:en)?|springform(?:en)?'],
   ['paa-plade', 'på', '(?:bage)?plade(?:n|r|rne)?'],
   ['paa-tallerken', 'på', 'tallerken(?:en|er|erne)?|tallerkner(?:ne)?'],
@@ -227,9 +228,10 @@ export function karIText(tekst) {
   return fund.length === 1 ? fund[0].id : null;
 }
 
-// Verber, hvis billede viser én bestemt vare, også når trinnet handler om en anden: mælk fra en kande i en skål (haelde), ost
-// på en pizza (drysse), en oliven på et brød (pynte) og et litermål (maale)
-const FAST_BILLEDE = { haelde: 'mælk, der hældes fra en kande i en skål', drysse: 'ost på en pizza', pynte: 'en oliven, der lægges på et brød', maale: 'et litermål med dej i' };
+// Verber, hvis billede viser én bestemt vare, også når trinnet handler om en anden: mælk fra en kande i en skål (haelde) og
+// et litermål (maale). «drysse» og «pynte» viser en neutral tallerken (trinScene i js/katalog.js), men nævner teksten et kar,
+// er det karret, der skal vises
+const FAST_BILLEDE = { haelde: 'mælk, der hældes fra en kande i en skål', drysse: 'mad på en tallerken', pynte: 'mad på en tallerken', maale: 'et litermål med dej i' };
 const FRA = /(?<!\p{L})(?:vandet|lagen|saften|olien|fedtet) (?:fra|af)(?!\p{L})/iu; // hældes væk, ikke i
 const RIST = /(?<!\p{L})(?:op|ud) (?:på|af)(?!\p{L})/iu;
 
@@ -240,14 +242,11 @@ export function billedForslag(s) {
   const ikoner = Array.isArray(st.brug) && st.brug.length ? null : (Array.isArray(st.ikoner) ? st.ikoner : []);
   const tekst = String(s.text);
   if (FRA.test(tekst)) return null;
-  if (st.verbum === 'drysse' && ikoner && ikoner.length && /(?<!\p{L})(?:på|over) maden(?!\p{L})/u.test(tekst)) return 'drys-over';
   if (st.verbum === 'haelde' && /^Slå (?:(?:de )?\d+ |et |to |tre )?æg(?:get|gene)?(?!\p{L})/u.test(tekst)) return 'aeg-slaa';
   if (ikoner && !ikoner.length) return null; // et kar uden noget på vej ned viser verbets billede
   if (st.verbum === 'maale' && /^Mål (?:de )?\d+ g(?!\p{L})/u.test(tekst)) return 'maal-vaegt';
   const kar = karIText(tekst);
   if (!kar || (RIST.test(tekst) && kar !== 'paa-plade')) return null;
-  // Krydderi og isterninger drysset i en kande eller et glas venter på ejerens valg (CLAUDE.md, «Billedet til drysse»)
-  if (st.verbum === 'drysse' && (kar === 'i-kande' || kar === 'i-glas')) return null;
   return kar;
 }
 

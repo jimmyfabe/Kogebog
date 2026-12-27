@@ -21,8 +21,8 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Tænd ovnen på 200 °C. Læg bagepapir i bradepanden. Retten indeholder gluten (rugbrødet)." } },
     { "@type": "HowToStep", "text": "Skær æblerne i både.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["aeble"], "note": "Med skrællen på. Del hvert æble i 8 både, og skær kernehuset væk. Skær også citronen over." } },
-    { "@type": "HowToStep", "text": "Læg æblebådene i den ene side af bradepanden.", "tumbi": { "verbum": "pynte", "ikoner": ["aeble"] } },
-    { "@type": "HowToStep", "text": "Drys sukker og timian over æblerne.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker", "krydderurt"] } },
+    { "@type": "HowToStep", "text": "Læg æblebådene i den ene side af bradepanden.", "tumbi": { "verbum": "pynte", "ikoner": ["aeble"], "billede": "i-form" } },
+    { "@type": "HowToStep", "text": "Drys sukker og timian over æblerne.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker", "krydderurt"], "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Klem citronsaften ud over æblerne.", "tumbi": { "verbum": "haelde", "ikoner": ["citron"], "note": "Den halve citron. Klem den med hænderne, eller brug en citronpresser." } },
     { "@type": "HowToStep", "text": "Læg flæskeskiverne i den anden side.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Ved siden af hinanden, ikke oven på hinanden. Så bliver de sprøde.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt svinekød på fingrene." } },

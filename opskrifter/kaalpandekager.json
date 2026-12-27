@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Rør yoghurt og ketchup sammen til en dressing.", "tumbi": { "verbum": "roere", "ikoner": ["yoghurt", "ketchup"], "note": "Hæld den i en lille plastpose, og stil den i køleskabet. Den voksne klipper et lille hul i hjørnet til sidst." } },
     { "@type": "HowToStep", "text": "Hæld kålen i en stor skål.", "tumbi": { "verbum": "haelde", "ikoner": ["kaal"], "billede": "i-skaal" } },
-    { "@type": "HowToStep", "text": "Drys salt over kålen.", "tumbi": { "verbum": "drysse", "ikoner": ["salt"] } },
+    { "@type": "HowToStep", "text": "Drys salt over kålen.", "tumbi": { "verbum": "drysse", "ikoner": ["salt"], "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt kålen med hænderne, til den bliver blød.", "tumbi": { "verbum": "aelte", "timer_sek": 120, "ikoner": ["kaal"], "note": "Klem og ælt i ca. 2 min. Kålen bliver blød og fylder mindre." } },
     { "@type": "HowToStep", "text": "Riv gulerødderne groft.", "tumbi": { "verbum": "rive", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["gulerod"], "note": "Rivejernet er skarpt, så den voksne river. Skræl dem først." } },
     { "@type": "HowToStep", "text": "Hæld majsen i en si.", "tumbi": { "verbum": "si-daase", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["majs"], "note": "Den voksne åbner dåsen: kanten er skarp. Lad vandet løbe fra." } },

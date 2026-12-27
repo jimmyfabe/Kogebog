@@ -34,7 +34,7 @@
     { "@type": "HowToStep", "text": "Pensl bøfferne med olie.", "tumbi": { "verbum": "pensle", "ikoner": ["olie"] } },
     { "@type": "HowToStep", "text": "Bag bøfferne i ovnen i 20 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1200, "note": "200 °C varmluft. Læg bollerne ind på risten de sidste 3 min, så de bliver lune." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme", "note": "Pladen er meget varm. Tag også bollerne ud. Bøfferne skal være gyldne og faste." } },
-    { "@type": "HowToStep", "text": "Byg din burger med bøf og agurk.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["broed", "agurk"], "note": "Bøffen er varm: den voksne lægger den i bollen med en paletkniv. Barnet lægger agurk på." } },
+    { "@type": "HowToStep", "text": "Byg din burger med bøf og agurk.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["broed", "agurk"], "note": "Bøffen er varm: den voksne lægger den i bollen med en paletkniv. Barnet lægger agurk på.", "billede": "boef-paa-bolle" } },
     { "@type": "HowToStep", "text": "Sprøjt ketchup på, og sæt låget på.", "tumbi": { "verbum": "sproejte", "ikoner": ["ketchup"] } }
   ],
   "tumbi": {

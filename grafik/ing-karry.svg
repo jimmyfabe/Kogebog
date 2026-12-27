@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="glas">
+    <path fill="#D9EBF2" d="M62 78 Q62 68 72 68 L160 68 Q170 68 170 78 L170 214 Q170 228 156 228 L76 228 Q62 228 62 214 Z"/>
+    <path fill="#E0A21F" stroke="none" d="M64 104 Q90 94 116 104 Q142 112 168 102 L168 214 Q168 226 156 226 L76 226 Q64 226 64 214 Z"/>
+    <path fill="#C4841A" stroke="none" d="M150 108 L168 102 L168 214 Q168 226 156 226 L142 226 Q152 220 152 206 Z"/>
+    <path fill="none" d="M64 104 Q90 94 116 104 Q142 112 168 102"/>
+    <path fill="none" d="M62 78 Q62 68 72 68 L160 68 Q170 68 170 78 L170 214 Q170 228 156 228 L76 228 Q62 228 62 214 Z"/>
+    <path fill="#FFF4E2" d="M78 130 L154 130 L154 186 L78 186 Z"/>
+    <path fill="#5BAA6A" stroke-width="2.5" d="M98 174 C94 152 112 138 134 142 C136 162 122 178 98 174 Z M94 178 L120 154"/>
+  </g>
+  <path id="laag" fill="#E2513B" d="M54 40 Q54 28 66 28 L166 28 Q178 28 178 40 L178 58 Q178 68 168 68 L64 68 Q54 68 54 58 Z"/>
+  <path fill="#C3331D" stroke="none" d="M56 54 L176 54 L176 58 Q176 66 168 66 L64 66 Q56 66 56 58 Z"/>
+  <g id="bunke">
+    <path fill="#F2C14E" d="M128 230 C136 200 160 180 180 178 C204 180 230 204 240 230 Q184 240 128 230 Z"/>
+    <path fill="#E0A21F" stroke="none" d="M182 180 C204 182 228 206 237 229 Q216 233 192 234 C204 216 200 196 182 180 Z"/>
+    <path fill="none" d="M128 230 C136 200 160 180 180 178 C204 180 230 204 240 230 Q184 240 128 230 Z"/>
+    <path fill="none" stroke-width="5" d="M160 214 L160 214 M178 202 L178 202 M186 222 L186 222"/>
+  </g>
+</g>
+</svg>

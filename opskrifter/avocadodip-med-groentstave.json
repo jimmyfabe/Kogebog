@@ -32,7 +32,7 @@
     { "@type": "HowToStep", "text": "Skær æblet i både.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["aeble"], "note": "Den voksne skærer kernehuset væk." } },
     { "@type": "HowToStep", "text": "Fyld dippen i små bøtter med låg.", "tumbi": { "verbum": "haelde", "ikoner": ["avocado"], "note": "Gem en lille klat i skålen til at smage på. Tryk husholdningsfilm ned på dippen, før låget kommer på, så bliver den ikke brun. Dippen holder 1 dag i køleskabet." } },
     { "@type": "HowToStep", "text": "Læg stave og æble i hvert sit rum.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["gulerod", "agurk", "peberfrugt", "aeble"], "note": "Våde og tørre ting hver for sig. Læg et køleelement i tasken." } },
-    { "@type": "HowToStep", "text": "Dyp en gulerodsstav i dippen.", "tumbi": { "verbum": "dyppe", "ikoner": ["gulerod", "avocado"] } }
+    { "@type": "HowToStep", "text": "Dyp en gulerodsstav i dippen.", "tumbi": { "verbum": "dyppe", "ikoner": ["gulerod", "avocado"], "billede": "i-skaal" } }
   ],
   "tumbi": {
     "id": "avocadodip-med-groentstave",

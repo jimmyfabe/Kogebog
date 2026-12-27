@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(94 66) rotate(-18)">
+    <path fill="#F2C14E" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#D9A52E" stroke="none" d="M-60 6 L68 6 Q74 14 76 23 L-40 23 Q-52 17 -60 6 Z"/>
+    <path fill="none" stroke="#D9A52E" stroke-width="4" d="M-60 -12 L40 -12"/>
+    <path fill="none" stroke="#B9861B" stroke-width="3" d="M-52 12 L58 12"/>
+    <path fill="none" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#9A6A44" d="M44 -25 C64 -14 76 6 78 25 C58 18 46 -4 44 -25 Z"/>
+  </g>
+  <g transform="translate(168 108) rotate(24)">
+    <path fill="#F2C14E" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#D9A52E" stroke="none" d="M-60 6 L68 6 Q74 14 76 23 L-40 23 Q-52 17 -60 6 Z"/>
+    <path fill="none" stroke="#D9A52E" stroke-width="4" d="M-60 -12 L40 -12"/>
+    <path fill="none" stroke="#B9861B" stroke-width="3" d="M-52 12 L58 12"/>
+    <path fill="none" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#9A6A44" d="M44 -25 C64 -14 76 6 78 25 C58 18 46 -4 44 -25 Z"/>
+  </g>
+  <g transform="translate(88 146) rotate(12)">
+    <path fill="#F2C14E" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#D9A52E" stroke="none" d="M-60 6 L68 6 Q74 14 76 23 L-40 23 Q-52 17 -60 6 Z"/>
+    <path fill="none" stroke="#D9A52E" stroke-width="4" d="M-60 -12 L40 -12"/>
+    <path fill="none" stroke="#B9861B" stroke-width="3" d="M-52 12 L58 12"/>
+    <path fill="none" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#9A6A44" d="M44 -25 C64 -14 76 6 78 25 C58 18 46 -4 44 -25 Z"/>
+  </g>
+  <g transform="translate(158 194) rotate(-14)">
+    <path fill="#F2C14E" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#D9A52E" stroke="none" d="M-60 6 L68 6 Q74 14 76 23 L-40 23 Q-52 17 -60 6 Z"/>
+    <path fill="none" stroke="#D9A52E" stroke-width="4" d="M-60 -12 L40 -12"/>
+    <path fill="none" stroke="#B9861B" stroke-width="3" d="M-52 12 L58 12"/>
+    <path fill="none" d="M-74 -25 L44 -25 C64 -14 76 6 78 25 L-40 25 C-60 14 -72 -6 -74 -25 Z"/>
+    <path fill="#9A6A44" d="M44 -25 C64 -14 76 6 78 25 C58 18 46 -4 44 -25 Z"/>
+  </g>
+</g>
+</svg>

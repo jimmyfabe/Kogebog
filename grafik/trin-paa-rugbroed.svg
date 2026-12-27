@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="paa-rugbroed" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="skive">
+    <path d="M40 214 L52 166 Q54 146 78 146 L178 146 Q202 146 204 166 L216 214 L216 224 Q216 236 200 236 L56 236 Q40 236 40 224 Z" fill="#4A2E1F"/>
+    <path d="M52 168 Q52 146 78 146 L178 146 Q204 146 204 168 L216 208 Q218 222 202 222 L54 222 Q38 222 40 208 Z" fill="#6B4630"/>
+    <path d="M65 170 Q66 157 82 157 L174 157 Q190 157 191 170 L201 202 Q203 211 193 211 L63 211 Q53 211 55 202 Z" fill="#9A6A48" stroke="none"/>
+    <path d="M82 192 Q88 188 94 192 M156 174 Q162 170 168 174 M160 200 Q166 196 172 200 M90 172 Q94 169 98 172" fill="none" stroke="#E9D3AE" stroke-width="4"/>
+  </g>
+  <g id="down-into-arrow">
+    <path d="M121 112 L135 112 L135 163 L147 163 L128 186 L109 163 L121 163 Z" fill="#3E8FB0"/>
+  </g>
+</g>
+</svg>

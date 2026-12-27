@@ -39,7 +39,7 @@
     {"@type": "HowToStep", "text": "Hæld sovsen på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["honning", "soja"], "note": "Rør i koppen først. Den voksne hælder: det syder.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Vend kyllingen i sovsen i 2 minutter.", "tumbi": {"verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 120, "note": "Til sovsen er tyk og klistret og sidder på stykkerne. Den voksne skærer et stykke over: kyllingen skal være hvid hele vejen igennem."}},
     {"@type": "HowToStep", "text": "Drys sesam over kyllingen.", "tumbi": {"verbum": "drysse", "ikoner": ["kerner"], "note": "Den voksne hælder kyllingen op i et fad først. Så kan barnet drysse."}},
-    {"@type": "HowToStep", "text": "Læg agurk og gulerod ved siden af.", "tumbi": {"verbum": "pynte", "ikoner": ["agurk", "gulerod"], "note": "Server med risene. Hver tager selv."}}
+    {"@type": "HowToStep", "text": "Læg agurk og gulerod ved siden af.", "tumbi": {"verbum": "pynte", "ikoner": ["agurk", "gulerod"], "note": "Server med risene. Hver tager selv.", "billede": "paa-tallerken"}}
   ],
   "tumbi": {
     "id": "honningkylling-med-sesam-og-ris",

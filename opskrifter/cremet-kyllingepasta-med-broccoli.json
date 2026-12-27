@@ -34,7 +34,7 @@
     {"@type": "HowToStep", "text": "Kog videre i 5 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "note": "Rør tit. Pastaen skal være mør og broccolien varm hele vejen igennem. Bliver det for tørt, så lidt mere vand."}},
     {"@type": "HowToStep", "text": "Rør fløde og det meste af osten i.", "tumbi": {"verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["flode", "ost"], "note": "Skru ned. 2,5 dl madlavningsfløde. Rør i 1 min, til sovsen er cremet. Den voksne skærer et stykke kylling over: det skal være hvidt hele vejen igennem."}},
     {"@type": "HowToStep", "text": "Smag til med salt og peber.", "tumbi": {"verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt", "peber"], "note": "Den voksne giver barnet en lille skefuld, der har fået lov at køle af."}},
-    {"@type": "HowToStep", "text": "Drys resten af osten over.", "tumbi": {"verbum": "drysse", "ikoner": ["ost"], "note": "På tallerkenerne."}}
+    {"@type": "HowToStep", "text": "Drys resten af osten over.", "tumbi": {"verbum": "drysse", "ikoner": ["ost"], "note": "På tallerkenerne.", "billede": "i-gryde"}}
   ],
   "tumbi": {
     "id": "cremet-kyllingepasta-med-broccoli",

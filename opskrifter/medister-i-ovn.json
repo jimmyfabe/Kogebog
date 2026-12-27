@@ -29,7 +29,7 @@
     { "@type": "HowToStep", "text": "Vend medisteren og grøntsagerne.", "tumbi": { "verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "note": "Med en tang og en grydeske." } },
     { "@type": "HowToStep", "text": "Bag det hele i ovnen i 20 minutter mere.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1200, "note": "200 °C varmluft." } },
     { "@type": "HowToStep", "text": "Tag bradepanden ud af ovnen.", "tumbi": { "verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme", "note": "Medisteren skal være stegt hele vejen igennem: kødsaften er klar, og den er ikke lyserød indeni." } },
-    { "@type": "HowToStep", "text": "Klip medisteren i stykker.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "note": "Med en køkkensaks. Den er varm, så den voksne klipper." } },
+    { "@type": "HowToStep", "text": "Klip medisteren i stykker.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "note": "Med en køkkensaks. Den er varm, så den voksne klipper.", "billede": "klip" } },
     { "@type": "HowToStep", "text": "Smag på en rosenkål.", "tumbi": { "verbum": "smage", "ikoner": ["kaal"], "note": "Pust først. Den er varm indeni." } }
   ],
   "tumbi": {

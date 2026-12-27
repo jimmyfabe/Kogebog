@@ -29,7 +29,7 @@
     { "@type": "HowToStep", "text": "Rør den kolde grød løs i en stor skål.", "tumbi": { "verbum": "roere", "ikoner": ["ris"], "note": "Den halve portion risengrød lige fra køleskabet. Rør, til klumperne er væk." } },
     { "@type": "HowToStep", "text": "Rør sukker, vaniljesukker og hakkede mandler i grøden.", "tumbi": { "verbum": "roere", "ikoner": ["sukker", "mandler"], "note": "1½ spsk sukker og 2 tsk vaniljesukker. Den hele mandel venter." } },
     { "@type": "HowToStep", "text": "Rør flødeskummet forsigtigt i grøden.", "tumbi": { "verbum": "roere", "ikoner": ["flode"], "note": "Lidt ad gangen, så risalamanden bliver luftig." } },
-    { "@type": "HowToStep", "text": "Gem den hele mandel i grøden.", "tumbi": { "verbum": "pynte", "ikoner": ["mandler"], "note": "Tryk den godt ned, så ingen kan se den." } },
+    { "@type": "HowToStep", "text": "Gem den hele mandel i grøden.", "tumbi": { "verbum": "pynte", "ikoner": ["mandler"], "note": "Tryk den godt ned, så ingen kan se den.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Varm kirsebærsaucen i en lille gryde.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["syltetoej"], "note": "Kun lun, ikke kogende. Den kan også spises kold, lige fra glasset." } },
     { "@type": "HowToStep", "text": "Hæld sauce over risalamanden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["syltetoej"], "note": "Den voksne hælder, for saucen er lun." } },
     { "@type": "HowToStep", "text": "Smag, og find mandlen!", "tumbi": { "verbum": "smage", "note": "Den, der finder den hele mandel, vinder mandelgaven, fx en marcipangris. Små søskende under ca. 3 år skal ikke have hele mandler." } }

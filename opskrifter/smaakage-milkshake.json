@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Kom isen i kanden med en stor ske.", "tumbi": { "verbum": "maale", "ikoner": ["is"], "note": "½ l, det er ca. 8 kugler.", "billede": "i-kande" } },
     { "@type": "HowToStep", "text": "Blend, til der kun er små stykker.", "tumbi": { "verbum": "blende", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["is", "smaakager"], "note": "Den voksne sætter kanden på, lægger låget på og blender i ca. 30 sekunder. Stop, mens der stadig er små stykker kiks, og før låget tages af. Noget varmt kommer aldrig i blenderen." } },
     { "@type": "HowToStep", "text": "Hæld milkshaken i glassene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "note": "Den voksne hælder: kanden er tung, og knivene sidder i bunden." } },
-    { "@type": "HowToStep", "text": "Drys kikskrummerne på toppen.", "tumbi": { "verbum": "drysse", "ikoner": ["smaakager"], "note": "Krummerne fra den første skål, fordelt på 4 glas." } },
+    { "@type": "HowToStep", "text": "Drys kikskrummerne på toppen.", "tumbi": { "verbum": "drysse", "ikoner": ["smaakager"], "note": "Krummerne fra den første skål, fordelt på 4 glas.", "billede": "i-glas" } },
     { "@type": "HowToStep", "text": "Smag småkage-milkshaken!", "tumbi": { "verbum": "smage", "note": "Drik den med det samme, og spis de sidste stykker med en ske." } }
   ],
   "tumbi": {

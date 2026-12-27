@@ -1,6 +1,6 @@
 // test-brug.js — «Mere forklaring» på trinnene (v21, docs/v21-plan-26-12-2026.md): felterne brug, goer, sker og billede.
 //   1. Læsningen (js/model.js): gyldige felter kommer med, ugyldige springes over, og trinnet vises altid
-//   2. Trinnets billeder (js/katalog.js): alle 21 har alt-tekst og en tegning
+//   2. Trinnets billeder (js/katalog.js): alle har alt-tekst og en tegning
 //   3. Mængderne på symbolerne (brugLinje i js/skaler.js), også skaleret, i dele og på engelsk
 //   4. Retten med mere grønt (js/groent.js): brug peger på de rigtige linjer efter fletningen
 //   5. Sætningerne til barnet (R.sker) og deres lydfiler
@@ -64,9 +64,11 @@ test('ugyldige værdier springes over og vælter aldrig et trin', () => {
 
 // ---------- 2. Billederne ----------
 
-test('trinnets billeder: de 21 fra planen, alle med dansk alt-tekst, og kun de sammensatte er kar', () => {
-  const kar = ['i-skaal', 'i-gryde', 'i-pande', 'i-kande', 'i-glas', 'i-form', 'paa-plade', 'paa-tallerken', 'drys-over', 'maal-vaegt', 'maal-dl', 'maal-ske'];
-  const faerdige = ['aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser', 'koele-af', 'haeve', 'taend-ovn', 'hvile'];
+test('trinnets billeder: de 21 fra planen og de 14 fra 27-12, alle med dansk alt-tekst, og kun de sammensatte er kar', () => {
+  const kar = ['i-skaal', 'i-gryde', 'i-pande', 'i-kande', 'i-glas', 'i-form', 'paa-plade', 'paa-tallerken', 'drys-over', 'maal-vaegt', 'maal-dl', 'maal-ske',
+    'oven-paa', 'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'i-kop'];
+  const faerdige = ['aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser', 'koele-af', 'haeve', 'taend-ovn', 'hvile',
+    'haand', 'sovs-i-form', 'forme-i-plade', 'boef-paa-bolle', 'klip', 'dyp-i-dip'];
   assert.deepEqual(Object.keys(TRINBILLEDER).sort(), [...kar, ...faerdige].sort());
   for (const [id, b] of Object.entries(TRINBILLEDER)) {
     assert.ok(b.alt.trim().length > 5, id + ' har ingen alt-tekst');
@@ -247,6 +249,7 @@ const REGLER = [
   ['et arvet navn som billede', [{ billede: 'toString' }], 'ukendt billede'],
   ['et kar uden noget at komme i', [{ billede: 'i-skaal' }], 'skal have «brug» (eller «ikoner»)'],
   ['et kar med ikoner', [{ billede: 'i-skaal', ikoner: ['mel'] }], null],
+  ['pynte uden noget at lægge på', [{ billede: 'i-skaal', verbum: 'pynte' }], 'skal have «brug» (eller «ikoner»)'],
   ['et færdigt billede behøver ingen ingredienser', [{ billede: 'i-koeleskab' }], null],
 ];
 for (const [navn, trin, forventet, portioner] of REGLER) {

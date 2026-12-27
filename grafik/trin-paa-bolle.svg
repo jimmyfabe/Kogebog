@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="paa-bolle" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="bun-bottom">
+    <path d="M30 196 C30 178 74 166 128 166 C182 166 226 178 226 196 C226 226 186 240 128 240 C70 240 30 226 30 196 Z" fill="#CFA976"/>
+    <ellipse cx="128" cy="194" rx="97" ry="25" fill="#F6E7C8"/>
+    <path d="M70 192 Q76 188 82 192 M164 184 Q170 180 176 184 M156 206 Q162 202 168 206" fill="none" stroke="#DCC59B" stroke-width="4"/>
+  </g>
+  <g id="down-into-arrow">
+    <path d="M121 112 L135 112 L135 163 L147 163 L128 186 L109 163 L121 163 Z" fill="#3E8FB0"/>
+  </g>
+</g>
+</svg>

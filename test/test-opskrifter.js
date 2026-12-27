@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  VERBER, VOKSEN_KRAV, KUN_VARME_HJAELP, VOKSEN_HJAELP, INGREDIENSER, KOED_BILLEDER, RAA_IKONER, DYR, GRUPPER, MAKS_ORD,
+  VERBER, VOKSEN_KRAV, KUN_VARME_HJAELP, VOKSEN_HJAELP, INGREDIENSER, KOED_BILLEDER, VARE_BILLEDER, RAA_IKONER, DYR, GRUPPER, MAKS_ORD,
   VARER, AFDELINGER, ENHEDER, grafikVerbum, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG,
 } from '../js/katalog.js';
 import { isoTilMinutter, antalOrd } from '../js/tekst.js';
@@ -331,7 +331,7 @@ export function valider(rod = ROD) {
 
   // Grafikken: ét billede pr. verbum, pr. ingrediens-ikon, pr. dyr og fejringen
   for (const v of Object.keys(VERBER)) if (!findes(grafikVerbum(v))) fejlI(grafikVerbum(v), 'billedet mangler (verbum «' + v + '»)');
-  for (const i of [...Object.keys(INGREDIENSER), ...Object.keys(KOED_BILLEDER)]) if (!findes(grafikIngrediens(i))) fejlI(grafikIngrediens(i), 'billedet mangler (ingrediens «' + i + '»)');
+  for (const i of [...Object.keys(INGREDIENSER), ...Object.keys(KOED_BILLEDER), ...Object.keys(VARE_BILLEDER)]) if (!findes(grafikIngrediens(i))) fejlI(grafikIngrediens(i), 'billedet mangler (ingrediens «' + i + '»)');
   for (const d of Object.keys(DYR)) if (!findes(grafikDyr(d))) fejlI(grafikDyr(d), 'billedet mangler (dyret «' + d + '»)');
   if (!findes(GRAFIK_FAERDIG)) fejlI(GRAFIK_FAERDIG, 'billedet mangler (fejringen)');
 

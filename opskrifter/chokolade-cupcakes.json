@@ -27,7 +27,7 @@
   "tool": ["muffinplade", "dl-mål", "stor skål", "elpisker eller grydeske", "kop", "teske", "spiseske", "to skeer", "lille skål", "tandstik", "grydelapper", "rist"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Tag smørret ud af køleskabet i god tid, så det er blødt. Tænd ovnen på 180 °C (alm. ovn). Kagerne indeholder gluten, æg og mælk. Tjek allergener på pakken med chokoladeknapper." } },
-    { "@type": "HowToStep", "text": "Sæt 12 forme i muffinpladen.", "tumbi": { "verbum": "pynte", "ikoner": ["muffinforme"], "note": "Én form i hvert hul." } },
+    { "@type": "HowToStep", "text": "Sæt 12 forme i muffinpladen.", "tumbi": { "verbum": "pynte", "ikoner": ["muffinforme"], "note": "Én form i hvert hul.", "billede": "forme-i-plade" } },
     { "@type": "HowToStep", "text": "Mål smør og sukker i en stor skål.", "tumbi": { "verbum": "maale", "ikoner": ["smoer", "sukker"], "note": "125 g smør, det er en halv pakke, og 1,5 dl sukker.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Pisk smør og sukker luftigt i 2 minutter.", "tumbi": { "verbum": "piske", "timer_sek": 120, "ikoner": ["smoer", "sukker"], "note": "Med elpisker eller en grydeske, til det er lyst og blødt. Med en elpisker hjælper den voksne lidt." } },
     { "@type": "HowToStep", "text": "Pisk æggene i, ét ad gangen.", "tumbi": { "verbum": "piske", "ikoner": ["aeg"], "note": "Slå æggene ud i en kop først, så der ikke kommer skal i dejen. Med en elpisker hjælper den voksne lidt." } },

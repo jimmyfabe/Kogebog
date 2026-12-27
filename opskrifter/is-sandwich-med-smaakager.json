@@ -17,7 +17,7 @@
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Retten indeholder mælk og hvede. Småkagerne kan have spor af nødder: læs på pakken." } },
     { "@type": "HowToStep", "text": "Lad isen stå på bordet i 10 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 600, "note": "Så er den til at øse. Imens: læg bagepapir på et fad eller en bakke, der kan stå i fryseren." } },
-    { "@type": "HowToStep", "text": "Læg 8 småkager på bagepapiret.", "tumbi": { "verbum": "pynte", "ikoner": ["smaakager"], "note": "Med bunden opad." } },
+    { "@type": "HowToStep", "text": "Læg 8 småkager på bagepapiret.", "tumbi": { "verbum": "pynte", "ikoner": ["smaakager"], "note": "Med bunden opad.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Kom en kugle is på hver småkage.", "tumbi": { "verbum": "maale", "ikoner": ["is"], "note": "Med en isske eller en stor ske. Dyp skeen i varmt vand fra hanen, så glider isen lettere af." } },
     { "@type": "HowToStep", "text": "Læg en småkage ovenpå, og tryk let.", "tumbi": { "verbum": "pynte", "ikoner": ["smaakager"], "note": "Tryk, til isen når ud til kanten." } },
     { "@type": "HowToStep", "text": "Hæld krymmel på en lille tallerken.", "tumbi": { "verbum": "haelde", "ikoner": ["krymmel"], "billede": "paa-tallerken" } },

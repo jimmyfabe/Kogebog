@@ -32,8 +32,8 @@
     { "@type": "HowToStep", "text": "Rør kanel og sukker sammen i en kop.", "tumbi": { "verbum": "roere", "ikoner": ["krydderi", "sukker"], "note": "2 tsk kanel og 4 spsk sukker. Det er kanelsukker." } },
     { "@type": "HowToStep", "text": "Rør saltet i grøden.", "tumbi": { "verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt"], "note": "¼ tsk salt. Grøden er varm, så den voksne rører. Smag til." } },
     { "@type": "HowToStep", "text": "Øs grøden op i skåle.", "tumbi": { "verbum": "maale", "voksen": true, "voksen_hjaelp": "varme", "note": "Grøden er meget varm." } },
-    { "@type": "HowToStep", "text": "Drys kanelsukker på grøden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderi", "sukker"] } },
-    { "@type": "HowToStep", "text": "Læg en smørklat i midten.", "tumbi": { "verbum": "pynte", "ikoner": ["smoer"], "note": "50 g smør delt i 4 klatter. Den smelter i den varme grød." } },
+    { "@type": "HowToStep", "text": "Drys kanelsukker på grøden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderi", "sukker"], "billede": "i-skaal" } },
+    { "@type": "HowToStep", "text": "Læg en smørklat i midten.", "tumbi": { "verbum": "pynte", "ikoner": ["smoer"], "note": "50 g smør delt i 4 klatter. Den smelter i den varme grød.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Smag, og husk nissens skål!", "tumbi": { "verbum": "smage", "note": "Pust først. Grøden er varm." } }
   ],
   "tumbi": {

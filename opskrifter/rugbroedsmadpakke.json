@@ -25,7 +25,7 @@
     { "@type": "HowToStep", "text": "Skær agurken i stave.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["agurk"] } },
     { "@type": "HowToStep", "text": "Skær æblerne i både.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["aeble"], "note": "Den voksne skærer kernehuset væk. Læg bådene tæt sammen igen, så bliver de ikke så hurtigt brune." } },
     { "@type": "HowToStep", "text": "Smør rugbrødet tyndt med smør.", "tumbi": { "verbum": "smoere", "ikoner": ["broed", "smoer"] } },
-    { "@type": "HowToStep", "text": "Læg ost og skinke på rugbrødet.", "tumbi": { "verbum": "pynte", "ikoner": ["ost", "skinke"], "note": "Ost på to skiver og skinke på de to andre." } },
+    { "@type": "HowToStep", "text": "Læg ost og skinke på rugbrødet.", "tumbi": { "verbum": "pynte", "ikoner": ["ost", "skinke"], "note": "Ost på to skiver og skinke på de to andre.", "billede": "paa-rugbroed" } },
     { "@type": "HowToStep", "text": "Læg rugbrødet i det store rum.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["broed"], "note": "Med pålægget opad og ved siden af hinanden. Så bliver brødet ikke blødt." } },
     { "@type": "HowToStep", "text": "Fyld grønt og frugt i de små rum.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["gulerod", "agurk", "aeble", "rosiner"], "note": "2 spsk rosiner er den lille ekstra. Skift med årstiden: pære og mandarin om vinteren, halve cherrytomater og blåbær om sommeren." } },
     { "@type": "HowToStep", "text": "Sæt madkasserne i køleskabet.", "tumbi": { "verbum": "pakke-ind", "note": "Til de skal med. Læg et køleelement i tasken, så holder madpakken sig kold til frokost." } },

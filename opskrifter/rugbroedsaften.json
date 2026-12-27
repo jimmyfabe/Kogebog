@@ -30,7 +30,7 @@
     { "@type": "HowToStep", "text": "Hæld makrellen i en skål.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["makrel"], "note": "Den voksne åbner dåsen: kanten er skarp.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Pil skallen af æggene.", "tumbi": { "verbum": "pille", "note": "Når de er kølet af i det kolde vand. Bank dem let mod bordet først." } },
     { "@type": "HowToStep", "text": "Mos æggene med lidt salt.", "tumbi": { "verbum": "mose", "ikoner": ["salt"], "note": "Med en gaffel i en skål." } },
-    { "@type": "HowToStep", "text": "Sæt det hele på bordet.", "tumbi": { "verbum": "pynte", "ikoner": ["broed", "gulerod", "agurk", "peberfrugt"], "note": "Rugbrød, æg, makrel og grønt i hver sin skål." } },
+    { "@type": "HowToStep", "text": "Sæt det hele på bordet.", "tumbi": { "verbum": "pynte", "ikoner": ["broed", "gulerod", "agurk", "peberfrugt"], "note": "Rugbrød, æg, makrel og grønt i hver sin skål.", "billede": "paa-bordet" } },
     { "@type": "HowToStep", "text": "Smør din egen mad.", "tumbi": { "verbum": "smoere", "ikoner": ["broed"], "note": "Rugbrød med æg eller makrel, og grøntstave ved siden af." } }
   ],
   "tumbi": {

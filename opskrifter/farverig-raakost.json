@@ -25,7 +25,7 @@
     { "@type": "HowToStep", "text": "Pres citronen over æblet.", "tumbi": { "verbum": "klemme", "ikoner": ["citron", "aeble"], "note": "Så bliver æblet ikke brunt." } },
     { "@type": "HowToStep", "text": "Pil appelsinen, og del den i både.", "tumbi": { "verbum": "pille", "ikoner": ["appelsin"], "note": "Del bådene i to med fingrene, så de passer til en gaffel." } },
     { "@type": "HowToStep", "text": "Bland det hele i en skål.", "tumbi": { "verbum": "roere", "ikoner": ["gulerod", "aeble", "appelsin"] } },
-    { "@type": "HowToStep", "text": "Drys rosiner og kerner over.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner", "kerner"], "note": "2 spsk af hver. Græskarkernerne er sprøde i stedet for nødder. Laves råkosten aftenen før, så gem kernerne til om morgenen." } },
+    { "@type": "HowToStep", "text": "Drys rosiner og kerner over.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner", "kerner"], "note": "2 spsk af hver. Græskarkernerne er sprøde i stedet for nødder. Laves råkosten aftenen før, så gem kernerne til om morgenen.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Fyld råkosten i små bøtter med låg.", "tumbi": { "verbum": "haelde", "ikoner": ["gulerod"], "note": "Den holder 1 dag i køleskabet." } },
     { "@type": "HowToStep", "text": "Smag på råkosten.", "tumbi": { "verbum": "smage" } }
   ],

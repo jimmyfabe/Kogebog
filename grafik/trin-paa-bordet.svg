@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="paa-bordet" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="bord">
+    <path d="M52 218 L52 250 L72 250 L72 218 Z M184 218 L184 250 L204 250 L204 218 Z" fill="#9A6A44"/>
+    <path d="M52 150 L204 150 L244 206 L12 206 Z" fill="#C98A4B"/>
+    <path d="M12 206 L244 206 L244 220 Q244 226 238 226 L18 226 Q12 226 12 220 Z" fill="#9A6A44"/>
+    <path d="M90 150 L70 206 M166 150 L186 206 M106 172 Q114 168 122 172 M138 192 Q146 188 154 192" fill="none" stroke="#9A6A44" stroke-width="4"/>
+  </g>
+  <g id="down-into-arrow">
+    <path d="M121 112 L135 112 L135 165 L147 165 L128 188 L109 165 L121 165 Z" fill="#3E8FB0"/>
+  </g>
+</g>
+</svg>

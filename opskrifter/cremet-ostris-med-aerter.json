@@ -32,7 +32,7 @@
     {"@type": "HowToStep", "text": "Kog risene færdige i 3 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180, "note": "Med resten af bouillonen. Rør tit. Risene skal være møre med lidt bid, og det hele cremet og løst. Er de ikke møre, så et par minutter mere med lidt varmt vand."}},
     {"@type": "HowToStep", "text": "Rør det meste af osten i.", "tumbi": {"verbum": "roere", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ost"], "note": "Sluk for varmen først. Gem en håndfuld ost til at drysse over. Er risene for tykke, så rør lidt varmt vand i."}},
     {"@type": "HowToStep", "text": "Smag til med peber.", "tumbi": {"verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["peber"], "note": "Den voksne giver barnet en lille skefuld, der har fået lov at køle af."}},
-    {"@type": "HowToStep", "text": "Drys resten af osten over.", "tumbi": {"verbum": "drysse", "ikoner": ["ost"], "note": "På tallerkenerne."}}
+    {"@type": "HowToStep", "text": "Drys resten af osten over.", "tumbi": {"verbum": "drysse", "ikoner": ["ost"], "note": "På tallerkenerne.", "billede": "i-gryde"}}
   ],
   "tumbi": {
     "id": "cremet-ostris-med-aerter",

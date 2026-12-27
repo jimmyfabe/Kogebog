@@ -27,7 +27,7 @@
     { "@type": "HowToStep", "text": "Hæld vand og yoghurt over gæren, og rør.", "tumbi": { "verbum": "roere", "ikoner": ["vand", "yoghurt", "gaer"], "note": "1 dl yoghurt. Rør, til gæren er helt opløst." } },
     { "@type": "HowToStep", "text": "Hæld olie, salt og grahamsmel i.", "tumbi": { "verbum": "haelde", "ikoner": ["olie", "salt", "mel"], "note": "2 spsk olie, 1 tsk salt og 150 g grahamsmel.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Rør hvedemelet i lidt ad gangen.", "tumbi": { "verbum": "roere", "ikoner": ["mel"], "note": "Ca. 400 g. Stop, når dejen slipper skålen. Den må gerne klistre lidt." } },
-    { "@type": "HowToStep", "text": "Drys det meste af kernerne på dejen.", "tumbi": { "verbum": "drysse", "ikoner": ["kerner"], "note": "Gem 2 spsk til toppen. Kernerne giver det sprøde, som nødder ellers ville give." } },
+    { "@type": "HowToStep", "text": "Drys det meste af kernerne på dejen.", "tumbi": { "verbum": "drysse", "ikoner": ["kerner"], "note": "Gem 2 spsk til toppen. Kernerne giver det sprøde, som nødder ellers ville give.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Ælt dejen i 5 minutter.", "tumbi": { "verbum": "aelte", "timer_sek": 300, "note": "På bordet med lidt mel. Tryk, fold og drej, til kernerne sidder overalt i dejen." } },
     { "@type": "HowToStep", "text": "Lad dejen hæve i 45 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 2700, "note": "I skålen med et viskestykke over et lunt sted. Den skal blive cirka dobbelt så stor." } },
     { "@type": "HowToStep", "text": "Del dejen i 12 boller.", "tumbi": { "verbum": "rulle", "note": "Rul dem runde, og læg dem på en bageplade med bagepapir. Tryk dem lidt flade: så er de lette at fylde." } },

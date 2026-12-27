@@ -35,7 +35,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt æg på fingrene." } },
     { "@type": "HowToStep", "text": "Steg spejlæggene i olie.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 360, "ikoner": ["olie"], "note": "1 spsk olie på den tørrede pande ved middel varme. Den voksne hælder æggene fra kopperne. Låg på, så blommen også stivner fra oven. Til børnene skal blommen være helt fast." } },
     { "@type": "HowToStep", "text": "Læg ris, kød, spinat og gulerod i skålene.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ris", "spinat", "gulerod"], "note": "Hver ting i sin egen bunke, så alle kan vælge. Gryderne er varme: den voksne tager op.", "billede": "i-skaal" } },
-    { "@type": "HowToStep", "text": "Læg et spejlæg på toppen.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "note": "Med paletkniven fra den varme pande. Rør det hele sammen, når I spiser." } }
+    { "@type": "HowToStep", "text": "Læg et spejlæg på toppen.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "note": "Med paletkniven fra den varme pande. Rør det hele sammen, når I spiser.", "billede": "i-skaal" } }
   ],
   "tumbi": {
     "id": "mild-bibimbap-risskaal",

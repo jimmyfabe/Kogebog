@@ -41,8 +41,8 @@
     { "@type": "HowToStep", "text": "Lad suppen køle af i 5 minutter.", "tumbi": { "verbum": "vente", "timer_sek": 300, "note": "Den voksne slukker for varmen og tager låget af." } },
     { "@type": "HowToStep", "text": "Mos suppen med moseren.", "tumbi": { "verbum": "mose", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["gulerod", "kartoffel"], "note": "Mos langsomt, så det ikke sprøjter. Suppen er stadig varm, så den voksne holder gryden. Vil I have den helt glat, så blender den voksne med en stavblender." } },
     { "@type": "HowToStep", "text": "Smag suppen til med salt.", "tumbi": { "verbum": "smage", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["salt"], "note": "Pust først. En knivspids salt, og smag igen." } },
-    { "@type": "HowToStep", "text": "Drys croutoner over suppen.", "tumbi": { "verbum": "drysse", "ikoner": ["broed"], "note": "Når suppen er øst op i tallerkenerne." } },
-    { "@type": "HowToStep", "text": "Kom en klat yoghurt på.", "tumbi": { "verbum": "pynte", "ikoner": ["yoghurt"], "note": "En spiseske på hver tallerken. Resten af rugbrødet spises ved siden af." } }
+    { "@type": "HowToStep", "text": "Drys croutoner over suppen.", "tumbi": { "verbum": "drysse", "ikoner": ["broed"], "note": "Når suppen er øst op i tallerkenerne.", "billede": "i-skaal" } },
+    { "@type": "HowToStep", "text": "Kom en klat yoghurt på.", "tumbi": { "verbum": "pynte", "ikoner": ["yoghurt"], "note": "En spiseske på hver tallerken. Resten af rugbrødet spises ved siden af.", "billede": "i-skaal" } }
   ],
   "tumbi": {
     "id": "gulerodssuppe-med-linser",

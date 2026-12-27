@@ -24,7 +24,7 @@
   "tool": ["muffinplade", "12 papirforme", "køkkenvægt", "stor skål", "elpisker eller grydeske", "teske", "spiseske", "målebæger", "to skeer", "lille skål", "grydelapper", "rist"],
   "recipeInstructions": [
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Tag smørret ud af køleskabet i god tid, så det er blødt. Tænd ovnen på 200 °C (alm. ovn). Muffinsene indeholder gluten, æg og mælk." } },
-    { "@type": "HowToStep", "text": "Sæt 12 papirforme i en muffinplade.", "tumbi": { "verbum": "pynte", "note": "Én papirform i hvert hul." } },
+    { "@type": "HowToStep", "text": "Sæt 12 papirforme i en muffinplade.", "tumbi": { "verbum": "pynte", "note": "Én papirform i hvert hul.", "billede": "forme-i-plade" } },
     { "@type": "HowToStep", "text": "Mål smør og sukker i en stor skål.", "tumbi": { "verbum": "maale", "ikoner": ["smoer", "sukker"], "note": "150 g af hver.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Pisk smør og sukker luftigt i 2 minutter.", "tumbi": { "verbum": "piske", "timer_sek": 120, "ikoner": ["smoer", "sukker"], "note": "Med elpisker eller en grydeske, til det er lyst og blødt." } },
     { "@type": "HowToStep", "text": "Pisk æggene i, ét ad gangen.", "tumbi": { "verbum": "piske", "ikoner": ["aeg"], "note": "Slå æggene ud i en kop først, så der ikke kommer skal i dejen." } },

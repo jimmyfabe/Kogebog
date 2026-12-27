@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Rør yoghurt og hvidløgspulver sammen.", "tumbi": { "verbum": "roere", "ikoner": ["yoghurt", "hvidloeg"], "note": "I en lille skål. Det er dip til maden. Stil den i køleskabet." } },
     { "@type": "HowToStep", "text": "Læg kyllingelårene oven på grøntsagerne.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Med skindet opad.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde." } },
-    { "@type": "HowToStep", "text": "Drys paprika og salt over det hele.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt", "salt"], "note": "Fra en lille skål, uden at røre kyllingen." } },
+    { "@type": "HowToStep", "text": "Drys paprika og salt over det hele.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt", "salt"], "note": "Fra en lille skål, uden at røre kyllingen.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Bag det hele i ovnen i 40 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 2400, "note": "210 °C varmluft. Kyllingen er færdig, når kødsaften er klar, og kødet slipper benet." } },
     { "@type": "HowToStep", "text": "Tag bradepanden ud af ovnen.", "tumbi": { "verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme", "note": "Den er meget varm, og fedtet kan sprøjte." } },
     { "@type": "HowToStep", "text": "Smag på en kartoffel.", "tumbi": { "verbum": "smage", "ikoner": ["kartoffel"], "note": "Pust først. Den er varm indeni." } }

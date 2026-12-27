@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Si krydderierne fra.", "tumbi": { "verbum": "si", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["krydderi"], "note": "Den voksne hælder saften gennem en lille si og tilbage i gryden. Eller fisk de 3 nelliker og kanelstangen op med en ske." } },
     { "@type": "HowToStep", "text": "Hæld solbærsaft og vand i gryden.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["baer", "vand"], "note": "2 dl solbærsaft og 4 dl vand. Gryden er varm, så den voksne hælder.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Varm gløggen godt igennem.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "note": "Den skal være varm, men ikke koge. Er den for sur, så smag til med lidt mere sukker." } },
-    { "@type": "HowToStep", "text": "Drys rosiner og mandler i kopperne.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner", "mandler"], "note": "60 g rosiner og de hakkede mandler fordelt i 6 kopper. Små søskende under ca. 3 år skal ikke have nødder og mandler." } },
+    { "@type": "HowToStep", "text": "Drys rosiner og mandler i kopperne.", "tumbi": { "verbum": "drysse", "ikoner": ["rosiner", "mandler"], "note": "60 g rosiner og de hakkede mandler fordelt i 6 kopper. Små søskende under ca. 3 år skal ikke have nødder og mandler.", "billede": "i-kop" } },
     { "@type": "HowToStep", "text": "Hæld gløggen i kopperne.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "note": "Gløggen er varm. Kopper med hank er nemmest at holde." } },
     { "@type": "HowToStep", "text": "Smag, og pust først!", "tumbi": { "verbum": "smage", "note": "Rosinerne og mandlerne spises med en teske til sidst." } }
   ],

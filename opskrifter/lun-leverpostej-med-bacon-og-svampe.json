@@ -31,7 +31,7 @@
     { "@type": "HowToStep", "text": "Hæld vandet fra svampene.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["champignon"], "note": "Den voksne åbner dåsen: kanten er skarp. Hæld svampene i en si over vasken." } },
     { "@type": "HowToStep", "text": "Steg svampene i smør i 5 minutter.", "tumbi": { "verbum": "stege", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 300, "ikoner": ["champignon", "smoer"], "note": "1 spsk smør på en pande ved middel varme. Rør af og til." } },
     { "@type": "HowToStep", "text": "Læg bacon og svampe oven på postejerne.", "tumbi": { "verbum": "pynte", "voksen": true, "voksen_hjaelp": "varme", "note": "Postejerne er varme: den voksne lægger på, og barnet viser, hvor det skal ligge." } },
-    { "@type": "HowToStep", "text": "Sæt rødbeder og rugbrød på bordet.", "tumbi": { "verbum": "pynte", "ikoner": ["roedbede", "broed"] } },
+    { "@type": "HowToStep", "text": "Sæt rødbeder og rugbrød på bordet.", "tumbi": { "verbum": "pynte", "ikoner": ["roedbede", "broed"], "billede": "paa-bordet" } },
     { "@type": "HowToStep", "text": "Smag på postejen.", "tumbi": { "verbum": "smage", "note": "Pust først. Den er meget varm indeni." } }
   ],
   "tumbi": {
