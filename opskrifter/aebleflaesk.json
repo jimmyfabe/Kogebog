@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Læg æblebådene i den ene side af bradepanden.", "tumbi": { "verbum": "pynte", "ikoner": ["aeble"] } },
     { "@type": "HowToStep", "text": "Drys sukker og timian over æblerne.", "tumbi": { "verbum": "drysse", "ikoner": ["sukker", "krydderurt"] } },
     { "@type": "HowToStep", "text": "Klem citronsaften ud over æblerne.", "tumbi": { "verbum": "haelde", "ikoner": ["citron"], "note": "Den halve citron. Klem den med hænderne, eller brug en citronpresser." } },
-    { "@type": "HowToStep", "text": "Læg flæskeskiverne i den anden side.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Ved siden af hinanden, ikke oven på hinanden. Så bliver de sprøde." } },
+    { "@type": "HowToStep", "text": "Læg flæskeskiverne i den anden side.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Ved siden af hinanden, ikke oven på hinanden. Så bliver de sprøde.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været råt svinekød på fingrene." } },
     { "@type": "HowToStep", "text": "Bag flæsk og æbler i 25 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1500, "note": "200 °C. Kig efter 20 minutter: flæsket skal være gyldent og sprødt, og æblerne bløde. Ellers et par minutter mere." } },
     { "@type": "HowToStep", "text": "Tag bradepanden ud af ovnen.", "tumbi": { "verbum": "tage-ud-form", "voksen": true, "voksen_hjaelp": "varme", "note": "Fedtet er meget varmt og kan sprøjte." } },

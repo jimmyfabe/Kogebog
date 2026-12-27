@@ -28,7 +28,7 @@
     { "@type": "HowToStep", "text": "Hæld ris og vand i en gryde.", "tumbi": { "verbum": "haelde", "ikoner": ["ris", "vand"], "note": "Dobbelt så meget vand som ris: 6 dl. Gryden er kold, så barnet kan selv.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Smuldr bouillonterningen ned i gryden.", "tumbi": { "verbum": "smuldre", "ikoner": ["bouillon"] } },
     { "@type": "HowToStep", "text": "Drys paprika i gryden.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "billede": "i-gryde" } },
-    { "@type": "HowToStep", "text": "Læg kyllingen oven på risene.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Hele fileter. Gryden er kold. Timeren startes efter håndvasken." } },
+    { "@type": "HowToStep", "text": "Læg kyllingen oven på risene.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Hele fileter. Gryden er kold. Timeren startes efter håndvasken.", "billede": "i-gryde" } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde." } },
     { "@type": "HowToStep", "text": "Kog risene under låg i 20 minutter.", "tumbi": { "verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1200, "note": "Høj varme, til det koger. Start så timeren, og skru ned på helt lav varme. Løft ikke låget." } },
     { "@type": "HowToStep", "text": "Træk kyllingen fra hinanden med to gafler.", "tumbi": { "verbum": "smuldre", "voksen": true, "voksen_hjaelp": "varme", "note": "Den voksne tager kyllingen op på en tallerken: den skal være hvid hele vejen igennem. Er noget lyserødt indeni, så 5 min mere i gryden med låg på. Barnet holder med den ene gaffel og trækker med den anden." } },

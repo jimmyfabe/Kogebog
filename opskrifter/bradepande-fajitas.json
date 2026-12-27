@@ -24,7 +24,7 @@
     { "@type": "HowToStep", "text": "Vask hænderne.", "tumbi": { "verbum": "vaske-haender" } },
     { "@type": "HowToStep", "text": "Hæld majsen i en si.", "tumbi": { "verbum": "si-daase", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["majs"], "note": "Den voksne åbner dåsen: kanten er skarp. Lad vandet løbe fra." } },
     { "@type": "HowToStep", "text": "Hæld grøntsagerne i en bradepande.", "tumbi": { "verbum": "haelde", "ikoner": ["aerter", "olie"], "note": "Tænd ovnen på 220 °C varmluft først. Direkte fra frost. Dryp 2 spsk olie over.", "billede": "i-form" } },
-    { "@type": "HowToStep", "text": "Læg kyllingen oven på grøntsagerne.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Hele fileter." } },
+    { "@type": "HowToStep", "text": "Læg kyllingen oven på grøntsagerne.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Hele fileter.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: rå kylling kan give maveonde." } },
     { "@type": "HowToStep", "text": "Drys krydderiet over det hele.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "note": "Fra en lille skål, uden at røre kyllingen." } },
     { "@type": "HowToStep", "text": "Bag det hele i ovnen i 25 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1500, "note": "220 °C varmluft." } },

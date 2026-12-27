@@ -20,7 +20,7 @@
     { "@type": "HowToStep", "text": "Hæld pølserne i en skål.", "tumbi": { "verbum": "haelde", "ikoner": ["poelse"], "note": "Er der lage i pakken, så hæld den fra. Pølserne er færdige og skal kun varmes.", "billede": "i-skaal" } },
     { "@type": "HowToStep", "text": "Skær baconskiverne over på midten.", "tumbi": { "verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["koed"], "note": "Eller klip dem over med en køkkensaks." } },
     { "@type": "HowToStep", "text": "Rul en baconstrimmel om hver pølse.", "tumbi": { "verbum": "pakke-ind", "ikoner": ["koed"], "note": "Stramt, men ikke for stramt. Barnet ruller selv." } },
-    { "@type": "HowToStep", "text": "Læg grisene på bagepapiret med samlingen nedad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Så folder baconen sig ikke ud i ovnen." } },
+    { "@type": "HowToStep", "text": "Læg grisene på bagepapiret med samlingen nedad.", "tumbi": { "verbum": "pynte", "ikoner": ["koed"], "note": "Så folder baconen sig ikke ud i ovnen.", "billede": "paa-plade" } },
     { "@type": "HowToStep", "text": "Vask hænderne godt.", "tumbi": { "verbum": "vaske-haender", "note": "Med sæbe: der har været rå bacon på fingrene. Vask også skærebrættet." } },
     { "@type": "HowToStep", "text": "Bag grisene i ovnen i 20 minutter.", "tumbi": { "verbum": "bage", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 1200, "note": "200 °C, til baconen er sprød. I airfryer: ca. 180 °C i 10-12 minutter, i flere hold, og hold øje med dem." } },
     { "@type": "HowToStep", "text": "Tag pladen ud af ovnen.", "tumbi": { "verbum": "tage-ud", "voksen": true, "voksen_hjaelp": "varme" } },
