@@ -13,7 +13,7 @@ import { kod } from '../js/plankode.js';
 import { planMandag, idag } from '../js/tid.js';
 import { soeg, soegeTekst } from '../js/soeg.js';
 import { FAVORITTER, gruppeRute, forsideGrupper, gruppeAf, gruppeRetter, tilbageFraRet, rulleplads, blandet, ugeBaandData } from '../js/grupper.js';
-import { lavModel, erLynhurtig, harTid } from '../js/model.js';
+import { lavModel, erLynhurtig, harTid, voksenFarer } from '../js/model.js';
 import { utenBloede, kortNavn, tilTale } from '../js/tekst.js';
 import { UDGAVE } from '../js/version.js';
 import { GROENT_TEKST } from '../js/groent.js';
@@ -3358,7 +3358,29 @@ test('v21: ens billeder lægges én gang i karret, og kun de symboler får navne
   await paaTrin('honninghjerter', 8);
   assert.equal(rod.querySelector('.kar-ting').dataset.antal, '2', 'kanel, ingefær og nelliker er samme billede');
   assert.deepEqual(symboler().map((s) => s.querySelector('.symbol-navn')?.textContent.replace(/[\u00ad]/g, '').replace(/\u00a0/g, ' ') ?? null),
-    ['kanel', 'stødt ingefær', 'stødte nelliker', null]);
+    ['kanel', 'stødt ingefær', 'stødte nelliker', 'hjortetakssalt']);
+  // Uden dubletter og med mængde på dem alle står der ingen navne
+  await paaTrin('koedsovs', 7);
+  assert.ok(symboler().every((s) => !s.querySelector('.symbol-navn')));
+});
+
+test('den voksne rører potasken: trinnet har trekant, ramme og hold som andre voksen-trin, men hverken kniv eller flamme', async () => {
+  await paaTrin('honninghjerter', 4);
+  const tr = rod.querySelector('.voksen-trekant');
+  assert.equal(tr?.getAttribute('aria-label'), 'En voksen gør det her.');
+  assert.ok(rod.querySelector('.scene').classList.contains('voksen'));
+  assert.ok(rod.querySelector('.handlinger .voksen-hold'), '«Næste» holdes inde');
+  const former = (e) => e.querySelectorAll('.trekant-ikon path').map((p) => p.getAttribute('d')).join();
+  const potaske = former(tr);
+  await paaTrin('honninghjerter', 2);
+  const varme = former(rod.querySelector('.voksen-trekant'));
+  assert.equal(rod.querySelector('.voksen-trekant').getAttribute('aria-label'), 'En voksen hjælper: varme.');
+  await paaTrin('kylling-i-karry', 5);
+  const kniv = former(rod.querySelector('.voksen-trekant'));
+  assert.ok(potaske && varme && kniv && new Set([potaske, varme, kniv]).size === 3, 'tre forskellige ikoner');
+  // Når retten åbnes, siges det samme som før: «Der er varme ting.» (lydfilen findes), og potasken er ikke en fare mere
+  assert.deepEqual(voksenFarer(lavModel(JSONER.get('honninghjerter'))), ['varme']);
+  assert.deepEqual(voksenFarer({ trin: [{ voksen: true, voksenSlags: 'andet' }] }), []);
 });
 
 test('v21: et symbol uden mængde får navnet på, så det ikke er et billede alene', async () => {

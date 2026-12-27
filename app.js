@@ -18,7 +18,7 @@ import { holdKnap } from './js/hold.js';
 import { trekant, voksenNaeste } from './js/voksen.js';
 import { voksenFarer, erLynhurtig, harTid, LYN_MIN } from './js/model.js';
 import { valgt, GROENT_TEKST } from './js/groent.js';
-import { INGREDIENSER, GRUPPER, DYR, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
+import { INGREDIENSER, GRUPPER, DYR, voksenSlags, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
 import { formaterTid, varighed, varighedTale, idag, dagNavn } from './js/tid.js';
 import { minutterTekst, utenBloede, medBloede, kortNavn } from './js/tekst.js';
 import { holdSammen } from './js/indkoeb.js';
@@ -863,7 +863,7 @@ function trinSkaerm(m, nr) {
 
   // Voksen-trin: en gul advarselstrekant med kniven eller flammen, uden tekst (børnene kan ikke læse)
   const advarsel = t.voksen
-    ? trekant(t.voksenSlags, { klasse: 'voksen-trekant', label: t.voksenSlags === 'kniv' ? tx('En voksen hjælper: kniv.') : tx('En voksen hjælper: varme.') })
+    ? trekant(t.voksenSlags, { klasse: 'voksen-trekant', label: tx(voksenSlags(t.voksenSlags).label) })
     : null;
 
   // Med «brug» er symbolerne knapper med mængden, ellers trinnets ikoner som før

@@ -573,8 +573,11 @@ export function valider(rod = ROD) {
         if ('voksen_hjaelp' in st && !Object.hasOwn(VOKSEN_HJAELP, st.voksen_hjaelp)) f(hvor + ': «voksen_hjaelp» skal være ' + liste(Object.keys(VOKSEN_HJAELP).map((x) => '"' + x + '"')) + ', fandt ' + JSON.stringify(st.voksen_hjaelp));
         // «voksen: true» viser advarselstrekanten; «voksen_hjaelp» siger hvorfor (kniven eller flammen). De to følges ad.
         if ('voksen' in st && st.voksen !== true) f(hvor + ': «voksen» skal være true (udelad feltet, når barnet kan selv), fandt ' + JSON.stringify(st.voksen));
-        else if (st.voksen === true && !('voksen_hjaelp' in st)) f(hvor + ': "voksen": true kræver også «voksen_hjaelp» ("kniv" eller "varme")');
+        else if (st.voksen === true && !('voksen_hjaelp' in st)) f(hvor + ': "voksen": true kræver også «voksen_hjaelp» ("kniv", "varme" eller "andet")');
         if ('voksen_hjaelp' in st && st.voksen !== true) f(hvor + ': «voksen_hjaelp» kræver også "voksen": true');
+        // Siger teksten selv, at den voksne gør det, skal trinnet ligne de andre voksen-trin (UI-review 27-12: potasken i
+        // honninghjerter, der ætser, stod uden trekant og ramme, og barnet kunne trykke «Næste»)
+        if (/(?<!\p{L})voks(?:en|ne)(?!\p{L})/iu.test(s.text) && st.voksen !== true) f(hvor + ': teksten siger, at den voksne gør det, så trinnet skal have "voksen": true og «voksen_hjaelp» ("kniv", "varme" eller "andet"): «' + s.text + '»');
         const krav = Object.hasOwn(VOKSEN_KRAV, st.verbum) ? VOKSEN_KRAV[st.verbum] : undefined;
         if (krav && (st.voksen !== true || st.voksen_hjaelp !== krav)) f(hvor + ': verbet «' + st.verbum + '» skal have "voksen": true og "voksen_hjaelp": "' + krav + '"');
         // Piske, pensle, mose og drysse kan barnet selv; hjælper den voksne, er det for varmens skyld (varmt fedt, gryde, pande)

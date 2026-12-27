@@ -1,5 +1,6 @@
 // katalog.js — de faste id'er, som opskrifterne må bruge. Én kilde for appen og for test/test-opskrifter.js.
 // Billederne ligger i grafik/ med præcis disse navne (verbum-<id>, ing-<id>, dyr-<navn>, ret-<id>).
+import { dansk } from './sprog.js';
 
 // De 12 verber fra docs/gennemgang.md, 7 nye (18-10-2026), 6 nye (19-10-2026) og 2 til Halloween-retterne (20-10-2026):
 // «pynte» (læg en oliven, en negl eller en stilk på) og «sproejte» (klem ketchup ud af flasken). Navnet bruges som alt-tekst.
@@ -83,10 +84,16 @@ export const VOKSEN_KRAV = {
 export const KUN_VARME_HJAELP = ['piske', 'pensle', 'mose', 'drysse', 'pynte', 'sproejte', 'stikke-ud', 'forme', 'pille', 'ryste', 'klemme', 'dyppe',
   'dyppe-vand', 'drysse-skaal', 'plukke'];
 
+// Hvad den voksne hjælper med («voksen_hjaelp»): ikonet i trekanten, navnet til skærmlæseren og mærket i printet. «andet» er
+// et trin, den voksne gør, uden kniv og uden varme (potasken i honninghjerter ætser): et udråbstegn, for en kniv eller en
+// flamme ville sige noget forkert
 export const VOKSEN_HJAELP = {
-  kniv: 'Kniv',
-  varme: 'Varmt',
+  kniv: { ikon: 'kniv', label: dansk('En voksen hjælper: kniv.'), maerke: dansk('Voksen: kniv') },
+  varme: { ikon: 'flamme', label: dansk('En voksen hjælper: varme.'), maerke: dansk('Voksen: varme') },
+  andet: { ikon: 'udraab', label: dansk('En voksen gør det her.'), maerke: dansk('Voksen') },
 };
+// Alt andet end de tre (en opskrift, validatoren ikke har set) er varme, som voksenFarer i js/model.js
+export const voksenSlags = (slags) => (Object.hasOwn(VOKSEN_HJAELP, String(slags)) ? VOKSEN_HJAELP[slags] : VOKSEN_HJAELP.varme);
 
 // Ingrediens-ikonerne (grafik/ing-<id>.svg). Navnet bruges som alt-tekst.
 export const INGREDIENSER = {

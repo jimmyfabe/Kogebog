@@ -437,6 +437,29 @@ test('voksen og voksen_hjaelp følges ad', () => {
   forventFejl('opskrifter/boller.json', (d) => { delete d.recipeInstructions[12].tumbi.voksen; }, 'trin 13: «voksen_hjaelp» kræver også "voksen": true');
 });
 
+test('siger teksten, at den voksne gør det, skal trinnet være et voksen-trin', () => {
+  // Trin 2-7 i samme ret får hver sin tekst. Kun fejlen om den voksne tælles: teksterne passer ikke til trinnenes ikoner
+  const tekster = ['Den voksne hælder saften i.', 'Lad en voksen hælde.', 'Nu hælder den voksne.', 'Hæld saften i.', 'Lad dejen vokse.', 'Se kagen vokse sig stor.'];
+  const fund = (felter) => {
+    const m = kopi();
+    try {
+      const d = laes(m, 'opskrifter/pandekager.json');
+      tekster.forEach((text, i) => { const s = d.recipeInstructions[i + 1]; s.text = text; Object.assign(s.tumbi, felter); });
+      skriv(m, 'opskrifter/pandekager.json', d);
+      return valider(m).fejl.filter((x) => x.includes('den voksne gør det')).map((x) => /trin (\d+)/.exec(x)[1]);
+    } finally { ryd(m); }
+  };
+  assert.deepEqual(fund({}), ['2', '3', '4']);
+  assert.deepEqual(fund({ voksen: true, voksen_hjaelp: 'andet' }), []);
+});
+
+test('«andet» er kun til trin uden kniv og varme', () => {
+  forventFejl('opskrifter/honninghjerter.json', (d) => { d.recipeInstructions[1].tumbi.voksen_hjaelp = 'andet'; }, 'trin 2: verbet «smelte» skal have "voksen": true og "voksen_hjaelp": "varme"');
+  // Ordvagten: «ovnen» i teksten er varme, også når verbet ikke kræver det
+  forventFejl('opskrifter/pandekager.json', (d) => { Object.assign(d.recipeInstructions[2], { text: 'Tænd ovnen.' }); Object.assign(d.recipeInstructions[2].tumbi, { voksen: true, voksen_hjaelp: 'andet' }); },
+    'trin 3: teksten nævner «ovnen» (varme), så «voksen_hjaelp» skal være "varme", fandt "andet"');
+});
+
 test('id skal passe til filnavnet', () => {
   forventFejl('opskrifter/boller.json', (d) => { d.tumbi.id = 'boller2'; }, 'tumbi.id "boller2" passer ikke til filnavnet «boller»');
 });
@@ -993,7 +1016,7 @@ test('navne, som alle objekter arver (constructor, toString), er ikke gyldige id
   forventFejl('opskrifter/pandekager.json', (d) => { d.recipeInstructions[2].tumbi.ikoner = ['toString']; }, 'trin 3: ukendt ikon "toString"');
   forventFejl('opskrifter/pandekager.json', (d) => { d.recipeInstructions[2].tumbi.verbum = 'valueOf'; }, 'trin 3: ukendt verbum "valueOf"');
   forventFejl('opskrifter/pandekager.json', (d) => { Object.assign(d.recipeInstructions[2].tumbi, { voksen: true, voksen_hjaelp: 'toString' }); },
-    'trin 3: «voksen_hjaelp» skal være "kniv", "varme", fandt "toString"');
+    'trin 3: «voksen_hjaelp» skal være "kniv", "varme", "andet", fandt "toString"');
 });
 
 // Ugeplanen (docs/ugeplan-plan.md, afsnit 4). iUgeplan giver kødsovsen alle felterne (de samme, uanset om den rigtige

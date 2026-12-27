@@ -81,6 +81,7 @@ export const EN = Object.freeze({
   "Tiden er gået.": "Time is up.",
   "En voksen hjælper: kniv.": "A grown-up helps: knife.",
   "En voksen hjælper: varme.": "A grown-up helps: heat.",
+  "En voksen gør det her.": "A grown-up does this.",
   "Det skal bruges": "You will need",
   "Færdig": "Done",
   "Næste": "Next",

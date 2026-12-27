@@ -17,6 +17,8 @@ import { faktorFor, skaleretIngrediens, voksenNoter, portionerTekst } from './sk
 import { printUge } from './print-uge.js';
 import { printFlere } from './print-flere.js';
 import { valgt, GROENT_TEKST } from './groent.js';
+import { voksenSlags } from './katalog.js';
+import { trinBillede, medReserve } from './trinkort.js';
 import { UDGAVE } from './version.js';
 import { printUdgave, printN, tilbageAdresse } from './vis.js';
 
@@ -65,7 +67,7 @@ function retArk(m, nr = 0) {
     el('div', { class: 'trin-krop' },
       el('p', { class: 'trin-tekst' },
         el('span', { tekst: t.tekst }),
-        t.voksen ? el('span', { class: 'maerke' }, ikon(t.voksenSlags === 'kniv' ? 'kniv' : 'flamme'), el('span', { tekst: t.voksenSlags === 'kniv' ? tx('Voksen: kniv') : t.voksenSlags === 'varme' ? tx('Voksen: varme') : tx('Voksen') })) : null,
+        t.voksen ? el('span', { class: 'maerke' }, ikon(voksenSlags(t.voksenSlags).ikon), el('span', { tekst: tx(voksenSlags(t.voksenSlags).maerke) })) : null,
         t.timerSek ? el('span', { class: 'maerke' }, ikon('ur'), el('span', { tekst: varighedKort(t.timerSek) })) : null),
       t.note ? el('p', { class: 'note', tekst: t.note }) : null)));
 

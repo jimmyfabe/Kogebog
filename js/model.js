@@ -98,7 +98,7 @@ export function lavModel(json) {
       nr: i + 1,
       tekst: s.text,
       verbum: st.verbum,
-      // «voksen: true» = en voksen hjælper (advarselstrekanten); voksen_hjaelp siger hvorfor (kniv eller varme). Validatoren kræver begge.
+      // «voksen: true» = en voksen hjælper (advarselstrekanten); voksen_hjaelp siger hvorfor (kniv, varme eller andet). Validatoren kræver begge.
       voksen: st.voksen === true || Boolean(st.voksen_hjaelp),
       voksenSlags: st.voksen_hjaelp || null,
       timerSek: Number.isInteger(st.timer_sek) && st.timer_sek > 0 ? st.timer_sek : null,
@@ -151,10 +151,11 @@ export function erLynhurtig(m) {
 }
 
 // Hvad den voksne hjælper med i retten: ['kniv'], ['varme'] eller ['kniv', 'varme'] (altid i den rækkefølge), [] når
-// barnet kan lave hele retten selv. Et voksen-trin uden kniv tæller som varme, som flammen i printet og på skærmen.
+// barnet kan lave hele retten selv. Et voksen-trin uden kniv tæller som varme, som flammen i printet og på skærmen, men
+// «andet» (potasken i honninghjerter) er hverken varmt eller skarpt og siges ikke, når retten åbnes: trinnet viser det selv.
 // Bruges til trekanterne, når retten åbnes, og til replikken, der siges dér (js/replikker.js)
 export function voksenFarer(m) {
-  const trin = m.trin.filter((t) => t.voksen);
+  const trin = m.trin.filter((t) => t.voksen && t.voksenSlags !== 'andet');
   return ['kniv', 'varme'].filter((f) => trin.some((t) => (t.voksenSlags === 'kniv') === (f === 'kniv')));
 }
 

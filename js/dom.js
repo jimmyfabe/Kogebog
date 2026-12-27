@@ -136,6 +136,8 @@ const IKONER = {
   // En kokkekniv på skrå: bred klinge og et skaft for sig (den gamle smalle kniv lignede en blyant i trekanten, UI-review 21-10)
   kniv: ['M8.6 11.5L17.7 2.3C19.9 7.2 18.4 12.9 14.2 17.1z', 'M8.9 14L5.7 17.1C4 18.9 6.8 21.7 8.6 20L11.7 16.8z'],
   flamme: ['M12 21c-3.6 0-6.2-2.5-6.2-5.8 0-3.1 2-4.8 3.3-7.2.5 1.9 1.5 2.9 2.5 3.3.3-3 .8-5.8 2.7-7.8.6 3.4 3.9 6 3.9 10.8 0 3.9-2.6 6.7-6.2 6.7z'],
+  // Udråbstegnet i trekanten på et trin, den voksne gør, uden kniv og varme («andet» i VOKSEN_HJAELP)
+  udraab: ['M10.2 3.5h3.6l-.8 10.8h-2z', 'M12 18.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z'],
   print: ['M7 9V3.5h10V9', 'M6.5 17h-2A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-2', 'M7 13.5h10v7H7z'],
   stop: ['M7.5 7.5h9v9h-9z'],
   tjek: ['M5 12.5l4.5 4.5L19 7.5'],

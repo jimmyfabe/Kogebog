@@ -1,10 +1,11 @@
-// voksen.js — det, der viser, at en voksen skal hjælpe: en gul advarselstrekant med kniven eller flammen, og «Næste»,
-// som den voksne holder inde i 2 s. Intet her læser op. Før sagde hvert voksen-trin og hvert kort tryk på «Næste»
+// voksen.js — det, der viser, at en voksen skal hjælpe: en gul advarselstrekant med kniven, flammen eller et udråbstegn,
+// og «Næste», som den voksne holder inde i 2 s. Intet her læser op. Før sagde hvert voksen-trin og hvert kort tryk på «Næste»
 // «Hent en voksen», og det blev man træt af at høre på (Jimmy 21-10-2026). Nu siges det én gang, når retten åbnes
 // (R.voksenStart i js/replikker.js), og et kort tryk vipper trekanten (hold.js giver selv knappen en ring og et ryst).
 import { el, ikon, svgEl } from './dom.js';
 import { holdKnap } from './hold.js';
 import { tx } from './sprog.js';
+import { voksenSlags } from './katalog.js';
 
 const VIP_MS = 1500; // som ringen på hold-knappen (hold.js)
 
@@ -14,7 +15,7 @@ export function trekant(slags, { label, klasse = '' } = {}) {
   const form = svgEl('svg', { viewBox: '0 0 100 90', class: 'trekant-form', 'aria-hidden': 'true', focusable: 'false' });
   form.append(svgEl('path', { d: 'M50 8 93 82H7z' }));
   return el('span', { class: ('trekant ' + klasse).trim(), role: label ? 'img' : null, 'aria-label': label },
-    form, ikon(slags === 'kniv' ? 'kniv' : 'flamme', 'ikon trekant-ikon'));
+    form, ikon(voksenSlags(slags).ikon, 'ikon trekant-ikon'));
 }
 
 // Trekanten vipper kort (app.css: kun uden «mindre bevægelse»; ellers lyser den op). Et nyt tryk starter forfra
