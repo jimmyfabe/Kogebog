@@ -464,7 +464,7 @@ export const MALET = {
     'vente',
   ],
   trin: [
-    'haand', 'haeve', 'i-form', 'i-glas', 'i-gryde', 'i-kande', 'i-kop', 'i-pande', 'i-skaal', 'maal-dl',
+    'drys-over', 'haand', 'haeve', 'i-form', 'i-glas', 'i-gryde', 'i-kande', 'i-kop', 'i-pande', 'i-skaal', 'maal-dl', 'maal-vaegt', 'oven-paa',
   ],
 };
 const MALET_ENDELSE = '.webp';

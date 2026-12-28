@@ -93,9 +93,9 @@ const VERBER_TEGNET = [
   'pille', 'smelte', 'blende', 'ryste', 'klemme', 'dyppe', 'dyppe-vand', 'drysse-skaal', 'si-daase', 'skylle', 'plukke',
 ];
 const SCENER_TEGNET = [
-  'paa-plade', 'paa-tallerken', 'drys-over', 'maal-vaegt', 'maal-ske', 'aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser',
-  'koele-af', 'taend-ovn', 'hvile', 'oven-paa', 'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'sovs-i-form',
-  'forme-i-plade', 'boef-paa-bolle', 'klip', 'dyp-i-dip',
+  'paa-plade', 'paa-tallerken', 'maal-ske', 'aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser', 'koele-af', 'taend-ovn', 'hvile',
+  'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'sovs-i-form', 'forme-i-plade', 'boef-paa-bolle', 'klip',
+  'dyp-i-dip',
 ];
 const MAKS_KB = 95; // som vaerktoej/trin-billede-til-webp.py: 75 af dem hentes ved installationen på iPad'en
 

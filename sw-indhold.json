@@ -1,5 +1,5 @@
 {
- "indhold": "5130fc2a43026905",
+ "indhold": "6a9795cbea02c556",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -9,7 +9,7 @@
   "familie.css": "f4b2708cd78daa86",
   "print.css": "ade7f72d081f45bd",
   "manifest.webmanifest": "b83a39235c7a118e",
-  "js/katalog.js": "7d8a0c293f586e88",
+  "js/katalog.js": "c2c543db2b7b3944",
   "js/tid.js": "34e638806dace5e0",
   "js/tekst.js": "389dee7017457c6e",
   "js/model.js": "6fb11fd535e9957f",
@@ -489,6 +489,7 @@
   "grafik/verbum-tage-ud.webp": "4669b2f7b5fba370",
   "grafik/verbum-vaske-haender.webp": "d66eb5ff5e9ee837",
   "grafik/verbum-vente.webp": "89d3f92a92406479",
+  "grafik/trin-drys-over.webp": "c4dd03d7475158b7",
   "grafik/trin-haand.webp": "0b32e3e316b0d703",
   "grafik/trin-haeve.webp": "89d3f92a92406479",
   "grafik/trin-i-form.webp": "5c83e79262115b7b",
@@ -499,6 +500,8 @@
   "grafik/trin-i-pande.webp": "3c4eff2bccbb562a",
   "grafik/trin-i-skaal.webp": "18546671fd81fb6f",
   "grafik/trin-maal-dl.webp": "b30e1646d5134ec1",
+  "grafik/trin-maal-vaegt.webp": "204f7fbad164b301",
+  "grafik/trin-oven-paa.webp": "c4dd03d7475158b7",
   "grafik/verbum-aelte.svg": "09cb8e4856d9e63c",
   "grafik/verbum-haelde.svg": "b910ed816e7ee7b8",
   "grafik/verbum-koge.svg": "1803880484572c22",
