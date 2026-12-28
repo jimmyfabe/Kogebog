@@ -89,8 +89,8 @@ test('hver scene og hvert verbum har stadig sin SVG-tegning i grafik/', () => {
 // ---------- De malede trinbilleder (v22) ----------
 // Ikke malet endnu: skærmen viser SVG-tegningen
 const VERBER_TEGNET = [
-  'aelte', 'rulle', 'vende', 'smoere', 'mose', 'rive', 'pensle', 'tage-ud-form', 'si', 'kagerulle', 'pakke-ind', 'smuldre', 'sproejte', 'stikke-ud',
-  'forme', 'pille', 'smelte', 'blende', 'ryste', 'klemme', 'dyppe', 'dyppe-vand', 'drysse-skaal', 'si-daase', 'skylle', 'plukke',
+  'aelte', 'rulle', 'vende', 'smoere', 'mose', 'rive', 'pensle', 'tage-ud-form', 'si', 'kagerulle', 'pakke-ind', 'sproejte', 'stikke-ud', 'forme',
+  'pille', 'smelte', 'blende', 'ryste', 'klemme', 'dyppe', 'dyppe-vand', 'drysse-skaal', 'si-daase', 'skylle', 'plukke',
 ];
 const SCENER_TEGNET = [
   'paa-plade', 'paa-tallerken', 'drys-over', 'maal-vaegt', 'maal-ske', 'aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser',

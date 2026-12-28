@@ -1,5 +1,5 @@
 {
- "indhold": "bdfd1d81f8220bde",
+ "indhold": "5130fc2a43026905",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -9,7 +9,7 @@
   "familie.css": "f4b2708cd78daa86",
   "print.css": "ade7f72d081f45bd",
   "manifest.webmanifest": "b83a39235c7a118e",
-  "js/katalog.js": "b575babe44d5bd56",
+  "js/katalog.js": "7d8a0c293f586e88",
   "js/tid.js": "34e638806dace5e0",
   "js/tekst.js": "389dee7017457c6e",
   "js/model.js": "6fb11fd535e9957f",
@@ -484,6 +484,7 @@
   "grafik/verbum-roere.webp": "78fd0717f48718dc",
   "grafik/verbum-skaere.webp": "6bfe77967610eada",
   "grafik/verbum-smage.webp": "3320704422edd531",
+  "grafik/verbum-smuldre.webp": "f6b881c1978a25fc",
   "grafik/verbum-stege.webp": "b71c6f2885b88af8",
   "grafik/verbum-tage-ud.webp": "4669b2f7b5fba370",
   "grafik/verbum-vaske-haender.webp": "d66eb5ff5e9ee837",

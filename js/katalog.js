@@ -460,7 +460,8 @@ export const GRAFIK_RET_ENDELSE = '.webp';
 // FILER i sw.js. Tegningerne (tegnetVerbum, tegnetTrin) er stadig reserven og printets 9 mm-ikoner (js/print.js)
 export const MALET = {
   verbum: [
-    'bage', 'drysse', 'haelde', 'koge', 'maale', 'piske', 'pynte', 'roere', 'skaere', 'smage', 'stege', 'tage-ud', 'vaske-haender', 'vente',
+    'bage', 'drysse', 'haelde', 'koge', 'maale', 'piske', 'pynte', 'roere', 'skaere', 'smage', 'smuldre', 'stege', 'tage-ud', 'vaske-haender',
+    'vente',
   ],
   trin: [
     'haand', 'haeve', 'i-form', 'i-glas', 'i-gryde', 'i-kande', 'i-kop', 'i-pande', 'i-skaal', 'maal-dl',
