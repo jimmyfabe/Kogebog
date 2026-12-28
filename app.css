@@ -901,7 +901,7 @@ img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 @keyframes kort-frem { from { transform: translate(var(--fra-x, 0), var(--fra-y, 0)) scale(.25); opacity: .4; } }
 @keyframes vrik { 0%, 100% { transform: rotate(calc(-4deg * var(--uro, 1))); } 50% { transform: rotate(calc(4deg * var(--uro, 1))); } }
 @keyframes haeld { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(calc(-6deg * var(--uro, 1))); } }
-@keyframes hak { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(6px); } }
+@keyframes hak { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(calc(6px * var(--uro, 1))); } }
 @keyframes klem { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.96); } }
 @keyframes rul { 0%, 100% { transform: translateX(calc(-5px * var(--uro, 1))) rotate(calc(-3deg * var(--uro, 1))); } 50% { transform: translateX(calc(5px * var(--uro, 1))) rotate(calc(3deg * var(--uro, 1))); } }
 @keyframes hop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(calc(-10px * var(--uro, 1))) rotate(calc(4deg * var(--uro, 1))); } }

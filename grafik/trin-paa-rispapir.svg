@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="paa-rispapir" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="braet">
+    <path d="M46 146 Q48 140 55 140 L201 140 Q208 140 210 146 L240 224 L240 234 Q239 240 232 240 L24 240 Q17 240 16 234 L16 224 Z" fill="#9A6A44"/>
+    <path d="M46 146 Q48 140 55 140 L201 140 Q208 140 210 146 L240 224 Q241 229 234 229 L22 229 Q15 229 16 224 Z" fill="#C98A4B"/>
+  </g>
+  <g id="ark">
+    <ellipse cx="128" cy="187" rx="90" ry="35" fill="#F5EEDC"/>
+    <path d="M60 177 L132 220 M84 162 L176 215 M118 154 L206 202 M196 177 L124 220 M172 162 L80 215 M138 154 L50 202" fill="none" stroke="#D8CBAA" stroke-width="2.5"/>
+    <ellipse cx="128" cy="187" rx="90" ry="35" fill="none"/>
+  </g>
+  <g id="down-into-arrow">
+    <path d="M121 112 L135 112 L135 165 L147 165 L128 188 L109 165 L121 165 Z" fill="#3E8FB0"/>
+  </g>
+</g>
+</svg>

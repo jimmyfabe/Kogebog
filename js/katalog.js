@@ -271,6 +271,10 @@ export const TRINBILLEDER = {
   'boef-paa-bolle': { alt: 'lægge bøffen på bollen' },
   'klip': { alt: 'klippe med en saks' },
   'dyp-i-dip': { alt: 'dyppe i en skål med dip' },
+  // 28-12-2026: rispapiret viste en flute i folie, en dejkugle og en tallerken (UI-review v22)
+  'paa-rispapir': { alt: 'midt på et ark rispapir', kar: true, underlag: ['rispapir'] },
+  'fold-rispapir': { alt: 'folde rispapiret ind over fyldet' },
+  'rul-rispapir': { alt: 'rulle rispapiret stramt sammen' },
 };
 
 // Barnets sætning («sker») på de to verber, der går igen i næsten alle retter, når trinnet ikke har sin egen. Den skal passe
@@ -460,11 +464,12 @@ export const GRAFIK_RET_ENDELSE = '.webp';
 // FILER i sw.js. Tegningerne (tegnetVerbum, tegnetTrin) er stadig reserven og printets 9 mm-ikoner (js/print.js)
 export const MALET = {
   verbum: [
-    'bage', 'drysse', 'haelde', 'koge', 'maale', 'piske', 'pynte', 'roere', 'skaere', 'smage', 'smuldre', 'stege', 'tage-ud', 'vaske-haender',
-    'vente',
+    'bage', 'drysse', 'haelde', 'koge', 'maale', 'piske', 'pynte', 'roere', 'rulle', 'skaere', 'smage', 'smuldre', 'stege', 'tage-ud',
+    'vaske-haender', 'vente',
   ],
+  // «haand» er med vilje ikke her: et malet dyr gør altid noget bestemt, og de 13 trin med den laver hver sit (UI-review v22)
   trin: [
-    'drys-over', 'haand', 'haeve', 'i-form', 'i-glas', 'i-gryde', 'i-kande', 'i-kop', 'i-pande', 'i-skaal', 'maal-dl', 'maal-vaegt', 'oven-paa',
+    'drys-over', 'fold-rispapir', 'haeve', 'i-form', 'i-glas', 'i-gryde', 'i-kande', 'i-kop', 'i-pande', 'i-skaal', 'maal-dl', 'maal-vaegt', 'oven-paa',
   ],
 };
 const MALET_ENDELSE = '.webp';

@@ -65,11 +65,11 @@ test('ugyldige værdier springes over og vælter aldrig et trin', () => {
 
 // ---------- 2. Billederne ----------
 
-test('trinnets billeder: de 21 fra planen og de 14 fra 27-12, alle med dansk alt-tekst, og kun de sammensatte er kar', () => {
+test('trinnets billeder: de 21 fra planen, de 14 fra 27-12 og de 3 med rispapir, alle med dansk alt-tekst, og kun de sammensatte er kar', () => {
   const kar = ['i-skaal', 'i-gryde', 'i-pande', 'i-kande', 'i-glas', 'i-form', 'paa-plade', 'paa-tallerken', 'drys-over', 'maal-vaegt', 'maal-dl', 'maal-ske',
-    'oven-paa', 'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'i-kop'];
+    'oven-paa', 'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'i-kop', 'paa-rispapir'];
   const faerdige = ['aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser', 'koele-af', 'haeve', 'taend-ovn', 'hvile',
-    'haand', 'sovs-i-form', 'forme-i-plade', 'boef-paa-bolle', 'klip', 'dyp-i-dip'];
+    'haand', 'sovs-i-form', 'forme-i-plade', 'boef-paa-bolle', 'klip', 'dyp-i-dip', 'fold-rispapir', 'rul-rispapir'];
   assert.deepEqual(Object.keys(TRINBILLEDER).sort(), [...kar, ...faerdige].sort());
   for (const [id, b] of Object.entries(TRINBILLEDER)) {
     assert.ok(b.alt.trim().length > 5, id + ' har ingen alt-tekst');
@@ -89,15 +89,15 @@ test('hver scene og hvert verbum har stadig sin SVG-tegning i grafik/', () => {
 // ---------- De malede trinbilleder (v22) ----------
 // Ikke malet endnu: skærmen viser SVG-tegningen
 const VERBER_TEGNET = [
-  'aelte', 'rulle', 'vende', 'smoere', 'mose', 'rive', 'pensle', 'tage-ud-form', 'si', 'kagerulle', 'pakke-ind', 'sproejte', 'stikke-ud', 'forme',
-  'pille', 'smelte', 'blende', 'ryste', 'klemme', 'dyppe', 'dyppe-vand', 'drysse-skaal', 'si-daase', 'skylle', 'plukke',
+  'aelte', 'vende', 'smoere', 'mose', 'rive', 'pensle', 'tage-ud-form', 'si', 'kagerulle', 'pakke-ind', 'sproejte', 'stikke-ud', 'forme', 'pille',
+  'smelte', 'blende', 'ryste', 'klemme', 'dyppe', 'dyppe-vand', 'drysse-skaal', 'si-daase', 'skylle', 'plukke',
 ];
 const SCENER_TEGNET = [
   'paa-plade', 'paa-tallerken', 'maal-ske', 'aeg-slaa', 'aeg-dele', 'haeld-vand-fra', 'i-koeleskab', 'i-fryser', 'koele-af', 'taend-ovn', 'hvile',
-  'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'sovs-i-form', 'forme-i-plade', 'boef-paa-bolle', 'klip',
-  'dyp-i-dip',
+  'haand', 'paa-pizza', 'paa-broed', 'paa-rugbroed', 'paa-bolle', 'paa-steg', 'paa-bordet', 'sovs-i-form', 'forme-i-plade', 'boef-paa-bolle', 'klip',
+  'dyp-i-dip', 'paa-rispapir', 'rul-rispapir',
 ];
-const MAKS_KB = 95; // som vaerktoej/trin-billede-til-webp.py: 75 af dem hentes ved installationen på iPad'en
+const MAKS_KB = 95; // som vaerktoej/trin-billede-til-webp.py: de hentes alle ved installationen på iPad'en
 
 // { bredde, hoejde, alfa } fra WebP-hovedet. Et billede med gennemsigtig bund er gemt i det udvidede format (VP8X)
 function webp(f) {
@@ -107,7 +107,7 @@ function webp(f) {
   return { alfa: (b[20] & 0x10) !== 0, bredde: b.readUIntLE(24, 3) + 1, hoejde: b.readUIntLE(27, 3) + 1, kb: b.length / 1024 };
 }
 
-test('alle 40 verber har et malet billede, og hver scene har et malet billede eller sin tegning', () => {
+test('hvert af de 40 verber og hver scene har et malet billede eller sin tegning', () => {
   assert.equal(Object.keys(VERBER).length, 40);
   assert.deepEqual(Object.keys(VERBER).filter((id) => grafikVerbum(id) !== 'grafik/verbum-' + id + '.webp'), VERBER_TEGNET, 'verber uden et malet billede');
   assert.deepEqual(Object.keys(TRINBILLEDER).filter((id) => grafikTrin(id) !== 'grafik/trin-' + id + '.webp'), SCENER_TEGNET, 'scener uden et malet billede');

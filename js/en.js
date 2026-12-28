@@ -632,6 +632,9 @@ export const EN = Object.freeze({
   "lægge bøffen på bollen": "put the burger on the bun",
   "klippe med en saks": "cut with scissors",
   "dyppe i en skål med dip": "dip into a bowl of dip",
+  "midt på et ark rispapir": "in the middle of a sheet of rice paper",
+  "folde rispapiret ind over fyldet": "fold the rice paper in over the filling",
+  "rulle rispapiret stramt sammen": "roll the rice paper up tightly",
   "Gnid med sæbe, til det skummer mellem alle fingrene.": "Rub with soap until it foams between all your fingers.",
   "Pust først, hvis det er varmt, og mærk så smagen på tungen.": "Blow on it first if it is hot, then feel the taste on your tongue.",
   // KOED_BILLEDER (js/katalog.js): det, kødbakken ikke er

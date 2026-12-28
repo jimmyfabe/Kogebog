@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<g id="fold-rispapir" stroke="#3B2A20" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect id="braet" x="24" y="26" width="208" height="204" rx="16" fill="#C98A4B"/>
+  <path id="ark" d="M66 62 L190 62 L190 172 L176 216 L80 216 L66 172 Z" fill="#F5EEDC"/>
+  <g id="fyld">
+    <path d="M92 104 Q100 90 116 96 Q128 84 142 95 Q160 90 164 106 Q174 118 163 130 Q164 146 146 146 Q130 154 116 146 Q96 150 92 132 Q82 118 92 104 Z" fill="#8DBF5A"/>
+    <path d="M104 112 L126 126 M134 106 L152 120 M112 136 L138 134" fill="none" stroke="#E8812E" stroke-width="7"/>
+  </g>
+  <g id="folder">
+    <path d="M66 62 L190 62 L128 104 Z" fill="#FFFAEE"/>
+    <path d="M66 62 L106 117 L66 172 Z" fill="#FFFAEE"/>
+    <path d="M190 62 L150 117 L190 172 Z" fill="#FFFAEE"/>
+    <path d="M66 172 L190 172" fill="none" stroke="#CDBE9C" stroke-dasharray="7 7"/>
+  </g>
+  <path id="op-pil" d="M121 210 L121 176 L109 176 L128 152 L147 176 L135 176 L135 210 Z" fill="#3E8FB0"/>
+</g>
+</svg>

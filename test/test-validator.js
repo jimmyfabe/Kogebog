@@ -9,7 +9,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { valider, validerVarer } from './test-opskrifter.js';
-import { VARER, AFDELINGER, ENHEDER, INGREDIENSER } from '../js/katalog.js';
+import { VARER, AFDELINGER, ENHEDER, INGREDIENSER, grafikVerbum } from '../js/katalog.js';
 
 const ROD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -1145,11 +1145,11 @@ test('en vare med kød eller fisk har «slags»: "koed" eller "fisk"', () => {
 test('manglende grafik for et verbum, en ret eller en gruppe', () => {
   const m = kopi();
   try {
-    fs.rmSync(path.join(m, 'grafik/verbum-aelte.svg'));
+    fs.rmSync(path.join(m, grafikVerbum('aelte')));  // SVG eller malet (MALET i js/katalog.js)
     fs.rmSync(path.join(m, 'grafik/ret-boller.webp'));
     fs.rmSync(path.join(m, 'grafik/gruppe-kylling.svg'));
     const { fejl } = valider(m);
-    assert.ok(fejl.includes('grafik/verbum-aelte.svg: billedet mangler (verbum «aelte»)'), fejl.join('\n'));
+    assert.ok(fejl.includes(grafikVerbum('aelte') + ': billedet mangler (verbum «aelte»)'), fejl.join('\n'));
     assert.ok(fejl.includes('grafik/ret-boller.webp: billedet mangler (retten «boller»)'), fejl.join('\n'));
     assert.ok(fejl.includes('grafik/gruppe-kylling.svg: billedet mangler (gruppen «kylling»)'), fejl.join('\n'));
   } finally { ryd(m); }
