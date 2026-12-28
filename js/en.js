@@ -919,7 +919,7 @@ export const EN = Object.freeze({
   "Kyllingebryst": "Chicken breast",
   "Kyllingeoverlår": "Chicken thighs",
   "Kyllingelårfilet": "Boneless chicken thighs",
-  "Kyllingeunderlår": "Chicken drumsticks",
+  "Kyllinge­underlår": "Chicken drumsticks",
   "Hakket svinekød": "Pork mince",
   "Svine­koteletter": "Pork chops",
   "Bacon i tern": "Diced bacon",

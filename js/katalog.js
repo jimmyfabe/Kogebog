@@ -630,7 +630,7 @@ export const VARER = {
   'kyllingelaar': { navn: 'Kyllingeoverlår', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   // Egne varer: lårfileten er uden ben og skind, og underlåret spises med fingrene (v22, 27-12-2026)
   'kyllingelaarfilet': { navn: 'Kyllingelårfilet', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
-  'kyllingeunderlaar': { navn: 'Kyllingeunderlår', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
+  'kyllingeunderlaar': { navn: 'Kyllinge\u00adunderlår', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'hakket-svinekoed': { navn: 'Hakket svinekød', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'svinekoteletter': { navn: 'Svine\u00adkoteletter', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'bacon-tern': { navn: 'Bacon i tern', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },

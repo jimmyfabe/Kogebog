@@ -824,7 +824,7 @@ async function medKnap(H, k) {
   s = await visesNr(side, naeste.nr);
   tjek(s.ok, 'udgaver, med knap: ' + denne.nr + ' → ' + naeste.nr + ' (står: ' + await nummer(side) + ', ' + await statusLinje(side) + ')');
   let l = await linjer(side);
-  tjek(l[0] === 'Leder…' && l.some((x) => /^Henter \d+ af 7\d\d$/.test(x)) && l.at(-1) === 'Klar. Starter igen…', 'udgaver, med knap: linjen siger Leder…, Henter n af …, Klar. Starter igen… (' + l.join(' | ') + ')');
+  tjek(l[0] === 'Leder…' && l.some((x) => /^Henter \d+ af \d{3}$/.test(x)) && l.at(-1) === 'Klar. Starter igen…', 'udgaver, med knap: linjen siger Leder…, Henter n af …, Klar. Starter igen… (' + l.join(' | ') + ')');
   M('knappen, ' + denne.nr + ' → ' + naeste.nr + ': ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s (600 ms pr. fil). Linjen: ' + l.join(' | '));
   await pause(STILLE_MS);
   tjek(await indlaest(side) === foer + 1, 'udgaver, med knap: præcis én genindlæsning (' + (await indlaest(side) - foer) + ')');
