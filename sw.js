@@ -9,7 +9,7 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = 'bdf395b29c770bbd'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = 'd4ca2bb323a83747'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
 const LYD = 'c6ff8a6e80424dc7'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
@@ -343,6 +343,13 @@ const FILER = [
   'grafik/ret-fyrvaerkeri-muffins.webp',
   'grafik/gruppe-aftensmad.svg', 'grafik/gruppe-bagning.svg', 'grafik/gruppe-soede-sager.svg', 'grafik/gruppe-halloween.svg',
   'grafik/gruppe-jul.svg', 'grafik/gruppe-kylling.svg', 'grafik/gruppe-fisk.svg',
+  // De malede trinbilleder (v22, MALET i js/katalog.js)
+  'grafik/verbum-bage.webp', 'grafik/verbum-drysse.webp', 'grafik/verbum-haelde.webp', 'grafik/verbum-koge.webp', 'grafik/verbum-maale.webp',
+  'grafik/verbum-piske.webp', 'grafik/verbum-pynte.webp', 'grafik/verbum-roere.webp', 'grafik/verbum-skaere.webp', 'grafik/verbum-smage.webp',
+  'grafik/verbum-smuldre.webp', 'grafik/verbum-stege.webp', 'grafik/verbum-tage-ud.webp', 'grafik/verbum-vaske-haender.webp',
+  'grafik/verbum-vente.webp', 'grafik/trin-drys-over.webp', 'grafik/trin-haand.webp', 'grafik/trin-haeve.webp', 'grafik/trin-i-form.webp',
+  'grafik/trin-i-glas.webp', 'grafik/trin-i-gryde.webp', 'grafik/trin-i-kande.webp', 'grafik/trin-i-kop.webp', 'grafik/trin-i-pande.webp',
+  'grafik/trin-i-skaal.webp', 'grafik/trin-maal-dl.webp', 'grafik/trin-maal-vaegt.webp', 'grafik/trin-oven-paa.webp',
   'grafik/verbum-aelte.svg', 'grafik/verbum-haelde.svg', 'grafik/verbum-koge.svg', 'grafik/verbum-maale.svg', 'grafik/verbum-roere.svg',
   'grafik/verbum-rulle.svg', 'grafik/verbum-skaere.svg', 'grafik/verbum-smage.svg', 'grafik/verbum-stege.svg',
   'grafik/verbum-vaske-haender.svg', 'grafik/verbum-vende.svg', 'grafik/verbum-vente.svg',

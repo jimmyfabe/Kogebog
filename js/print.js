@@ -50,10 +50,12 @@ function besked(titel, tekst) {
 const medDatoer = (tekst) => tekst.split(/(\d{1,2}-\d{1,2}-\d{4})/).map((s, i) => (i % 2 ? el('span', { class: 'dato', tekst: s }) : s));
 
 // Trinnets billede, det samme som på skærmen (trinBillede i js/trinkort.js), men uden ingredienserne over karret: de ville
-// være 2-3 mm på papiret, og teksten står ved siden af. Før stod verbets, så «Hæld tomater i gryden» viste mælk i en skål
+// være 2-3 mm på papiret, og teksten står ved siden af. Før stod verbets, så «Hæld tomater i gryden» viste mælk i en skål.
+// Papiret bruger SVG-tegningerne og ikke de malede (tegnet: true): 9 mm i sort-hvid er stregen tydelig, og et helt dyr ved et
+// bord er en grå plet (set 27-12-2026)
 function trinIkon(m, t) {
-  const { src, alt, verbum } = trinBillede(t, t.brug.map((b) => m.ingredienser[b.i]));
-  return medReserve(el('img', { class: 'trin-ikon', src, alt }), verbum);
+  const { src, alt, reserve } = trinBillede(t, t.brug.map((b) => m.ingredienser[b.i]), { tegnet: true });
+  return medReserve(el('img', { class: 'trin-ikon', src, alt }), reserve);
 }
 
 // Én ret som en side: hovedet, ingredienserne og trinene. nr gør overskrifternes id'er unikke, når flere retter står

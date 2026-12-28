@@ -452,8 +452,27 @@ export const GRAFIK_MAPPE = 'grafik/';
 export const GRAFIK_ENDELSE = '.svg';
 // Retternes billeder er tegnet af Codex (21-10-2026): 640 px WebP med gennemsigtig bund (vaerktoej/ret-billede-til-webp.py)
 export const GRAFIK_RET_ENDELSE = '.webp';
-export const grafikVerbum = (id) => GRAFIK_MAPPE + 'verbum-' + id + GRAFIK_ENDELSE;
-export const grafikTrin = (id) => GRAFIK_MAPPE + 'trin-' + id + GRAFIK_ENDELSE;
+
+// ---------- Trinnenes billeder ----------
+// De malede trinbilleder (v22, 27-12-2026): Bo, Rosa og Pip laver selv handlingen. MALET er det ene sted, der siger, hvem der
+// har et: står id'et her, viser skærmen grafik/verbum-<id>.webp eller grafik/trin-<id>.webp, ellers den gamle SVG-tegning, så
+// en halv samling aldrig giver et hul. Et nyt billede laves med vaerktoej/trin-billede-til-webp.py, og filen skal også stå i
+// FILER i sw.js. Tegningerne (tegnetVerbum, tegnetTrin) er stadig reserven og printets 9 mm-ikoner (js/print.js)
+export const MALET = {
+  verbum: [
+    'bage', 'drysse', 'haelde', 'koge', 'maale', 'piske', 'pynte', 'roere', 'skaere', 'smage', 'smuldre', 'stege', 'tage-ud', 'vaske-haender',
+    'vente',
+  ],
+  trin: [
+    'drys-over', 'haand', 'haeve', 'i-form', 'i-glas', 'i-gryde', 'i-kande', 'i-kop', 'i-pande', 'i-skaal', 'maal-dl', 'maal-vaegt', 'oven-paa',
+  ],
+};
+const MALET_ENDELSE = '.webp';
+export const tegnetVerbum = (id) => GRAFIK_MAPPE + 'verbum-' + id + GRAFIK_ENDELSE;
+export const tegnetTrin = (id) => GRAFIK_MAPPE + 'trin-' + id + GRAFIK_ENDELSE;
+export const grafikVerbum = (id) => (MALET.verbum.includes(id) ? GRAFIK_MAPPE + 'verbum-' + id + MALET_ENDELSE : tegnetVerbum(id));
+export const grafikTrin = (id) => (MALET.trin.includes(id) ? GRAFIK_MAPPE + 'trin-' + id + MALET_ENDELSE : tegnetTrin(id));
+
 export const grafikIngrediens = (id) => GRAFIK_MAPPE + 'ing-' + id + GRAFIK_ENDELSE;
 export const grafikDyr = (navn) => GRAFIK_MAPPE + 'dyr-' + navn + GRAFIK_ENDELSE;
 export const grafikRet = (id) => GRAFIK_MAPPE + 'ret-' + id + GRAFIK_RET_ENDELSE;

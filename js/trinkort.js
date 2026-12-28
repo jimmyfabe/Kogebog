@@ -3,7 +3,7 @@
 // app.js giver sine hjælpere med init() (som til js/ugeplan.js) og læser selv op: her er kun laesOp og stop som kald.
 // En linje er svaret fra brugLinje i js/skaler.js: { i, ikon, vis, maengde, navn, tekst, hel, skaleret }. vis er billedet
 import { el, attr } from './dom.js';
-import { VERBER, TRINBILLEDER, trinScene, visNavn, grafikVerbum, grafikTrin, grafikIngrediens } from './katalog.js';
+import { VERBER, TRINBILLEDER, trinScene, visNavn, grafikVerbum, grafikTrin, tegnetVerbum, tegnetTrin, grafikIngrediens } from './katalog.js';
 import { medBloede } from './tekst.js';
 import { holdSammen } from './indkoeb.js';
 import { tx } from './sprog.js';
@@ -22,36 +22,41 @@ const maalKlasse = (klasse, maengde) => klasse + (maengde.length > LANG ? ' lang
 // Trinnets billede, på skærmen og i printet (js/print.js): trinnets eget («billede»), ellers verbets, og på «pynte» og
 // «drysse» en neutral scene (trinScene i js/katalog.js). ikoner er det, der lægges over karret: trinnets egne først,
 // for de følger teksten («mel, mælk, løg og salt»), og så dem, kun mængderne har. linjer er «brug» som ingredienser (kun
-// vis bruges). To med samme billede (kanel og nelliker) lægges der én gang, så der er plads til den næste
-export function trinBillede(t, linjer) {
-  const verbum = { src: grafikVerbum(t.verbum), alt: VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '' };
+// vis bruges). To med samme billede (kanel og nelliker) lægges der én gang, så der er plads til den næste.
+// reserve er de billeder, der tager over, når det første ikke kan hentes, i rækkefølge: SVG-tegningen af det samme, og så
+// verbets. scene: true er trinnets eget billede, som ikoner hører til. tegnet: true springer de malede over (printet)
+export function trinBillede(t, linjer, { tegnet = false } = {}) {
   const { id, ikoner } = trinScene(t, [...new Set([...t.vis, ...linjer.map((l) => l.vis)])].filter(Boolean));
-  const eget = id ? { src: grafikTrin(id), alt: tx(TRINBILLEDER[id].alt) } : null;
-  return { ...(eget || verbum), ikoner: ikoner.slice(0, SCENE_MAKS), verbum: eget ? verbum : null };
+  const udgaver = (malet, tegning, alt, scene) => [...new Set(tegnet ? [tegning] : [malet, tegning])].map((src) => ({ src, alt, scene }));
+  const [foerste, ...reserve] = [
+    ...(id ? udgaver(grafikTrin(id), tegnetTrin(id), tx(TRINBILLEDER[id].alt), true) : []),
+    ...udgaver(grafikVerbum(t.verbum), tegnetVerbum(t.verbum), VERBER[t.verbum] ? tx(VERBER[t.verbum]) : '', false),
+  ];
+  return { ...foerste, ikoner: ikoner.slice(0, SCENE_MAKS), reserve };
 }
 
-// Kan trinnets billede ikke hentes (en ny opskrift uden net), tager verbets over. naar kaldes, når det sker
-export function medReserve(img, verbum, naar = () => {}) {
-  let brugt = !verbum;
+// Kan billedet ikke hentes (en ny opskrift uden net), tager den næste i reserven over. naar(billede) kaldes, når det sker
+export function medReserve(img, reserve, naar = () => {}) {
+  const rest = [...reserve];
   img.addEventListener('error', () => {
-    if (brugt) return;
-    brugt = true;
-    naar();
-    attr(img, 'alt', verbum.alt);
-    attr(img, 'src', verbum.src);
+    const naeste = rest.shift();
+    if (!naeste) return;
+    naar(naeste);
+    attr(img, 'alt', naeste.alt);
+    attr(img, 'src', naeste.src);
   });
   return img;
 }
 
 // Billedet i den runde ramme
 export function sceneBillede(t, linjer) {
-  const { src, alt, ikoner, verbum } = trinBillede(t, linjer);
+  const { src, alt, ikoner, reserve } = trinBillede(t, linjer);
   const img = H.billede(src, alt, 'verbum-billede');
   const ting = ikoner.length
     ? el('div', { class: 'kar-ting', 'data-antal': ikoner.length, 'aria-hidden': 'true' }, ikoner.map((ik) => H.billede(grafikIngrediens(ik), '')))
     : null;
   const ramme = el('figure', { class: 'verbum-ramme anim-' + t.verbum + (ting ? ' kar' : '') }, img, ting);
-  medReserve(img, verbum, () => { ramme.classList.remove('kar'); if (ting) ting.remove(); });
+  medReserve(img, reserve, (b) => { if (!b.scene) { ramme.classList.remove('kar'); if (ting) ting.remove(); } });
   return ramme;
 }
 

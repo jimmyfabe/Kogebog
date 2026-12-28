@@ -54,4 +54,5 @@ def main():
         print(f'{i}: {ud.stat().st_size // 1024} kB, beskåret til {boks}')
 
 
-main()
+if __name__ == '__main__':  # trin-billede-til-webp.py bruger fjern_bund
+    main()
