@@ -463,7 +463,7 @@ export const MALET = {
     'bage', 'drysse', 'haelde', 'koge', 'maale', 'piske', 'pynte', 'roere', 'skaere', 'smage', 'stege', 'vaske-haender', 'vente',
   ],
   trin: [
-    'haeve',
+    'haand', 'haeve', 'i-gryde', 'i-skaal',
   ],
 };
 const MALET_ENDELSE = '.webp';

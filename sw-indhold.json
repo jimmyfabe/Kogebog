@@ -1,5 +1,5 @@
 {
- "indhold": "7998f22f2caa0b74",
+ "indhold": "0e79e84cd01e6afe",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -9,7 +9,7 @@
   "familie.css": "f4b2708cd78daa86",
   "print.css": "ade7f72d081f45bd",
   "manifest.webmanifest": "b83a39235c7a118e",
-  "js/katalog.js": "018383267e88a94a",
+  "js/katalog.js": "0ec0755fd6f5bce4",
   "js/tid.js": "34e638806dace5e0",
   "js/tekst.js": "389dee7017457c6e",
   "js/model.js": "6fb11fd535e9957f",
@@ -487,7 +487,10 @@
   "grafik/verbum-stege.webp": "b71c6f2885b88af8",
   "grafik/verbum-vaske-haender.webp": "d66eb5ff5e9ee837",
   "grafik/verbum-vente.webp": "89d3f92a92406479",
+  "grafik/trin-haand.webp": "0b32e3e316b0d703",
   "grafik/trin-haeve.webp": "89d3f92a92406479",
+  "grafik/trin-i-gryde.webp": "4df26b3c129dbfa2",
+  "grafik/trin-i-skaal.webp": "18546671fd81fb6f",
   "grafik/verbum-aelte.svg": "09cb8e4856d9e63c",
   "grafik/verbum-haelde.svg": "b910ed816e7ee7b8",
   "grafik/verbum-koge.svg": "1803880484572c22",
