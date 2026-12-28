@@ -26,7 +26,7 @@
     { "@type": "HowToStep", "text": "Hæld bønner og majs i en si.", "tumbi": { "verbum": "si-daase", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["boenner", "majs"], "note": "Tænd ovnen på 200 °C varmluft først. Den voksne åbner dåserne: kanten er skarp. Skyl dem med koldt vand." } },
     { "@type": "HowToStep", "text": "Hæld bønner og majs i fadet.", "tumbi": { "verbum": "haelde", "ikoner": ["boenner", "majs"], "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Hæld tomaterne i fadet.", "tumbi": { "verbum": "haelde", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["tomat"], "note": "Den voksne åbner dåserne: kanten er skarp.", "billede": "i-form" } },
-    { "@type": "HowToStep", "text": "Hæld det frosne grønt i fadet.", "tumbi": { "verbum": "haelde", "ikoner": ["aerter"], "note": "Direkte fra frost.", "billede": "i-form" } },
+    { "@type": "HowToStep", "text": "Hæld det frosne grønt i fadet.", "tumbi": { "verbum": "haelde", "ikoner": ["aerter"], "note": "Direkte fra frost. Vælg en blanding uden bønner: friske og frosne bønner skal koges først.", "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Drys tacokrydderiet over.", "tumbi": { "verbum": "drysse", "ikoner": ["krydderurt"], "billede": "i-form" } },
     { "@type": "HowToStep", "text": "Rør det hele godt sammen.", "tumbi": { "verbum": "roere" } },
     { "@type": "HowToStep", "text": "Del tortillaerne i små stykker.", "tumbi": { "verbum": "smuldre", "ikoner": ["tortilla"], "note": "Med hænderne. Stykker på størrelse med en tændstikæske." } },
