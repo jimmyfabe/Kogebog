@@ -2,7 +2,7 @@
   "@context": "https://schema.org",
   "@type": "Recipe",
   "name": "Sprød blomkål i sur-sød sovs",
-  "description": "Ovnbagt blomkål, peberfrugt og sprøde kikærter i en hjemmerystet sur-sød sovs med ananas. Ris til. Uden kød, æg og mælk. Allergener: soja og gluten (hvede i sojaen).",
+  "description": "Ovnbagt blomkål, peberfrugt og sprøde kikærter i en hjemmerystet sur-sød sovs med ananas. Ris til. Uden kød, æg og mælk. Allergener: soja og gluten (hvede i sojaen); sesam, hvis I drysser sesamfrø på.",
   "image": "grafik/ret-sur-soed-blomkaal-med-kikaerter.webp",
   "inLanguage": "da",
   "recipeYield": "4 personer",
@@ -24,7 +24,7 @@
   ],
   "tool": ["si", "riskoger (eller gryde med låg)", "dåseåbner", "glas med låg", "kniv", "skærebræt", "bageplade", "bagepapir", "stor pande", "grydeske"],
   "recipeInstructions": [
-    {"@type": "HowToStep", "text": "Vask hænderne.", "tumbi": {"verbum": "vaske-haender", "note": "Tænd ovnen på 200 °C varmluft, og læg bagepapir på en bageplade. Retten indeholder soja og gluten (hvede i sojaen)."}},
+    {"@type": "HowToStep", "text": "Vask hænderne.", "tumbi": {"verbum": "vaske-haender", "note": "Tænd ovnen på 200 °C varmluft, og læg bagepapir på en bageplade. Retten indeholder soja og gluten (hvede i sojaen), og sesam, hvis I drysser sesamfrø på."}},
     {"@type": "HowToStep", "text": "Skyl risene i en si.", "tumbi": {"verbum": "skylle", "ikoner": ["ris"], "note": "Under koldt vand, til vandet er næsten klart. Barnet kan selv.", "brug": [{"i": 0}], "goer": ["Rør rundt i risene med hånden, mens vandet løber.", "Ryst sien til sidst, så det meste af vandet er væk."], "sker": "Det hvide vand bliver mere og mere klart."}},
     {"@type": "HowToStep", "text": "Tænd for riskogeren.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ris"], "note": "Ris og vand i riskogeren efter stregerne i skålen eller som på posen. Barnet kan hælde i, før den tændes. Risene er færdige efter ca. 25 min og holdes varme. Ingen riskoger: kog dem under låg i en gryde som på posen.", "goer": ["Stil riskogeren, så barnet ikke kan nå dampen fra låget.", "Lad låget være på hele tiden, også når den er slukket."], "sker": "Lyt efter: Riskogeren bobler og puster damp."}},
     {"@type": "HowToStep", "text": "Skær blomkål og peberfrugter i stykker.", "tumbi": {"verbum": "skaere", "voksen": true, "voksen_hjaelp": "kniv", "ikoner": ["blomkaal", "peberfrugt"], "note": "1 lille blomkål i små buketter på størrelse med en valnød og peberfrugterne i store tern. Barnet kan brække de sidste buketter af med fingrene.", "goer": ["Dup blomkålen tør, når den er skyllet: så bliver den sprød.", "Brug også den tynde del af stokken i skiver."], "sker": "Bræk en buket af: Den ligner en lille sky."}},
@@ -39,7 +39,7 @@
     {"@type": "HowToStep", "text": "Hæld sovs og ananas på panden.", "tumbi": {"verbum": "haelde", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["ketchup", "ananas"], "note": "En stor pande ved middel varme. Barnet ryster glasset en sidste gang og rækker det til den voksne.", "goer": ["Hæld langs kanten af panden, så sprøjter det mindst."], "sker": "Sovsen syder, når den rammer panden.", "billede": "i-pande"}},
     {"@type": "HowToStep", "text": "Lad sovsen boble i 3 minutter.", "tumbi": {"verbum": "koge", "voksen": true, "voksen_hjaelp": "varme", "timer_sek": 180, "note": "Rør, til sovsen er tyk og blank.", "goer": ["Er sovsen for tyk, så kom lidt vand i. Er den for tynd, så lad den boble lidt mere."], "sker": "Sovsen bliver tyk, rød og blank."}},
     {"@type": "HowToStep", "text": "Vend blomkål og kikærter i sovsen.", "tumbi": {"verbum": "vende", "voksen": true, "voksen_hjaelp": "varme", "ikoner": ["blomkaal", "peberfrugt", "kikaerter"], "note": "Gør det lige før, I spiser: blomkålen bliver blød, hvis den står i sovsen.", "goer": ["Hold lidt blomkål uden sovs tilbage til den, der hellere vil dyppe."], "sker": "De sprøde skyer bliver røde og klistrede."}},
-    {"@type": "HowToStep", "text": "Læg ris og blomkål på tallerkenen.", "tumbi": {"verbum": "pynte", "ikoner": ["ris", "blomkaal"], "note": "Barnet øser op på bordet, væk fra panden. Er der ris til overs, skal de hurtigt i køleskabet.", "goer": ["Tryk risene i en lille skål, og vend den om: så står der et risbjerg."], "sker": "Risbjerget får røde skyer omkring sig.", "billede": "paa-tallerken"}}
+    {"@type": "HowToStep", "text": "Læg ris og blomkål på tallerkenen.", "tumbi": {"verbum": "pynte", "ikoner": ["ris", "blomkaal"], "note": "Barnet øser op på bordet, væk fra panden. I kan drysse sesamfrø på som på billedet (allergen: sesam). Er der ris til overs, skal de hurtigt i køleskabet.", "goer": ["Tryk risene i en lille skål, og vend den om: så står der et risbjerg."], "sker": "Risbjerget får røde skyer omkring sig.", "billede": "paa-tallerken"}}
   ],
   "tumbi": {
     "id": "sur-soed-blomkaal-med-kikaerter",

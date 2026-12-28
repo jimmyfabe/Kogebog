@@ -581,7 +581,7 @@ export const VARER = {
   'sesam': { navn: 'Sesamfrø', afd: 'toer', enhed: 'g', ikon: 'kerner', pakke: [150, 'pose', 'poser'] },
   // v22 (27-12-2026): majsstivelsen gør de sur-søde sovser tykke og blanke. Rispapir tælles i ark, uden pakke: antallet i en
   // pakke skifter mellem mærkerne
-  'majsstivelse': { navn: 'Majsstivelse (maizena)', afd: 'toer', enhed: 'g', ikon: 'mel' },
+  'majsstivelse': { navn: 'Majsstivelse (maizena)', afd: 'toer', enhed: 'g', ikon: 'mel', pakke: [400, 'pakke', 'pakker'] },
   'risnudler': { navn: 'Risnudler', afd: 'toer', enhed: 'g', ikon: 'spaghetti', pakke: [200, 'pakke', 'pakker'] },
   'rispapir': { navn: 'Rispapir (ark)', afd: 'toer', enhed: 'stk', ikon: 'rispapir' },
   // Køl
