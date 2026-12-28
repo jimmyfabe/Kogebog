@@ -629,7 +629,7 @@ export const VARER = {
   'suppeurter': { navn: 'Suppeurter', afd: 'frost', enhed: 'g', ikon: 'gulerod' },
   // Den bløde bindestreg deler ordet mellem «Grøntsags» og «blanding»: på 360 px brød det som «Grøntsagsblan|ding»
   // (UI-review 27-10). Den fjernes i tekstudgaven (tekst() i js/indkoeb.js)
-  'groentsagsblanding': { navn: 'Grøntsags\u00adblanding', afd: 'frost', enhed: 'g', ikon: 'aerter' },
+  'groentsagsblanding': { navn: 'Grøntsags\u00adblanding (uden bønner)', afd: 'frost', enhed: 'g', ikon: 'aerter' },
   'hakket-spinat': { navn: 'Hakket spinat', afd: 'frost', enhed: 'g', ikon: 'spinat' },
   'helbladet-spinat': { navn: 'Helbladet spinat', afd: 'frost', enhed: 'g', ikon: 'spinat' },
   'aerter-gulerod': { navn: 'Ærter og gulerødder', afd: 'frost', enhed: 'g', ikon: 'aerter' },
@@ -637,7 +637,7 @@ export const VARER = {
   'rodfrugter': { navn: 'Rodfrugter', afd: 'frost', enhed: 'g', ikon: 'gulerod' },
   'kartoffelbaade': { navn: 'Kartoffelbåde', afd: 'frost', enhed: 'g', ikon: 'kartoffel' },
   'fiskepinde': { navn: 'Fiskepinde', afd: 'frost', enhed: 'g', ikon: 'koed', slags: 'fisk' },
-  'wokblanding': { navn: 'Wokblanding', afd: 'frost', enhed: 'g', ikon: 'broccoli' },
+  'wokblanding': { navn: 'Wokblanding (uden bønner)', afd: 'frost', enhed: 'g', ikon: 'broccoli' },
   'groenne-boenner': { navn: 'Grønne bønner', afd: 'frost', enhed: 'g', ikon: 'boenner' },
   'koedboller': { navn: 'Kødboller (færdige)', afd: 'frost', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'rosenkaal': { navn: 'Rosenkål', afd: 'frost', enhed: 'g', ikon: 'kaal' },
