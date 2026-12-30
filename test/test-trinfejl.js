@@ -191,8 +191,8 @@ test('visTrin: brug siger hvilken linje, ellers teksten, og kender den ingen, vi
 // Alle retter, dansk, engelsk og med mere grønt: [hvor, det viste billede, den danske linje]
 const LINJER = RETTER.flatMap(([id, m, da]) => da.ingredienser.map((l, i) => [id + ': ' + l.tekst, m.ingredienser[i].vis, l.tekst]));
 
-test('laurbærblade, karry, grønne bønner, lasagneplader, kort pasta, rugbrød, boller, æbleskiver og tarteletter viser sig selv og ikke kanel, røde bønner, spaghetti og flute', () => {
-  const REGLER = [[/laurbær/i, 'laurbaer'], [/karry/i, 'karry'], [/grønne bønner/i, 'groenne-boenner'], [/lasagneplader/i, 'lasagneplader'], [/penne|makaroni|suppehorn|^\S+ g fuldkornspasta/i, 'penne'],
+test('laurbærblade, karry, paprika, grønne bønner, lasagneplader, kort pasta, rugbrød, boller, æbleskiver og tarteletter viser sig selv og ikke kanel, krydderurter, røde bønner, spaghetti og flute', () => {
+  const REGLER = [[/laurbær/i, 'laurbaer'], [/karry/i, 'karry'], [/paprika/i, 'paprika'], [/grønne bønner/i, 'groenne-boenner'], [/lasagneplader/i, 'lasagneplader'], [/penne|makaroni|suppehorn|^\S+ g fuldkornspasta/i, 'penne'],
     [/rugbrød/i, 'rugbroed'], [/burgerboller|grove boller/i, 'boller'], [/æbleskiver/i, 'aebleskiver'], [/tarteletter/i, 'tarteletter'], [/^\S+ (?:spsk )?hele nelliker/i, 'nelliker'], [/^\S+ g (?:\S+ )?(?:spaghetti|nudler)/i, 'spaghetti'], [/kidneybønner|sorte bønner/i, 'boenner'], [/stødte? /i, null]];
   for (const [re, vis] of REGLER) {
     const mine = LINJER.filter(([, , t]) => re.test(t));
@@ -201,8 +201,8 @@ test('laurbærblade, karry, grønne bønner, lasagneplader, kort pasta, rugbrød
     else assert.deepEqual(mine.filter((l) => l[1] === 'nelliker'), [], 'stødte nelliker er et pulver');
   }
   const vis = Object.fromEntries(grupper(Object.keys(VARER).map((id) => ({ id, m: 1 }))).flatMap((g) => g.varer).map((v) => [v.id, v.vis]));
-  assert.deepEqual([vis.karry, vis['groenne-boenner'], vis.lasagneplader, vis.penne, vis.rugbroed, vis.burgerboller, vis.spaghetti, vis.kidneyboenner],
-    ['karry', 'groenne-boenner', 'lasagneplader', 'penne', 'rugbroed', 'boller', 'spaghetti', 'boenner'], 'indkøbslisten');
+  assert.deepEqual([vis.karry, vis.paprika, vis['groenne-boenner'], vis.lasagneplader, vis.penne, vis.rugbroed, vis.burgerboller, vis.spaghetti, vis.kidneyboenner],
+    ['karry', 'paprika', 'groenne-boenner', 'lasagneplader', 'penne', 'rugbroed', 'boller', 'spaghetti', 'boenner'], 'indkøbslisten');
 });
 
 test('på trinnet: samme ikon giver den vare, teksten nævner', () => {
@@ -229,7 +229,7 @@ test('scenen viser det, der lægges på, og ikke maden nedenunder', () => {
     'flaeskesteg-med-sproed-svaer 8': ['paa-steg', 'salt'], 'flaeskesteg-med-sproed-svaer 9': ['paa-steg', 'laurbaer'], 'flaeskesteg-med-sproed-svaer 10': ['paa-steg', 'nelliker'],
     'lun-leverpostej-med-bacon-og-svampe 11': ['oven-paa', 'bacon', 'champignon'], 'lun-leverpostej-med-bacon-og-svampe 12': ['paa-bordet', 'roedbede', 'rugbroed'],
     'aeg-og-rejer 11': ['paa-rugbroed', 'aeg'], 'aeg-og-rejer 13': ['paa-rugbroed', 'rejer'], 'gul-ris-med-laks-aerter-og-aeg 16': ['oven-paa', 'aeg', 'laks'], 'smash-burgere-med-ost 16': ['paa-bolle', 'kaal'],
-    'smash-burgere-med-ost 17': ['boef-paa-bolle'], 'koteletter-med-aeble 6': ['drys-over', 'salt', 'peber'], 'kylling-med-boenner-og-spinat 8': ['drys-over', 'krydderurt'],
+    'smash-burgere-med-ost 17': ['boef-paa-bolle'], 'koteletter-med-aeble 6': ['drys-over', 'salt', 'peber'], 'kylling-med-boenner-og-spinat 8': ['drys-over', 'paprika'],
     'andebryst-med-aebler-og-svesker 7': ['drys-over', 'salt', 'peber'], 'andebryst-med-aebler-og-svesker 11': ['i-form', 'steg'], 'bagte-kartofler-med-fyld 13': ['oven-paa', 'hytteost', 'boenner', 'majs'],
     'mild-bibimbap-risskaal 15': ['i-skaal', 'aeg'], 'groen-porre-kartoffelsuppe-med-bacondrys 15': ['i-skaal', 'bacon'], 'bolle-med-spegepoelse-og-pesto 11': ['paa-bolle', 'boller'],
     'morgen-havre-smoothie 7': ['i-kande', 'krydderi'], 'rullede-vaniljekranse 12': ['haand'],
@@ -246,7 +246,7 @@ test('lasagnen samles i det samme fad på alle trin, og en ny ret uden «billede
   const json = { recipeIngredient: ['1 tsk paprika', '400 g kyllingebryst'], recipeInstructions: [trin('Drys paprika over kyllingen.', 'drysse', ['krydderurt', 'koed']), trin('Prik huller i dejen.', 'pynte', [])],
     tumbi: { id: 'ny', ingredienser: [{ ikon: 'krydderurt', maengde: '1 tsk' }, { ikon: 'koed', maengde: '400 g' }] } };
   const [a, b] = lavModel(json).trin.map((t) => trinBillede(t, []));
-  assert.deepEqual([a.src, a.alt, a.ikoner, a.reserve.at(-1).src, b.src, b.ikoner], [grafikTrin('drys-over'), 'drysse ned over maden', ['krydderurt'], 'grafik/verbum-drysse.svg', grafikTrin('haand'), []]);
+  assert.deepEqual([a.src, a.alt, a.ikoner, a.reserve.at(-1).src, b.src, b.ikoner], [grafikTrin('drys-over'), 'drysse ned over maden', ['paprika'], 'grafik/verbum-drysse.svg', grafikTrin('haand'), []]);
 });
 
 test('flormelis er flormelis og ikke sukkerknalder, og det, der hældes i suppen, lander i en gryde (UI-review 27-12-2026)', () => {

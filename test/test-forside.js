@@ -693,7 +693,7 @@ test('et talinterval i trinnets note brydes ikke ved bindestregen, og teksten er
     const p = rod.querySelector('.voksen-noter') ?? rod.querySelector('.note');
     const udelte = p.querySelectorAll('.udelt').map((s) => s.textContent);
     const intervaller = note.match(INTERVAL);
-    if (p.textContent !== 'Til den voksne: ' + note || udelte.length !== intervaller.length || !intervaller.every((x, i) => udelte[i].startsWith(x))) {
+    if (p.textContent !== 'Til den voksne: ' + note || !intervaller.every((x) => udelte.some((u) => u.startsWith(x)))) {
       forkert.push(id + ' trin ' + nr + ': ' + JSON.stringify(udelte));
     }
   }
@@ -701,6 +701,22 @@ test('et talinterval i trinnets note brydes ikke ved bindestregen, og teksten er
   gaaTil('#/ret/sushi-bowl-med-tun/trin/3');
   await ventPaaHentning();
   assert.deepEqual(rod.querySelectorAll('.note .udelt').map((s) => s.textContent), ['5-10 min.']);
+  // Et tal og dets mål deles heller ikke (UI-review 30-12-2026: kransekagens «40 og 37 / cm»); en vare er ikke et mål
+  gaaTil('#/ret/lille-kransekagetaarn/trin/13');
+  await ventPaaHentning();
+  assert.deepEqual(rod.querySelectorAll('.note .udelt').map((s) => s.textContent), ['37 cm', '13 cm', '22 cm', '16 cm']);
+});
+
+test('en ret, der skal vente natten over, siger det på rettens side og ikke først på trin 1 (UI-review 30-12-2026)', async () => {
+  const linjer = () => rod.querySelectorAll('.voksen-linje').map((p) => p.textContent);
+  await start('#/ret/lille-kransekagetaarn');
+  assert.ok(linjer().includes('Begynd dagen før: noget skal stå natten over.'), linjer().join(' | '));
+  // Honninghjerterne kan pyntes samme dag, og boller i karry venter slet ikke
+  for (const id of ['honninghjerter', 'boller-i-karry']) {
+    gaaTil('#/ret/' + id);
+    await ventPaaHentning();
+    assert.ok(!linjer().some((x) => x.startsWith('Begynd dagen før')), id + ': kun de retter, der skal stå natten over');
+  }
 });
 
 test('tilbage fra en ret: pilen fører til gruppen på samme rulleplads og med fokus på kortet', async () => {

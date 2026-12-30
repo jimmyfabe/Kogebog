@@ -41,7 +41,8 @@ export const retNavn = (navn, klasse, lang = null) => [
 // en note på 360 px). Intervallet og et kort ord efter det (højst 4 tegn: «min.», «dl», «%») står i en .udelt (white-space:
 // nowrap i app.css). Teksten (textContent) er den samme, så intet U+2011 eller hårdt mellemrum kommer med i en kopi eller
 // til stemmen. Giver tekststykker og elementer til el()
-const INTERVAL = /(\d+(?:,\d+)?[-–]\d+(?:,\d+)?(?: \S{1,4}(?!\S))?)/u;
+// Det samme gælder et tal og dets mål: kransekagens «40 og 37 / cm» på 390 px (UI-review 30-12-2026)
+const INTERVAL = /(\d+(?:,\d+)?[-–]\d+(?:,\d+)?(?: \S{1,4}(?!\S))?|(?:\d+(?:,\d+)?|[½¼¾]) (?:kg|g|dl|cl|ml|l|cm|mm|tsk|spsk|°C)(?!\p{L}))/u;
 export const udeltInterval = (tekst) => String(tekst ?? '').split(INTERVAL)
   .map((s, i) => (i % 2 ? el('span', { class: 'udelt', tekst: s }) : s)).filter((s) => s !== '');
 

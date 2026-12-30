@@ -86,6 +86,7 @@ export const EN = Object.freeze({
   "Færdig": "Done",
   "Næste": "Next",
   "Til den voksne: ": "For the grown-up: ",
+  "Begynd dagen før: noget skal stå natten over.": "Start the day before: something has to rest overnight.",
   "Billederne viser mængden til {portioner}. Teksten er skrevet til {n}.": "The pictures show the amounts for {portioner}. The text is written for {n}.",
   "Det kunne ikke gemmes på denne enhed. Måske er privat browsing slået til, eller lageret er fuldt.": "It could not be saved on this device. Maybe private browsing is on, or the storage is full.",
   "Det kunne ikke gemmes, fordi voksendelen er gemt med en nyere udgave. Genindlæs siden, så hentes den nye udgave.": "It could not be saved, because the grown-up section was saved by a newer version. Reload the page to get the new version.",
@@ -653,6 +654,7 @@ export const EN = Object.freeze({
   // VARE_BILLEDER (js/katalog.js): andre varer med deres eget billede
   "laurbærblade": "bay leaves",
   "karry": "curry powder",
+  "paprika": "paprika",
   "hele nelliker": "whole cloves",
   "grønne bønner": "green beans",
   "lasagneplader": "lasagne sheets",

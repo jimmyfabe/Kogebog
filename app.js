@@ -617,9 +617,9 @@ function retSkaerm(m) {
     ? ledLinje('p', { class: 'meta' }, [el('span', { class: 'skaleret', tekst: tx('Til {portioner}', { portioner: portionerTekst(sk.n) }) }), tid])
     : (m.portioner || tid ? ledLinje('p', { class: 'meta' }, [m.portioner, tid]) : null);
   const linjer = m.ingredienser.map((x, i) => (sk ? skaleretIngrediens(m, i, sk.faktor) : { maengde: x.maengde, navn: x.navn, tekst: x.tekst, skaleret: false }));
-  // Linjerne til den voksne under titlen: at retten kun findes på dansk (i den engelske app), at den er med mere grønt, og
-  // hvad mængderne er regnet om til
-  const noter = [...(kunDansk(m) ? [kunDansk(m)] : []), ...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer, { billeder: m.trin.some((t) => t.brug.length > 0) }) : [])];
+  // Linjerne til den voksne under titlen: at retten kun findes på dansk (i den engelske app), at den skal begyndes dagen før
+  // (ellers står det først på trin 1), at den er med mere grønt, og hvad mængderne er regnet om til
+  const noter = [...(kunDansk(m) ? [kunDansk(m)] : []), ...(m.trin.some((t) => t.nattenOver) ? [tx('Begynd dagen før: noget skal stå natten over.')] : []), ...(m.erGroen ? [tx(GROENT_TEKST)] : []), ...(sk ? voksenNoter(m, sk.faktor, linjer, { billeder: m.trin.some((t) => t.brug.length > 0) }) : [])];
   const ingr = m.ingredienser.map((x, i) => {
     const l = linjer[i];
     const b = el('button', { type: 'button', class: 'ingr', lang: retLang(m), 'aria-label': l.tekst },

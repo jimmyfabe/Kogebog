@@ -145,3 +145,6 @@ ol.uge-dage { list-style: none; margin: 6px 0 0; padding: 0; }
   .afd h3 { font-size: 12pt; }
   .liste-note { font-size: 10pt; }
 }
+
+/* Et tal og dets mål i noten («22 cm») deles ikke over to linjer (udeltInterval i js/dom.js) */
+.udelt { white-space: nowrap; }

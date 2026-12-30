@@ -88,7 +88,8 @@ function laesBrug(brug, antal) {
   return ud;
 }
 
-const LANG_VENT = /natten over|til i morgen|til næste dag|mindst \d+ timer/iu;
+const NATTEN_OVER = /natten over|til i morgen/iu;
+const LANG_VENT = new RegExp(NATTEN_OVER.source + '|til næste dag|mindst \\d+ timer', 'iu');
 
 // Så længe viser retten «Fortsæt ved trin nr» (ms): 12 timer, men to døgn i de retter, hvor maden venter til næste dag.
 // Kransekagen lægges i køleskabet om aftenen og rulles først næste eftermiddag (30-12-2026)
@@ -122,6 +123,7 @@ export function lavModel(json) {
       note: st.note || '',
       // Trinnet varer til næste dag («Sæt skålen i fryseren natten over.»): så huskes stedet længere (fortsaetMs)
       langVent: LANG_VENT.test(dansk.trin[i]),
+      nattenOver: NATTEN_OVER.test(dansk.trin[i]),
       ikoner: st.ikoner || [],
       vis: visTrin(st.ikoner || [], dansk.trin[i], linjer, brug),
       ...trinOrd(st.verbum, dansk.trin[i], linjer),

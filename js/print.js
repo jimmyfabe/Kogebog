@@ -6,7 +6,7 @@
 // n med som «/n<n>» (tilbageAdresse i js/vis.js), ellers ville dagen eller husstanden vælge portionerne.
 // print.html?uge er ugeplanen og indkøbslisten (js/print-uge.js).
 // print.html?retter=<id>,<id> og print.html?alle er flere retter, hver på en ny side (js/print-flere.js), også med n og groen.
-import { el, ikon, sideTitel, sideSprog } from './dom.js';
+import { el, ikon, sideTitel, sideSprog, udeltInterval } from './dom.js';
 import * as Lager from './lager.js';
 import { saetSprog, htmlLang, tx, kunDansk } from './sprog.js';
 import { hentRet, ID_RE } from './data.js';
@@ -77,7 +77,7 @@ function retArk(m, nr = 0) {
         el('span', { tekst: t.tekst }),
         t.voksen ? el('span', { class: 'maerke' }, ikon(voksenSlags(t.voksenSlags).ikon), el('span', { tekst: tx(voksenSlags(t.voksenSlags).maerke) })) : null,
         t.timerSek ? el('span', { class: 'maerke' }, ikon('ur'), el('span', { tekst: varighedKort(t.timerSek) })) : null),
-      t.note ? el('p', { class: 'note', tekst: t.note }) : null)));
+      t.note ? el('p', { class: 'note' }, udeltInterval(t.note)) : null)));
 
   // Det sidste trin og foden står i én blok, der ikke deles over to sider: foden står ikke alene øverst på side 2, og er
   // der ikke plads, kommer det sidste trin med over. Safari kender ikke break-before: avoid (webkit.org/b/294559), men nok

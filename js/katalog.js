@@ -319,6 +319,8 @@ export const HAKKET_KOED = /(?<!\p{L})hakket (?:gris|svin|okse|kalv|lam)/iu; // 
 export const VARE_BILLEDER = {
   'laurbaer': { ikon: 'krydderi', navn: 'laurbærblade', varer: [], ord: /laurbær/iu },
   'karry': { ikon: 'krydderi', navn: 'karry', varer: ['karry'], ord: /karry/iu },
+  // Paprikaen viste et bundt grønne krydderurter (UI-review 30-12-2026)
+  'paprika': { ikon: 'krydderurt', navn: 'paprika', varer: ['paprika'], ord: /paprika/iu },
   // Kun de hele: stødte nelliker er et pulver som kanel og ingefær
   'nelliker': { ikon: 'krydderi', navn: 'hele nelliker', varer: [], ord: /(?<!stødte? )nellike/iu },
   'groenne-boenner': { ikon: 'boenner', navn: 'grønne bønner', varer: ['groenne-boenner'], ord: /grønne bønner/iu },
@@ -332,8 +334,8 @@ export const VARE_BILLEDER = {
 };
 
 // Hvordan et trin nævner en linje, der vises med ikonets eget billede: kødbakken er «kødet» eller «farsen»
-const EGET_ORD = { 'koed': HAKKET_ORD, 'krydderi': /kanel|kardemomme|ingefær|allehånde|peber|nellike/iu, 'boenner': /(?<!grønne )bønne/iu, 'spaghetti': /spaghetti|nudler/iu, 'broed': /(?<!rug)brød/iu };
-// ikon → [[billede, { varer, ord }], …] for de fem ikoner, der har flere billeder
+const EGET_ORD = { 'koed': HAKKET_ORD, 'krydderi': /kanel|kardemomme|ingefær|allehånde|peber|nellike/iu, 'boenner': /(?<!grønne )bønne/iu, 'spaghetti': /spaghetti|nudler/iu, 'broed': /(?<!rug)brød/iu, 'krydderurt': /krydderurt|persille|dild|purløg|basilikum|oregano|timian|rosmarin|mynte|koriander|salvie|estragon|karse/iu };
+// ikon → [[billede, { varer, ord }], …] for de ikoner, der har flere billeder
 const BILLEDER = new Map(Object.keys(EGET_ORD).map((ikon) => [ikon, Object.entries(ikon === 'koed' ? KOED_BILLEDER : VARE_BILLEDER).filter(([, b]) => ikon === 'koed' || b.ikon === ikon)]));
 
 // Billedet til et ikon (grafik/ing-<svar>.svg). vare er linjens «vare», tekst er linjen på dansk

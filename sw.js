@@ -240,7 +240,7 @@ const FILER = [
   'grafik/ing-bagepulver.svg', 'grafik/ing-broed.svg', 'grafik/ing-chokolade.svg', 'grafik/ing-hytteost.svg', 'grafik/ing-kakao.svg',
   'grafik/ing-kartoffel.svg', 'grafik/ing-kerner.svg', 'grafik/ing-kokos.svg', 'grafik/ing-rasp.svg', 'grafik/ing-skinke.svg',
   'grafik/ing-tun.svg', 'grafik/ing-yoghurt.svg',
-  'grafik/ing-laurbaer.svg', 'grafik/ing-karry.svg', 'grafik/ing-nelliker.svg', 'grafik/ing-groenne-boenner.svg', 'grafik/ing-lasagneplader.svg',
+  'grafik/ing-laurbaer.svg', 'grafik/ing-karry.svg', 'grafik/ing-paprika.svg', 'grafik/ing-nelliker.svg', 'grafik/ing-groenne-boenner.svg', 'grafik/ing-lasagneplader.svg',
   'grafik/ing-penne.svg', 'grafik/ing-rugbroed.svg', 'grafik/ing-boller.svg', 'grafik/ing-aebleskiver.svg', 'grafik/ing-tarteletter.svg',
   'grafik/ing-kylling.svg', 'grafik/ing-hakket-kylling.svg', 'grafik/ing-fisk.svg', 'grafik/ing-laks.svg', 'grafik/ing-fiskepinde.svg',
   'grafik/ing-rejer.svg', 'grafik/ing-bacon.svg', 'grafik/ing-steg.svg', 'grafik/ing-kotelet.svg', 'grafik/ing-medister.svg',
