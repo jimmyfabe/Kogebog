@@ -639,6 +639,7 @@ export const VARER = {
   'hakket-oksekoed-groent': { navn: 'Hakket oksekød med grønt', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'medister': { navn: 'Medister', afd: 'koel', enhed: 'g', ikon: 'koed', slags: 'koed' },
   'partypoelser': { navn: 'Partypølser', afd: 'koel', enhed: 'g', ikon: 'poelse', slags: 'koed' },
+  'kyllingepoelser': { navn: 'Kyllingepølser', afd: 'koel', enhed: 'g', ikon: 'poelse', pakke: [300, 'pakke', 'pakker'], slags: 'koed' },
   'hytteost': { navn: 'Hytteost', afd: 'koel', enhed: 'g', ikon: 'hytteost' },
   'skyr': { navn: 'Skyr naturel', afd: 'koel', enhed: 'g', ikon: 'yoghurt', pakke: [1000, 'bæger', 'bægre'] },
   'skinketern': { navn: 'Skinketern', afd: 'koel', enhed: 'g', ikon: 'skinke', pakke: [150, 'pakke', 'pakker'], slags: 'koed' },

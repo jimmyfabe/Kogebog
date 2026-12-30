@@ -9,9 +9,9 @@
    Svarer nettet ikke inden for HENT_MS (4 s), kommer en opskrift (også index.json) fra cachen, og nettets svar gemmes
    til næste gang. De næste LANGSOM_MS (30 s) tager opskrifterne cachen med det samme (code review U3 og F2, 23-10). */
 const PRAEFIKS = 'kog-';
-const INDHOLD = '94c2b307f477a7c4'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
+const INDHOLD = '49a3d6d1884e2b2c'; // sha256 (16 tegn) af FILER — sæt den værdi, test/test-sw.js viser i fejlbeskeden
 const VERSION = PRAEFIKS + INDHOLD;
-const LYD = 'c6ff8a6e80424dc7'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
+const LYD = '8f701763e5350606'; // sha256 (16 tegn) af lydfilerne (lyd/*/*.mp3) — sæt den værdi, test/test-sw.js viser
 const LYD_CACHE = PRAEFIKS + 'lyd-' + LYD;
 const HENT_MS = 4000; // så længe venter en lydfil (før iPad-stemmen tager over) eller en opskrift (før cachen) på nettet
 const LANGSOM_MS = 30000; // så længe tager opskrifterne cachen med det samme, efter at nettet ikke svarede inden for HENT_MS
@@ -74,6 +74,7 @@ const FILER = [
   'opskrifter/en/sommerruller-med-mango-og-agurk.json',
   'opskrifter/en/sproede-rispapirspakker.json',
   'opskrifter/en/klistrede-kyllingelaar-med-nudelsalat.json',
+  'opskrifter/en/cremet-poelsepasta.json',
   'opskrifter/pandekager.json',
   'opskrifter/frikadeller.json',
   'opskrifter/koedsovs.json',
@@ -484,6 +485,8 @@ const FILER = [
   'opskrifter/sommerruller-med-mango-og-agurk.json', 'grafik/ret-sommerruller-med-mango-og-agurk.webp',
   'opskrifter/sproede-rispapirspakker.json', 'grafik/ret-sproede-rispapirspakker.webp',
   'opskrifter/klistrede-kyllingelaar-med-nudelsalat.json', 'grafik/ret-klistrede-kyllingelaar-med-nudelsalat.webp',
+  // Cremet pølsepasta (v23, 30-12-2026)
+  'opskrifter/cremet-poelsepasta.json', 'grafik/ret-cremet-poelsepasta.webp',
 ];
 
 const iScope = (url) => url.href.startsWith(self.registration.scope);

@@ -30,8 +30,8 @@ const KOED_FOER_V11 = ['dino-vulkan', 'frikadeller', 'chili-con-carne', 'mediste
   'smash-burgere-med-ost', 'koteletter-med-aeble', 'hjemmelavet-kebab'];
 const VENTER_PAA_BILLEDER = [];
 const KNAPPER = GRUPPE_IDS.filter((id) => !VENTER_PAA_BILLEDER.includes(id)); // forsidens knapper nu
-const ANTAL_RETTER = 264; // 256 + de 8 asiatiske retter (v22, 27-12-2026), som alle kan planlægges
-const ANTAL_PLANLAGTE = 100;
+const ANTAL_RETTER = 265; // 256 + de 8 asiatiske retter (v22, 27-12-2026) + cremet pølsepasta (v23, 30-12-2026), som alle kan planlægges
+const ANTAL_PLANLAGTE = 101;
 
 const laesJson = (sti) => JSON.parse(fs.readFileSync(path.join(ROD, sti), 'utf8'));
 const INDEX = laesJson('opskrifter/index.json');
@@ -43,7 +43,7 @@ const UGE = INDEX.grupper.flatMap((g) => g.retter).filter((id) => JSONER.get(id)
 
 // ---------- Sorteringen i opskrifter/index.json ----------
 
-test('alle 264 retter står i præcis én af forsidens grupper, og alle opskriftsfiler har en plads', () => {
+test('alle 265 retter står i præcis én af forsidens grupper, og alle opskriftsfiler har en plads', () => {
   const alle = INDEX.grupper.flatMap((g) => g.retter);
   assert.equal(alle.length, ANTAL_RETTER);
   assert.equal(new Set(alle).size, alle.length, 'en ret står to steder');
@@ -58,7 +58,7 @@ test('grupperne står i forsidens rækkefølge, ingen er tom, og koden kender de
   assert.deepEqual(forsideGrupper(INDEX.grupper), { knapper: KNAPPER, ukendte: [] });
 });
 
-test('de 100 retter, der kan planlægges, er stadig 100 og står alle i en af grupperne', () => {
+test('de 101 retter, der kan planlægges, står alle i en af grupperne', () => {
   const planlagte = FILER.filter((id) => JSONER.get(id).tumbi && JSONER.get(id).tumbi.ugeplan === true);
   assert.equal(planlagte.length, ANTAL_PLANLAGTE);
   assert.equal(FILER.map((id) => lavModel(JSONER.get(id))).filter((m) => m.uge).length, ANTAL_PLANLAGTE, 'også sådan, som modellen læser dem');
@@ -455,7 +455,7 @@ const knapMed = (label) => rod.querySelectorAll('button').find((b) => b.getAttri
 const knapMedTekst = (tekst) => rod.querySelectorAll('button').find((b) => b.textContent === tekst);
 const overskrift = () => rod.querySelector('h1').textContent;
 
-test('forsiden: en rigtig knap pr. gruppe med navn til skærmlæseren, billede og navn og ingen af de 264 kort', async () => {
+test('forsiden: en rigtig knap pr. gruppe med navn til skærmlæseren, billede og navn og ingen af de 265 kort', async () => {
   await start();
   const b = knapper();
   assert.deepEqual(b.map((x) => x.dataset.gruppe), KNAPPER);
@@ -799,7 +799,7 @@ test('lupen: «is» og «aftensmad» på den rigtige skærm, og feltet tegnes ik
   assert.equal(rod.querySelector('.soeg-felt'), felt, 'Safari lukker tastaturet, hvis feltet tegnes om');
   skriv(felt, 'aftensmad');
   assert.deepEqual(kort().sort(), AFTENSMAD_GRUPPER.flatMap(retterI).sort());
-  assert.match(rod.querySelector('.soeg-tal').textContent, /101/);
+  assert.match(rod.querySelector('.soeg-tal').textContent, /102/);
 });
 
 test('lupen: mærkelige tegn giver «ingen træf» med en vej videre, ikke en fejl', async () => {

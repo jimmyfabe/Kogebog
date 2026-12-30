@@ -932,6 +932,7 @@ export const EN = Object.freeze({
   "Hakket oksekød med grønt": "Beef mince with veg",
   "Medister": "Danish pork sausage",
   "Partypølser": "Cocktail sausages",
+  "Kyllingepølser": "Chicken sausages",
   "Hytteost": "Cottage cheese",
   "Skyr naturel": "Natural skyr",
   "Skinketern": "Diced ham",

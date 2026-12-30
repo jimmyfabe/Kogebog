@@ -4,5 +4,5 @@
 // ikke er en hel udgave, får et tal mere (v20.1).
 // UDGAVE_INDHOLD er filernes fingeraftryk for nummeret. test/test-version.js fejler, når en fil ændres uden et nyt
 // nummer, og skriver de to nye linjer i fejlbeskeden.
-export const UDGAVE = 'v22 · 28-12-2026';
-export const UDGAVE_INDHOLD = 'v22:40ab65ea59f311c1';
+export const UDGAVE = 'v23 · 30-12-2026';
+export const UDGAVE_INDHOLD = 'v23:379f158edcdc9b02';

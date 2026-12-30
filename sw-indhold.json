@@ -1,5 +1,5 @@
 {
- "indhold": "94c2b307f477a7c4",
+ "indhold": "49a3d6d1884e2b2c",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -9,7 +9,7 @@
   "familie.css": "f4b2708cd78daa86",
   "print.css": "ade7f72d081f45bd",
   "manifest.webmanifest": "b83a39235c7a118e",
-  "js/katalog.js": "c8426581ab3b3887",
+  "js/katalog.js": "09a7999508401793",
   "js/tid.js": "34e638806dace5e0",
   "js/tekst.js": "a4d0aeeac752ec8a",
   "js/model.js": "6fb11fd535e9957f",
@@ -36,11 +36,11 @@
   "js/vis.js": "9e64bddd4c133987",
   "js/voksen-del.js": "b32dc06b3ada9f2f",
   "js/sprog.js": "3f51a6d6e5e4b784",
-  "js/en.js": "110fb58c864b55db",
-  "js/version.js": "ae7eddd779f6a950",
+  "js/en.js": "d32a10ea3f8d18ad",
+  "js/version.js": "66caf74bc5ee9056",
   "js/opdater.js": "4bc5ab3218a972ca",
-  "opskrifter/index.json": "09b2096e98e87f63",
-  "opskrifter/en/index.json": "86aab3d01b0ce174",
+  "opskrifter/index.json": "1abcb99fd805440e",
+  "opskrifter/en/index.json": "b6dca751c2b7fd5c",
   "opskrifter/en/jordbaer-banan-smoothie.json": "bd91965863584006",
   "opskrifter/en/havregrynskugler.json": "04c83a69e5a53b0e",
   "opskrifter/en/rugbroedsmadpakke.json": "dbbfc690761521e2",
@@ -59,6 +59,7 @@
   "opskrifter/en/sommerruller-med-mango-og-agurk.json": "ed4ec1ee74cb888a",
   "opskrifter/en/sproede-rispapirspakker.json": "462db22931ae4a75",
   "opskrifter/en/klistrede-kyllingelaar-med-nudelsalat.json": "67e607aca251024a",
+  "opskrifter/en/cremet-poelsepasta.json": "81de02ae666171bd",
   "opskrifter/pandekager.json": "79035df620b0189f",
   "opskrifter/frikadeller.json": "816342337c17ebfc",
   "opskrifter/koedsovs.json": "7ece76d12ecf0ecc",
@@ -210,7 +211,7 @@
   "opskrifter/nytaarstorsk-med-sennepssovs.json": "dbf43a86ca57fe1f",
   "opskrifter/raket-frugtspyd.json": "956d21894f8c18dc",
   "opskrifter/fyrvaerkeri-muffins.json": "e6c8ae587711c12f",
-  "lyd/liste.json": "6dc0ca73e854848a",
+  "lyd/liste.json": "1e111a62a973d337",
   "ikoner/ikon.svg": "65e938ab9eb4c1e7",
   "ikoner/ikon-180.png": "2fb370ffcc14c2b8",
   "ikoner/ikon-192.png": "fa98312170aea338",
@@ -850,6 +851,8 @@
   "opskrifter/sproede-rispapirspakker.json": "4318a0d19a5713ce",
   "grafik/ret-sproede-rispapirspakker.webp": "1bc224354bfbfd03",
   "opskrifter/klistrede-kyllingelaar-med-nudelsalat.json": "4deb1cd1c0d4e972",
-  "grafik/ret-klistrede-kyllingelaar-med-nudelsalat.webp": "05c04f58e2a26af5"
+  "grafik/ret-klistrede-kyllingelaar-med-nudelsalat.webp": "05c04f58e2a26af5",
+  "opskrifter/cremet-poelsepasta.json": "6e9a9d3e2039a49a",
+  "grafik/ret-cremet-poelsepasta.webp": "555667784a281b7b"
  }
 }

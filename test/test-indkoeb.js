@@ -276,12 +276,12 @@ test('FNV-1a giver de kendte værdier, og kontrolsummen er 4 hex', () => {
   assert.match(kontrolsum('v1.20261026.koedsovs_4~~~~~~'), /^[0-9a-f]{4}$/);
 });
 
-test('ugeplanen er aftensretterne med ugeplan-felter (de fem første, de billige fra 22-10, de sunde fra 31-10 og de asiatiske fra 27-12), og pandekager er ikke med', () => {
+test('ugeplanen er aftensretterne med ugeplan-felter (de fem første, de billige fra 22-10, de sunde fra 31-10, de asiatiske fra 27-12 og cremet pølsepasta fra 30-12), og pandekager er ikke med', () => {
   assert.deepEqual(UGEPLAN.slice().sort(), [
     'appelsinkylling-med-nudler', 'bagte-kartofler-med-fyld', 'bakkeret-knuste-kartofler-og-kylling', 'boller-i-karry', 'bolognese-one-pot',
     'bradepande-fajitas', 'bradepandekylling', 'chili-con-carne', 'chorizo-pasta', 'cowboyboenner',
     'cremet-carbonara-med-aerter-uden-raa-aeg', 'cremet-fiskesuppe-med-majs', 'cremet-koedsovs',
-    'cremet-kyllingepasta-med-broccoli', 'cremet-ostris-med-aerter', 'egg-foo-young-med-ris', 'fisk-i-tomatfad',
+    'cremet-kyllingepasta-med-broccoli', 'cremet-ostris-med-aerter', 'cremet-poelsepasta', 'egg-foo-young-med-ris', 'fisk-i-tomatfad',
     'fiskefars-i-fad', 'fiskelasagne', 'fiskepakker-med-laks', 'fiskepinde-med-baade', 'fisketacos-med-majs',
     'floedekartofler-med-skinke-og-broccoli', 'foldet-fladbroed-med-ost',
     'gnocchi-med-tomat-spinat-og-mozzarella', 'groen-pesto-pasta-med-broccoli-og-aerter',

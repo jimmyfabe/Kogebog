@@ -1,0 +1,40 @@
+{
+  "id": "cremet-poelsepasta",
+  "name": "Creamy sausage pasta",
+  "description": "Spaghetti in a creamy paprika sauce with fried sausages and lots of small vegetables. Allergens: gluten and milk; check the sausage packet for more.",
+  "recipeYield": "4 people",
+  "tool": ["chopping board", "knife", "large pan", "large frying pan", "bowl", "tablespoon", "wooden spoon", "ladle", "cup", "colander", "tongs"],
+  "recipeIngredient": [
+    "300 g wholewheat spaghetti",
+    "3 l water",
+    "300 g chicken sausages",
+    "2 onions",
+    "2 red peppers",
+    "200 g frozen peas",
+    "1 tbsp oil",
+    "2 tbsp sweet paprika",
+    "2 tbsp tomato purée",
+    "250 ml cooking cream, 8% fat",
+    "pepper"
+  ],
+  "maengde": ["300 g", "3 l", "300 g", "2", "2", "200 g", "1 tbsp", "2 tbsp", "2 tbsp", "250 ml", ""],
+  "recipeInstructions": [
+    {"text": "Wash your hands.", "note": "The dish contains gluten and milk. Check the sausage packet for more allergens."},
+    {"text": "Boil water for the spaghetti.", "note": "3 l water in a large pan on a back ring, with the handles turned in. It boils faster with a lid on.", "goer": ["Use hot water from the kettle to save time.", "Leave the salt in the cupboard: the sausages are salty enough."], "sker": "Keep watch: big bubbles are coming soon."},
+    {"text": "Slice the sausages.", "note": "Use ready-cooked sausages that only need heating. Slices of about 1 cm. For small children, cut the slices in half: a round slice can get stuck in the throat.", "goer": ["Lay two sausages side by side and cut them at the same time."], "sker": "The sausages turn into small, round coins."},
+    {"text": "Cut the onions and peppers into small cubes.", "note": "Very small cubes, so they hide in the sauce.", "goer": ["Let the child pick the seeds out of the peppers first.", "Put the cubes in a bowl, ready for the pan."], "sker": "Find the smallest cube on the board."},
+    {"text": "Pour the oil into a large frying pan.", "note": "1 tbsp. The pan is not on yet, so the child can do it alone.", "goer": ["Tilt the pan a little so the oil runs around the bottom."], "sker": "The oil runs around and turns into a shiny lake."},
+    {"text": "Fry the sausages until they are brown.", "note": "Over a medium heat. Turn them halfway. Watch out for spitting oil.", "goer": ["Lay the slices side by side, so they all touch the pan.", "Let them sit still for a while, then they turn brown."], "sker": "Listen to the sausages sizzle in the pan."},
+    {"text": "Tip the onions and peppers in with the sausages.", "note": "The pan is hot: the child pours from the edge.", "goer": ["Pour a little at a time so it does not splash.", "It looks like a lot, but it shrinks in a moment."], "sker": "Now it is full of small, red cubes."},
+    {"text": "Put the spaghetti in the water.", "note": "When the water boils. Cook as it says on the packet, and stir a little at the start. Go on to the next step while it cooks.", "goer": ["Press the spaghetti down gently with the spoon when the ends go soft."], "sker": "The stiff sticks go soft and sink."},
+    {"text": "Fry the vegetables until they are soft.", "note": "About 5 min over a medium heat while the spaghetti cooks. Stir often.", "goer": ["If the pan gets dry, add a little of the pasta water.", "The child measures the paprika and tomato purée into a bowl meanwhile."], "sker": "The vegetables shrink and smell sweet."},
+    {"text": "Stir in the paprika and tomato purée.", "note": "Turn down to a low heat first: paprika goes bitter if it burns. Stir for 1 min.", "goer": ["Stir right down to the bottom of the pan."], "sker": "Everything in the pan turns red and smells strong."},
+    {"text": "Pour the cream and peas into the pan.", "note": "The peas go in straight from the freezer. Let the sauce simmer over a low heat until the spaghetti is done. Do not let it boil hard, or light cream can split.", "goer": ["Stir until there are no more white stripes."], "sker": "The sauce turns orange with small, green balls."},
+    {"text": "Save a cup of the pasta water.", "note": "Just before the spaghetti is done. The adult ladles about 100 ml into the cup. The water is very hot.", "goer": ["Put the cup at the back of the worktop, where the child cannot reach it."], "sker": "The pasta water is white and makes the sauce shiny."},
+    {"text": "Drain the spaghetti.", "note": "When the timer rings. The adult pours it through the colander in the sink. Mind the steam.", "goer": ["Shake the colander a few times so most of the water runs off."], "sker": "Watch from a distance: here comes a big cloud of steam."},
+    {"text": "Tip the spaghetti into the frying pan.", "note": "The adult does this: the pan is hot.", "goer": ["If the pan is too small, mix it all in the empty pasta pan."], "sker": "The spaghetti lands like a big ball of yarn."},
+    {"text": "Pour in the pasta water and toss it all.", "note": "Half of it first. Only use the rest if the sauce is too thick.", "goer": ["Toss with tongs or two forks until all the spaghetti is orange."], "sker": "Every single strand gets sauce on it."},
+    {"text": "Taste, and add pepper.", "note": "Blow on the fork first. Taste before you add salt: the sausages are salty. The sausages must be hot all the way through.", "goer": ["Leftovers keep in the fridge until the next day. Add a little water when you heat them."], "sker": "Taste it: can you find all the vegetables?"}
+  ],
+  "kilde": "Our own text, idea from «Ibsens Mad» on Facebook: Swedish sausage stew with spaghetti instead of potatoes. This is a lighter version with cooking cream instead of whipping cream, wholewheat spaghetti, chicken sausages, less pasta and more vegetables. The amounts are our own and not tested. The time is an estimate (not measured)."
+}
