@@ -21,7 +21,7 @@ function tekster(en, dansk, felt) {
   tjek(Array.isArray(liste) && liste.length === (dansk[felt] || []).length && liste.every(erTekst), felt);
   return liste;
 }
-const danskeTekster = (json) => ({ ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text) });
+const danskeTekster = (json) => ({ ingredienser: json.recipeIngredient || [], trin: (json.recipeInstructions || []).map((s) => s.text), noter: (json.recipeInstructions || []).map((s) => s.tumbi?.note || '') });
 export function oversaet(json, en) {
   const t = json.tumbi || {};
   tjek(en && typeof en === 'object' && en.id === t.id, 'id');
@@ -89,6 +89,8 @@ function laesBrug(brug, antal) {
 }
 
 const NATTEN_OVER = /natten over|til i morgen/iu;
+// Står det kun i noten, skal det være noget, I skal («Frossen torsk skal tø op … natten over»), ikke noget, I må
+const SKAL_NATTEN_OVER = /(?<!\p{L})skal (?!ikke)[^.:]*natten over/iu;
 const LANG_VENT = new RegExp(NATTEN_OVER.source + '|til næste dag|mindst \\d+ timer', 'iu');
 
 // Så længe viser retten «Fortsæt ved trin nr» (ms): 12 timer, men to døgn i de retter, hvor maden venter til næste dag.
@@ -123,7 +125,8 @@ export function lavModel(json) {
       note: st.note || '',
       // Trinnet varer til næste dag («Sæt skålen i fryseren natten over.»): så huskes stedet længere (fortsaetMs)
       langVent: LANG_VENT.test(dansk.trin[i]),
-      nattenOver: NATTEN_OVER.test(dansk.trin[i]),
+      // Retten siger det på sin egen side («Begynd dagen før»), også når det kun står i noten (nytårstorsken)
+      nattenOver: NATTEN_OVER.test(dansk.trin[i]) || SKAL_NATTEN_OVER.test(dansk.noter[i]),
       ikoner: st.ikoner || [],
       vis: visTrin(st.ikoner || [], dansk.trin[i], linjer, brug),
       ...trinOrd(st.verbum, dansk.trin[i], linjer),

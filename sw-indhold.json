@@ -1,5 +1,5 @@
 {
- "indhold": "fbe2066585110234",
+ "indhold": "4a6fbb2f4fb94d46",
  "filer": {
   "./": "40e44d856faefeaf",
   "index.html": "40e44d856faefeaf",
@@ -12,9 +12,9 @@
   "js/katalog.js": "acf0d109c6e45cae",
   "js/tid.js": "34e638806dace5e0",
   "js/tekst.js": "a4d0aeeac752ec8a",
-  "js/model.js": "4363416e110f002b",
+  "js/model.js": "51d2c95ca107aaef",
   "js/groent.js": "5f6f35c9ed0e5f3a",
-  "js/dom.js": "d8a713a6f6c29560",
+  "js/dom.js": "9165f653f3b475a7",
   "js/lager.js": "df46fc8373ee7e92",
   "js/replikker.js": "6684d07ebaf49668",
   "js/tale.js": "b54b330df62591c4",
@@ -37,7 +37,7 @@
   "js/voksen-del.js": "b32dc06b3ada9f2f",
   "js/sprog.js": "3f51a6d6e5e4b784",
   "js/en.js": "1c82ce5e9f8635cf",
-  "js/version.js": "36669b148c8db539",
+  "js/version.js": "3c3cdc52c3a4f8e4",
   "js/opdater.js": "4bc5ab3218a972ca",
   "opskrifter/index.json": "1abcb99fd805440e",
   "opskrifter/en/index.json": "b6dca751c2b7fd5c",

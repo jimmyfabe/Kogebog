@@ -42,7 +42,7 @@ export const retNavn = (navn, klasse, lang = null) => [
 // nowrap i app.css). Teksten (textContent) er den samme, så intet U+2011 eller hårdt mellemrum kommer med i en kopi eller
 // til stemmen. Giver tekststykker og elementer til el()
 // Det samme gælder et tal og dets mål: kransekagens «40 og 37 / cm» på 390 px (UI-review 30-12-2026)
-const INTERVAL = /(\d+(?:,\d+)?[-–]\d+(?:,\d+)?(?: \S{1,4}(?!\S))?|(?:\d+(?:,\d+)?|[½¼¾]) (?:kg|g|dl|cl|ml|l|cm|mm|tsk|spsk|°C)(?!\p{L}))/u;
+const INTERVAL = /(\d+(?:,\d+)?[-–]\d+(?:,\d+)?(?: \S{1,4}(?!\S))?|(?:\d+(?:,\d+)?|[½¼¾]) (?:kg|g|dl|cl|ml|l|cm|mm|tsk|spsk|tbsp|tsp|°C)(?!\p{L}))/u;
 export const udeltInterval = (tekst) => String(tekst ?? '').split(INTERVAL)
   .map((s, i) => (i % 2 ? el('span', { class: 'udelt', tekst: s }) : s)).filter((s) => s !== '');
 

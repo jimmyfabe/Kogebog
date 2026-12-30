@@ -711,8 +711,12 @@ test('en ret, der skal vente natten over, siger det på rettens side og ikke fø
   const linjer = () => rod.querySelectorAll('.voksen-linje').map((p) => p.textContent);
   await start('#/ret/lille-kransekagetaarn');
   assert.ok(linjer().includes('Begynd dagen før: noget skal stå natten over.'), linjer().join(' | '));
+  // Torsken skal tø op natten over, men det står kun i noten på trin 1
+  gaaTil('#/ret/nytaarstorsk-med-sennepssovs');
+  await ventPaaHentning();
+  assert.ok(linjer().includes('Begynd dagen før: noget skal stå natten over.'), 'nytårstorsken');
   // Honninghjerterne kan pyntes samme dag, og boller i karry venter slet ikke
-  for (const id of ['honninghjerter', 'boller-i-karry']) {
+  for (const id of ['honninghjerter', 'boller-i-karry', 'is-te-med-fersken']) {
     gaaTil('#/ret/' + id);
     await ventPaaHentning();
     assert.ok(!linjer().some((x) => x.startsWith('Begynd dagen før')), id + ': kun de retter, der skal stå natten over');
