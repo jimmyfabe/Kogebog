@@ -1697,7 +1697,8 @@ const overBunden = (side, sel) => side.evaluate((sel) => {
   return { top: Math.round(Math.min(...ud.map((b) => b.top))), bund: Math.round(Math.max(...ud.map((b) => b.bottom))), fast: Math.round(bund), rul: Math.round(scrollY), ses: ud.every((b) => b.top >= 0 && b.bottom <= bund + 0.5) };
 }, sel);
 async function timerFrem(browser) {
-  const timerTrin = index.flatMap((id) => RETTER[id].recipeInstructions.map((t, i) => (t.tumbi.timer_sek ? [id, i + 1] : null)).filter(Boolean));
+  // Alle 579 timer-trin tager ca. 25 minutter pr. skærm (målt 30-12): E2E_RETTER begrænser dem ved nye retter
+  const timerTrin = GENNEMGAA.flatMap((id) => RETTER[id].recipeInstructions.map((t, i) => (t.tumbi.timer_sek ? [id, i + 1] : null)).filter(Boolean));
   for (const sk of FORMER.filter((f) => TIMER_PAA.includes(f.navn))) {
     const n = sk.navn;
     console.log('[' + n + '] timeren rulles frem på ' + timerTrin.length + ' timer-trin');
@@ -2906,7 +2907,7 @@ async function lynOgNavne(browser) {
 }
 
 // E2E_DELE=hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver (standard: alle) og E2E_SKAERME=ipad,iphone,desktop (standard: alle).
-// E2E_RETTER=id,id: delene «hele» og «print» går kun gennem de retter (standard: alle)
+// E2E_RETTER=id,id: delene «hele», «print» og «timer» går kun gennem de retter (standard: alle)
 // «former» kører på sine egne skærme (FORMER) og ser bort fra E2E_SKAERME. «mindre» er kun tjekket for «mindre bevægelse»
 // ved timerstart (timerMindre), som også er med i «timer»
 const DELE = (process.env.E2E_DELE || 'hele,print,tastatur,timer,fejl,beroering,former,trinbund,trinkort,titler,lyn,ugeplan,voksen,vis,sprog,skaermfund,opdatering,udgaver').split(',').map((x) => x.trim()).filter(Boolean);
