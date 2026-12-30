@@ -10,7 +10,7 @@ import { nyTimer, timerStatus, formaterTid, varighed, varighedKort, varighedTale
 import { isoTilMinutter, minutterTekst, tilTale, talOrd, ukendtKoen, KOEN, antalOrd, delIngrediens, medBloede, utenBloede, ORD_MAKS, kortNavn, SAMLET_MAKS } from '../js/tekst.js';
 import { medMereGroent } from '../js/groent.js';
 import { faktorFor, skaleretIngrediens } from '../js/skaler.js';
-import { lavModel, erLynhurtig, harTid, LYN_MIN } from '../js/model.js';
+import { lavModel, erLynhurtig, harTid, LYN_MIN, fortsaetMs, FORTSAET_MS, FORTSAET_LANG_MS } from '../js/model.js';
 import { hentIndex } from '../js/data.js';
 import { lavTaleliste, alleReplikker } from '../vaerktoej/lav-taleliste.js';
 
@@ -321,7 +321,7 @@ test('kortets navn: forfatterens deling af et langt ord bliver stående (review 
   const kortSidst = /\u00ad\p{L}{1,4}$/u;
   assert.deepEqual(RETTER.filter(({ json: { name: navn } }) => kortSidst.test(kortNavn(navn)) && !kortSidst.test(navn)).map((r) => r.id), []);
   const kransekage = JSON.parse(fs.readFileSync(path.join(ROD, 'opskrifter/lille-kransekagetaarn.json'), 'utf8')).name;
-  assert.equal(vis(kransekage), 'Lille kranse·kagetårn');
+  assert.equal(vis(kransekage), 'Kranse·kagetårn');
 });
 
 // Review K14 (17-11): testene ovenfor ser kun på længden af stykkerne, ikke på, om ordet er delt det rigtige sted
@@ -464,6 +464,17 @@ test('hentIndex giver de rigtige retter i forsidens rækkefølge', async () => {
   const ix = await medIndex(index, hentIndex);
   assert.deepEqual(ix.ids, index.grupper.flatMap((g) => g.retter));
   assert.deepEqual(ix.grupper.map((g) => g.id), ['pasta-og-nudler', 'kylling', 'fisk', 'gris', 'ko', 'groent', 'broed-og-pizza', 'madpakke', 'soede-sager', 'drikke', 'jul', 'halloween']);
+});
+
+// 30-12-2026: «Fortsæt» forsvandt efter 12 timer, så en dej fra kl. 20 havde mistet sit sted næste dag kl. 14
+test('«Fortsæt» huskes i to døgn, når maden er sat til at vente til næste dag, og ellers i 12 timer', () => {
+  const model = (id) => lavModel(RETTER.find((r) => r.id === id).json);
+  const krans = model('lille-kransekagetaarn');
+  assert.equal(fortsaetMs(krans), FORTSAET_LANG_MS);
+  assert.ok(FORTSAET_LANG_MS > 24 * 3600 * 1000 && FORTSAET_MS < 24 * 3600 * 1000);
+  const lange = RETTER.filter(({ json }) => lavModel(json).trin.some((t) => t.langVent)).map((r) => r.id).sort();
+  assert.deepEqual(lange, ['boernebobler', 'floedeis-uden-ismaskine', 'honninghjerter', 'isbombe-til-nytaar', 'islagkage-med-marengs-og-baer', 'lille-kransekagetaarn', 'marcipangrise']);
+  assert.equal(fortsaetMs(model('pandekager')), FORTSAET_MS);
 });
 
 // Validatoren tillader ingen dubletter, men står en ret to gange (også i samme gruppe), vises den kun første gang,

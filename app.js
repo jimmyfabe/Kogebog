@@ -16,7 +16,7 @@ import * as Trinkort from './js/trinkort.js';
 import { portionerFraHusstand, faktorFor, skaleretIngrediens, brugLinje, voksenNoter, portionerTekst } from './js/skaler.js';
 import { holdKnap } from './js/hold.js';
 import { trekant, voksenNaeste } from './js/voksen.js';
-import { voksenFarer, erLynhurtig, harTid, LYN_MIN } from './js/model.js';
+import { voksenFarer, erLynhurtig, harTid, LYN_MIN, fortsaetMs } from './js/model.js';
 import { valgt, GROENT_TEKST } from './js/groent.js';
 import { GRUPPER, DYR, voksenSlags, visNavn, grafikIngrediens, grafikDyr, grafikRet, grafikGruppe, GRAFIK_FAERDIG } from './js/katalog.js';
 import { formaterTid, varighed, varighedTale, idag, dagNavn } from './js/tid.js';
@@ -32,7 +32,6 @@ import { sprog, tx, saetSprog, htmlLang, kunDansk, retLang } from './js/sprog.js
 // ?hurtig=1 (kun til test): alle timere varer 2 sekunder
 const HURTIG = new URLSearchParams(location.search).get('hurtig') === '1';
 const SPAERRE_MS = 350; // et dobbelttryk må ikke springe et trin over
-const FORTSAET_MS = 12 * 3600 * 1000; // «Fortsæt» vises i 12 timer
 const RING_OMKREDS = 2 * Math.PI * 54;
 
 const rod = document.getElementById('app');
@@ -639,7 +638,7 @@ function retSkaerm(m) {
 
   // «Fortsæt» kun i den udgave, trinnummeret er gemt fra: med mere grønt er trin 9 et andet trin end i grundretten
   const sidste = Lager.hent().sidste;
-  const fortsaetNr = sidste && sidste.ret === m.id && (sidste.groen === true) === (m.erGroen === true) && sidste.nr > 1 && sidste.nr <= m.trin.length && Date.now() - sidste.tid < FORTSAET_MS
+  const fortsaetNr = sidste && sidste.ret === m.id && (sidste.groen === true) === (m.erGroen === true) && sidste.nr > 1 && sidste.nr <= m.trin.length && Date.now() - sidste.tid < fortsaetMs(m)
     ? sidste.nr : 0;
   // Gik man ud midt i retten, er «Fortsæt» den store knap, og «Start forfra» siger, hvad den gør.
   // «Fortsæt» står først i bunden, så Tab når den først (på iPhone og iPad på højkant står den også øverst);

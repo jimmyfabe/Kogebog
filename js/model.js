@@ -88,6 +88,16 @@ function laesBrug(brug, antal) {
   return ud;
 }
 
+const LANG_VENT = /natten over|til i morgen|til næste dag|mindst \d+ timer/iu;
+
+// Så længe viser retten «Fortsæt ved trin nr» (ms): 12 timer, men to døgn i de retter, hvor maden venter til næste dag.
+// Kransekagen lægges i køleskabet om aftenen og rulles først næste eftermiddag (30-12-2026)
+export const FORTSAET_MS = 12 * 3600 * 1000;
+export const FORTSAET_LANG_MS = 48 * 3600 * 1000;
+export function fortsaetMs(m) {
+  return m.trin.some((t) => t.langVent) ? FORTSAET_LANG_MS : FORTSAET_MS;
+}
+
 export function lavModel(json) {
   const t = json.tumbi || {};
   const dansk = t.dansk || danskeTekster(json);
@@ -110,6 +120,8 @@ export function lavModel(json) {
       voksenSlags: st.voksen_hjaelp || null,
       timerSek: Number.isInteger(st.timer_sek) && st.timer_sek > 0 ? st.timer_sek : null,
       note: st.note || '',
+      // Trinnet varer til næste dag («Sæt skålen i fryseren natten over.»): så huskes stedet længere (fortsaetMs)
+      langVent: LANG_VENT.test(dansk.trin[i]),
       ikoner: st.ikoner || [],
       vis: visTrin(st.ikoner || [], dansk.trin[i], linjer, brug),
       ...trinOrd(st.verbum, dansk.trin[i], linjer),
